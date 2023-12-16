@@ -6,13 +6,15 @@
 
 #include <gtk/gtk.h>
 #include <assert.h>
-//#include <string.h>
 #include <string>
+#include <map>
 #include "curl.h"
 #include "json.h"
 #include "hue.h"
+#include "nest.h"
 #include "ConfigFile.h"
 
+ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 
 void DecodeLights()
@@ -27,6 +29,12 @@ void DecodeLights()
   }
 }
 
+void DecodeNests()
+{
+  std::vector<Nest::State> nests;
+  Nest::PopulateState(gConfig, gCurl, nests);
+}
+
 static void
 print_hello (GtkWidget *widget,
              gpointer   data)
@@ -38,6 +46,17 @@ print_hello (GtkWidget *widget,
   int state = i % 256;
 
   Hue::SetLightState(gCurl, light, state);
+}
+
+std::map<int, GtkWidget*> gLightIDToButton;
+static void toggle_light(GtkWidget *widget, gpointer data)
+{
+  int lightID = (int)data;
+  GtkWidget* button = gLightIDToButton[lightID];
+
+  bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button));
+  //printf("toggle light id %d button %p state %d -> %d\n", lightID, button, oldState, newState);
+  Hue::SetLightState(gCurl, lightID, newState);
 }
 
 static void
@@ -87,15 +106,17 @@ activate (GtkApplication* app,
     gtk_grid_attach(GTK_GRID(grid), button, 1, i, 1, 1);
   }
 #else
-  std::vector<Hue::Light> lights;
-  Hue::PopulateLights(gCurl, lights);
-
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(window), grid);
+
+  // hue lights
+  std::vector<Hue::Light> lights;
+  Hue::PopulateLights(gCurl, lights);
 
   int row = 0;
   for(const Hue::Light& light : lights)
   {
+    #if 0
     GtkWidget* button;
     char text[256];
 
@@ -108,9 +129,20 @@ activate (GtkApplication* app,
     button = gtk_button_new_with_label(text);
     g_signal_connect(button, "clicked", G_CALLBACK(print_hello), gpointer(light.mID * 256 + 0));
     gtk_grid_attach(GTK_GRID(grid), button, 1, row, 1, 1);
+    #else
+    GtkWidget* button = gtk_toggle_button_new_with_label(light.mName);
+    gLightIDToButton[light.mID]=button;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), light.mIsOn);
+    g_signal_connect(button, "clicked", G_CALLBACK(toggle_light), gpointer(light.mID));
+    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    #endif
 
     row++;
   }
+
+  // nest
+  //std::vector<Nest::State> nests;
+  //Nest::PopulateState(gConfig, gCurl, nests);
 #endif
 
   gtk_widget_show_all (window);
@@ -120,9 +152,10 @@ int
 main (int    argc,
       char **argv)
 {
-#if 0
+#if 1
   //CurlDemo();
-  DecodeLights();
+  //DecodeLights();
+  DecodeNests();
 
   return 0;
 #else
