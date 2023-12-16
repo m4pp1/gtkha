@@ -36,4 +36,5 @@ namespace Hue
   void PopulateLights(Curl& curl, std::vector<Light>& lights);
   void SetGroupState(Curl& curl, const int groupID, const bool enabled);
   void SetLightState(Curl& curl, const int lightID, const bool enabled);
+  void SetLightBrightness(Curl& curl, const int lightID, const float brightness);
 }

@@ -131,3 +131,14 @@ void Hue::SetLightState(Curl& curl, const int lightID, const bool enabled)
 
   curl.PutJson(path, json);
 }
+
+void Hue::SetLightBrightness(Curl& curl, const int lightID, const float brightness)
+{
+  char path[512];
+  sprintf(path,"lights/%d/state", lightID);
+
+  char json[512];
+  sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
+
+  curl.PutJson(path, json);
+}

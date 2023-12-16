@@ -49,7 +49,8 @@ print_hello (GtkWidget *widget,
 }
 
 std::map<int, GtkWidget*> gLightIDToButton;
-static void toggle_light(GtkWidget *widget, gpointer data)
+std::map<int, GtkWidget*> gLightIDToSlider;
+static void light_toggle(GtkWidget *widget, gpointer data)
 {
   int lightID = (int)data;
   GtkWidget* button = gLightIDToButton[lightID];
@@ -57,6 +58,19 @@ static void toggle_light(GtkWidget *widget, gpointer data)
   bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button));
   //printf("toggle light id %d button %p state %d -> %d\n", lightID, button, oldState, newState);
   Hue::SetLightState(gCurl, lightID, newState);
+
+  GtkWidget* slider = gLightIDToSlider[lightID];
+  gtk_widget_set_sensitive(slider, newState);
+}
+
+static void light_setvalue(GtkRange* widget, gpointer data)
+{
+  int lightID = (int)data;
+  GtkWidget* slider = gLightIDToSlider[lightID];
+  float value = gtk_range_get_value(GTK_RANGE(slider));
+
+  //printf("light %d level %.02f\n", lightID, value);
+  Hue::SetLightBrightness(gCurl, lightID, value);
 }
 
 static void
@@ -67,45 +81,8 @@ activate (GtkApplication* app,
 
   window = gtk_application_window_new (app);
   gtk_window_set_title (GTK_WINDOW (window), "Window");
-  gtk_window_set_default_size (GTK_WINDOW (window), 200, 200);
+  gtk_window_set_default_size (GTK_WINDOW (window), 400, 200);
 
-#if 0
-  GtkWidget *button_box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
-  gtk_container_add (GTK_CONTAINER (window), button_box);
-
-  {
-    GtkWidget *button = gtk_button_new_with_label ("Hello World");
-    g_signal_connect (button, "clicked", G_CALLBACK (print_hello), NULL);
-    g_signal_connect_swapped (button, "clicked", G_CALLBACK (gtk_widget_destroy), window);
-    gtk_container_add (GTK_CONTAINER (button_box), button);
-  }
-
-  {
-    GtkWidget *button = gtk_button_new_with_label ("Hello Again");
-    g_signal_connect (button, "clicked", G_CALLBACK (print_hello), NULL);
-    g_signal_connect_swapped (button, "clicked", G_CALLBACK (gtk_widget_destroy), window);
-    gtk_container_add (GTK_CONTAINER (button_box), button);
-  }
-#elif 0
-  GtkWidget *grid = gtk_grid_new();
-  gtk_container_add(GTK_CONTAINER(window), grid);
-
-  for(int i = 0; i < 3; i++)
-  {
-    GtkWidget* button;
-    char text[256];
-
-    sprintf(text,"%d on", i);
-    button = gtk_button_new_with_label(text);
-    g_signal_connect(button, "clicked", G_CALLBACK(print_hello), gpointer(i * 256 + 1));
-    gtk_grid_attach(GTK_GRID(grid), button, 0, i, 1, 1);
-
-    sprintf(text,"%d off", i);
-    button = gtk_button_new_with_label(text);
-    g_signal_connect(button, "clicked", G_CALLBACK(print_hello), gpointer(i * 256 + 0));
-    gtk_grid_attach(GTK_GRID(grid), button, 1, i, 1, 1);
-  }
-#else
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(window), grid);
 
@@ -116,26 +93,23 @@ activate (GtkApplication* app,
   int row = 0;
   for(const Hue::Light& light : lights)
   {
-    #if 0
-    GtkWidget* button;
-    char text[256];
+    {
+      GtkWidget* button = gtk_toggle_button_new_with_label(light.mName);
+      gLightIDToButton[light.mID] = button;
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), light.mIsOn);
+      g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    }
 
-    sprintf(text,"%s on", light.mName);
-    button = gtk_button_new_with_label(text);
-    g_signal_connect(button, "clicked", G_CALLBACK(print_hello), gpointer(light.mID * 256 + 1));
-    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-
-    sprintf(text,"%s off", light.mName);
-    button = gtk_button_new_with_label(text);
-    g_signal_connect(button, "clicked", G_CALLBACK(print_hello), gpointer(light.mID * 256 + 0));
-    gtk_grid_attach(GTK_GRID(grid), button, 1, row, 1, 1);
-    #else
-    GtkWidget* button = gtk_toggle_button_new_with_label(light.mName);
-    gLightIDToButton[light.mID]=button;
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), light.mIsOn);
-    g_signal_connect(button, "clicked", G_CALLBACK(toggle_light), gpointer(light.mID));
-    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-    #endif
+    {
+      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
+      gLightIDToSlider[light.mID] = slider;
+      gtk_widget_set_size_request(slider, 200, 1);
+      gtk_range_set_value(GTK_RANGE(slider), light.mBrightness);
+      gtk_widget_set_sensitive(slider, light.mIsOn);
+      g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+    }
 
     row++;
   }
@@ -143,7 +117,6 @@ activate (GtkApplication* app,
   // nest
   //std::vector<Nest::State> nests;
   //Nest::PopulateState(gConfig, gCurl, nests);
-#endif
 
   gtk_widget_show_all (window);
 }
@@ -152,7 +125,7 @@ int
 main (int    argc,
       char **argv)
 {
-#if 1
+#if 0
   //CurlDemo();
   //DecodeLights();
   DecodeNests();
@@ -170,4 +143,3 @@ main (int    argc,
   return status;
   #endif
 }
-
