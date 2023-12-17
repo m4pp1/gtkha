@@ -36,7 +36,7 @@ void Hue::Init(ConfigFile& config)
     for(const ConfigFile::KeyValue& keyValue : section->m_keys)
       if (keyValue.m_key == "ignore")
       {
-        printf("adding ignore [%s]\n", keyValue.m_value.c_str());
+        //printf("adding ignore [%s]\n", keyValue.m_value.c_str());
         gIgnoreNames.push_back(keyValue.m_value);
       }
   }
@@ -174,7 +174,7 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
       const char* lightId = json_getName(device);
       const char* lightName = json_getPropertyValue(device, "name");
 
-      printf("got [%s]\n", lightName);
+      //printf("got [%s]\n", lightName);
 
       if (ShouldIgnore(lightName))
         continue;

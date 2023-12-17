@@ -36,19 +36,6 @@ void DecodeNests()
   Nest::PopulateState(gConfig, gCurl, nests);
 }
 
-static void
-print_hello (GtkWidget *widget,
-             gpointer   data)
-{
-  g_print ("Hello World %d\n", data);
-
-  int i = (int)data;
-  int light = i / 256;
-  int state = i % 256;
-
-  Hue::SetLightState(gCurl, light, state);
-}
-
 std::map<int, GtkWidget*> gLightIDToButton;
 std::map<int, GtkWidget*> gLightIDToSlider;
 static void light_toggle(GtkWidget *widget, gpointer data)
@@ -129,11 +116,14 @@ activate (GtkApplication* app,
   {
     const bool isOn = thermostat.mTarget > thermostat.mCurrent;
 
-    printf("%s [%s]: curr:%.02f target:%.02f\n", 
-      thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget);
+    printf("%s [%s]: curr:%.02f target:%.02f on:%d\n", 
+      thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget, isOn);
 
     {
-      GtkWidget* button = gtk_toggle_button_new_with_label(thermostat.mName);
+      char text[512];
+      sprintf(text, "%s (%d)", thermostat.mName, (int)thermostat.mCurrent);
+
+      GtkWidget* button = gtk_toggle_button_new_with_label(text);
       //gLightIDToButton[light.mID] = button;
       gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), isOn);
       //g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
@@ -144,7 +134,7 @@ activate (GtkApplication* app,
       GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, TempMin, TempMax, TempStep);
       //gLightIDToSlider[light.mID] = slider;
       gtk_widget_set_size_request(slider, SliderWidth, 1);
-      gtk_range_set_value(GTK_RANGE(slider), thermostat.mCurrent);
+      gtk_range_set_value(GTK_RANGE(slider), thermostat.mTarget);
       //gtk_widget_set_sensitive(slider, light.mIsOn);
       //g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
       gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
