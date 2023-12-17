@@ -10,7 +10,25 @@ void Nest::PopulateState(const ConfigFile& config, Curl& curl, std::vector<State
 {
 	if (const ConfigFile::Section* cfg = config.GetSection("nest"))
 	{
+		const char* ClientID = cfg->GetValue("ClientID");
+		const char* ClientSecret = cfg->GetValue("ClientSecret");
+		const char* RefreshToken = cfg->GetValue("RefreshToken");
 
+		if (ClientID && ClientSecret && RefreshToken)
+		{
+			char path[512];
+      sprintf(path, "/oauth2/v4/token?client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token",
+          ClientID,
+          ClientSecret,
+          RefreshToken);
+
+      std::string response = curl.PutJson(path, "", false);
+      printf("response: %s\n", response.c_str());
+		}
+		else
+		{
+			printf("config section missing values\n"); // TODO: better
+		}
 	}
 	else
 		printf("failed to read [nest] from config\n");

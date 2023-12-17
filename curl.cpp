@@ -18,13 +18,11 @@ Curl::~Curl()
   curl_global_cleanup();
 }
 
-std::string Curl::Get(const char* path)
+std::string Curl::Get(const char* url)
 {
   CURL* curl = curl_easy_init();
   assert(curl);
 
-  char url[512];
-  sprintf(url, "https://192.168.86.28/api/rP5mE9iD3Xf7AIXbm1pmhzHdgQ6SVkutABIiKjUq/%s", path);
   curl_easy_setopt(curl, CURLOPT_URL, url);
 
   struct curl_slist* slist = NULL;
@@ -56,20 +54,20 @@ std::string Curl::Get(const char* path)
   return result;
 }
 
-std::string Curl::PutJson(const char* path, const char* json)
+std::string Curl::PutJson(const char* url, const char* json, const bool put)
 {
   CURL* curl = curl_easy_init();
   assert(curl);
 
-  char url[512];
-  sprintf(url, "https://192.168.86.28/api/rP5mE9iD3Xf7AIXbm1pmhzHdgQ6SVkutABIiKjUq/%s", path);
   curl_easy_setopt(curl, CURLOPT_URL, url);
 
   struct curl_slist* slist = NULL;
   slist = curl_slist_append(slist, "Content-Type: application/json");
   curl_easy_setopt(curl, CURLOPT_HTTPHEADER, slist);    
 
-  curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
+  if (put)
+    curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
+
   curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json);
   curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(json)+1);
 

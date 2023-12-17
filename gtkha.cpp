@@ -125,10 +125,12 @@ int
 main (int    argc,
       char **argv)
 {
+  Hue::Init(gConfig);
+
 #if 0
   //CurlDemo();
-  //DecodeLights();
-  DecodeNests();
+  DecodeLights();
+  //DecodeNests();
 
   return 0;
 #else

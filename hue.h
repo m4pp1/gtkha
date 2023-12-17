@@ -2,6 +2,7 @@
 #include <vector>
 
 class Curl;
+class ConfigFile;
 
 namespace Hue
 {
@@ -32,6 +33,7 @@ namespace Hue
     float mBrightness;
   };
 
+  void Init(ConfigFile& config);
   void PopulateGroups(Curl& curl, std::vector<Light>& lights);
   void PopulateLights(Curl& curl, std::vector<Light>& lights);
   void SetGroupState(Curl& curl, const int groupID, const bool enabled);

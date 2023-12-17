@@ -4,6 +4,7 @@
 // - console: https://gist.github.com/wido/4e9ea46c628a1c84f049d77c27e37848
 
 #include "hue.h"
+#include "ConfigFile.h"
 #include "json.h"
 #include "curl.h"
 #include <assert.h>
@@ -11,9 +12,27 @@
 
 const int MaxBrightness = 254; // from docs
 
+char gHub[256];
+char gKey[256];
+
+void Hue::Init(ConfigFile& config)
+{
+  if (const ConfigFile::Section* section = config.GetSection("hue"))
+  {
+    if (const char* value = section->GetValue("server"))
+      strcpy(gHub, value);
+
+    if (const char* value = section->GetValue("key"))
+      strcpy(gKey, value);
+  }
+}
+
 void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
 {
-  std::string json = curl.Get("groups");
+  assert(*gHub && *gKey); // TODO:
+  char url[512];
+  sprintf(url, "https://%s/api/%s/groups", gHub, gKey);
+  std::string json = curl.Get(url);
 
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
@@ -69,7 +88,10 @@ void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
 
 void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
 {
-  std::string json = curl.Get("lights");
+  assert(*gHub && *gKey); // TODO:
+  char url[512];
+  sprintf(url, "https://%s/api/%s/lights", gHub, gKey);
+  std::string json = curl.Get(url);
 
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
@@ -112,33 +134,33 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
 
 void Hue::SetGroupState(Curl& curl, const int groupID, const bool enabled)
 {
-  char path[512];
-  sprintf(path,"groups/%d/action", groupID);
+  char url[512];
+  sprintf(url, "https://%s/api/%s/groups/%d/action", gHub, gKey, groupID);
 
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  curl.PutJson(path, json);
+  curl.PutJson(url, json);
 }
 
 void Hue::SetLightState(Curl& curl, const int lightID, const bool enabled)
 {
-  char path[512];
-  sprintf(path,"lights/%d/state", lightID);
+  char url[512];
+  sprintf(url, "https://%s/api/%s/lights/%d/state", gHub, gKey, lightID);
 
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  curl.PutJson(path, json);
+  curl.PutJson(url, json);
 }
 
 void Hue::SetLightBrightness(Curl& curl, const int lightID, const float brightness)
 {
-  char path[512];
-  sprintf(path,"lights/%d/state", lightID);
+  char url[512];
+  sprintf(url, "https://%s/api/%s/lights/%d/state", gHub, gKey, lightID);
 
   char json[512];
   sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
 
-  curl.PutJson(path, json);
+  curl.PutJson(url, json);
 }
