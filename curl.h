@@ -15,7 +15,7 @@ public:
   Curl();
   ~Curl();
 
-  std::string Get(const char* url, const Headers* headers);
+  std::string Get(const char* url, const Headers* headers, const bool ssl = false);
   std::string Put(const char* url, const Headers* headers, const char* data, const bool put = true);
 
 private:

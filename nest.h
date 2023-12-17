@@ -1,4 +1,5 @@
 #include <vector>
+#include <string>
 
 class ConfigFile;
 class Curl;
@@ -13,4 +14,5 @@ namespace Nest
 	};
 
 	void PopulateState(const ConfigFile& config, Curl& curl, std::vector<State>& nests);
+	std::string Get(Curl& curl, const char* bearerToken);
 }

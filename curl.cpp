@@ -37,7 +37,7 @@ Curl::~Curl()
   curl_global_cleanup();
 }
 
-std::string Curl::Get(const char* url, const Curl::Headers* headers)
+std::string Curl::Get(const char* url, const Curl::Headers* headers, const bool ssl)
 {
   CURL* curl = curl_easy_init();
   assert(curl);
@@ -47,8 +47,13 @@ std::string Curl::Get(const char* url, const Curl::Headers* headers)
   if (headers)
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers->slist);    
 
-  curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);
-  curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, false);
+  if (ssl)
+    curl_easy_setopt(curl, CURLOPT_USE_SSL, CURLUSESSL_ALL); // apparently not necessary
+  else
+  {
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, false);
+  }
 
   std::string result;
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, CurlWrite_CallbackFunc_StdString);
