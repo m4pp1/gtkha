@@ -14,6 +14,7 @@ namespace Nest
 		float mTarget;
 	};
 
-	void PopulateState(const ConfigFile& config, Curl& curl, std::vector<Thermostat>& thermostats);
-	std::string Get(Curl& curl, const char* bearerToken, std::vector<Thermostat>& thermostats);
+	void Init(const ConfigFile& config, Curl& curl);
+	void PopulateState(Curl& curl, std::vector<Thermostat>& thermostats);
+	void SetTarget(Curl& curl, const char* deviceID, float target);
 }

@@ -10,21 +10,26 @@ static const char* ExpectedContentType = "application/json";
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
 
-void Nest::PopulateState(const ConfigFile& config, Curl& curl, std::vector<Thermostat>& thermostats)
+static std::string gClientID;
+static std::string gClientSecret;
+static std::string gRefreshToken;
+static std::string gBearerToken; // TODO: this will periocially expire
+
+void Nest::Init(const ConfigFile& config, Curl& curl)
 {
 	if (const ConfigFile::Section* cfg = config.GetSection("nest"))
 	{
-		const char* ClientID = cfg->GetValue("ClientID");
-		const char* ClientSecret = cfg->GetValue("ClientSecret");
-		const char* RefreshToken = cfg->GetValue("RefreshToken");
+		gClientID = cfg->GetValue("ClientID");
+		gClientSecret = cfg->GetValue("ClientSecret");
+		gRefreshToken = cfg->GetValue("RefreshToken");
 
-		if (ClientID && ClientSecret && RefreshToken)
+		if (gClientID.size() && gClientSecret.size() && gRefreshToken.size())
 		{
 			char url[512];
       sprintf(url, "https://www.googleapis.com/oauth2/v4/token?client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token",
-          ClientID,
-          ClientSecret,
-          RefreshToken);
+          gClientID.c_str(),
+          gClientSecret.c_str(),
+          gRefreshToken.c_str());
 
       std::string response = curl.Put(url, nullptr, "", false);
       //printf("response: %s\n", response.c_str());
@@ -34,25 +39,25 @@ void Nest::PopulateState(const ConfigFile& config, Curl& curl, std::vector<Therm
         if (const char* access_token = json_getPropertyValue(json, "access_token"))
         {
 		  		printf("token:%s\n", access_token);
-		  		Get(curl, access_token, thermostats);
+		  		gBearerToken = access_token;
         }
 	  	}
 		}
 		else
-		{
 			printf("config section missing values\n"); // TODO: better
-		}
 	}
 	else
 		printf("failed to read [nest] from config\n");
 }
 
-std::string Nest::Get(Curl& curl, const char* bearerToken, std::vector<Thermostat>& thermostats)
+void Nest::PopulateState(Curl& curl, std::vector<Thermostat>& thermostats)
 {
+	assert(gBearerToken.length());
+
 	Curl::Headers headers;
 	headers.Add("Content-Type: application/json");
 	char headerText[512];
-	sprintf(headerText, "Authorization: Bearer %s", bearerToken);
+	sprintf(headerText, "Authorization: Bearer %s", gBearerToken.c_str());
 	headers.Add(headerText);
 
 	char url[512];
@@ -106,12 +111,35 @@ std::string Nest::Get(Curl& curl, const char* bearerToken, std::vector<Thermosta
       }
     }
   }
+}
 
-  for(const Thermostat& thermostat : thermostats)
-  {
-  	printf("%s [%s]: curr:%.02f target:%.02f\n", 
-  		thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget);
-  }
+void Nest::SetTarget(Curl& curl, const char* deviceID, float target)
+{
+	assert(gBearerToken.length());
 
-  return response;
+	// TODO: tbh we could cache these, instead of storing the gBearerToken
+	Curl::Headers headers;
+	headers.Add("Content-Type: application/json");
+	char headerText[512];
+	sprintf(headerText, "Authorization: Bearer %s", gBearerToken.c_str());
+	headers.Add(headerText);
+
+const char* mDeviceID = "enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices/AVPHwEt5hGahV4QZsDJEO8r_n7tqoG96JKJJk7qL9nUbvu202TLpuvFv3w0ttekdOgCo71CBNyxQpOtyJ8kJGoktTGEojQ";
+
+  // https://developers.google.com/nest/device-access/traits/device/thermostat-temperature-setpoint
+  char url[4096];
+  sprintf(url, "%s/v1/%s:executeCommand", Server, /*deviceID*/mDeviceID);
+  char json[4096];
+  sprintf(json, 
+    "{\n"
+      "\"command\" : \"sdm.devices.commands.ThermostatTemperatureSetpoint.SetHeat\",\n"
+      "\"params\" : {\n"
+        "\"heatCelsius\" : %f\n"
+      "}\n"
+    "}",
+    target);
+
+  printf("sending %s to %s\n", json, url);
+  std::string response = curl.Put(url, &headers, json, false);
+  printf("response: %s\n", response.c_str());
 }

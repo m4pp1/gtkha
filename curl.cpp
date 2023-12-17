@@ -90,7 +90,7 @@ std::string Curl::Put(const char* url, const Headers* headers, const char* data,
     curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
 
   curl_easy_setopt(curl, CURLOPT_POSTFIELDS, data);
-  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(data)+1);
+  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(data));
 
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);  /*Not Recommended to use but since certificates are not available this is a workaround added*/
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, false);  /*Not Recommended to use but since certificates are not available this is a workaround added*/

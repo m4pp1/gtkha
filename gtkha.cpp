@@ -34,7 +34,7 @@ void DecodeLights()
 void DecodeNests()
 {
   std::vector<Nest::Thermostat> nests;
-  Nest::PopulateState(gConfig, gCurl, nests);
+  Nest::PopulateState(gCurl, nests);
 }
 
 //
@@ -85,6 +85,7 @@ const float TempStep = 1.0f;
 
 struct NestSensor : Sensor
 {
+  std::string mDeviceID;
   float mCurrent;
 };
 
@@ -99,11 +100,10 @@ static void nest_toggle(GtkWidget *widget, gpointer data)
   NestSensor& sensor = gNestData[(int)data];
 
   bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sensor.mButton));
-  //printf("toggle light id %d button %p state %d -> %d\n", lightID, button, oldState, newState);
-  //Hue::SetLightState(gCurl, lightID, newState);
-
   float newValue = newState ? TempMax : TempMin;
   gtk_range_set_value(GTK_RANGE(sensor.mSlider), newValue);
+
+  Nest::SetTarget(gCurl, sensor.mDeviceID.c_str(), newValue);
 }
 
 static void nest_setvalue(GtkRange* widget, gpointer data)
@@ -112,12 +112,12 @@ static void nest_setvalue(GtkRange* widget, gpointer data)
   float newValue = gtk_range_get_value(GTK_RANGE(sensor.mSlider));
 
   bool isOn = (newValue > sensor.mCurrent);
+
   gInSetValue = true;
-  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(sensor.mButton), isOn); // does this trigger nest_toggle?
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(sensor.mButton), isOn);
   gInSetValue = false;
 
-  //printf("light %d level %.02f\n", lightID, value);
-  //Hue::SetLightBrightness(gCurl, lightID, value);
+  Nest::SetTarget(gCurl, sensor.mDeviceID.c_str(), newValue);
 }
 
 //
@@ -172,13 +172,14 @@ activate (GtkApplication* app,
 
   // nest thermostats
   std::vector<Nest::Thermostat> thermostats;
-  Nest::PopulateState(gConfig, gCurl, thermostats);
+  Nest::PopulateState(gCurl, thermostats);
 
   for(const Nest::Thermostat& thermostat : thermostats)
   {
     const bool isOn = thermostat.mTarget > thermostat.mCurrent;
     NestSensor sensor;
     sensor.mCurrent = thermostat.mCurrent;
+    sensor.mDeviceID = thermostat.mID;
 
     printf("%s [%s]: curr:%.02f target:%.02f on:%d\n", 
       thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget, isOn);
@@ -218,6 +219,7 @@ main (int    argc,
       char **argv)
 {
   Hue::Init(gConfig);
+  Nest::Init(gConfig, gCurl);
 
 #if 0
   //CurlDemo();
