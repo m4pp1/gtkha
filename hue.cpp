@@ -14,9 +14,12 @@ const int MaxBrightness = 254; // from docs
 
 char gHub[256];
 char gKey[256];
+Curl::Headers gHeaders;
 
 void Hue::Init(ConfigFile& config)
 {
+  gHeaders.Add("Content-Type: application/json");
+
   if (const ConfigFile::Section* section = config.GetSection("hue"))
   {
     if (const char* value = section->GetValue("server"))
@@ -32,7 +35,7 @@ void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
   assert(*gHub && *gKey); // TODO:
   char url[512];
   sprintf(url, "https://%s/api/%s/groups", gHub, gKey);
-  std::string json = curl.Get(url);
+  std::string json = curl.Get(url, &gHeaders);
 
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
@@ -91,7 +94,7 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
   assert(*gHub && *gKey); // TODO:
   char url[512];
   sprintf(url, "https://%s/api/%s/lights", gHub, gKey);
-  std::string json = curl.Get(url);
+  std::string json = curl.Get(url, &gHeaders);
 
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
@@ -140,7 +143,7 @@ void Hue::SetGroupState(Curl& curl, const int groupID, const bool enabled)
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  curl.PutJson(url, json);
+  curl.Put(url, &gHeaders, json);
 }
 
 void Hue::SetLightState(Curl& curl, const int lightID, const bool enabled)
@@ -151,7 +154,7 @@ void Hue::SetLightState(Curl& curl, const int lightID, const bool enabled)
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  curl.PutJson(url, json);
+  curl.Put(url, &gHeaders, json);
 }
 
 void Hue::SetLightBrightness(Curl& curl, const int lightID, const float brightness)
@@ -162,5 +165,5 @@ void Hue::SetLightBrightness(Curl& curl, const int lightID, const float brightne
   char json[512];
   sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
 
-  curl.PutJson(url, json);
+  curl.Put(url, &gHeaders, json);
 }

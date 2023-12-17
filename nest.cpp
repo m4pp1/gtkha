@@ -22,7 +22,7 @@ void Nest::PopulateState(const ConfigFile& config, Curl& curl, std::vector<State
           ClientSecret,
           RefreshToken);
 
-      std::string response = curl.PutJson(path, "", false);
+      std::string response = curl.Put(path, nullptr, "", false);
       printf("response: %s\n", response.c_str());
 		}
 		else

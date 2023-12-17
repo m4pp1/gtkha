@@ -8,6 +8,25 @@
 
 //#define NOISY_CURL
 
+//
+//
+//
+
+Curl::Headers::~Headers()
+{
+  curl_slist_free_all(slist);
+}
+
+void Curl::Headers::Add(const char* string)
+{
+  assert(string);
+  slist = curl_slist_append(slist, string);
+}
+
+//
+//
+//
+
 Curl::Curl()
 {
   curl_global_init(CURL_GLOBAL_ALL);
@@ -18,16 +37,15 @@ Curl::~Curl()
   curl_global_cleanup();
 }
 
-std::string Curl::Get(const char* url)
+std::string Curl::Get(const char* url, const Curl::Headers* headers)
 {
   CURL* curl = curl_easy_init();
   assert(curl);
 
   curl_easy_setopt(curl, CURLOPT_URL, url);
 
-  struct curl_slist* slist = NULL;
-  slist = curl_slist_append(slist, "Content-Type: application/json");
-  curl_easy_setopt(curl, CURLOPT_HTTPHEADER, slist);    
+  if (headers)
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers->slist);    
 
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, false);
@@ -37,7 +55,7 @@ std::string Curl::Get(const char* url)
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &result);
 
   #ifdef NOISY_CURL
-  printf("GET url:%s\njson:%s\n", url, json);
+  printf("GET url:%s\n", url);
   #endif
 
   CURLcode res = curl_easy_perform(curl);
@@ -48,34 +66,32 @@ std::string Curl::Get(const char* url)
     printf("returned: %s\n", result.c_str());
   #endif
 
-  curl_slist_free_all(slist);
   curl_easy_cleanup(curl);
 
   return result;
 }
 
-std::string Curl::PutJson(const char* url, const char* json, const bool put)
+std::string Curl::Put(const char* url, const Headers* headers, const char* data, const bool put)
 {
   CURL* curl = curl_easy_init();
   assert(curl);
 
   curl_easy_setopt(curl, CURLOPT_URL, url);
 
-  struct curl_slist* slist = NULL;
-  slist = curl_slist_append(slist, "Content-Type: application/json");
-  curl_easy_setopt(curl, CURLOPT_HTTPHEADER, slist);    
+  if (headers)
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers->slist);    
 
   if (put)
     curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
 
-  curl_easy_setopt(curl, CURLOPT_POSTFIELDS, json);
-  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(json)+1);
+  curl_easy_setopt(curl, CURLOPT_POSTFIELDS, data);
+  curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(data)+1);
 
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, false);  /*Not Recommended to use but since certificates are not available this is a workaround added*/
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, false);  /*Not Recommended to use but since certificates are not available this is a workaround added*/
 
   #ifdef NOISY_CURL
-  printf("PUT url:%s\njson:%s\n", url, json);
+  printf("PUT url:%s data:%s\n", url, data);
   #endif
 
   std::string result;
@@ -92,7 +108,6 @@ std::string Curl::PutJson(const char* url, const char* json, const bool put)
     printf("returned: %s\n", result.c_str());
   #endif
 
-  curl_slist_free_all(slist);
   curl_easy_cleanup(curl);
 
   return result;
