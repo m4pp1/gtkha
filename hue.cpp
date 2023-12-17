@@ -16,6 +16,7 @@ const int MaxBrightness = 254; // from docs
 char gHub[256];
 char gKey[256];
 Curl::Headers gHeaders;
+std::vector<std::string> gIgnoreNames;
 
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
@@ -31,7 +32,22 @@ void Hue::Init(ConfigFile& config)
 
     if (const char* value = section->GetValue("key"))
       strcpy(gKey, value);
+
+    for(const ConfigFile::KeyValue& keyValue : section->m_keys)
+      if (keyValue.m_key == "ignore")
+      {
+        printf("adding ignore [%s]\n", keyValue.m_value.c_str());
+        gIgnoreNames.push_back(keyValue.m_value);
+      }
   }
+}
+
+bool ShouldIgnore(const char* name)
+{
+  for(const std::string& ignore : gIgnoreNames)
+    if (ignore == name)
+      return true;
+  return false;
 }
 
 void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
@@ -49,6 +65,9 @@ void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
       const char* lightId = json_getName(device);
       const char* lightName = json_getPropertyValue(device, "name");
       const char* lightType = json_getPropertyValue(device, "type");
+
+      if (ShouldIgnore(lightName))
+        continue;
 
       if (lightType && (!strcmp(lightType, "Room") || !strcmp(lightType, "LightGroup")))
       {
@@ -146,7 +165,7 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
   sprintf(url, "https://%s/api/%s/lights", gHub, gKey);
   std::string response = curl.Get(url, &gHeaders);
 #if 1
-  printf("PopulateLights: %s\n", response.c_str());
+  //printf("PopulateLights: %s\n", response.c_str());
 
   if (const json_t* root = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
   {
@@ -154,6 +173,11 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
     {
       const char* lightId = json_getName(device);
       const char* lightName = json_getPropertyValue(device, "name");
+
+      printf("got [%s]\n", lightName);
+
+      if (ShouldIgnore(lightName))
+        continue;
 
       if (const json_t* state = json_getProperty(device, "state"))
       {

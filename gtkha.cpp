@@ -32,7 +32,7 @@ void DecodeLights()
 
 void DecodeNests()
 {
-  std::vector<Nest::State> nests;
+  std::vector<Nest::Thermostat> nests;
   Nest::PopulateState(gConfig, gCurl, nests);
 }
 
@@ -78,6 +78,8 @@ static void
 activate (GtkApplication* app,
           gpointer        user_data)
 {
+  const int SliderWidth = 200;
+
   GtkWidget *window;
 
   window = gtk_application_window_new (app);
@@ -105,7 +107,7 @@ activate (GtkApplication* app,
     {
       GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
       gLightIDToSlider[light.mID] = slider;
-      gtk_widget_set_size_request(slider, 200, 1);
+      gtk_widget_set_size_request(slider, SliderWidth, 1);
       gtk_range_set_value(GTK_RANGE(slider), light.mBrightness);
       gtk_widget_set_sensitive(slider, light.mIsOn);
       g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
@@ -115,9 +117,41 @@ activate (GtkApplication* app,
     row++;
   }
 
-  // nest
-  //std::vector<Nest::State> nests;
-  //Nest::PopulateState(gConfig, gCurl, nests);
+  // nest thermostats
+  const float TempMin = 9.0f;
+  const float TempMax = 20.0f;
+  const float TempStep = 1.0f;
+
+  std::vector<Nest::Thermostat> thermostats;
+  Nest::PopulateState(gConfig, gCurl, thermostats);
+
+  for(const Nest::Thermostat& thermostat : thermostats)
+  {
+    const bool isOn = thermostat.mTarget > thermostat.mCurrent;
+
+    printf("%s [%s]: curr:%.02f target:%.02f\n", 
+      thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget);
+
+    {
+      GtkWidget* button = gtk_toggle_button_new_with_label(thermostat.mName);
+      //gLightIDToButton[light.mID] = button;
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), isOn);
+      //g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    }
+
+    {
+      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, TempMin, TempMax, TempStep);
+      //gLightIDToSlider[light.mID] = slider;
+      gtk_widget_set_size_request(slider, SliderWidth, 1);
+      gtk_range_set_value(GTK_RANGE(slider), thermostat.mCurrent);
+      //gtk_widget_set_sensitive(slider, light.mIsOn);
+      //g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+    }
+
+    row++;
+  }
 
   gtk_widget_show_all (window);
 }
@@ -128,10 +162,10 @@ main (int    argc,
 {
   Hue::Init(gConfig);
 
-#if 1
+#if 0
   //CurlDemo();
-  DecodeLights();
-  //DecodeNests();
+  //DecodeLights();
+  DecodeNests();
 
   return 0;
 #else
