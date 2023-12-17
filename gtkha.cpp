@@ -13,6 +13,7 @@
 #include "hue.h"
 #include "nest.h"
 #include "ConfigFile.h"
+#include "crc32.h"
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
@@ -36,30 +37,92 @@ void DecodeNests()
   Nest::PopulateState(gConfig, gCurl, nests);
 }
 
-std::map<int, GtkWidget*> gLightIDToButton;
-std::map<int, GtkWidget*> gLightIDToSlider;
+//
+//
+//
+
+struct Sensor
+{
+  GtkWidget* mButton;
+  GtkWidget* mSlider;
+};
+
+//
+//
+//
+
+std::map<int, Sensor> gLightData;
+
 static void light_toggle(GtkWidget *widget, gpointer data)
 {
   int lightID = (int)data;
-  GtkWidget* button = gLightIDToButton[lightID];
+  Sensor& sensor = gLightData[lightID];
 
-  bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button));
+  bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sensor.mButton));
   //printf("toggle light id %d button %p state %d -> %d\n", lightID, button, oldState, newState);
   Hue::SetLightState(gCurl, lightID, newState);
 
-  GtkWidget* slider = gLightIDToSlider[lightID];
-  gtk_widget_set_sensitive(slider, newState);
+  gtk_widget_set_sensitive(sensor.mSlider, newState);
 }
 
 static void light_setvalue(GtkRange* widget, gpointer data)
 {
   int lightID = (int)data;
-  GtkWidget* slider = gLightIDToSlider[lightID];
-  float value = gtk_range_get_value(GTK_RANGE(slider));
+  Sensor& sensor = gLightData[lightID];
+  float value = gtk_range_get_value(GTK_RANGE(sensor.mSlider));
 
   //printf("light %d level %.02f\n", lightID, value);
   Hue::SetLightBrightness(gCurl, lightID, value);
 }
+
+//
+//
+//
+
+const float TempMin = 9.0f;
+const float TempMax = 20.0f;
+const float TempStep = 1.0f;
+
+struct NestSensor : Sensor
+{
+  float mCurrent;
+};
+
+std::map<int, NestSensor> gNestData;
+static bool gInSetValue;
+
+static void nest_toggle(GtkWidget *widget, gpointer data)
+{
+  if (gInSetValue)
+    return;
+
+  NestSensor& sensor = gNestData[(int)data];
+
+  bool newState = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sensor.mButton));
+  //printf("toggle light id %d button %p state %d -> %d\n", lightID, button, oldState, newState);
+  //Hue::SetLightState(gCurl, lightID, newState);
+
+  float newValue = newState ? TempMax : TempMin;
+  gtk_range_set_value(GTK_RANGE(sensor.mSlider), newValue);
+}
+
+static void nest_setvalue(GtkRange* widget, gpointer data)
+{
+  NestSensor& sensor = gNestData[(int)data];
+  float newValue = gtk_range_get_value(GTK_RANGE(sensor.mSlider));
+
+  bool isOn = (newValue > sensor.mCurrent);
+  gInSetValue = true;
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(sensor.mButton), isOn); // does this trigger nest_toggle?
+  gInSetValue = false;
+
+  //printf("light %d level %.02f\n", lightID, value);
+  //Hue::SetLightBrightness(gCurl, lightID, value);
+}
+
+//
+//
+//
 
 static void
 activate (GtkApplication* app,
@@ -83,63 +146,67 @@ activate (GtkApplication* app,
   int row = 0;
   for(const Hue::Light& light : lights)
   {
+    Sensor sensor;
+
     {
       GtkWidget* button = gtk_toggle_button_new_with_label(light.mName);
-      gLightIDToButton[light.mID] = button;
       gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), light.mIsOn);
       g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
       gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+      sensor.mButton = button;
     }
 
     {
       GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
-      gLightIDToSlider[light.mID] = slider;
       gtk_widget_set_size_request(slider, SliderWidth, 1);
       gtk_range_set_value(GTK_RANGE(slider), light.mBrightness);
       gtk_widget_set_sensitive(slider, light.mIsOn);
       g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
       gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+      sensor.mSlider = slider;
     }
 
+    gLightData[light.mID] = sensor;
     row++;
   }
 
   // nest thermostats
-  const float TempMin = 9.0f;
-  const float TempMax = 20.0f;
-  const float TempStep = 1.0f;
-
   std::vector<Nest::Thermostat> thermostats;
   Nest::PopulateState(gConfig, gCurl, thermostats);
 
   for(const Nest::Thermostat& thermostat : thermostats)
   {
     const bool isOn = thermostat.mTarget > thermostat.mCurrent;
+    NestSensor sensor;
+    sensor.mCurrent = thermostat.mCurrent;
 
     printf("%s [%s]: curr:%.02f target:%.02f on:%d\n", 
       thermostat.mID, thermostat.mName, thermostat.mCurrent, thermostat.mTarget, isOn);
+
+    int id = crc32_bitwise(thermostat.mID, strlen(thermostat.mID));
 
     {
       char text[512];
       sprintf(text, "%s (%d)", thermostat.mName, (int)thermostat.mCurrent);
 
       GtkWidget* button = gtk_toggle_button_new_with_label(text);
-      //gLightIDToButton[light.mID] = button;
       gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), isOn);
-      //g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
+      g_signal_connect(button, "clicked", G_CALLBACK(nest_toggle), gpointer(id));
       gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+      sensor.mButton = button;
     }
 
     {
       GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, TempMin, TempMax, TempStep);
-      //gLightIDToSlider[light.mID] = slider;
       gtk_widget_set_size_request(slider, SliderWidth, 1);
       gtk_range_set_value(GTK_RANGE(slider), thermostat.mTarget);
       //gtk_widget_set_sensitive(slider, light.mIsOn);
-      //g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
+      g_signal_connect(slider, "value-changed", G_CALLBACK(nest_setvalue), gpointer(id));
       gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+      sensor.mSlider = slider;
     }
 
+    gNestData[id] = sensor;
     row++;
   }
 
