@@ -21,6 +21,7 @@ void DecodeLights()
 {
   std::vector<Hue::Light> lights;
   Hue::PopulateLights(gCurl, lights);
+  //Hue::PopulateGroups(gCurl, lights);
 
   for(const Hue::Light& light : lights)
   {
@@ -129,8 +130,8 @@ main (int    argc,
 
 #if 1
   //CurlDemo();
-  //DecodeLights();
-  DecodeNests();
+  DecodeLights();
+  //DecodeNests();
 
   return 0;
 #else

@@ -5,7 +5,8 @@
 
 #include "hue.h"
 #include "ConfigFile.h"
-#include "json.h"
+#include "tiny-json.h"
+//#include "json.h"
 #include "curl.h"
 #include <assert.h>
 #include <string.h>
@@ -15,6 +16,9 @@ const int MaxBrightness = 254; // from docs
 char gHub[256];
 char gKey[256];
 Curl::Headers gHeaders;
+
+static const size_t MaxNodes = 512;
+static json_t gNodes[MaxNodes];
 
 void Hue::Init(ConfigFile& config)
 {
@@ -37,6 +41,51 @@ void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
   sprintf(url, "https://%s/api/%s/groups", gHub, gKey);
   std::string json = curl.Get(url, &gHeaders);
 
+#if 1
+  if (const json_t* root = json_create(const_cast<char*>(json.c_str()), gNodes, MaxNodes))
+  {
+    for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
+    {
+      const char* lightId = json_getName(device);
+      const char* lightName = json_getPropertyValue(device, "name");
+      const char* lightType = json_getPropertyValue(device, "type");
+
+      if (lightType && (!strcmp(lightType, "Room") || !strcmp(lightType, "LightGroup")))
+      {
+        const json_t* state = json_getProperty(device, "state");
+        const char* anyOn = json_getPropertyValue(state, "any_on");
+        const json_t* action = json_getProperty(device, "action");
+        const char* bri = json_getPropertyValue(action, "bri");
+
+        bool isLightOn = (!strcmp(anyOn, "true"));
+
+        Light light;
+        light.mType = !strcmp(lightType, "Room") ? Light::Type_Room : Light::Type_LightGroup;
+        light.mID = atoi(lightId);
+        strcpy/*_s*/(light.mName, lightName);
+        light.mIsOn = isLightOn;
+        if (bri)
+          light.mBrightness = (float)atof(bri) / (float)MaxBrightness;
+        else
+          light.mBrightness = isLightOn ? 1.0f : 0.0f;
+
+        lights.push_back(light);
+      }
+    }
+
+    struct Help
+    {
+      static int Comparitor(const void* v1, const void* v2)
+      {
+        Light* l = (Light*)v1;
+        Light* r = (Light*)v2;
+
+        return l->mType - r->mType;
+      }
+    };
+    qsort(&lights[0], lights.size(), sizeof(lights[0]), Help::Comparitor);
+  }
+#else
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
     for (size_t i = 0; i < root->pairs.size(); ++i)
@@ -87,6 +136,7 @@ void Hue::PopulateGroups(Curl& curl, std::vector<Light>& lights)
     
     qsort(&lights[0], lights.size(), sizeof(lights[0]), Help::Comparitor);
   }
+#endif
 }
 
 void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
@@ -94,8 +144,39 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
   assert(*gHub && *gKey); // TODO:
   char url[512];
   sprintf(url, "https://%s/api/%s/lights", gHub, gKey);
-  std::string json = curl.Get(url, &gHeaders);
+  std::string response = curl.Get(url, &gHeaders);
+#if 1
+  printf("PopulateLights: %s\n", response.c_str());
 
+  if (const json_t* root = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+  {
+    for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
+    {
+      const char* lightId = json_getName(device);
+      const char* lightName = json_getPropertyValue(device, "name");
+
+      if (const json_t* state = json_getProperty(device, "state"))
+      {
+        const char* isOn = json_getPropertyValue(state, "on");
+        const char* bri = json_getPropertyValue(state, "bri");
+
+        bool isLightOn = (!strcmp(isOn, "true"));
+
+        Light light;
+        light.mType = Light::Type_Light;
+        light.mID = atoi(lightId);
+        strcpy/*_s*/(light.mName, lightName);
+        light.mIsOn = isLightOn;
+        if (bri)
+          light.mBrightness = (float)atof(bri) / (float)MaxBrightness;
+        else
+          light.mBrightness = isLightOn ? 1.0f : 0.0f;
+
+        lights.push_back(light);
+      }
+    }
+  }
+#else
   if (JsonNode* root = DecodeJson(json.c_str()))
   {
     for (size_t i = 0; i < root->pairs.size(); ++i)
@@ -133,6 +214,7 @@ void Hue::PopulateLights(Curl& curl, std::vector<Light>& lights)
       }
     }
   }
+#endif
 }
 
 void Hue::SetGroupState(Curl& curl, const int groupID, const bool enabled)

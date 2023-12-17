@@ -69,5 +69,6 @@ std::string Nest::Get(Curl& curl, const char* bearerToken)
 
 	std::string response = curl.Get(url, &headers, true);
   printf("response: %s\n", response.c_str());
+
   return response;
 }
