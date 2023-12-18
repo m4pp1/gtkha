@@ -194,7 +194,7 @@ static bool gInCallback = false;
 
 enum class Event
 {
-  EnableChanged,
+  EnableClicked,
   ValueChanged,
 };
 
@@ -211,32 +211,21 @@ static void device_common(GtkWidget *widget, gpointer data, Event event)
   bool isEnabled = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(enabledDevice->mButton));
   float value = gtk_range_get_value(GTK_RANGE(enabledDevice->mSlider));
 
-  // update device state
-  switch(event)
-  {
-  case Event::EnableChanged:
-    source->Cmd_SetEnabled(*device, isEnabled);
-    device->mEnabled = isEnabled;
-    break;
-
-  case Event::ValueChanged:
-    source->Cmd_SetValue(*device, value);
-    device->mValue = value;
-    break;
-  }
-
   // update UIState
   Source::UIState uiState;
   uiState.mEnableButtonPressed = isEnabled;
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(enabledDevice->mSlider);
-  uiState.mValue = device->mValue;
+  uiState.mValue = value;
+
+  // update device state
   switch(event)
   {
-  case Event::EnableChanged:
-    source->UI_ClickEnabled(*device, uiState);
+  case Event::EnableClicked:
+    source->EnabledClicked(*device, uiState);
     break;
+
   case Event::ValueChanged:
-    source->UI_SetValue(*device, uiState);
+    source->ValueChanged(*device, uiState);
     break;
   }
 
@@ -250,7 +239,7 @@ static void device_common(GtkWidget *widget, gpointer data, Event event)
 
 static void device_toggle(GtkWidget *widget, gpointer data)
 {
-  device_common(widget, data, Event::EnableChanged);
+  device_common(widget, data, Event::EnableClicked);
 }
 
 // TODO: this is pretty much the same as above. add enum EventType and call common function
@@ -294,7 +283,7 @@ activate (GtkApplication* app,
 
     Source::UIState uiState;
     uiState.mText = device->mName;
-    source->UI_GetState(*device, uiState);
+    source->GetState(*device, uiState);
 
     {
       GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());

@@ -39,15 +39,11 @@ public:
 	// synchronously populate list and fill data
 	virtual void Populate(std::vector<Device*>& devices) = 0;
 
-	// synchronously send command to device
-	// device handle is purely used to uniquely identify it
-	// does not update Device state (hence: const)
-	virtual void Cmd_SetEnabled(const Device& device, bool enabled) = 0;
-	virtual void Cmd_SetValue(const Device& device, float value) = 0;
-
-	// update ui state
-	// events pass old state in and get new state out
-	// events don't update the device state (hence: const)
+	// synchronous fetch/update ui state
+	// for updates
+	// - current ui state is passed in
+	// - you update device state
+	// - then change anything in ui state which needs updating
 	struct UIState
 	{
 		bool mEnableButtonPressed;
@@ -57,9 +53,9 @@ public:
 		std::string mText;
 		float mMin = 0, mMax = 1, mStep = 0.1f; 
 	};
-	virtual void UI_GetState(const Device& device, UIState& uiState) = 0;
-	virtual void UI_ClickEnabled(const Device& device, UIState& uiState) = 0;
-	virtual void UI_SetValue(const Device& device, UIState& uiState) = 0;
+	virtual void GetState(const Device& device, UIState& uiState) = 0;
+	virtual void EnabledClicked(Device& device, UIState& uiState) = 0;
+	virtual void ValueChanged(Device& device, UIState& uiState) = 0;
 
 protected:
 	Curl& mCurl;

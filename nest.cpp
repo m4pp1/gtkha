@@ -123,26 +123,7 @@ void NestSource::Populate(std::vector<Device*>& devices)
   }
 }
 
-void NestSource::Cmd_SetEnabled(const Device& device, bool enabled)
-{
-	float target = enabled ? TempMax : TempMin;
-	SetTarget(device.mIDStr.c_str(), target);
-
-	// TODO: obviously terrible, but these modify each other. merge/rationalise Cmd_ and UI_ so this is possible
-	NestDevice& nonConstDevice = (NestDevice&)device;
-	nonConstDevice.mValue = target;
-}
-
-void NestSource::Cmd_SetValue(const Device& device, float value)
-{
-	SetTarget(device.mIDStr.c_str(), value);
-
-	// TODO: obviously terrible, but these modify each other. merge/rationalise Cmd_ and UI_ so this is possible
-	NestDevice& nonConstDevice = (NestDevice&)device;
-	nonConstDevice.mEnabled = nonConstDevice.mValue > nonConstDevice.mCurrent;
-}
-
-void NestSource::UI_GetState(const Device& device, UIState& uiState)
+void NestSource::GetState(const Device& device, UIState& uiState)
 {
 	const NestDevice& nestDevice = (const NestDevice&)device;
 
@@ -159,14 +140,26 @@ void NestSource::UI_GetState(const Device& device, UIState& uiState)
 	uiState.mStep = TempStep;
 }
 
-void NestSource::UI_ClickEnabled(const Device& device, UIState& uiState)
+void NestSource::EnabledClicked(Device& device, UIState& uiState)
 {
+	NestDevice& nestDevice = (NestDevice&)device;
+  bool enabled = uiState.mEnableButtonPressed;
+
+	float target = enabled ? TempMax : TempMin;
+	SetTarget(device.mIDStr.c_str(), target);
+
+	nestDevice.mEnabled = enabled;
+	uiState.mValue = target;
 }
 
-void NestSource::UI_SetValue(const Device& device, UIState& uiState)
+void NestSource::ValueChanged(Device& device, UIState& uiState)
 {
-	const NestDevice& nestDevice = (const NestDevice&)device;
+	NestDevice& nestDevice = (NestDevice&)device;
+  float value = uiState.mValue;
 
+	SetTarget(device.mIDStr.c_str(), value);
+
+	nestDevice.mValue = value;
 	uiState.mEnableButtonPressed = nestDevice.mValue > nestDevice.mCurrent;
 }
 
@@ -181,11 +174,9 @@ void NestSource::SetTarget(const char* deviceID, float target)
 	sprintf(headerText, "Authorization: Bearer %s", mBearerToken.c_str());
 	headers.Add(headerText);
 
-const char* mDeviceID = "enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices/AVPHwEt5hGahV4QZsDJEO8r_n7tqoG96JKJJk7qL9nUbvu202TLpuvFv3w0ttekdOgCo71CBNyxQpOtyJ8kJGoktTGEojQ";
-
   // https://developers.google.com/nest/device-access/traits/device/thermostat-temperature-setpoint
   char url[4096];
-  sprintf(url, "%s/v1/%s:executeCommand", Server, /*deviceID*/mDeviceID);
+  sprintf(url, "%s/v1/%s:executeCommand", Server, deviceID);
   char json[4096];
   sprintf(json, 
     "{\n"

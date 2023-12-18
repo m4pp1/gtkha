@@ -40,9 +40,17 @@ void HueSource::Populate(std::vector<Device*>& devices)
   PopulateLights(devices);
 }
 
-void HueSource::Cmd_SetEnabled(const Device& device, bool enabled)
+void HueSource::GetState(const Device& device, UIState& uiState)
 {
-  const HueDevice& hueDevice = (const HueDevice&)device;
+  uiState.mEnableButtonPressed = device.mEnabled;
+  uiState.mValueButtonEnabled = device.mEnabled;
+  uiState.mValue = device.mValue;
+}
+
+void HueSource::EnabledClicked(Device& device, UIState& uiState)
+{
+  HueDevice& hueDevice = (HueDevice&)device;
+  bool enabled = uiState.mEnableButtonPressed;
 
   switch(hueDevice.mType)
   {
@@ -53,11 +61,15 @@ void HueSource::Cmd_SetEnabled(const Device& device, bool enabled)
     SetLightEnabled(device.mIDInt, enabled);
     break;
   }
+
+  hueDevice.mEnabled = enabled;
+  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
 }
 
-void HueSource::Cmd_SetValue(const Device& device, float value)
+void HueSource::ValueChanged(Device& device, UIState& uiState)
 {
-  const HueDevice& hueDevice = (const HueDevice&)device;
+  HueDevice& hueDevice = (HueDevice&)device;
+  float value = uiState.mValue;
 
   switch(hueDevice.mType)
   {
@@ -68,22 +80,8 @@ void HueSource::Cmd_SetValue(const Device& device, float value)
     SetLightValue(device.mIDInt, value);
     break;
   }
-}
 
-void HueSource::UI_GetState(const Device& device, UIState& uiState)
-{
-  uiState.mEnableButtonPressed = device.mEnabled;
-  uiState.mValueButtonEnabled = device.mEnabled;
-  uiState.mValue = device.mValue;
-}
-
-void HueSource::UI_ClickEnabled(const Device& device, UIState& uiState)
-{
-  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
-}
-
-void HueSource::UI_SetValue(const Device& device, UIState& uiState)
-{
+  hueDevice.mValue = value;
 }
 
 void HueSource::PopulateGroups(std::vector<Device*>& devices)
