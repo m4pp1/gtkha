@@ -18,7 +18,25 @@
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
-std::vector<Device*> gEnabledDevices;
+
+struct EnabledDevice
+{
+  EnabledDevice(Device* device)
+    : mDevice(device)
+  {
+  }
+  ~EnabledDevice()
+  {
+    //delete mDevice; << can't do this here due to copy ctor use during add
+  }
+
+  Device* mDevice;
+
+  // TODO: store these as the derived types
+  GtkWidget* mButton = nullptr;
+  GtkWidget* mSlider = nullptr;
+};
+std::vector<EnabledDevice> gEnabledDevices;
 
 void AddSources()
 {
@@ -43,7 +61,7 @@ void InitEnabledDevices()
         isEnabled ? "[enabled]" : "");
 
       if (isEnabled)
-        gEnabledDevices.push_back(device);
+        gEnabledDevices.push_back(EnabledDevice(device));
       else
         delete device;
     }
@@ -52,8 +70,10 @@ void InitEnabledDevices()
 
 void FreeEnabledDevices()
 {
-  for(Device* device : gEnabledDevices)
-    delete device;
+  for(EnabledDevice& enabledDevice : gEnabledDevices)
+    delete enabledDevice.mDevice;
+
+  gEnabledDevices.clear();
 }
 
 
@@ -159,6 +179,76 @@ static void nest_setvalue(GtkRange* widget, gpointer data)
 
   Nest::SetTarget(gCurl, sensor.mDeviceID.c_str(), newValue);
 }
+#else
+static EnabledDevice* FindDeviceForID(int id)
+{
+  for(EnabledDevice& enabledDevice : gEnabledDevices)
+    if (enabledDevice.mDevice->mIDInt == id)
+      return &enabledDevice;
+  assert(false);
+  return nullptr;
+}
+
+static bool gInCallback = false;
+
+enum class Event
+{
+  EnableChanged,
+  ValueChanged,
+};
+
+static void device_common(GtkWidget *widget, gpointer data, Event event)
+{
+  if (gInCallback)
+    return;
+
+  EnabledDevice* enabledDevice = FindDeviceForID((int)data);
+  Device* device = enabledDevice->mDevice;
+  Source* source = device->mSource;
+
+  // read widget states
+  bool isEnabled = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(enabledDevice->mButton));
+  float value = gtk_range_get_value(GTK_RANGE(enabledDevice->mSlider));
+
+  // update device state
+  switch(event)
+  {
+  case Event::EnableChanged:
+    source->Cmd_SetEnabled(*device, isEnabled);
+    device->mEnabled = isEnabled;
+    break;
+
+  case Event::ValueChanged:
+    source->Cmd_SetValue(*device, value);
+    device->mValue = value;
+    break;
+  }
+
+  // update UIState
+  Source::UIState uiState;
+  uiState.mEnableButtonPressed = isEnabled;
+  uiState.mValueButtonEnabled = gtk_widget_get_sensitive(enabledDevice->mSlider);
+  uiState.mValue = device->mValue;
+  source->UI_ClickEnabled(*device, uiState);
+
+  // update widget states
+  gInCallback = true;
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(enabledDevice->mButton), uiState.mEnableButtonPressed);
+  gtk_widget_set_sensitive(enabledDevice->mSlider, uiState.mValueButtonEnabled);
+  gtk_range_set_value(GTK_RANGE(enabledDevice->mSlider), uiState.mValue);
+  gInCallback = false;
+}
+
+static void device_toggle(GtkWidget *widget, gpointer data)
+{
+  device_common(widget, data, Event::EnableChanged);
+}
+
+// TODO: this is pretty much the same as above. add enum EventType and call common function
+static void device_setvalue(GtkWidget* widget, gpointer data)
+{
+  device_common(widget, data, Event::ValueChanged);
+}
 #endif
 
 //
@@ -181,25 +271,37 @@ activate (GtkApplication* app,
   gtk_container_add(GTK_CONTAINER(window), grid);
 
 #if 1
+  printf("activate\n");
   int row = 0;
-  for(Device* device : gEnabledDevices)
+  for(EnabledDevice& enabledDevice : gEnabledDevices)
   {
+    Device* device = enabledDevice.mDevice;
+    assert(device);
+
+    Source* source = device->mSource;
+    assert(source);
+
+    int deviceID = device->mIDInt;
+
+    Source::UIState uiState;
+    source->UI_GetState(*device, uiState);
+
     {
       GtkWidget* button = gtk_toggle_button_new_with_label(device->mName.c_str());
-      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), device->mEnabled);
-      //g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), uiState.mEnableButtonPressed);
+      g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
       gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-      //sensor.mButton = button;
+      enabledDevice.mButton = button;
     }
 
     {
       GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
       gtk_widget_set_size_request(slider, SliderWidth, 1);
       gtk_range_set_value(GTK_RANGE(slider), device->mValue);
-      //gtk_widget_set_sensitive(slider, light.mIsOn);
-      //g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
+      gtk_widget_set_sensitive(slider, uiState.mValueButtonEnabled);
+      g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
       gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
-      //sensor.mSlider = slider;
+      enabledDevice.mSlider = slider;
     }
 
     row++;

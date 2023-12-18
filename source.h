@@ -41,8 +41,22 @@ public:
 
 	// synchronously send command to device
 	// device handle is purely used to uniquely identify it
-	virtual void SetEnabled(const Device& device, bool enabled) = 0;
-	virtual void SetValue(const Device& device, float value) = 0;
+	// does not update Device state (hence: const)
+	virtual void Cmd_SetEnabled(const Device& device, bool enabled) = 0;
+	virtual void Cmd_SetValue(const Device& device, float value) = 0;
+
+	// update ui state
+	// events pass old state in and get new state out
+	// events don't update the device state (hence: const)
+	struct UIState
+	{
+		bool mEnableButtonPressed;
+		bool mValueButtonEnabled;
+		float mValue;
+	};
+	virtual void UI_GetState(const Device& device, UIState& uiState) = 0;
+	virtual void UI_ClickEnabled(const Device& device, UIState& uiState) = 0;
+	virtual void UI_SetValue(const Device& device, UIState& uiState) = 0;
 
 protected:
 	Curl& mCurl;

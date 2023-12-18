@@ -40,7 +40,7 @@ void HueSource::Populate(std::vector<Device*>& devices)
   PopulateLights(devices);
 }
 
-void HueSource::SetEnabled(const Device& device, bool enabled)
+void HueSource::Cmd_SetEnabled(const Device& device, bool enabled)
 {
   const HueDevice& hueDevice = (const HueDevice&)device;
 
@@ -55,7 +55,7 @@ void HueSource::SetEnabled(const Device& device, bool enabled)
   }
 }
 
-void HueSource::SetValue(const Device& device, float value)
+void HueSource::Cmd_SetValue(const Device& device, float value)
 {
   const HueDevice& hueDevice = (const HueDevice&)device;
 
@@ -68,6 +68,22 @@ void HueSource::SetValue(const Device& device, float value)
     SetLightValue(device.mIDInt, value);
     break;
   }
+}
+
+void HueSource::UI_GetState(const Device& device, UIState& uiState)
+{
+  uiState.mEnableButtonPressed = device.mEnabled;
+  uiState.mValueButtonEnabled = device.mEnabled;
+  uiState.mValue = device.mValue;
+}
+
+void HueSource::UI_ClickEnabled(const Device& device, UIState& uiState)
+{
+  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
+}
+
+void HueSource::UI_SetValue(const Device& device, UIState& uiState)
+{
 }
 
 void HueSource::PopulateGroups(std::vector<Device*>& devices)
