@@ -64,12 +64,12 @@ void RefreshEnabledDevices()
       {
         // tell the source to update the devices state from the new state
         Device* oldDevice = oldEnabledDevice->mDevice;
-        source->UpdateState(*newDevice, *oldDevice);
+        oldDevice->UpdateStateFrom(*newDevice);
 
         // re-fetch the ui state
-        Source::UIState uiState;
+        UIState uiState;
         uiState.mText = oldDevice->mName;
-        source->GetState(*oldDevice, uiState);
+        oldDevice->GetState(uiState);
 
         // apply it
         oldEnabledDevice->WriteStateToUI(uiState);

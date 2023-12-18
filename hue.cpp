@@ -13,6 +13,58 @@ const int MaxBrightness = 254; // from docs
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
 
+//
+//
+//
+
+void HueDevice::GetState(UIState& uiState) const
+{
+  uiState.mEnableButtonPressed = mEnabled;
+  uiState.mValueButtonEnabled = mEnabled;
+  uiState.mValue = mValue;
+}
+
+void HueDevice::EnabledClicked(UIState& uiState)
+{
+  HueSource* hueSource = (HueSource*)mSource;
+  bool enabled = uiState.mEnableButtonPressed;
+
+  switch(mType)
+  {
+  case HueDevice::Type::Group:
+    hueSource->SetGroupEnabled(mIDInt, enabled);
+    break;
+  case HueDevice::Type::Light:
+    hueSource->SetLightEnabled(mIDInt, enabled);
+    break;
+  }
+
+  mEnabled = enabled;
+  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
+}
+
+void HueDevice::ValueChanged(UIState& uiState)
+{
+  HueSource* hueSource = (HueSource*)mSource;
+  float value = uiState.mValue;
+
+  switch(mType)
+  {
+  case HueDevice::Type::Group:
+    assert(false);
+    break;
+  case HueDevice::Type::Light:
+    hueSource->SetLightValue(mIDInt, value);
+    break;
+  }
+
+  mValue = value;
+}
+
+//
+//
+//
+
 HueSource::HueSource(const ConfigFile& config, Curl& curl)
   : Source(config, curl)
 {
@@ -38,50 +90,6 @@ void HueSource::Populate(std::vector<Device*>& devices)
 
   PopulateGroups(devices);
   PopulateLights(devices);
-}
-
-void HueSource::GetState(const Device& device, UIState& uiState)
-{
-  uiState.mEnableButtonPressed = device.mEnabled;
-  uiState.mValueButtonEnabled = device.mEnabled;
-  uiState.mValue = device.mValue;
-}
-
-void HueSource::EnabledClicked(Device& device, UIState& uiState)
-{
-  HueDevice& hueDevice = (HueDevice&)device;
-  bool enabled = uiState.mEnableButtonPressed;
-
-  switch(hueDevice.mType)
-  {
-  case HueDevice::Type::Group:
-    SetGroupEnabled(device.mIDInt, enabled);
-    break;
-  case HueDevice::Type::Light:
-    SetLightEnabled(device.mIDInt, enabled);
-    break;
-  }
-
-  hueDevice.mEnabled = enabled;
-  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
-}
-
-void HueSource::ValueChanged(Device& device, UIState& uiState)
-{
-  HueDevice& hueDevice = (HueDevice&)device;
-  float value = uiState.mValue;
-
-  switch(hueDevice.mType)
-  {
-  case HueDevice::Type::Group:
-    assert(false);
-    break;
-  case HueDevice::Type::Light:
-    SetLightValue(device.mIDInt, value);
-    break;
-  }
-
-  hueDevice.mValue = value;
 }
 
 void HueSource::PopulateGroups(std::vector<Device*>& devices)

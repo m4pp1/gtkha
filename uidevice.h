@@ -1,7 +1,9 @@
 #pragma once
 #include "common.h"
-#include "source.h"
 #include <gtk/gtk.h>
+
+struct UIState;
+class Device;
 
 struct UIDevice
 {
@@ -15,8 +17,8 @@ struct UIDevice
   }
 
   void CreateUI(GtkWidget* grid, int row);
-  void ReadStateFromUI(Source::UIState& uiState);
-  void WriteStateToUI(const Source::UIState& uiState);
+  void ReadStateFromUI(UIState& uiState);
+  void WriteStateToUI(const UIState& uiState);
 
   Device* mDevice;
 

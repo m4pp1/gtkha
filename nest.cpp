@@ -15,6 +15,60 @@ const float TempStep = 1.0f;
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
 
+//
+//
+//
+
+void NestDevice::GetState(UIState& uiState) const
+{
+	char text[256];
+	sprintf(text, "%s (%d)", mName.c_str(), (int)mCurrent);
+	uiState.mText = text;
+
+	uiState.mEnableButtonPressed = mValue > mCurrent;
+	uiState.mValueButtonEnabled = true;
+	uiState.mValue = mValue;
+
+	uiState.mMin = TempMin;
+	uiState.mMax = TempMax;
+	uiState.mStep = TempStep;
+}
+
+void NestDevice::EnabledClicked(UIState& uiState)
+{
+	NestSource* nestSource = (NestSource*)mSource;
+  bool enabled = uiState.mEnableButtonPressed;
+
+	float target = enabled ? TempMax : TempMin;
+	nestSource->SetTarget(mIDStr.c_str(), target);
+
+	mEnabled = enabled;
+	uiState.mValue = target;
+}
+
+void NestDevice::ValueChanged(UIState& uiState)
+{
+	NestSource* nestSource = (NestSource*)mSource;
+  float value = uiState.mValue;
+
+	nestSource->SetTarget(mIDStr.c_str(), value);
+
+	mValue = value;
+	uiState.mEnableButtonPressed = mValue > mCurrent;
+}
+
+void NestDevice::UpdateStateFrom(const Device& srcDevice)
+{
+	Device::UpdateStateFrom(srcDevice);
+
+	const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
+	mCurrent = srcNestDevice.mCurrent;
+}
+
+//
+//
+//
+
 NestSource::NestSource(const ConfigFile& config, Curl& curl)
 	: Source(config, curl)
 {
@@ -121,56 +175,6 @@ void NestSource::Populate(std::vector<Device*>& devices)
       }
     }
   }
-}
-
-void NestSource::GetState(const Device& device, UIState& uiState)
-{
-	const NestDevice& nestDevice = (const NestDevice&)device;
-
-	char text[256];
-	sprintf(text, "%s (%d)", nestDevice.mName.c_str(), (int)nestDevice.mCurrent);
-	uiState.mText = text;
-
-	uiState.mEnableButtonPressed = nestDevice.mValue > nestDevice.mCurrent;
-	uiState.mValueButtonEnabled = true;
-	uiState.mValue = nestDevice.mValue;
-
-	uiState.mMin = TempMin;
-	uiState.mMax = TempMax;
-	uiState.mStep = TempStep;
-}
-
-void NestSource::EnabledClicked(Device& device, UIState& uiState)
-{
-	NestDevice& nestDevice = (NestDevice&)device;
-  bool enabled = uiState.mEnableButtonPressed;
-
-	float target = enabled ? TempMax : TempMin;
-	SetTarget(device.mIDStr.c_str(), target);
-
-	nestDevice.mEnabled = enabled;
-	uiState.mValue = target;
-}
-
-void NestSource::ValueChanged(Device& device, UIState& uiState)
-{
-	NestDevice& nestDevice = (NestDevice&)device;
-  float value = uiState.mValue;
-
-	SetTarget(device.mIDStr.c_str(), value);
-
-	nestDevice.mValue = value;
-	uiState.mEnableButtonPressed = nestDevice.mValue > nestDevice.mCurrent;
-}
-
-void NestSource::UpdateState(const Device& srcDevice, Device& dstDevice)
-{
-	Source::UpdateState(srcDevice, dstDevice);
-
-	const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
-	NestDevice& dstNestDevice = (NestDevice&)dstDevice;
-
-	dstNestDevice.mCurrent = srcNestDevice.mCurrent;
 }
 
 void NestSource::SetTarget(const char* deviceID, float target)

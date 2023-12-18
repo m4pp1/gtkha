@@ -4,6 +4,16 @@
 class Curl;
 class ConfigFile;
 
+struct UIState
+{
+	bool mEnableButtonPressed;
+	bool mValueButtonEnabled;
+	float mValue;
+	// only valid for UI_GetState
+	std::string mText;
+	float mMin = 0, mMax = 1, mStep = 0.1f; 
+};
+
 // Device instance
 struct Device
 {
@@ -18,6 +28,20 @@ struct Device
 	// TODO: abstract into DeviceFields
 	bool mEnabled;
 	float mValue;
+
+	// synchronous fetch/update ui state
+	// for updates
+	// - current ui state is passed in
+	// - you update device state
+	// - then change anything in ui state which needs updating
+	virtual void GetState(UIState& uiState) const = 0;
+	virtual void EnabledClicked(UIState& uiState) = 0;
+	virtual void ValueChanged(UIState& uiState) = 0;
+	virtual void UpdateStateFrom(const Device& srcDevice)
+	{
+		mEnabled = srcDevice.mEnabled;
+		mValue = srcDevice.mValue;
+	}
 };
 
 // Source of Devices
@@ -38,29 +62,6 @@ public:
 
 	// synchronously populate list and fill data
 	virtual void Populate(std::vector<Device*>& devices) = 0;
-
-	// synchronous fetch/update ui state
-	// for updates
-	// - current ui state is passed in
-	// - you update device state
-	// - then change anything in ui state which needs updating
-	struct UIState
-	{
-		bool mEnableButtonPressed;
-		bool mValueButtonEnabled;
-		float mValue;
-		// only valid for UI_GetState
-		std::string mText;
-		float mMin = 0, mMax = 1, mStep = 0.1f; 
-	};
-	virtual void GetState(const Device& device, UIState& uiState) = 0;
-	virtual void EnabledClicked(Device& device, UIState& uiState) = 0;
-	virtual void ValueChanged(Device& device, UIState& uiState) = 0;
-	virtual void UpdateState(const Device& srcDevice, Device& dstDevice)
-	{
-		dstDevice.mEnabled = srcDevice.mEnabled;
-		dstDevice.mValue = srcDevice.mValue;
-	}
 
 protected:
 	Curl& mCurl;

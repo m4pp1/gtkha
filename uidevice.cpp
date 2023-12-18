@@ -1,4 +1,5 @@
 #include "uidevice.h"
+#include "source.h"
 
 //
 //
@@ -34,9 +35,9 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
 
   int deviceID = mDevice->mIDInt;
 
-  Source::UIState uiState;
+  UIState uiState;
   uiState.mText = mDevice->mName;
-  source->GetState(*mDevice, uiState);
+  mDevice->GetState(uiState);
 
   {
     GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
@@ -56,14 +57,14 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   WriteStateToUI(uiState);
 }
 
-void UIDevice::ReadStateFromUI(Source::UIState& uiState)
+void UIDevice::ReadStateFromUI(UIState& uiState)
 {
   uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
   uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
 }
 
-void UIDevice::WriteStateToUI(const Source::UIState& uiState)
+void UIDevice::WriteStateToUI(const UIState& uiState)
 {
   gInCallback = true;
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
@@ -84,18 +85,18 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
   Source* source = device->mSource;
 
   // read widget states
-  Source::UIState uiState;
+  UIState uiState;
   enabledDevice->ReadStateFromUI(uiState);
 
   // update device state
   switch(event)
   {
   case Event::EnableClicked:
-    source->EnabledClicked(*device, uiState);
+    device->EnabledClicked(uiState);
     break;
 
   case Event::ValueChanged:
-    source->ValueChanged(*device, uiState);
+    device->ValueChanged(uiState);
     break;
   }
 

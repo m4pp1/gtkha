@@ -8,6 +8,11 @@ struct NestDevice : Device
 {
 	// mValue will be 'target'
 	float mCurrent;
+
+  virtual void GetState(UIState& uiState) const override;
+  virtual void EnabledClicked(UIState& uiState) override;
+  virtual void ValueChanged(UIState& uiState) override;
+  virtual void UpdateStateFrom(const Device& srcDevice) override;
 };
 
 class NestSource : public Source
@@ -16,12 +21,9 @@ public:
   NestSource(const ConfigFile& config, Curl& curl);
 
   virtual void Populate(std::vector<Device*>& devices) override;
-  virtual void GetState(const Device& device, UIState& uiState) override;
-  virtual void EnabledClicked(Device& device, UIState& uiState) override;
-  virtual void ValueChanged(Device& device, UIState& uiState) override;
-  virtual void UpdateState(const Device& srcDevice, Device& dstDevice) override;
 
-private:
+protected:
+	friend NestDevice;
 	void SetTarget(const char* deviceID, float target);
 
 private:
