@@ -1,9 +1,11 @@
 #pragma once
 #include "common.h"
+#include "worker.h"
 
 class Curl;
 class ConfigFile;
-struct QueuedEvent;
+
+struct SourceMessage;
 
 struct UIState
 {
@@ -46,7 +48,7 @@ struct Device
 };
 
 // Source of Devices
-class Source
+class Source : public MessageHandler
 {
 public:
 	Source(const ConfigFile& config, Curl& curl) : mCurl(curl) {}
@@ -66,9 +68,42 @@ public:
 
 protected:
 	friend class Worker;
+
+	bool HandleMessage(std::shared_ptr<Message> message)
+	{
+		printf("in Source::HandleMessage()\n");
+		Message* messageRef = message.get();
+		SourceMessage& sourceMessage = (SourceMessage&)*messageRef;
+		return QueueCallback(sourceMessage);
+	}
+
 	// callback fired on worker thread
-	virtual void QueueCallback(struct QueuedEvent& event) = 0;
+	virtual bool QueueCallback(struct SourceMessage& message) = 0;
 
 	Curl& mCurl;
 	std::vector<std::string> mEnabledNames;
+};
+
+//
+struct SourceMessage : public Message
+{
+	virtual MessageHandler* GetHandler() override
+	{
+		return mSource;
+	}
+
+	virtual bool ContentsCompatible(const Message& other) const override
+	{
+		SourceMessage& otherSourceMessage = (SourceMessage&)other;
+
+		return
+			mSource == otherSourceMessage.mSource &&
+			mDevice == otherSourceMessage.mDevice &&
+			mEventType == otherSourceMessage.mEventType;
+	}
+
+	Source* mSource;
+	Device* mDevice;
+	int mEventType;
+	union { bool b; int i; float f; } mEventParam;
 };

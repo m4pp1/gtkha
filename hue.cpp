@@ -30,9 +30,9 @@ void HueDevice::EnabledClicked(UIState& uiState)
   HueSource* hueSource = (HueSource*)mSource;
   bool enabled = uiState.mEnableButtonPressed;
 
-  QueuedEvent event;
-  event.mSource = mSource;
-  event.mDevice = this;
+  SourceMessage* event = new SourceMessage;
+  event->mSource = mSource;
+  event->mDevice = this;
 
   switch(mType)
   {
@@ -40,18 +40,18 @@ void HueDevice::EnabledClicked(UIState& uiState)
     #if 0
     hueSource->SetGroupEnabled(mIDInt, enabled);
     #else
-    event.mEventType = (int)HueSource::EventType::SetGroupEnabled;
-    event.mEventParam.b = enabled;
-    Worker::QueueEvent(event);
+    event->mEventType = (int)HueSource::EventType::SetGroupEnabled;
+    event->mEventParam.b = enabled;
+    Worker::QueueMessage(event);
     #endif
     break;
   case HueDevice::Type::Light:
     #if 0
     hueSource->SetLightEnabled(mIDInt, enabled);
     #else
-    event.mEventType = (int)HueSource::EventType::SetLightEnabled;
-    event.mEventParam.b = enabled;
-    Worker::QueueEvent(event);
+    event->mEventType = (int)HueSource::EventType::SetLightEnabled;
+    event->mEventParam.b = enabled;
+    Worker::QueueMessage(event);
     #endif
     break;
   }
@@ -65,9 +65,9 @@ void HueDevice::ValueChanged(UIState& uiState)
   HueSource* hueSource = (HueSource*)mSource;
   float value = uiState.mValue;
 
-  QueuedEvent event;
-  event.mSource = mSource;
-  event.mDevice = this;
+  SourceMessage* event = new SourceMessage;
+  event->mSource = mSource;
+  event->mDevice = this;
 
   switch(mType)
   {
@@ -78,9 +78,9 @@ void HueDevice::ValueChanged(UIState& uiState)
     #if 0
     hueSource->SetLightValue(mIDInt, value);
     #else
-    event.mEventType = (int)HueSource::EventType::SetLightValue;
-    event.mEventParam.f = value;
-    Worker::QueueEvent(event);
+    event->mEventType = (int)HueSource::EventType::SetLightValue;
+    event->mEventParam.f = value;
+    Worker::QueueMessage(event);
     #endif
     break;
   }
@@ -202,25 +202,28 @@ void HueSource::PopulateLights(std::vector<Device*>& devices)
   }
 }
 
-void HueSource::QueueCallback(struct QueuedEvent& event)
+bool HueSource::QueueCallback(struct SourceMessage& message)
 {
-  int deviceID = event.mDevice->mIDInt;
+  printf("HueSource::QueueCallback()\n");
+  int deviceID = message.mDevice->mIDInt;
 
-  switch((EventType)event.mEventType)
+  switch((EventType)message.mEventType)
   {
   case EventType::SetGroupEnabled:
-    printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, event.mEventParam.b);
-    SetGroupEnabled(deviceID, event.mEventParam.b);
+    printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
+    SetGroupEnabled(deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightEnabled:
-    printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, event.mEventParam.b);
-    SetLightEnabled(deviceID, event.mEventParam.b);
+    printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
+    SetLightEnabled(deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightValue:
-    printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, event.mEventParam.f);
-    SetLightValue(deviceID, event.mEventParam.f);
+    printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
+    SetLightValue(deviceID, message.mEventParam.f);
     break;
   }
+
+  return true;
 }
 
 void HueSource::SetGroupEnabled(int groupID, bool enabled)

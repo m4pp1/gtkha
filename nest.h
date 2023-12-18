@@ -31,7 +31,7 @@ protected:
 	friend NestDevice;
 	void SetTarget(const char* deviceID, float target);
 
-	virtual void QueueCallback(struct QueuedEvent& event);
+	virtual bool QueueCallback(struct SourceMessage& message);
 
 private:
 	std::string mClientID;

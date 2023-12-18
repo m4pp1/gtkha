@@ -44,12 +44,12 @@ void NestDevice::EnabledClicked(UIState& uiState)
 	#if 0
 	nestSource->SetTarget(mIDStr.c_str(), target);
 	#else
-  QueuedEvent event;
-  event.mSource = mSource;
-  event.mDevice = this;
-  event.mEventType = (int)NestSource::EventType::SetTarget;
-  event.mEventParam.f = target;
-  Worker::QueueEvent(event);
+  SourceMessage* event = new SourceMessage;
+  event->mSource = mSource;
+  event->mDevice = this;
+  event->mEventType = (int)NestSource::EventType::SetTarget;
+  event->mEventParam.f = target;
+  Worker::QueueMessage(event);
 	#endif
 
 	mEnabled = enabled;
@@ -64,12 +64,12 @@ void NestDevice::ValueChanged(UIState& uiState)
 	#if 0
 	nestSource->SetTarget(mIDStr.c_str(), value);
 	#else // duped code
-  QueuedEvent event;
-  event.mSource = mSource;
-  event.mDevice = this;
-  event.mEventType = (int)NestSource::EventType::SetTarget;
-  event.mEventParam.f = value;
-  Worker::QueueEvent(event);
+  SourceMessage* event = new SourceMessage;
+  event->mSource = mSource;
+  event->mDevice = this;
+  event->mEventType = (int)NestSource::EventType::SetTarget;
+  event->mEventParam.f = value;
+  Worker::QueueMessage(event);
 	#endif
 
 	mValue = value;
@@ -196,16 +196,18 @@ void NestSource::Populate(std::vector<Device*>& devices)
   }
 }
 
-void NestSource::QueueCallback(struct QueuedEvent& event)
+bool NestSource::QueueCallback(struct SourceMessage& message)
 {
-  const char* deviceID = event.mDevice->mIDStr.c_str();
+  const char* deviceID = message.mDevice->mIDStr.c_str();
 
-  switch((EventType)event.mEventType)
+  switch((EventType)message.mEventType)
   {
 	case EventType::SetTarget:
-    printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, event.mEventParam.f);
-    SetTarget(deviceID, event.mEventParam.f);
+    printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
+    SetTarget(deviceID, message.mEventParam.f);
   }
+
+  return true; // TODO: fix me
 }
 
 void NestSource::SetTarget(const char* deviceID, float target)

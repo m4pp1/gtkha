@@ -44,7 +44,7 @@ protected:
   void SetLightEnabled(int lightID, bool enabled);
   void SetLightValue(int lightID, float brightness);
 
-  virtual void QueueCallback(struct QueuedEvent& event) override;
+  virtual bool QueueCallback(struct SourceMessage& message) override;
 
 private:
   std::string mHub;

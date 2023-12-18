@@ -23,22 +23,31 @@ Worker::~Worker()
 	gInstance = nullptr;
 }
 
-void Worker::QueueEvent(const QueuedEvent& newEvent)
+void Worker::QueueMessage(Message* newMessage)
 {
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
+	printf("QueueMesage(message %p with handler %p)\n", newMessage, newMessage->GetHandler());
+
 	// replace previous event if possible
-	for(QueuedEvent& oldEvent : gInstance->mQueue)
+	for(std::shared_ptr<Message> oldMessage : gInstance->mQueue)
 	{
-		if (oldEvent.Compatible(newEvent))
+		if (oldMessage->GetHandler() == newMessage->GetHandler() &&
+				oldMessage->ContentsCompatible(*newMessage))
 		{
-			oldEvent = newEvent;
+			// update the *data*
+			printf("updating old message\n");
+			Message* oldMessageData = oldMessage.get();
+			*oldMessageData = *newMessage;
+
 			return;
 		}
 	}
 
 	// else queue new event
-	gInstance->mQueue.push_back(newEvent);
+	printf("queueing new message\n");
+	gInstance->mQueue.push_back(std::shared_ptr<Message>(newMessage));
+	printf("queue complete\n");
 }
 
 void Worker::ServiceQueue()
@@ -46,26 +55,33 @@ void Worker::ServiceQueue()
 	while(true)
 	{
 		// try to pop event from queue
-		QueuedEvent event;
-		bool hasEvent = false;
+		std::shared_ptr<Message> message;
 
 		{
 			std::lock_guard<std::mutex> lock(mMutex);
+
 			if (mQuit)
 				return;
+
 			if (mQueue.size())
 			{
-				std::vector<QueuedEvent>::iterator iter = mQueue.begin();
-				event = *iter;
+				printf("extracting message\n");
+				std::vector<std::shared_ptr<Message>>::iterator iter = mQueue.begin();
+				message = *iter;
 				mQueue.erase(iter);
-
-				hasEvent = true;
 			}
 		}
 
 		// do something
-		if (hasEvent)
-			event.mSource->QueueCallback(event);
+		if (message.get())
+		{
+			printf("handling message %p\n", message.get());
+			MessageHandler* handler = message->GetHandler();
+			printf("with handler %p\n", handler);
+			assert(handler);
+			handler->HandleMessage(message);
+			printf("message handled\n");
+		}
 
 		// sleep
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));

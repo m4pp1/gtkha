@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "worker.h"
 #include <gtk/gtk.h>
 
 struct UIState;

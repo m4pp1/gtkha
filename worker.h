@@ -3,24 +3,25 @@
 #include <queue>
 #include <thread>
 #include <mutex>
+#include <memory>
 
 struct Device;
 class Source;
 
-struct QueuedEvent
-{
-	bool Compatible(const QueuedEvent& other) const
-	{
-		return 
-			mSource == other.mSource &&
-			mDevice == other.mDevice &&
-			mEventType == other.mEventType;
-	}
+class MessageHandler;
 
-	Source* mSource;
-	Device* mDevice;
-	int mEventType;
-	union { bool b; int i; float f; } mEventParam;
+struct Message
+{
+	virtual ~Message() { printf("destructing message\n"); }
+
+	virtual MessageHandler* GetHandler() = 0;
+	virtual bool ContentsCompatible(const Message& other) const = 0;
+};
+
+class MessageHandler
+{
+public:
+	virtual bool HandleMessage(std::shared_ptr<Message> message) = 0;
 };
 
 class Worker
@@ -29,7 +30,7 @@ public:
 	Worker();
 	~Worker();
 
-	static void QueueEvent(const QueuedEvent& newEvent);
+	static void QueueMessage(Message* newMessage);
 
 private:
 	void ServiceQueue();
@@ -38,6 +39,6 @@ private:
 
 	std::mutex mMutex;
 	std::thread mThread;
-	std::vector<QueuedEvent> mQueue;
+	std::vector<std::shared_ptr<Message>> mQueue;
 	bool mQuit = false;
 };
