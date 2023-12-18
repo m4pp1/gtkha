@@ -22,7 +22,7 @@ std::vector<Source*> gSources;
 void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
-  //gSources.push_back(new NestSource(gConfig, gCurl));
+  gSources.push_back(new NestSource(gConfig, gCurl));
 }
 
 void InitEnabledDevices()
@@ -50,6 +50,62 @@ void InitEnabledDevices()
   }
 }
 
+#if 1
+struct RefreshMessage : Message
+{
+  virtual MessageHandler* GetHandler() override;
+  virtual bool ContentsCompatible(const Message& other) const override { return true; }
+};
+
+class RefreshHandler : public MessageHandler
+{
+public:
+  void Queue()
+  {
+    Worker::QueueMessage(new RefreshMessage);
+  }
+
+  virtual bool HandleMessage(std::shared_ptr<Message> message)
+  {
+    for(Source* source : gSources)
+    {
+      // populate the device list for this source
+      std::vector<Device*> newDevices;
+      source->Populate(newDevices);
+
+      // TODO: the update should be done on the main thread, we need to signal it somehow
+      for(Device* newDevice : newDevices)
+      {
+        // if this is a known device
+        if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
+        {
+          // tell the source to update the devices state from the new state
+          Device* oldDevice = oldEnabledDevice->mDevice;
+          oldDevice->UpdateStateFrom(*newDevice);
+
+          // re-fetch the ui state
+          UIState uiState;
+          uiState.mText = oldDevice->mName;
+          oldDevice->GetState(uiState);
+
+          // apply it
+          oldEnabledDevice->WriteStateToUI(uiState);
+        }
+
+        // delete the temp device
+        delete newDevice;
+      }
+    }  
+
+    return true;
+  }
+} gRefreshHandler;
+
+MessageHandler* RefreshMessage::GetHandler()
+{
+  return &gRefreshHandler;
+}
+#else
 void RefreshEnabledDevices()
 {
   for(Source* source : gSources)
@@ -81,6 +137,7 @@ void RefreshEnabledDevices()
     }
   }  
 }
+#endif
 
 void FreeEnabledDevices()
 {
@@ -93,7 +150,11 @@ void FreeEnabledDevices()
 
 static void refresh_devices(GtkWidget* widget, gpointer data)
 {
+#if 1
+  gRefreshHandler.Queue();
+#else
   RefreshEnabledDevices();
+#endif
 }
 
 //
