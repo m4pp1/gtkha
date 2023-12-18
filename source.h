@@ -53,6 +53,9 @@ public:
 		bool mEnableButtonPressed;
 		bool mValueButtonEnabled;
 		float mValue;
+		// only valid for UI_GetState
+		std::string mText;
+		float mMin = 0, mMax = 1, mStep = 0.1f; 
 	};
 	virtual void UI_GetState(const Device& device, UIState& uiState) = 0;
 	virtual void UI_ClickEnabled(const Device& device, UIState& uiState) = 0;

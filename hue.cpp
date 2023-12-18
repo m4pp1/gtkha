@@ -110,7 +110,7 @@ void HueSource::PopulateGroups(std::vector<Device*>& devices)
         bool isLightOn = (!strcmp(anyOn, "true"));
 
         HueDevice* device = new HueDevice;
-        device->mIDInt = atoi(lightId);
+        device->mIDInt = 256 + atoi(lightId);
         device->mIDStr = lightId;
         device->mName = lightName;
         device->mSource = this;

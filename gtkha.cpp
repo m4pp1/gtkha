@@ -13,7 +13,7 @@
 #include "hue.h"
 #include "nest.h"
 #include "ConfigFile.h"
-#include "crc32.h"
+//#include "crc32.h"
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
@@ -41,6 +41,7 @@ std::vector<EnabledDevice> gEnabledDevices;
 void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
+  gSources.push_back(new NestSource(gConfig, gCurl));
 }
 
 void InitEnabledDevices()
@@ -229,7 +230,15 @@ static void device_common(GtkWidget *widget, gpointer data, Event event)
   uiState.mEnableButtonPressed = isEnabled;
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(enabledDevice->mSlider);
   uiState.mValue = device->mValue;
-  source->UI_ClickEnabled(*device, uiState);
+  switch(event)
+  {
+  case Event::EnableChanged:
+    source->UI_ClickEnabled(*device, uiState);
+    break;
+  case Event::ValueChanged:
+    source->UI_SetValue(*device, uiState);
+    break;
+  }
 
   // update widget states
   gInCallback = true;
@@ -284,10 +293,11 @@ activate (GtkApplication* app,
     int deviceID = device->mIDInt;
 
     Source::UIState uiState;
+    uiState.mText = device->mName;
     source->UI_GetState(*device, uiState);
 
     {
-      GtkWidget* button = gtk_toggle_button_new_with_label(device->mName.c_str());
+      GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
       gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), uiState.mEnableButtonPressed);
       g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
       gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
@@ -295,7 +305,7 @@ activate (GtkApplication* app,
     }
 
     {
-      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
+      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
       gtk_widget_set_size_request(slider, SliderWidth, 1);
       gtk_range_set_value(GTK_RANGE(slider), device->mValue);
       gtk_widget_set_sensitive(slider, uiState.mValueButtonEnabled);
