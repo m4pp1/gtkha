@@ -8,7 +8,7 @@
 #include <assert.h>
 #include <string>
 #include <map>
-#include "curl.h"
+//#include "curl.h"
 #include "json.h"
 #include "hue.h"
 #include "nest.h"
@@ -17,7 +17,47 @@
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
+std::vector<Source*> gSources;
+std::vector<Device*> gEnabledDevices;
 
+void AddSources()
+{
+  gSources.push_back(new HueSource(gConfig, gCurl));
+}
+
+void InitEnabledDevices()
+{
+  for(Source* source : gSources)
+  {
+    // populate the device list for this source
+    std::vector<Device*> devices;
+    source->Populate(devices);
+
+    for(Device* device : devices)
+    {
+      bool isEnabled = source->IsEnabled(device->mName);
+
+      printf("%d %s %s: %d %.02f %s\n", 
+        device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
+        device->mEnabled, device->mValue,
+        isEnabled ? "[enabled]" : "");
+
+      if (isEnabled)
+        gEnabledDevices.push_back(device);
+      else
+        delete device;
+    }
+  }
+}
+
+void FreeEnabledDevices()
+{
+  for(Device* device : gEnabledDevices)
+    delete device;
+}
+
+
+#if 0
 void DecodeLights()
 {
   std::vector<Hue::Light> lights;
@@ -119,6 +159,7 @@ static void nest_setvalue(GtkRange* widget, gpointer data)
 
   Nest::SetTarget(gCurl, sensor.mDeviceID.c_str(), newValue);
 }
+#endif
 
 //
 //
@@ -139,6 +180,31 @@ activate (GtkApplication* app,
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(window), grid);
 
+#if 1
+  int row = 0;
+  for(Device* device : gEnabledDevices)
+  {
+    {
+      GtkWidget* button = gtk_toggle_button_new_with_label(device->mName.c_str());
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), device->mEnabled);
+      //g_signal_connect(button, "clicked", G_CALLBACK(light_toggle), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+      //sensor.mButton = button;
+    }
+
+    {
+      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1.0f, 0.1f);
+      gtk_widget_set_size_request(slider, SliderWidth, 1);
+      gtk_range_set_value(GTK_RANGE(slider), device->mValue);
+      //gtk_widget_set_sensitive(slider, light.mIsOn);
+      //g_signal_connect(slider, "value-changed", G_CALLBACK(light_setvalue), gpointer(light.mID));
+      gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+      //sensor.mSlider = slider;
+    }
+
+    row++;
+  }
+#else
   // hue lights
   std::vector<Hue::Light> lights;
   Hue::PopulateLights(gCurl, lights);
@@ -210,6 +276,7 @@ activate (GtkApplication* app,
     gNestData[id] = sensor;
     row++;
   }
+#endif
 
   gtk_widget_show_all (window);
 }
@@ -218,13 +285,16 @@ int
 main (int    argc,
       char **argv)
 {
-  Hue::Init(gConfig);
-  Nest::Init(gConfig, gCurl);
+  AddSources();
+  InitEnabledDevices();
+
+  //Hue::Init(gConfig);
+  //Nest::Init(gConfig, gCurl);
 
 #if 0
   //CurlDemo();
   //DecodeLights();
-  DecodeNests();
+  //DecodeNests();
 
   return 0;
 #else

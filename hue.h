@@ -1,42 +1,41 @@
-#include <string>
-#include <vector>
+#pragma once
+#include "source.h"
+#include "curl.h"
 
-class Curl;
-class ConfigFile;
-
-namespace Hue
+struct HueDevice : public Device
 {
-  struct LightData
+  enum class Type
   {
-    enum Type
-    {
-      // use 'light' api
-      Type_Light,
-      // use 'groups' api
-      Type_LightGroup,
-      Type_Room,
+    // use 'light' api
+    Light,
+    // use 'groups' api
+    Group,
+    Room,
 
-      NumType
-    };
-
-    bool operator==(const LightData& Other) const { return mType == Other.mType && mID == Other.mID; }
-
-    // mEnabledLights[] only
-    Type mType;
-    int mID;
+    Num
   };
 
-  struct Light : LightData
-  {
-    char mName[256];
-    bool mIsOn;
-    float mBrightness;
-  };
+  Type mType;
+};
 
-  void Init(ConfigFile& config);
-  void PopulateGroups(Curl& curl, std::vector<Light>& lights);
-  void PopulateLights(Curl& curl, std::vector<Light>& lights);
-  void SetGroupState(Curl& curl, const int groupID, const bool enabled);
-  void SetLightState(Curl& curl, const int lightID, const bool enabled);
-  void SetLightBrightness(Curl& curl, const int lightID, const float brightness);
-}
+class HueSource : public Source
+{
+public:
+  HueSource(const ConfigFile& config, Curl& curl);
+
+  virtual void Populate(std::vector<Device*>& devices) override;
+  virtual void SetEnabled(const Device& device, bool enabled) override;
+  virtual void SetValue(const Device& device, float value) override;
+
+private:
+  void PopulateGroups(std::vector<Device*>& devices);
+  void PopulateLights(std::vector<Device*>& devices);
+  void SetGroupEnabled(int groupID, bool enabled);
+  void SetLightEnabled(int lightID, bool enabled);
+  void SetLightValue(int lightID, float brightness);
+
+private:
+  std::string mHub;
+  std::string mKey;
+  Curl::Headers mHeaders;
+};

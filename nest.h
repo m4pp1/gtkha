@@ -1,5 +1,5 @@
-#include <vector>
-#include <string>
+#pragma once
+#include "source.h"
 
 class ConfigFile;
 class Curl;
