@@ -163,6 +163,16 @@ void NestSource::ValueChanged(Device& device, UIState& uiState)
 	uiState.mEnableButtonPressed = nestDevice.mValue > nestDevice.mCurrent;
 }
 
+void NestSource::UpdateState(const Device& srcDevice, Device& dstDevice)
+{
+	Source::UpdateState(srcDevice, dstDevice);
+
+	const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
+	NestDevice& dstNestDevice = (NestDevice&)dstDevice;
+
+	dstNestDevice.mCurrent = srcNestDevice.mCurrent;
+}
+
 void NestSource::SetTarget(const char* deviceID, float target)
 {
 	assert(mBearerToken.length());

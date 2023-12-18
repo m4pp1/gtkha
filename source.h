@@ -56,6 +56,11 @@ public:
 	virtual void GetState(const Device& device, UIState& uiState) = 0;
 	virtual void EnabledClicked(Device& device, UIState& uiState) = 0;
 	virtual void ValueChanged(Device& device, UIState& uiState) = 0;
+	virtual void UpdateState(const Device& srcDevice, Device& dstDevice)
+	{
+		dstDevice.mEnabled = srcDevice.mEnabled;
+		dstDevice.mValue = srcDevice.mValue;
+	}
 
 protected:
 	Curl& mCurl;

@@ -19,6 +19,7 @@ public:
   virtual void GetState(const Device& device, UIState& uiState) override;
   virtual void EnabledClicked(Device& device, UIState& uiState) override;
   virtual void ValueChanged(Device& device, UIState& uiState) override;
+  virtual void UpdateState(const Device& srcDevice, Device& dstDevice) override;
 
 private:
 	void SetTarget(const char* deviceID, float target);
