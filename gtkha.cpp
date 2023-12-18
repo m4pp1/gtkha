@@ -62,19 +62,43 @@ class RefreshHandler : public MessageHandler
 public:
   void Queue()
   {
+    printf("refresh queued\n");
     Worker::QueueMessage(new RefreshMessage);
   }
 
+  struct RefreshData
+  {
+    std::vector<Device*> mNewDevices;
+  } *mRefreshData = nullptr;
+  std::mutex mRefreshMutex;
+
   virtual bool HandleMessage(std::shared_ptr<Message> message)
   {
+    printf("refresh started\n");
+    std::lock_guard<std::mutex> lock(mRefreshMutex);
+
+    RefreshData* refreshData = new RefreshData;
+
     for(Source* source : gSources)
     {
       // populate the device list for this source
-      std::vector<Device*> newDevices;
-      source->Populate(newDevices);
+      source->Populate(refreshData->mNewDevices);
 
-      // TODO: the update should be done on the main thread, we need to signal it somehow
-      for(Device* newDevice : newDevices)
+      mRefreshData = refreshData; // TODO: lock
+    }  
+    printf("refresh finished\n");
+
+    return true;
+  }
+
+  void Tick()
+  {
+    std::lock_guard<std::mutex> lock(mRefreshMutex);
+    if (mRefreshData) // TODO: lock
+    {
+      printf("refresh applying\n");
+
+      for(Device* newDevice : mRefreshData->mNewDevices)
       {
         // if this is a known device
         if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
@@ -95,9 +119,11 @@ public:
         // delete the temp device
         delete newDevice;
       }
-    }  
 
-    return true;
+      delete mRefreshData;
+      mRefreshData = nullptr;
+      printf("refresh applied\n");
+    }
   }
 } gRefreshHandler;
 
@@ -161,6 +187,16 @@ static void refresh_devices(GtkWidget* widget, gpointer data)
 //
 //
 
+static gboolean timer_update(gpointer data)
+{
+  printf("timer\n");
+
+  gRefreshHandler.Tick();
+
+  bool continueTimer = true;
+  return continueTimer;
+}
+
 static void activate (GtkApplication* app, gpointer user_data)
 {
   printf("activate\n");
@@ -187,6 +223,8 @@ static void activate (GtkApplication* app, gpointer user_data)
   }
 
   gtk_widget_show_all (window);
+
+  g_timeout_add_seconds(1, timer_update, nullptr);
 }
 
 int main (int argc,char** argv)
