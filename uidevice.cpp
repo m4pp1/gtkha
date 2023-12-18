@@ -1,0 +1,114 @@
+#include "uidevice.h"
+
+//
+//
+//
+
+const int SliderWidth = 200;
+
+//
+//
+//
+
+std::vector<UIDevice> gEnabledDevices;
+
+UIDevice* FindDeviceForID(int id)
+{
+  for(UIDevice& enabledDevice : gEnabledDevices)
+    if (enabledDevice.mDevice->mIDInt == id)
+      return &enabledDevice;
+  return nullptr;
+}
+
+//
+//
+//
+
+bool UIDevice::gInCallback;
+
+void UIDevice::CreateUI(GtkWidget* grid, int row)
+{
+  assert(mDevice);
+  Source* source = mDevice->mSource;
+  assert(source);
+
+  int deviceID = mDevice->mIDInt;
+
+  Source::UIState uiState;
+  uiState.mText = mDevice->mName;
+  source->GetState(*mDevice, uiState);
+
+  {
+    GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
+    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
+    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    mButton = button;
+  }
+
+  {
+    GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+    gtk_widget_set_size_request(slider, SliderWidth, 1);
+    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
+    gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+    mSlider = slider;
+  }
+
+  WriteStateToUI(uiState);
+}
+
+void UIDevice::ReadStateFromUI(Source::UIState& uiState)
+{
+  uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
+  uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
+  uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
+}
+
+void UIDevice::WriteStateToUI(const Source::UIState& uiState)
+{
+  gInCallback = true;
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
+  gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);
+  gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
+  gInCallback = false;
+}
+
+void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
+{
+  if (gInCallback)
+    return;
+
+  UIDevice* enabledDevice = FindDeviceForID((int)data);
+  assert(enabledDevice);
+
+  Device* device = enabledDevice->mDevice;
+  Source* source = device->mSource;
+
+  // read widget states
+  Source::UIState uiState;
+  enabledDevice->ReadStateFromUI(uiState);
+
+  // update device state
+  switch(event)
+  {
+  case Event::EnableClicked:
+    source->EnabledClicked(*device, uiState);
+    break;
+
+  case Event::ValueChanged:
+    source->ValueChanged(*device, uiState);
+    break;
+  }
+
+  // update widget states
+  enabledDevice->WriteStateToUI(uiState);
+}
+
+void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
+{
+  device_common(widget, data, Event::EnableClicked);
+}
+
+void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
+{
+  device_common(widget, data, Event::ValueChanged);
+}

@@ -2,4 +2,4 @@
 # gcc `pkg-config --cflags gtk+-3.0` -o gtkha.o gtkha.cpp `pkg-config --libs gtk+-3.0`
 
 LIBS="gtk+-3.0 libcurl"
-gcc `pkg-config --cflags $LIBS` -o gtkha.o gtkha.cpp json.cpp curl.cpp hue.cpp nest.cpp tiny-json.c `pkg-config --libs $LIBS` -lstdc++
+gcc `pkg-config --cflags $LIBS` -o gtkha.o gtkha.cpp json.cpp curl.cpp hue.cpp nest.cpp uidevice.cpp tiny-json.c `pkg-config --libs $LIBS` -lstdc++

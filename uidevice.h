@@ -1,0 +1,42 @@
+#pragma once
+#include "common.h"
+#include "source.h"
+#include <gtk/gtk.h>
+
+struct UIDevice
+{
+  UIDevice(Device* device)
+    : mDevice(device)
+  {
+  }
+  ~UIDevice()
+  {
+    //delete mDevice; << can't do this here due to copy ctor use during add
+  }
+
+  void CreateUI(GtkWidget* grid, int row);
+  void ReadStateFromUI(Source::UIState& uiState);
+  void WriteStateToUI(const Source::UIState& uiState);
+
+  Device* mDevice;
+
+  // TODO: store these as the derived types
+  GtkWidget* mButton = nullptr;
+  GtkWidget* mSlider = nullptr;
+
+  // conceptually private
+	enum class Event
+	{
+	  EnableClicked,
+	  ValueChanged,
+	};
+
+	static void device_toggle(GtkWidget *widget, gpointer data);
+	static void device_setvalue(GtkWidget* widget, gpointer data);
+	static void device_common(GtkWidget *widget, gpointer data, Event event);
+
+	static bool gInCallback;
+};
+
+extern std::vector<UIDevice> gEnabledDevices;
+UIDevice* FindDeviceForID(int id);

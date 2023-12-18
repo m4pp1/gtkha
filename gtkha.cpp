@@ -8,55 +8,15 @@
 #include <assert.h>
 #include <string>
 #include <map>
-//#include "curl.h"
 #include "json.h"
 #include "hue.h"
 #include "nest.h"
 #include "ConfigFile.h"
-//#include "crc32.h"
+#include "uidevice.h"
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
-static bool gInCallback = false;
-
-// TODO: move to own file
-struct EnabledDevice
-{
-  EnabledDevice(Device* device)
-    : mDevice(device)
-  {
-  }
-  ~EnabledDevice()
-  {
-    //delete mDevice; << can't do this here due to copy ctor use during add
-  }
-
-  // TODO: probably move activate() code in here
-
-  void ReadStateFromUI(Source::UIState& uiState)
-  {
-    uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
-    uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
-    uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
-  }
-
-  void WriteStateToUI(const Source::UIState& uiState)
-  {
-    gInCallback = true;
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
-    gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);
-    gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
-    gInCallback = false;
-  }
-
-  Device* mDevice;
-
-  // TODO: store these as the derived types
-  GtkWidget* mButton = nullptr;
-  GtkWidget* mSlider = nullptr;
-};
-std::vector<EnabledDevice> gEnabledDevices;
 
 void AddSources()
 {
@@ -82,19 +42,11 @@ void InitEnabledDevices()
         isEnabled ? "[enabled]" : "");
 
       if (isEnabled)
-        gEnabledDevices.push_back(EnabledDevice(device));
+        gEnabledDevices.push_back(UIDevice(device));
       else
         delete device;
     }
   }
-}
-
-EnabledDevice* FindDeviceForID(int id)
-{
-  for(EnabledDevice& enabledDevice : gEnabledDevices)
-    if (enabledDevice.mDevice->mIDInt == id)
-      return &enabledDevice;
-  return nullptr;
 }
 
 void RefreshEnabledDevices()
@@ -108,7 +60,7 @@ void RefreshEnabledDevices()
     for(Device* newDevice : newDevices)
     {
       // if this is a known device
-      if (EnabledDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
+      if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
       {
         // tell the source to update the devices state from the new state
         Device* oldDevice = oldEnabledDevice->mDevice;
@@ -131,59 +83,12 @@ void RefreshEnabledDevices()
 
 void FreeEnabledDevices()
 {
-  for(EnabledDevice& enabledDevice : gEnabledDevices)
+  for(UIDevice& enabledDevice : gEnabledDevices)
     delete enabledDevice.mDevice;
 
   gEnabledDevices.clear();
 }
 
-
-enum class Event
-{
-  EnableClicked,
-  ValueChanged,
-};
-
-static void device_common(GtkWidget *widget, gpointer data, Event event)
-{
-  if (gInCallback)
-    return;
-
-  EnabledDevice* enabledDevice = FindDeviceForID((int)data);
-  assert(enabledDevice);
-
-  Device* device = enabledDevice->mDevice;
-  Source* source = device->mSource;
-
-  // read widget states
-  Source::UIState uiState;
-  enabledDevice->ReadStateFromUI(uiState);
-
-  // update device state
-  switch(event)
-  {
-  case Event::EnableClicked:
-    source->EnabledClicked(*device, uiState);
-    break;
-
-  case Event::ValueChanged:
-    source->ValueChanged(*device, uiState);
-    break;
-  }
-
-  // update widget states
-  enabledDevice->WriteStateToUI(uiState);
-}
-
-static void device_toggle(GtkWidget *widget, gpointer data)
-{
-  device_common(widget, data, Event::EnableClicked);
-}
-
-static void device_setvalue(GtkWidget* widget, gpointer data)
-{
-  device_common(widget, data, Event::ValueChanged);
-}
 
 static void refresh_devices(GtkWidget* widget, gpointer data)
 {
@@ -194,12 +99,8 @@ static void refresh_devices(GtkWidget* widget, gpointer data)
 //
 //
 
-static void
-activate (GtkApplication* app,
-          gpointer        user_data)
+static void activate (GtkApplication* app, gpointer user_data)
 {
-  const int SliderWidth = 200;
-
   printf("activate\n");
 
   GtkWidget *window = gtk_application_window_new (app);
@@ -210,39 +111,9 @@ activate (GtkApplication* app,
   gtk_container_add(GTK_CONTAINER(window), grid);
 
   int row = 0;
-  for(EnabledDevice& enabledDevice : gEnabledDevices)
+  for(UIDevice& enabledDevice : gEnabledDevices)
   {
-    Device* device = enabledDevice.mDevice;
-    assert(device);
-
-    Source* source = device->mSource;
-    assert(source);
-
-    int deviceID = device->mIDInt;
-
-    Source::UIState uiState;
-    uiState.mText = device->mName;
-    source->GetState(*device, uiState);
-
-    {
-      GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
-      //gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), uiState.mEnableButtonPressed);
-      g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
-      gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-      enabledDevice.mButton = button;
-    }
-
-    {
-      GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
-      gtk_widget_set_size_request(slider, SliderWidth, 1);
-      //gtk_range_set_value(GTK_RANGE(slider), device->mValue);
-      //gtk_widget_set_sensitive(slider, uiState.mValueButtonEnabled);
-      g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
-      gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
-      enabledDevice.mSlider = slider;
-    }
-
-    enabledDevice.WriteStateToUI(uiState);
+    enabledDevice.CreateUI(grid, row);
 
     row++;
   }
@@ -256,15 +127,10 @@ activate (GtkApplication* app,
   gtk_widget_show_all (window);
 }
 
-int
-main (int    argc,
-      char **argv)
+int main (int argc,char** argv)
 {
   AddSources();
   InitEnabledDevices();
-
-  //Hue::Init(gConfig);
-  //Nest::Init(gConfig, gCurl);
 
 #if 0
   //CurlDemo();
