@@ -3,6 +3,7 @@
 #include "ConfigFile.h"
 #include "tiny-json.h"
 #include "crc32.h"
+#include "worker.h"
 
 static const char* Server = "https://smartdevicemanagement.googleapis.com";
 static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices"; // TODO:
@@ -40,7 +41,16 @@ void NestDevice::EnabledClicked(UIState& uiState)
   bool enabled = uiState.mEnableButtonPressed;
 
 	float target = enabled ? TempMax : TempMin;
+	#if 0
 	nestSource->SetTarget(mIDStr.c_str(), target);
+	#else
+  QueuedEvent event;
+  event.mSource = mSource;
+  event.mDevice = this;
+  event.mEventType = (int)NestSource::EventType::SetTarget;
+  event.mEventParam.f = target;
+  Worker::QueueEvent(event);
+	#endif
 
 	mEnabled = enabled;
 	uiState.mValue = target;
@@ -51,7 +61,16 @@ void NestDevice::ValueChanged(UIState& uiState)
 	NestSource* nestSource = (NestSource*)mSource;
   float value = uiState.mValue;
 
+	#if 0
 	nestSource->SetTarget(mIDStr.c_str(), value);
+	#else // duped code
+  QueuedEvent event;
+  event.mSource = mSource;
+  event.mDevice = this;
+  event.mEventType = (int)NestSource::EventType::SetTarget;
+  event.mEventParam.f = value;
+  Worker::QueueEvent(event);
+	#endif
 
 	mValue = value;
 	uiState.mEnableButtonPressed = mValue > mCurrent;
@@ -174,6 +193,18 @@ void NestSource::Populate(std::vector<Device*>& devices)
         }
       }
     }
+  }
+}
+
+void NestSource::QueueCallback(struct QueuedEvent& event)
+{
+  const char* deviceID = event.mDevice->mIDStr.c_str();
+
+  switch((EventType)event.mEventType)
+  {
+	case EventType::SetTarget:
+    printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, event.mEventParam.f);
+    SetTarget(deviceID, event.mEventParam.f);
   }
 }
 

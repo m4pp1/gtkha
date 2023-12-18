@@ -13,6 +13,7 @@
 #include "nest.h"
 #include "ConfigFile.h"
 #include "uidevice.h"
+#include "worker.h"
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
@@ -129,6 +130,8 @@ static void activate (GtkApplication* app, gpointer user_data)
 
 int main (int argc,char** argv)
 {
+  Worker gWorker;
+
   AddSources();
   InitEnabledDevices();
 

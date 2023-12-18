@@ -7,6 +7,7 @@
 #include "ConfigFile.h"
 #include "tiny-json.h"
 #include "curl.h"
+#include "worker.h"
 
 const int MaxBrightness = 254; // from docs
 
@@ -29,13 +30,29 @@ void HueDevice::EnabledClicked(UIState& uiState)
   HueSource* hueSource = (HueSource*)mSource;
   bool enabled = uiState.mEnableButtonPressed;
 
+  QueuedEvent event;
+  event.mSource = mSource;
+  event.mDevice = this;
+
   switch(mType)
   {
   case HueDevice::Type::Group:
+    #if 0
     hueSource->SetGroupEnabled(mIDInt, enabled);
+    #else
+    event.mEventType = (int)HueSource::EventType::SetGroupEnabled;
+    event.mEventParam.b = enabled;
+    Worker::QueueEvent(event);
+    #endif
     break;
   case HueDevice::Type::Light:
+    #if 0
     hueSource->SetLightEnabled(mIDInt, enabled);
+    #else
+    event.mEventType = (int)HueSource::EventType::SetLightEnabled;
+    event.mEventParam.b = enabled;
+    Worker::QueueEvent(event);
+    #endif
     break;
   }
 
@@ -48,13 +65,23 @@ void HueDevice::ValueChanged(UIState& uiState)
   HueSource* hueSource = (HueSource*)mSource;
   float value = uiState.mValue;
 
+  QueuedEvent event;
+  event.mSource = mSource;
+  event.mDevice = this;
+
   switch(mType)
   {
   case HueDevice::Type::Group:
     assert(false);
     break;
   case HueDevice::Type::Light:
+    #if 0
     hueSource->SetLightValue(mIDInt, value);
+    #else
+    event.mEventType = (int)HueSource::EventType::SetLightValue;
+    event.mEventParam.f = value;
+    Worker::QueueEvent(event);
+    #endif
     break;
   }
 
@@ -175,6 +202,27 @@ void HueSource::PopulateLights(std::vector<Device*>& devices)
   }
 }
 
+void HueSource::QueueCallback(struct QueuedEvent& event)
+{
+  int deviceID = event.mDevice->mIDInt;
+
+  switch((EventType)event.mEventType)
+  {
+  case EventType::SetGroupEnabled:
+    printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, event.mEventParam.b);
+    SetGroupEnabled(deviceID, event.mEventParam.b);
+    break;
+  case EventType::SetLightEnabled:
+    printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, event.mEventParam.b);
+    SetLightEnabled(deviceID, event.mEventParam.b);
+    break;
+  case EventType::SetLightValue:
+    printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, event.mEventParam.f);
+    SetLightValue(deviceID, event.mEventParam.f);
+    break;
+  }
+}
+
 void HueSource::SetGroupEnabled(int groupID, bool enabled)
 {
   char url[512];
@@ -197,7 +245,7 @@ void HueSource::SetLightEnabled(int lightID, bool enabled)
   mCurl.Put(url, &mHeaders, json);
 }
 
-void HueSource::SetLightValue( int lightID, float brightness)
+void HueSource::SetLightValue(int lightID, float brightness)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);

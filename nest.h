@@ -22,9 +22,16 @@ public:
 
   virtual void Populate(std::vector<Device*>& devices) override;
 
+  enum class EventType
+  {
+  	SetTarget,
+  };
+
 protected:
 	friend NestDevice;
 	void SetTarget(const char* deviceID, float target);
+
+	virtual void QueueCallback(struct QueuedEvent& event);
 
 private:
 	std::string mClientID;

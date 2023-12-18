@@ -3,6 +3,7 @@
 
 class Curl;
 class ConfigFile;
+struct QueuedEvent;
 
 struct UIState
 {
@@ -64,6 +65,10 @@ public:
 	virtual void Populate(std::vector<Device*>& devices) = 0;
 
 protected:
+	friend class Worker;
+	// callback fired on worker thread
+	virtual void QueueCallback(struct QueuedEvent& event) = 0;
+
 	Curl& mCurl;
 	std::vector<std::string> mEnabledNames;
 };

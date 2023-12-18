@@ -29,6 +29,13 @@ public:
 
   virtual void Populate(std::vector<Device*>& devices) override;
 
+  enum class EventType
+  {
+    SetGroupEnabled,
+    SetLightEnabled,
+    SetLightValue,
+  };
+
 protected:
   friend HueDevice;
   void PopulateGroups(std::vector<Device*>& devices);
@@ -36,6 +43,8 @@ protected:
   void SetGroupEnabled(int groupID, bool enabled);
   void SetLightEnabled(int lightID, bool enabled);
   void SetLightValue(int lightID, float brightness);
+
+  virtual void QueueCallback(struct QueuedEvent& event) override;
 
 private:
   std::string mHub;
