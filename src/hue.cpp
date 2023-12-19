@@ -204,21 +204,29 @@ void HueSource::PopulateLights(std::vector<Device*>& devices)
 
 bool HueSource::QueueCallback(struct SourceMessage& message)
 {
+  #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");
+  #endif
   int deviceID = message.mDevice->mIDInt;
 
   switch((EventType)message.mEventType)
   {
   case EventType::SetGroupEnabled:
+    //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
+    //#endif
     SetGroupEnabled(deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightEnabled:
+    //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
+    //#endif
     SetLightEnabled(deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightValue:
+    //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
+    //#endif
     SetLightValue(deviceID, message.mEventParam.f);
     break;
   }

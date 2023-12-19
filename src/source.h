@@ -71,7 +71,10 @@ protected:
 
 	bool HandleMessage(std::shared_ptr<Message> message)
 	{
+		#ifdef MESSAGE_DEBUG		
 		printf("in Source::HandleMessage()\n");
+		#endif
+		
 		Message* messageRef = message.get();
 		SourceMessage& sourceMessage = (SourceMessage&)*messageRef;
 		return QueueCallback(sourceMessage);

@@ -27,7 +27,9 @@ void Worker::QueueMessage(Message* newMessage)
 {
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
+	#ifdef MESSAGE_DEBUG
 	printf("QueueMesage(message %p with handler %p)\n", newMessage, newMessage->GetHandler());
+	#endif
 
 	// replace previous event if possible
 	for(std::shared_ptr<Message> oldMessage : gInstance->mQueue)
@@ -36,7 +38,10 @@ void Worker::QueueMessage(Message* newMessage)
 				oldMessage->ContentsCompatible(*newMessage))
 		{
 			// update the *data*
+			#ifdef MESSAGE_DEBUG
 			printf("updating old message\n");
+			#endif
+
 			Message* oldMessageData = oldMessage.get();
 			*oldMessageData = *newMessage;
 
@@ -45,9 +50,13 @@ void Worker::QueueMessage(Message* newMessage)
 	}
 
 	// else queue new event
+	#ifdef MESSAGE_DEBUG
 	printf("queueing new message\n");
+	#endif
 	gInstance->mQueue.push_back(std::shared_ptr<Message>(newMessage));
+	#ifdef MESSAGE_DEBUG
 	printf("queue complete\n");
+	#endif
 }
 
 void Worker::ServiceQueue()
@@ -65,7 +74,10 @@ void Worker::ServiceQueue()
 
 			if (mQueue.size())
 			{
+				#ifdef MESSAGE_DEBUG
 				printf("extracting message\n");
+				#endif
+
 				std::vector<std::shared_ptr<Message>>::iterator iter = mQueue.begin();
 				message = *iter;
 				mQueue.erase(iter);
@@ -75,12 +87,20 @@ void Worker::ServiceQueue()
 		// do something
 		if (message.get())
 		{
+			#ifdef MESSAGE_DEBUG
 			printf("handling message %p\n", message.get());
+			#endif
+
 			MessageHandler* handler = message->GetHandler();
+			#ifdef MESSAGE_DEBUG
 			printf("with handler %p\n", handler);
+			#endif
 			assert(handler);
 			handler->HandleMessage(message);
+
+			#ifdef MESSAGE_DEBUG
 			printf("message handled\n");
+			#endif
 		}
 
 		// sleep

@@ -5,6 +5,8 @@
 #include <mutex>
 #include <memory>
 
+//#define MESSAGE_DEBUG
+
 struct Device;
 class Source;
 
@@ -12,7 +14,12 @@ class MessageHandler;
 
 struct Message
 {
-	virtual ~Message() { printf("destructing message\n"); }
+	virtual ~Message()
+	{
+		#ifdef MESSAGE_DEBUG
+		printf("destructing message\n"); 
+		#endif
+	}
 
 	virtual MessageHandler* GetHandler() = 0;
 	virtual bool ContentsCompatible(const Message& other) const = 0;

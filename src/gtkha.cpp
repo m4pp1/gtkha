@@ -19,6 +19,10 @@ ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
 
+//
+//
+//
+
 void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
@@ -50,7 +54,18 @@ void InitEnabledDevices()
   }
 }
 
-#if 1
+void FreeEnabledDevices()
+{
+  for(UIDevice& enabledDevice : gEnabledDevices)
+    delete enabledDevice.mDevice;
+
+  gEnabledDevices.clear();
+}
+
+//
+//
+//
+
 struct RefreshMessage : Message
 {
   virtual MessageHandler* GetHandler() override;
@@ -62,7 +77,10 @@ class RefreshHandler : public MessageHandler
 public:
   void Queue()
   {
+    #ifdef MESSAGE_DEBUG
     printf("refresh queued\n");
+    #endif
+
     Worker::QueueMessage(new RefreshMessage);
   }
 
@@ -74,7 +92,10 @@ public:
 
   virtual bool HandleMessage(std::shared_ptr<Message> message)
   {
+    #ifdef MESSAGE_DEBUG
     printf("refresh started\n");
+    #endif
+
     std::lock_guard<std::mutex> lock(mRefreshMutex);
 
     RefreshData* refreshData = new RefreshData;
@@ -86,7 +107,9 @@ public:
 
       mRefreshData = refreshData; // TODO: lock
     }  
+    #ifdef MESSAGE_DEBUG
     printf("refresh finished\n");
+    #endif
 
     return true;
   }
@@ -96,7 +119,9 @@ public:
     std::lock_guard<std::mutex> lock(mRefreshMutex);
     if (mRefreshData) // TODO: lock
     {
+      #ifdef MESSAGE_DEBUG
       printf("refresh applying\n");
+      #endif
 
       for(Device* newDevice : mRefreshData->mNewDevices)
       {
@@ -122,7 +147,10 @@ public:
 
       delete mRefreshData;
       mRefreshData = nullptr;
+
+      #ifdef MESSAGE_DEBUG
       printf("refresh applied\n");
+      #endif
     }
   }
 } gRefreshHandler;
@@ -131,48 +159,6 @@ MessageHandler* RefreshMessage::GetHandler()
 {
   return &gRefreshHandler;
 }
-#else
-void RefreshEnabledDevices()
-{
-  for(Source* source : gSources)
-  {
-    // populate the device list for this source
-    std::vector<Device*> newDevices;
-    source->Populate(newDevices);
-
-    for(Device* newDevice : newDevices)
-    {
-      // if this is a known device
-      if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
-      {
-        // tell the source to update the devices state from the new state
-        Device* oldDevice = oldEnabledDevice->mDevice;
-        oldDevice->UpdateStateFrom(*newDevice);
-
-        // re-fetch the ui state
-        UIState uiState;
-        uiState.mText = oldDevice->mName;
-        oldDevice->GetState(uiState);
-
-        // apply it
-        oldEnabledDevice->WriteStateToUI(uiState);
-      }
-
-      // delete the temp device
-      delete newDevice;
-    }
-  }  
-}
-#endif
-
-void FreeEnabledDevices()
-{
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    delete enabledDevice.mDevice;
-
-  gEnabledDevices.clear();
-}
-
 
 static void refresh_devices(GtkWidget* widget, gpointer data)
 {
@@ -189,7 +175,9 @@ static void refresh_devices(GtkWidget* widget, gpointer data)
 
 static gboolean timer_update(gpointer data)
 {
+  #ifdef MESSAGE_DEBUG
   printf("timer\n");
+  #endif
 
   gRefreshHandler.Tick();
 
