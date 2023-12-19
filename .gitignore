@@ -1,2 +1,8 @@
+CMakeCache.txt
+CMakeFiles/*
+*.cmake
+Makefile
+
+gtka
 *.o
 *.ini

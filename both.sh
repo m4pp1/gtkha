@@ -2,7 +2,7 @@
 ./build.sh
 if [ $? -eq 0 ]
 then
-	./gtkha.o
+	./gtkha
 else
 	echo "build failed"
 fi
