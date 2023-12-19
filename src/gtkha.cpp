@@ -26,7 +26,7 @@ std::vector<Source*> gSources;
 void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
-  gSources.push_back(new NestSource(gConfig, gCurl));
+  //gSources.push_back(new NestSource(gConfig, gCurl));
 }
 
 void InitEnabledDevices()
@@ -192,6 +192,10 @@ static void activate (GtkApplication* app, gpointer user_data)
   gtk_window_set_title (GTK_WINDOW (window), "Window");
   gtk_window_set_default_size (GTK_WINDOW (window), 400, 200);
 
+  const char* css = "scale slider { min-width: 25px; }"; // min-height: 20px;
+  GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
+  gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
+
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(window), grid);
 
@@ -199,6 +203,9 @@ static void activate (GtkApplication* app, gpointer user_data)
   for(UIDevice& enabledDevice : gEnabledDevices)
   {
     enabledDevice.CreateUI(grid, row);
+
+    GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
+    gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
     row++;
   }
@@ -208,6 +215,7 @@ static void activate (GtkApplication* app, gpointer user_data)
     g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
   }
+
 
   gtk_widget_show_all (window);
 
