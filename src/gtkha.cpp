@@ -84,11 +84,11 @@ public:
     Worker::QueueMessage(new RefreshMessage);
   }
 
-  struct RefreshData
+  struct Results
   {
     std::vector<Device*> mNewDevices;
-  } *mRefreshData = nullptr;
-  std::mutex mRefreshMutex;
+  } *mResults = nullptr;
+  std::mutex mResultsMutex;
 
   virtual bool HandleMessage(std::shared_ptr<Message> message)
   {
@@ -96,17 +96,15 @@ public:
     printf("refresh started\n");
     #endif
 
-    std::lock_guard<std::mutex> lock(mRefreshMutex);
-
-    RefreshData* refreshData = new RefreshData;
-
+    Results* results = new Results;
     for(Source* source : gSources)
-    {
-      // populate the device list for this source
-      source->Populate(refreshData->mNewDevices);
+      source->Populate(results->mNewDevices);
 
-      mRefreshData = refreshData; // TODO: lock
-    }  
+    {
+      std::lock_guard<std::mutex> lock(mResultsMutex);
+      mResults = results;
+    }
+
     #ifdef MESSAGE_DEBUG
     printf("refresh finished\n");
     #endif
@@ -116,14 +114,14 @@ public:
 
   void Tick()
   {
-    std::lock_guard<std::mutex> lock(mRefreshMutex);
-    if (mRefreshData) // TODO: lock
+    std::lock_guard<std::mutex> lock(mResultsMutex);
+    if (mResults)
     {
       #ifdef MESSAGE_DEBUG
       printf("refresh applying\n");
       #endif
 
-      for(Device* newDevice : mRefreshData->mNewDevices)
+      for(Device* newDevice : mResults->mNewDevices)
       {
         // if this is a known device
         if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
@@ -145,8 +143,8 @@ public:
         delete newDevice;
       }
 
-      delete mRefreshData;
-      mRefreshData = nullptr;
+      delete mResults;
+      mResults = nullptr;
 
       #ifdef MESSAGE_DEBUG
       printf("refresh applied\n");
