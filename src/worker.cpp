@@ -1,5 +1,11 @@
 #include "worker.h"
+#ifdef DEBUG_MESSAGE
+	#define DEBUG_SOURCE_MESSAGE // assumes all messages are "SourceMessage"s, which they aren't
+#endif
+
+#ifdef DEBUG_SOURCE_MESSAGE
 #include "source.h"
+#endif
 
 Worker* Worker::gInstance;
 
@@ -39,11 +45,22 @@ void Worker::QueueMessage(Message* newMessage)
 		{
 			// update the *data*
 			#ifdef MESSAGE_DEBUG
-			printf("updating old message\n");
+			printf("updating old message %p\n", oldMessage.get());
 			#endif
 
 			Message* oldMessageData = oldMessage.get();
-			*oldMessageData = *newMessage;
+
+			#if DEBUG_SOURCE_MESSAGE
+			SourceMessage* oldSrc = (SourceMessage*)oldMessageData;
+			SourceMessage* newSrc = (SourceMessage*)newMessage;
+			printf("%.02f -> %.02f\n", oldSrc->mEventParam.f, newSrc->mEventParam.f);
+			#endif
+
+			memcpy(oldMessageData, newMessage, newMessage->GetSize());
+
+			#if DEBUG_SOURCE_MESSAGE
+			printf("after %.02f\n", oldSrc->mEventParam.f);
+			#endif
 
 			return;
 		}
@@ -51,7 +68,7 @@ void Worker::QueueMessage(Message* newMessage)
 
 	// else queue new event
 	#ifdef MESSAGE_DEBUG
-	printf("queueing new message\n");
+	printf("queueing new message %p\n", newMessage);
 	#endif
 	gInstance->mQueue.push_back(std::shared_ptr<Message>(newMessage));
 	#ifdef MESSAGE_DEBUG

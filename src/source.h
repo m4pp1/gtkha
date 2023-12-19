@@ -105,6 +105,11 @@ struct SourceMessage : public Message
 			mEventType == otherSourceMessage.mEventType;
 	}
 
+	virtual size_t GetSize() const override
+	{
+		return sizeof(*this);
+	}
+
 	Source* mSource;
 	Device* mDevice;
 	int mEventType;
