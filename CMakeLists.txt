@@ -4,7 +4,7 @@ project(gtkha C CXX)
 
 # libs
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(PLAP REQUIRED gtk+-3.0 libcurl)
+pkg_check_modules(PLAP REQUIRED gtk+-3.0 libcurl alsa)
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 
 # source

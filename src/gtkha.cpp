@@ -1,4 +1,7 @@
-// needs apt package: libgtk-3-dev libcurl4-openssl-dev (since i use openssl)
+// needs apt package: 
+// - libgtk-3-dev 
+// - libcurl4-openssl-dev (since i use openssl)
+// - libasound2-dev
 //
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
@@ -11,6 +14,7 @@
 #include "json.h"
 #include "hue.h"
 #include "nest.h"
+#include "mixer.h"
 #include "ConfigFile.h"
 #include "uidevice.h"
 #include "worker.h"
@@ -27,6 +31,7 @@ void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
   //gSources.push_back(new NestSource(gConfig, gCurl));
+  gSources.push_back(new MixerSource(gConfig, gCurl));
 }
 
 void InitEnabledDevices()
@@ -39,7 +44,9 @@ void InitEnabledDevices()
 
     for(Device* device : devices)
     {
-      bool isEnabled = source->IsEnabled(device->mName);
+      bool isEnabled = 
+        source->IsEnabled(device->mName) ||
+        source->IsEnabled(device->mIDStr);
 
       printf("%d %s %s: %d %.02f %s\n", 
         device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
@@ -225,6 +232,8 @@ static void activate (GtkApplication* app, gpointer user_data)
 int main (int argc,char** argv)
 {
   Worker gWorker;
+
+  //return AlsaTest();
 
   AddSources();
   InitEnabledDevices();

@@ -2,7 +2,7 @@
 #include "source.h"
 #include "curl.h"
 
-struct HueDevice : public Device
+struct HueDevice : Device
 {
   enum class Type
   {
