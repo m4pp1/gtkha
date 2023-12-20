@@ -29,7 +29,7 @@ Worker::~Worker()
 	gInstance = nullptr;
 }
 
-void Worker::QueueMessage(Message* newMessage)
+void Worker::QueueMessage(Message* newMessage, float delay)
 {
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
@@ -38,8 +38,10 @@ void Worker::QueueMessage(Message* newMessage)
 	#endif
 
 	// replace previous event if possible
-	for(std::shared_ptr<Message> oldMessage : gInstance->mQueue)
+	for(QueuedMessage& item : gInstance->mQueue)
 	{
+		std::shared_ptr<Message>& oldMessage = item.mMsg;
+
 		if (oldMessage->GetHandler() == newMessage->GetHandler() &&
 				oldMessage->ContentsCompatible(*newMessage))
 		{
@@ -70,7 +72,15 @@ void Worker::QueueMessage(Message* newMessage)
 	#ifdef MESSAGE_DEBUG
 	printf("queueing new message %p\n", newMessage);
 	#endif
-	gInstance->mQueue.push_back(std::shared_ptr<Message>(newMessage));
+	QueuedMessage item;
+	item.mMsg = std::shared_ptr<Message>(newMessage);
+
+	//clock::time_point now = TClock::now();
+	//now += std::chrono::seconds(1.0f);
+
+	//item.mSendTime = TClock::now() + std::chrono::seconds((int)delay);
+	item.mSendTime = clock() + ((float)CLOCKS_PER_SEC * delay);
+	gInstance->mQueue.push_back(item);
 	#ifdef MESSAGE_DEBUG
 	printf("queue complete\n");
 	#endif
@@ -82,6 +92,7 @@ void Worker::ServiceQueue()
 	{
 		// try to pop event from queue
 		std::shared_ptr<Message> message;
+		bool handle = false;
 
 		{
 			std::lock_guard<std::mutex> lock(mMutex);
@@ -95,14 +106,28 @@ void Worker::ServiceQueue()
 				printf("extracting message\n");
 				#endif
 
-				std::vector<std::shared_ptr<Message>>::iterator iter = mQueue.begin();
-				message = *iter;
-				mQueue.erase(iter);
+				std::vector<QueuedMessage>::iterator iter = mQueue.begin();
+				message = iter->mMsg;
+				//if (/*iter->mSendTime >= TClock::now()*/true)
+				if (iter->mSendTime >= clock())
+				{
+					//#pragma GCC diagnostic push
+					//#pragma GCC diagnostic error "-Wall" // "-Wno-psabi"
+					mQueue.erase(iter);
+					//#pragma GCC diagnostic pop
+
+					handle = true;
+				}
+				else
+				{
+					// quirk: we block the whole queue until the send time
+					printf("waiting before send\n");
+				}
 			}
 		}
 
 		// do something
-		if (message.get())
+		if (handle)
 		{
 			#ifdef MESSAGE_DEBUG
 			printf("handling message %p\n", message.get());

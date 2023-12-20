@@ -4,6 +4,7 @@
 #include <thread>
 #include <mutex>
 #include <memory>
+#include "time.h"//#include <chrono>
 
 //#define MESSAGE_DEBUG
 
@@ -38,15 +39,23 @@ public:
 	Worker();
 	~Worker();
 
-	static void QueueMessage(Message* newMessage);
+	static void QueueMessage(Message* newMessage, float delay = 0.0f);
 
 private:
 	void ServiceQueue();
 
 	static Worker* gInstance;
 
+	using TClock = std::chrono::system_clock;
+	struct QueuedMessage
+	{
+		// lol using std::chrono::system_clock::time_point causes all kinds of "-Wno-psabi" mess
+		std::shared_ptr<Message> mMsg;
+		clock_t mSendTime;//TClock::time_point mSendTime;
+	};
+
 	std::mutex mMutex;
 	std::thread mThread;
-	std::vector<std::shared_ptr<Message>> mQueue;
+	std::vector<QueuedMessage> mQueue;
 	bool mQuit = false;
 };

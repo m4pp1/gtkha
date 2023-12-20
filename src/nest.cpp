@@ -13,6 +13,9 @@ const float TempMin = 9.0f;
 const float TempMax = 20.0f;
 const float TempStep = 1.0f;
 
+// delay sends to reduce the chance of being rate limited
+const float NestSendDelay = 5.0f;
+
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
 
@@ -49,7 +52,7 @@ void NestDevice::EnabledClicked(UIState& uiState)
   event->mDevice = this;
   event->mEventType = (int)NestSource::EventType::SetTarget;
   event->mEventParam.f = target;
-  Worker::QueueMessage(event);
+  Worker::QueueMessage(event, NestSendDelay);
 	#endif
 
 	mEnabled = enabled;
@@ -69,7 +72,7 @@ void NestDevice::ValueChanged(UIState& uiState)
   event->mDevice = this;
   event->mEventType = (int)NestSource::EventType::SetTarget;
   event->mEventParam.f = value;
-  Worker::QueueMessage(event);
+  Worker::QueueMessage(event, NestSendDelay);
 	#endif
 
 	mValue = value;
@@ -241,4 +244,14 @@ void NestSource::SetTarget(const char* deviceID, float target)
   printf("sending %s to %s\n", json, url);
   std::string response = mCurl.Put(url, &headers, json, false);
   printf("response: %s\n", response.c_str());
+
+  if (const json_t* json = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+  {
+    if (const json_t* error = json_getProperty(json, "error"))
+    {
+    	// ideally we'd re-queue the message with a long delay
+    	// but our messages are sent from NestDevice, not NestSource
+    	printf("error!\n");
+    }
+  }
 }
