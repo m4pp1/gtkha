@@ -19,6 +19,10 @@
 #include "uidevice.h"
 #include "worker.h"
 
+//#ifdef MESSAGE_DEBUG
+  #define QUEUE_MESSAGE_DEBUG
+//#endif
+
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
@@ -83,53 +87,81 @@ struct RefreshMessage : Message
 class RefreshHandler : public MessageHandler
 {
 public:
+  enum class State
+  {
+    Idle,
+    WaitingForThread,
+    BuildingResults,
+    ResultsWaiting,
+  };
+  struct Data
+  {
+    State mState = State::Idle;
+    std::vector<Device*> mNewDevices;
+  } mData;
+  std::mutex mDataMutex;
+
   void Queue()
   {
-    #ifdef MESSAGE_DEBUG
+    std::lock_guard<std::mutex> lock(mDataMutex);
+    _Queue();
+  }
+
+  void _Queue()
+  {
+    assert(mData.mState == State::Idle);
+    mData.mState = State::WaitingForThread;
+
+    #ifdef QUEUE_MESSAGE_DEBUG
     printf("refresh queued\n");
     #endif
 
     Worker::QueueMessage(new RefreshMessage);
   }
 
-  struct Results
-  {
-    std::vector<Device*> mNewDevices;
-  } *mResults = nullptr;
-  std::mutex mResultsMutex;
+  float mSecondsSinceRefresh = 0;
 
   virtual bool HandleMessage(std::shared_ptr<Message> message)
   {
-    #ifdef MESSAGE_DEBUG
+    {
+      std::lock_guard<std::mutex> lock(mDataMutex);
+      assert(mData.mState == State::WaitingForThread);
+      mData.mState = State::BuildingResults;
+    }
+
+    #ifdef QUEUE_MESSAGE_DEBUG
     printf("refresh started\n");
     #endif
 
-    Results* results = new Results;
+    std::vector<Device*> newDevices;
     for(Source* source : gSources)
-      source->Populate(results->mNewDevices);
+      source->Populate(newDevices);
 
     {
-      std::lock_guard<std::mutex> lock(mResultsMutex);
-      mResults = results;
+      std::lock_guard<std::mutex> lock(mDataMutex);
+      mData.mNewDevices = newDevices;
+      mData.mState = State::ResultsWaiting;
     }
 
-    #ifdef MESSAGE_DEBUG
+    #ifdef QUEUE_MESSAGE_DEBUG
     printf("refresh finished\n");
     #endif
 
     return true;
   }
 
+  // called once per second
   void Tick()
   {
-    std::lock_guard<std::mutex> lock(mResultsMutex);
-    if (mResults)
+    std::lock_guard<std::mutex> lock(mDataMutex);
+    printf("Tick() state=%d\n", mData.mState);
+    if (mData.mState == State::ResultsWaiting)
     {
-      #ifdef MESSAGE_DEBUG
+      #ifdef QUEUE_MESSAGE_DEBUG
       printf("refresh applying\n");
       #endif
 
-      for(Device* newDevice : mResults->mNewDevices)
+      for(Device* newDevice : mData.mNewDevices)
       {
         // if this is a known device
         if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
@@ -151,13 +183,23 @@ public:
         delete newDevice;
       }
 
-      delete mResults;
-      mResults = nullptr;
+      mData.mNewDevices.clear();
+      mData.mState = State::Idle;
+      mSecondsSinceRefresh = 0;
 
-      #ifdef MESSAGE_DEBUG
+      #ifdef QUEUE_MESSAGE_DEBUG
       printf("refresh applied\n");
       #endif
     }
+    else if (mData.mState == State::Idle)
+    {
+      if (++mSecondsSinceRefresh >= 10.0f)
+      {
+        mSecondsSinceRefresh = 0;
+        _Queue();
+      }
+    }
+
   }
 } gRefreshHandler;
 

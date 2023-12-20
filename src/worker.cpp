@@ -1,9 +1,9 @@
 #include "worker.h"
-#ifdef DEBUG_MESSAGE
-	#define DEBUG_SOURCE_MESSAGE // assumes all messages are "SourceMessage"s, which they aren't
+#ifdef MESSAGE_DEBUG
+	#define SOURCE_MESSAGE_DEBUG // assumes all messages are "SourceMessage"s, which they aren't
 #endif
 
-#ifdef DEBUG_SOURCE_MESSAGE
+#ifdef SOURCE_MESSAGE_DEBUG
 #include "source.h"
 #endif
 
@@ -53,7 +53,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 			Message* oldMessageData = oldMessage.get();
 
-			#if DEBUG_SOURCE_MESSAGE
+			#if SOURCE_MESSAGE_DEBUG3
 			SourceMessage* oldSrc = (SourceMessage*)oldMessageData;
 			SourceMessage* newSrc = (SourceMessage*)newMessage;
 			printf("%.02f -> %.02f\n", oldSrc->mEventParam.f, newSrc->mEventParam.f);
@@ -61,7 +61,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 			memcpy(oldMessageData, newMessage, newMessage->GetSize());
 
-			#if DEBUG_SOURCE_MESSAGE
+			#if SOURCE_MESSAGE_DEBUG
 			printf("after %.02f\n", oldSrc->mEventParam.f);
 			#endif
 
