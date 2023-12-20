@@ -131,7 +131,11 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl)
 
 void NestSource::Populate(std::vector<Device*>& devices)
 {
-	assert(mBearerToken.length());
+	if (mBearerToken.length() == 0)
+	{
+		printf("NestSource::Populate() skipped, no valid bearer token\n");
+		return;
+	}
 
 	Curl::Headers headers;
 	headers.Add("Content-Type: application/json");
