@@ -4,7 +4,7 @@
 #include <thread>
 #include <mutex>
 #include <memory>
-#include "time.h"//#include <chrono>
+#include "time.h"
 
 //#define MESSAGE_DEBUG
 
@@ -51,7 +51,7 @@ private:
 	{
 		// lol using std::chrono::system_clock::time_point causes all kinds of "-Wno-psabi" mess
 		std::shared_ptr<Message> mMsg;
-		clock_t mSendTime;//TClock::time_point mSendTime;
+		time_t mSendTime;
 	};
 
 	std::mutex mMutex;

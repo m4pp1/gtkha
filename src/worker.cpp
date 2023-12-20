@@ -33,6 +33,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 {
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
+	assert(newMessage);
 	#ifdef MESSAGE_DEBUG
 	printf("QueueMesage(message %p with handler %p)\n", newMessage, newMessage->GetHandler());
 	#endif
@@ -69,18 +70,20 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 	}
 
 	// else queue new event
+	time_t now = std::time(nullptr);
+	tm next = *localtime(&now);
+	next.tm_sec += delay;
+	time_t sendTime = mktime(&next);
+
 	#ifdef MESSAGE_DEBUG
-	printf("queueing new message %p\n", newMessage);
+	printf("queueing new message %p for %.02f seconds (at %lu)\n", newMessage, delay, sendTime);
 	#endif
+
 	QueuedMessage item;
 	item.mMsg = std::shared_ptr<Message>(newMessage);
-
-	//clock::time_point now = TClock::now();
-	//now += std::chrono::seconds(1.0f);
-
-	//item.mSendTime = TClock::now() + std::chrono::seconds((int)delay);
-	item.mSendTime = clock() + ((float)CLOCKS_PER_SEC * delay);
+	item.mSendTime = sendTime;
 	gInstance->mQueue.push_back(item);
+
 	#ifdef MESSAGE_DEBUG
 	printf("queue complete\n");
 	#endif
@@ -107,21 +110,20 @@ void Worker::ServiceQueue()
 				#endif
 
 				std::vector<QueuedMessage>::iterator iter = mQueue.begin();
+				time_t now = std::time(nullptr);
 				message = iter->mMsg;
-				//if (/*iter->mSendTime >= TClock::now()*/true)
-				if (iter->mSendTime >= clock())
+				if (now >= iter->mSendTime)
 				{
-					//#pragma GCC diagnostic push
-					//#pragma GCC diagnostic error "-Wall" // "-Wno-psabi"
 					mQueue.erase(iter);
-					//#pragma GCC diagnostic pop
 
 					handle = true;
 				}
 				else
 				{
 					// quirk: we block the whole queue until the send time
-					printf("waiting before send\n");
+					#ifdef MESSAGE_DEBUG
+					printf("waiting before send now=%lu send=%lu\n", now, iter->mSendTime);
+					#endif
 				}
 			}
 		}

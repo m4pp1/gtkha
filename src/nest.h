@@ -28,10 +28,10 @@ public:
   };
 
 protected:
-	friend NestDevice;
-	void SetTarget(const char* deviceID, float target);
-
 	virtual bool QueueCallback(struct SourceMessage& message) override;
+
+	friend NestDevice;
+	bool SetTarget(const char* deviceID, float target);
 
 private:
 	std::string mClientID;

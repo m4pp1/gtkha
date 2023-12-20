@@ -15,6 +15,8 @@ const float TempStep = 1.0f;
 
 // delay sends to reduce the chance of being rate limited
 const float NestSendDelay = 5.0f;
+// when messages fail, requeue the message much later so we don't lose it
+const float NestRetryDelay = 30.0f;
 
 static const size_t MaxNodes = 512;
 static json_t gNodes[MaxNodes];
@@ -116,7 +118,7 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl)
 	  	{
         if (const char* access_token = json_getPropertyValue(json, "access_token"))
         {
-		  		printf("token:%s\n", access_token);
+		  		printf("NestSource: token=%s\n", access_token);
 		  		mBearerToken = access_token;
         }
 	  	}
@@ -206,19 +208,28 @@ void NestSource::Populate(std::vector<Device*>& devices)
 bool NestSource::QueueCallback(struct SourceMessage& message)
 {
   const char* deviceID = message.mDevice->mIDStr.c_str();
+  bool ok = true;
 
   switch((EventType)message.mEventType)
   {
 	case EventType::SetTarget:
     printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
-    SetTarget(deviceID, message.mEventParam.f);
+    ok = SetTarget(deviceID, message.mEventParam.f);
+  }
+
+  if (!ok)
+  {
+  	printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
+  	SourceMessage* newMessage = new SourceMessage(message);
+	  Worker::QueueMessage(newMessage, NestRetryDelay);
   }
 
   return true; // TODO: fix me
 }
 
-void NestSource::SetTarget(const char* deviceID, float target)
+bool NestSource::SetTarget(const char* deviceID, float target)
 {
+//return false;	
 	assert(mBearerToken.length());
 
 	// TODO: tbh we could cache these, instead of storing the gBearerToken
@@ -241,17 +252,13 @@ void NestSource::SetTarget(const char* deviceID, float target)
     "}",
     target);
 
-  printf("sending %s to %s\n", json, url);
+  printf("NestSource: sending %s to %s\n", json, url);
   std::string response = mCurl.Put(url, &headers, json, false);
-  printf("response: %s\n", response.c_str());
+  printf("NestSource: response: %s\n", response.c_str());
 
   if (const json_t* json = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
-  {
     if (const json_t* error = json_getProperty(json, "error"))
-    {
-    	// ideally we'd re-queue the message with a long delay
-    	// but our messages are sent from NestDevice, not NestSource
-    	printf("error!\n");
-    }
-  }
+    	return false;
+
+  return true;
 }
