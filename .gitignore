@@ -1,3 +1,4 @@
+.vs/*
 CMakeCache.txt
 CMakeFiles/*
 *.cmake

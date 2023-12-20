@@ -30,7 +30,7 @@ std::vector<Source*> gSources;
 void AddSources()
 {
   gSources.push_back(new HueSource(gConfig, gCurl));
-  //gSources.push_back(new NestSource(gConfig, gCurl));
+  gSources.push_back(new NestSource(gConfig, gCurl));
   gSources.push_back(new MixerSource(gConfig, gCurl));
 }
 

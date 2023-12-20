@@ -107,7 +107,7 @@ std::string Curl::Put(const char* url, const Headers* headers, const char* data,
 
   CURLcode res = curl_easy_perform(curl);
   if (res != CURLE_OK)
-    printf("failed with %d\n", res);
+    printf("reqeust to %s failed with %d\n", url, res);
   #ifdef NOISY_CURL
   else
     printf("returned: %s\n", result.c_str());
