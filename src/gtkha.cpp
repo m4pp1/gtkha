@@ -1,7 +1,8 @@
-// needs apt package: 
-// - libgtk-3-dev 
-// - libcurl4-openssl-dev (since i use openssl)
-// - libasound2-dev
+// needs apt packages:
+// - gtk:  libgtk-3-dev 
+// - curl: libcurl4-openssl-dev (since i use openssl)
+// - alsa: libasound2-dev
+// - mpd:  libmpdclient-dev
 //
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
@@ -18,14 +19,16 @@
 #include "ConfigFile.h"
 #include "uidevice.h"
 #include "worker.h"
+#include "mpd.h"
 
-//#ifdef MESSAGE_DEBUG
+#ifdef MESSAGE_DEBUG
   #define QUEUE_MESSAGE_DEBUG
-//#endif
+#endif
 
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
+MPD gMPD;
 
 //
 //
@@ -36,7 +39,7 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MixerSource(gConfig, gCurl, jsonBuf));
 }
 
@@ -255,8 +258,12 @@ static void activate (GtkApplication* app, gpointer user_data)
   GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
   gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
 
+  GtkWidget* outerBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_container_add(GTK_CONTAINER(window), outerBox);
+
+  // main grid
   GtkWidget *grid = gtk_grid_new();
-  gtk_container_add(GTK_CONTAINER(window), grid);
+  gtk_container_add(GTK_CONTAINER(outerBox), grid);
 
   int row = 0;
   for(UIDevice& enabledDevice : gEnabledDevices)
@@ -275,6 +282,7 @@ static void activate (GtkApplication* app, gpointer user_data)
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
   }
 
+  gMPD.Attach(outerBox);
 
   gtk_widget_show_all (window);
 
@@ -294,6 +302,7 @@ int main (int argc,char** argv)
   //CurlDemo();
   //DecodeLights();
   //DecodeNests();
+  //TestMPD();
 
   return 0;
 #else
