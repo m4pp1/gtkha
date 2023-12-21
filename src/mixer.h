@@ -22,9 +22,9 @@ struct MixerDevice : Device
 class MixerSource : public Source
 {
 public:
-  MixerSource(const ConfigFile& config, Curl& curl);
+  MixerSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
-  virtual void Populate(std::vector<Device*>& devices) override;
+  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
 
   enum class EventType
   {
@@ -34,7 +34,7 @@ public:
 
 protected:
 	friend MixerDevice;
-	virtual bool QueueCallback(struct SourceMessage& message) override;
+	virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
 
 private:
   void PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);

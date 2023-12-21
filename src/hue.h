@@ -25,9 +25,9 @@ struct HueDevice : Device
 class HueSource : public Source
 {
 public:
-  HueSource(const ConfigFile& config, Curl& curl);
+  HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
-  virtual void Populate(std::vector<Device*>& devices) override;
+  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
 
   enum class EventType
   {
@@ -38,13 +38,13 @@ public:
 
 protected:
   friend HueDevice;
-  void PopulateGroups(std::vector<Device*>& devices);
-  void PopulateLights(std::vector<Device*>& devices);
+  void PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices);
+  void PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices);
   void SetGroupEnabled(int groupID, bool enabled);
   void SetLightEnabled(int lightID, bool enabled);
   void SetLightValue(int lightID, float brightness);
 
-  virtual bool QueueCallback(struct SourceMessage& message) override;
+  virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
 
 private:
   std::string mHub;

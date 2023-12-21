@@ -18,9 +18,9 @@ struct NestDevice : Device
 class NestSource : public Source
 {
 public:
-  NestSource(const ConfigFile& config, Curl& curl);
+  NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
-  virtual void Populate(std::vector<Device*>& devices) override;
+  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
 
   enum class EventType
   {
@@ -28,10 +28,10 @@ public:
   };
 
 protected:
-	virtual bool QueueCallback(struct SourceMessage& message) override;
+	virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
 
 	friend NestDevice;
-	bool SetTarget(const char* deviceID, float target);
+	bool SetTarget(JsonBuf& jsonBuf, const char* deviceID, float target);
 
 private:
 	std::string mClientID;

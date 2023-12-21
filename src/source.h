@@ -4,6 +4,7 @@
 
 class Curl;
 class ConfigFile;
+struct JsonBuf;
 
 struct SourceMessage;
 
@@ -51,37 +52,22 @@ struct Device
 class Source : public MessageHandler
 {
 public:
-	Source(const ConfigFile& config, Curl& curl) : mCurl(curl) {}
+	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf) : mCurl(curl) {}
 
 	// these are populated from the ini during ctor
 	const std::vector<std::string>& GetEnabledNames() const { return mEnabledNames; }
-	bool IsEnabled(const std::string& findName) const
-	{
-		for(const std::string& name : mEnabledNames)
-			if (name == findName)
-				return true;
-		return false;
-	} 
+	bool IsEnabled(const std::string& findName) const;
 
 	// synchronously populate list and fill data
-	virtual void Populate(std::vector<Device*>& devices) = 0;
+	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
 
 protected:
 	friend class Worker;
 
-	bool HandleMessage(std::shared_ptr<Message> message)
-	{
-		#ifdef MESSAGE_DEBUG		
-		printf("in Source::HandleMessage()\n");
-		#endif
-		
-		Message* messageRef = message.get();
-		SourceMessage& sourceMessage = (SourceMessage&)*messageRef;
-		return QueueCallback(sourceMessage);
-	}
+	bool HandleMessage(std::shared_ptr<Message> message);
 
 	// callback fired on worker thread
-	virtual bool QueueCallback(struct SourceMessage& message) = 0;
+	virtual bool QueueCallback(struct SourceMessage& message, JsonBuf& jsonBuf) = 0;
 
 	Curl& mCurl;
 	std::vector<std::string> mEnabledNames;

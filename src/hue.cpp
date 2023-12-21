@@ -5,14 +5,11 @@
 
 #include "hue.h"
 #include "ConfigFile.h"
-#include "tiny-json.h"
+#include "jsonbuf.h"
 #include "curl.h"
 #include "worker.h"
 
 const int MaxBrightness = 254; // from docs
-
-static const size_t MaxNodes = 512;
-static json_t gNodes[MaxNodes];
 
 //
 //
@@ -92,8 +89,8 @@ void HueDevice::ValueChanged(UIState& uiState)
 //
 //
 
-HueSource::HueSource(const ConfigFile& config, Curl& curl)
-  : Source(config, curl)
+HueSource::HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
+  : Source(config, curl, jsonBuf)
 {
   mHeaders.Add("Content-Type: application/json");
 
@@ -111,21 +108,21 @@ HueSource::HueSource(const ConfigFile& config, Curl& curl)
   }
 }
 
-void HueSource::Populate(std::vector<Device*>& devices)
+void HueSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
   assert(mHub.size() && mKey.size()); // TODO:
 
-  PopulateGroups(devices);
-  PopulateLights(devices);
+  PopulateGroups(jsonBuf, devices);
+  PopulateLights(jsonBuf, devices);
 }
 
-void HueSource::PopulateGroups(std::vector<Device*>& devices)
+void HueSource::PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/groups", mHub.c_str(), mKey.c_str());
   std::string json = mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = json_create(const_cast<char*>(json.c_str()), gNodes, MaxNodes))
+  if (const json_t* root = jsonBuf.create(json))
   {
     for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
     {
@@ -162,13 +159,13 @@ void HueSource::PopulateGroups(std::vector<Device*>& devices)
   }
 }
 
-void HueSource::PopulateLights(std::vector<Device*>& devices)
+void HueSource::PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights", mHub.c_str(), mKey.c_str());
   std::string response = mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+  if (const json_t* root = jsonBuf.create(response))
   {
     for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
     {
@@ -202,7 +199,7 @@ void HueSource::PopulateLights(std::vector<Device*>& devices)
   }
 }
 
-bool HueSource::QueueCallback(struct SourceMessage& message)
+bool HueSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) // TODO: surely const message
 {
   #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");

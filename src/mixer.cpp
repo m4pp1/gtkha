@@ -65,8 +65,8 @@ void MixerDevice::ValueChanged(UIState& uiState)
 //
 //
 
-MixerSource::MixerSource(const ConfigFile& config, Curl& curl)
-  : Source(config, curl)
+MixerSource::MixerSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
+  : Source(config, curl, jsonBuf)
 {
   if (const ConfigFile::Section* section = config.GetSection("mixer"))
   {
@@ -76,7 +76,7 @@ MixerSource::MixerSource(const ConfigFile& config, Curl& curl)
   }
 }
 
-void MixerSource::Populate(std::vector<Device*>& devices)
+void MixerSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
   int totalCards = 0;
   int card = -1;
@@ -274,7 +274,7 @@ struct MixerHelper
 	snd_mixer_elem_t* elem = nullptr;
 };
 
-bool MixerSource::QueueCallback(struct SourceMessage& message)
+bool MixerSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
 {
 	MixerDevice* mixerDevice = (MixerDevice*)message.mDevice;
 

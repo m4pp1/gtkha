@@ -11,7 +11,7 @@
 #include <assert.h>
 #include <string>
 #include <map>
-#include "json.h"
+#include "jsonbuf.h"
 #include "hue.h"
 #include "nest.h"
 #include "mixer.h"
@@ -33,9 +33,11 @@ std::vector<Source*> gSources;
 
 void AddSources()
 {
-  gSources.push_back(new HueSource(gConfig, gCurl));
-  gSources.push_back(new NestSource(gConfig, gCurl));
-  gSources.push_back(new MixerSource(gConfig, gCurl));
+  JsonBuf jsonBuf;
+
+  gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new MixerSource(gConfig, gCurl, jsonBuf));
 }
 
 void InitEnabledDevices()
@@ -43,8 +45,9 @@ void InitEnabledDevices()
   for(Source* source : gSources)
   {
     // populate the device list for this source
+    JsonBuf jsonBuf;
     std::vector<Device*> devices;
-    source->Populate(devices);
+    source->Populate(jsonBuf, devices);
 
     for(Device* device : devices)
     {
@@ -133,9 +136,10 @@ public:
     printf("refresh started\n");
     #endif
 
+    JsonBuf jsonBuf;
     std::vector<Device*> newDevices;
     for(Source* source : gSources)
-      source->Populate(newDevices);
+      source->Populate(jsonBuf, newDevices);
 
     {
       std::lock_guard<std::mutex> lock(mDataMutex);

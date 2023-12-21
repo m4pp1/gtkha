@@ -1,7 +1,7 @@
 #include "nest.h"
 #include "curl.h"
 #include "ConfigFile.h"
-#include "tiny-json.h"
+#include "jsonbuf.h"
 #include "crc32.h"
 #include "worker.h"
 
@@ -17,9 +17,6 @@ const float TempStep = 1.0f;
 const float NestSendDelay = 5.0f;
 // when messages fail, requeue the message much later so we don't lose it
 const float NestRetryDelay = 30.0f;
-
-static const size_t MaxNodes = 512;
-static json_t gNodes[MaxNodes];
 
 //
 //
@@ -93,8 +90,8 @@ void NestDevice::UpdateStateFrom(const Device& srcDevice)
 //
 //
 
-NestSource::NestSource(const ConfigFile& config, Curl& curl)
-	: Source(config, curl)
+NestSource::NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
+	: Source(config, curl, jsonBuf)
 {
 	if (const ConfigFile::Section* section = config.GetSection("nest"))
 	{
@@ -114,7 +111,7 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl)
       std::string response = curl.Put(url, nullptr, "", false);
       //printf("response: %s\n", response.c_str());
 
-	  	if (const json_t* json = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+	  	if (const json_t* json = jsonBuf.create(response))
 	  	{
         if (const char* access_token = json_getPropertyValue(json, "access_token"))
         {
@@ -134,7 +131,7 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl)
 		printf("failed to read [nest] from config\n");
 }
 
-void NestSource::Populate(std::vector<Device*>& devices)
+void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
 	if (mBearerToken.length() == 0)
 	{
@@ -154,7 +151,7 @@ void NestSource::Populate(std::vector<Device*>& devices)
 	std::string response = mCurl.Get(url, &headers, true);
   //printf("response: %s\n", response.c_str());
 
-  if (const json_t* json = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+	if (const json_t* json = jsonBuf.create(response))
   {
     if (const json_t* deviceList = json_getChild(json))
     {
@@ -205,7 +202,7 @@ void NestSource::Populate(std::vector<Device*>& devices)
   }
 }
 
-bool NestSource::QueueCallback(struct SourceMessage& message)
+bool NestSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
 {
   const char* deviceID = message.mDevice->mIDStr.c_str();
   bool ok = true;
@@ -214,7 +211,7 @@ bool NestSource::QueueCallback(struct SourceMessage& message)
   {
 	case EventType::SetTarget:
     printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
-    ok = SetTarget(deviceID, message.mEventParam.f);
+    ok = SetTarget(jsonBuf, deviceID, message.mEventParam.f);
   }
 
   if (!ok)
@@ -227,7 +224,7 @@ bool NestSource::QueueCallback(struct SourceMessage& message)
   return true; // TODO: fix me
 }
 
-bool NestSource::SetTarget(const char* deviceID, float target)
+bool NestSource::SetTarget(JsonBuf& jsonBuf, const char* deviceID, float target)
 {
 //return false;	
 	assert(mBearerToken.length());
@@ -256,7 +253,7 @@ bool NestSource::SetTarget(const char* deviceID, float target)
   std::string response = mCurl.Put(url, &headers, json, false);
   printf("NestSource: response: %s\n", response.c_str());
 
-  if (const json_t* json = json_create(const_cast<char*>(response.c_str()), gNodes, MaxNodes))
+	if (const json_t* json = jsonBuf.create(response))
     if (const json_t* error = json_getProperty(json, "error"))
     	return false;
 
