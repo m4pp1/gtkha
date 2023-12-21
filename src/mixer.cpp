@@ -18,6 +18,8 @@
 #include <alsa/asoundlib.h>
 #include "ConfigFile.h"
 
+const bool MixerDebug = false;
+
 //
 //
 //
@@ -123,7 +125,9 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
 		{
 			const char* cardName = snd_ctl_card_info_get_id(info);
 			const char* cardLongName = snd_ctl_card_info_get_longname(info);
-			printf("mixer: found card %s name=%s longName(%s)\n", cardID, cardName, cardLongName);
+			
+      if (MixerDebug)
+        printf("mixer: found card %s name=%s longName(%s)\n", cardID, cardName, cardLongName);
 
 			// get handle
 		  snd_mixer_t* mhandle;
@@ -164,7 +168,8 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
                 {
                   bool hasVolume = snd_mixer_selem_has_playback_volume(elem);
                   bool hasSwitch = snd_mixer_selem_has_playback_switch(elem);
-                  printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+                  if (MixerDebug)
+                    printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
                     AddDevice(cardID, sname, elem, MixerDevice::Type::Playback, uid, devices);
@@ -174,7 +179,8 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
                 {
                   bool hasVolume = snd_mixer_selem_has_capture_volume(elem);
                   bool hasSwitch = snd_mixer_selem_has_capture_switch(elem);
-                  printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+                  if (MixerDebug)
+                    printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
                     AddDevice(cardID, sname, elem, MixerDevice::Type::Capture, uid, devices);
