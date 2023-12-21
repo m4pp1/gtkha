@@ -25,7 +25,8 @@ private:
   	Num
   };
   GtkWidget* mControls[(int)Control::Num];
-  GtkWidget* mSlider = nullptr;
+  GtkWidget* mTrackPos = nullptr;
+  GtkWidget* mStatusText = nullptr;
 
 	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
