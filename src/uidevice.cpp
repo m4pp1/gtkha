@@ -64,8 +64,31 @@ void UIDevice::ReadStateFromUI(UIState& uiState)
   uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
 }
 
-void UIDevice::WriteStateToUI(const UIState& uiState)
+void UIDevice::SetRefreshing(bool refreshing)
 {
+  mRefreshing = refreshing;
+}
+
+void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
+{
+  if (!isRefresh)
+  {
+    // if this message isn't from the refresh system (it's from the ui)
+    // and refresh in progress, mark to ignore the refresh data when it comes in
+    if (mRefreshing)
+      mChangedSinceRefresh = true;
+  }
+  else
+  {
+    // else if it is a refresh, and it's stale data
+    if (mChangedSinceRefresh)
+    {
+      // clear the flag and abort
+      mChangedSinceRefresh = false;
+      return;
+    }
+  }
+
   gInCallback = true;
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
   gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);

@@ -19,13 +19,17 @@ struct UIDevice
 
   void CreateUI(GtkWidget* grid, int row);
   void ReadStateFromUI(UIState& uiState);
-  void WriteStateToUI(const UIState& uiState);
+  void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
+  void SetRefreshing(bool refreshing);
 
   Device* mDevice;
 
   // TODO: store these as the derived types
   GtkWidget* mButton = nullptr;
   GtkWidget* mSlider = nullptr;
+
+  bool mRefreshing = false;
+  bool mChangedSinceRefresh = false;
 
   // conceptually private
 	enum class Event

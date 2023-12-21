@@ -120,6 +120,9 @@ public:
     #endif
 
     Worker::QueueMessage(new RefreshMessage);
+
+    for(UIDevice& enabledDevice : gEnabledDevices)
+      enabledDevice.SetRefreshing(true);
   }
 
   float mSecondsSinceRefresh = 0;
@@ -180,7 +183,7 @@ public:
           oldDevice->GetState(uiState);
 
           // apply it
-          oldEnabledDevice->WriteStateToUI(uiState);
+          oldEnabledDevice->WriteStateToUI(uiState, true);
         }
 
         // delete the temp device
@@ -190,6 +193,9 @@ public:
       mData.mNewDevices.clear();
       mData.mState = State::Idle;
       mSecondsSinceRefresh = 0;
+
+      for(UIDevice& enabledDevice : gEnabledDevices)
+        enabledDevice.SetRefreshing(false);
 
       #ifdef QUEUE_MESSAGE_DEBUG
       printf("refresh applied\n");
