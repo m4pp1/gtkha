@@ -187,13 +187,21 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
                   }
                 }
 							}
+
+              snd_mixer_free(mhandle); // snd_mixer_load()
 						}
+
+            // snd_mixer_register()
 					}
+
+          snd_mixer_detach(mhandle, cardID); // snd_mixer_attach()
 				}
 
-				snd_mixer_close(mhandle);
+				snd_mixer_close(mhandle); // snd_mixer_open()
 			}
 		}
+
+    snd_ctl_close(handle); // snd_ctl_open()
 	}
 
 	if (err)
@@ -269,6 +277,11 @@ struct MixerHelper
 
 	    // get element
 	    elem = snd_mixer_find_selem(handle, info);
+
+      // cleanup
+      snd_mixer_free(handle); // snd_mixer_load
+      // snd_mixer_selem_register()
+      snd_mixer_detach(handle, cardID);
 	  }
 	}
 	~MixerHelper()
