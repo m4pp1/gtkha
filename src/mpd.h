@@ -10,6 +10,7 @@ public:
 	MPD();
 
 	void Attach(GtkWidget* window);
+	void Tick();
 
 private:
   enum class Control
@@ -24,7 +25,11 @@ private:
   	Num
   };
   GtkWidget* mControls[(int)Control::Num];
+  GtkWidget* mSlider = nullptr;
 
 	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
+	void Seek(float value);
+
+	bool mInTick = false;
 };

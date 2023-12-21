@@ -213,6 +213,7 @@ public:
       }
     }
 
+    gMPD.Tick();
   }
 } gRefreshHandler;
 

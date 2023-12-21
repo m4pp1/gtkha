@@ -79,7 +79,40 @@ void MPD::Attach(GtkWidget* window)
   		printf("failed creating toolbar button %d\n", i);
   }
 
-  gtk_box_pack_start(GTK_BOX(box), toolbar, FALSE, FALSE, 5);
+  mSlider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
+  gtk_widget_set_size_request(mSlider, /*SliderWidth*/100, 1);
+  g_signal_connect(mSlider, "value-changed", G_CALLBACK(StaticCallback), this);
+
+  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), mSlider, false, false, 5);
+}
+
+// https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
+void MPD::Tick()
+{
+	mInTick = true;
+
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		if (mpd_status* status = mpd_run_status(conn))
+		{
+			//mpd_status_get_state(); // MPD_STATE_PLAY / MPD_STATE_PAUSE / MPD_STATE_STOP / invalid
+			unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
+			unsigned leng = mpd_status_get_total_time(status);
+
+			printf("time:%d/%d vol:%.02f\n", curr, leng, mpd_status_get_volume(status));
+
+			float progress = float(curr) / float(leng);
+		  gtk_range_set_value(GTK_RANGE(mSlider), progress);
+
+			// mSlider
+			mpd_status_free(status);
+		}
+
+		mpd_connection_free(conn);
+	}
+
+	mInTick = false;
 }
 
 void MPD::StaticCallback(GtkWidget* widget, gpointer data)
@@ -93,6 +126,16 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 			mpd->ControlClicked((Control)i);
 			return;
 		}
+
+	if (widget == mpd->mSlider)
+	{
+		if (!mpd->mInTick)
+		{
+		  float value = gtk_range_get_value(GTK_RANGE(mpd->mSlider));
+		  mpd->Seek(value);
+		}
+		return;
+	}
 
 	assert(false);
 }
@@ -139,4 +182,22 @@ void MPD::ControlClicked(Control control)
 	}
   else
     fprintf(stderr, "Out of memory\n");
+}
+
+void MPD::Seek(float value)
+{
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		if (mpd_status* status = mpd_run_status(conn))
+		{
+			unsigned leng = mpd_status_get_total_time(status);
+			float seekSecs = value * (float)leng;
+			mpd_run_seek_current(conn, seekSecs, false);
+
+			printf("seek %.02f -> %d secs\n", value, seekSecs);
+
+			mpd_status_free(status);
+		}
+		mpd_connection_free(conn);
+	}
 }
