@@ -67,7 +67,7 @@ void MPD::Attach(GtkWidget* window)
 
   for(int i = 0; i < (int)Control::Num; i++)
   {
-    if (GtkWidget* button = (GtkWidget*)gtk_tool_button_new(nullptr, nullptr))
+    if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
     {
   		gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
 	    g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
@@ -96,16 +96,20 @@ void MPD::Tick()
 	{
 		if (mpd_status* status = mpd_run_status(conn))
 		{
-			//mpd_status_get_state(); // MPD_STATE_PLAY / MPD_STATE_PAUSE / MPD_STATE_STOP / invalid
+			// playback state
+			mpd_state state = mpd_status_get_state(status);
+
+			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
+			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
+			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
+
+			// slider
 			unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 			unsigned leng = mpd_status_get_total_time(status);
-
 			printf("time:%d/%d vol:%.02f\n", curr, leng, mpd_status_get_volume(status));
-
 			float progress = float(curr) / float(leng);
 		  gtk_range_set_value(GTK_RANGE(mSlider), progress);
 
-			// mSlider
 			mpd_status_free(status);
 		}
 
@@ -120,6 +124,9 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 	MPD* mpd = (MPD*)data;
 	assert(mpd);
 
+	if (mpd->mInTick)
+		return;
+
 	for(int i = 0; i < (int)Control::Num; ++i)
 		if (mpd->mControls[i] == widget)
 		{
@@ -129,11 +136,8 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 
 	if (widget == mpd->mSlider)
 	{
-		if (!mpd->mInTick)
-		{
-		  float value = gtk_range_get_value(GTK_RANGE(mpd->mSlider));
-		  mpd->Seek(value);
-		}
+	  float value = gtk_range_get_value(GTK_RANGE(mpd->mSlider));
+	  mpd->Seek(value);
 		return;
 	}
 
@@ -173,6 +177,11 @@ void MPD::ControlClicked(Control control)
 			case Control::Eject:
 				break;
 			}
+
+			mInTick = true;
+			GtkToggleToolButton* toggle = GTK_TOGGLE_TOOL_BUTTON(mControls[(int)control]);
+			gtk_toggle_tool_button_set_active(toggle, false);
+			mInTick = false;
 
 			if (!ok)
 		    fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));
