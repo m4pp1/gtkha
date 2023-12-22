@@ -70,6 +70,7 @@ void MPD::Attach(GtkWidget* window)
   gtk_container_add(GTK_CONTAINER(window), box);
 
   GtkWidget* toolbar = gtk_toolbar_new();
+  //gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
   gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
 
   for(int i = 0; i < (int)Control::Num; i++)
@@ -77,6 +78,29 @@ void MPD::Attach(GtkWidget* window)
     if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
     {
   		gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
+
+  		#if 0 // stock item size
+  		GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
+  		assert(icon_widget);
+  		#else // embiggen
+  		// - https://docs.gtk.org/gtk3/class.IconTheme.html
+			// - https://stackoverflow.com/questions/12521134/gtktoolbutton-with-custom-icon-but-of-stock-icon-size
+			// 	 didn't actually work, but good ideas
+  		GError *error = NULL;
+  		GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
+  		assert(icon_theme);
+  		GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
+  			icon_theme,
+				gControlIcons[i], // icon name
+				48, // icon size (48)
+				(GtkIconLookupFlags)0,  // flags
+				&error);
+  		assert(pixbuf);
+			GtkWidget *tray_icon = gtk_image_new_from_pixbuf(pixbuf);
+			assert(tray_icon);
+			gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(button), tray_icon);
+  		#endif
+
 	    g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
 			gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(button), -1);
 
@@ -85,12 +109,16 @@ void MPD::Attach(GtkWidget* window)
     else
   		printf("failed creating toolbar button %d\n", i);
   }
+  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
+
+  // time
+  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+  gtk_container_add(GTK_CONTAINER(window), box);
 
   mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
   gtk_widget_set_size_request(mTrackPos, /*SliderWidth*/100, 1);
   g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
 
-  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
   gtk_box_pack_start(GTK_BOX(box), mTrackPos, false, false, 5);
 
   // status
