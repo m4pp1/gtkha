@@ -90,21 +90,17 @@ void HueDevice::ValueChanged(UIState& uiState)
 //
 
 HueSource::HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-  : Source(config, curl, jsonBuf)
+  : Source(config, curl, jsonBuf, "hue")
 {
   mHeaders.Add("Content-Type: application/json");
 
-  if (const ConfigFile::Section* section = config.GetSection("hue"))
+  if (const ConfigFile::Section* section = config.GetSection(mSectionName))
   {
     if (const char* value = section->GetValue("server"))
       mHub = value;
 
     if (const char* value = section->GetValue("key"))
       mKey = value;
-
-    for(const ConfigFile::KeyValue& keyValue : section->m_keys)
-      if (keyValue.m_key == "add")
-        mEnabledNames.push_back(keyValue.m_value);
   }
 }
 

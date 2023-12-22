@@ -68,13 +68,10 @@ void AlsaDevice::ValueChanged(UIState& uiState)
 //
 
 AlsaSource::AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-  : Source(config, curl, jsonBuf)
+  : Source(config, curl, jsonBuf, "alsa")
 {
-  if (const ConfigFile::Section* section = config.GetSection("alsa"))
+  if (const ConfigFile::Section* section = config.GetSection(mSectionName))
   {
-    for(const ConfigFile::KeyValue& keyValue : section->m_keys)
-      if (keyValue.m_key == "add")
-        mEnabledNames.push_back(keyValue.m_value);
   }
 }
 

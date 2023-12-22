@@ -91,9 +91,9 @@ void NestDevice::UpdateStateFrom(const Device& srcDevice)
 //
 
 NestSource::NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-	: Source(config, curl, jsonBuf)
+	: Source(config, curl, jsonBuf, "nest")
 {
-	if (const ConfigFile::Section* section = config.GetSection("nest"))
+	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
 	{
 		mClientID = section->GetValue("ClientID");
 		mClientSecret = section->GetValue("ClientSecret");
@@ -122,10 +122,6 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
 		}
 		else
 			printf("config section missing values\n"); // TODO: better
-
-    for(const ConfigFile::KeyValue& keyValue : section->m_keys)
-      if (keyValue.m_key == "add")
-        mEnabledNames.push_back(keyValue.m_value);
 	}
 	else
 		printf("failed to read [nest] from config\n");

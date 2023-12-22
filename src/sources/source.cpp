@@ -1,5 +1,16 @@
 #include "sources/source.h"
+#include "ConfigFile.h"
 #include "jsonbuf.h"
+
+Source::Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName)
+	: mCurl(curl)
+	, mSectionName(sectionName)
+{
+  if (const ConfigFile::Section* section = config.GetSection(sectionName))
+    for(const ConfigFile::KeyValue& keyValue : section->m_keys)
+      if (keyValue.m_key == "add")
+        mEnabledNames.push_back(keyValue.m_value);
+}
 
 bool Source::IsEnabled(const std::string& findName) const
 {

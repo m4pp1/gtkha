@@ -52,7 +52,7 @@ struct Device
 class Source : public MessageHandler
 {
 public:
-	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf) : mCurl(curl) {}
+	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
 
 	// these are populated from the ini during ctor
 	const std::vector<std::string>& GetEnabledNames() const { return mEnabledNames; }
@@ -69,7 +69,11 @@ protected:
 	// callback fired on worker thread
 	virtual bool QueueCallback(struct SourceMessage& message, JsonBuf& jsonBuf) = 0;
 
+	const char* mSectionName;
 	Curl& mCurl;
+
+private:
+	//std::map<std::string, std::string> mEnabledMap;
 	std::vector<std::string> mEnabledNames;
 };
 
