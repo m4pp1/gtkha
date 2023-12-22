@@ -25,6 +25,8 @@
   #define QUEUE_MESSAGE_DEBUG
 #endif
 
+const char* WindowTitle = "Another Home Assistant";
+
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
@@ -251,42 +253,64 @@ static void activate (GtkApplication* app, gpointer user_data)
 {
   printf("activate\n");
 
-  GtkWidget *window = gtk_application_window_new (app);
-  gtk_window_set_title (GTK_WINDOW (window), "Window");
-  gtk_window_set_default_size (GTK_WINDOW (window), 400, 200);
+  // create window to fill workspace
+  GdkRectangle workarea = {0};
+  gdk_monitor_get_workarea(
+    gdk_display_get_primary_monitor(gdk_display_get_default()),
+    &workarea);
 
+  GtkWidget *window = gtk_application_window_new(app);
+  gtk_window_set_title (GTK_WINDOW(window), WindowTitle);
+  gtk_window_set_default_size(GTK_WINDOW(window), workarea.width, workarea.height);
+
+  // token css
   const char* css = "scale slider { min-width: 25px; }"; // min-height: 20px;
   GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
   gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
 
-  GtkWidget* outerBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-  gtk_container_add(GTK_CONTAINER(window), outerBox);
+  // container for left and right panels
+  GtkWidget* hSplit = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_container_add(GTK_CONTAINER(window), hSplit);
 
-  // main grid
-  GtkWidget *grid = gtk_grid_new();
-  gtk_container_add(GTK_CONTAINER(outerBox), grid);
-
-  int row = 0;
-  for(UIDevice& enabledDevice : gEnabledDevices)
+  // left panel
+  GtkWidget* lBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   {
-    enabledDevice.CreateUI(grid, row);
+    // main grid
+    GtkWidget *grid = gtk_grid_new();
+    gtk_container_add(GTK_CONTAINER(lBox), grid);
 
-    GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
-    gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+    int row = 0;
+    for(UIDevice& enabledDevice : gEnabledDevices)
+    {
+      enabledDevice.CreateUI(grid, row);
 
-    row++;
+      GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
+      gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+      row++;
+    }
+
+    {
+      GtkWidget* button = gtk_toggle_button_new_with_label("refresh");
+      g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
+      gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    }
   }
 
+  // right panel
+  GtkWidget* rBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   {
-    GtkWidget* button = gtk_toggle_button_new_with_label("refresh");
-    g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
-    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    gMPD.Attach(rBox);
   }
 
-  gMPD.Attach(outerBox);
+  // add two panels to main box
+  gtk_box_pack_start(GTK_BOX(hSplit), lBox, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(hSplit), rBox, false, false, 5);
 
-  gtk_widget_show_all (window);
+  // show
+  gtk_widget_show_all(window);
 
+  // add tick
   g_timeout_add_seconds(1, timer_update, nullptr);
 }
 
