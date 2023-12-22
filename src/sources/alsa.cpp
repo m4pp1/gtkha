@@ -257,37 +257,41 @@ void AlsaSource::AddDevice(
 struct MixerHelper
 {
 	MixerHelper(const char* cardID, const char* elemName)
+    : mCardID(cardID)
+    , mElemName(elemName)
 	{
 		// open handle in mode 0 (ret 0 == success)
-		if (snd_mixer_open(&handle, 0) == 0)
+		if (snd_mixer_open(&mHandle, 0) == 0)
 		{
 			// select card
-			snd_mixer_attach(handle, cardID);
-			snd_mixer_selem_register(handle, NULL, NULL);
-			snd_mixer_load(handle);
+			snd_mixer_attach(mHandle, mCardID);
+			snd_mixer_selem_register(mHandle, NULL, NULL);
+			snd_mixer_load(mHandle);
 
 			// setup for element lookup
 			snd_mixer_selem_id_t* info;
 			snd_mixer_selem_id_malloc(&info);
 	    snd_mixer_selem_id_set_index(info, 0);
-	    snd_mixer_selem_id_set_name(info, elemName);
+	    snd_mixer_selem_id_set_name(info, mElemName);
 
 	    // get element
-	    elem = snd_mixer_find_selem(handle, info);
-
-      // cleanup
-      snd_mixer_free(handle); // snd_mixer_load
-      // snd_mixer_selem_register()
-      snd_mixer_detach(handle, cardID);
+	    mElem = snd_mixer_find_selem(mHandle, info);
 	  }
 	}
 	~MixerHelper()
 	{
-		snd_mixer_close(handle);
+    // cleanup
+    snd_mixer_free(mHandle); // snd_mixer_load()
+    // snd_mixer_selem_register()
+    snd_mixer_detach(mHandle, mCardID); // snd_mixer_attach()
+
+		snd_mixer_close(mHandle);
 	}
 
-	snd_mixer_t* handle = nullptr;
-	snd_mixer_elem_t* elem = nullptr;
+  const char* mCardID;
+  const char* mElemName;
+	snd_mixer_t* mHandle = nullptr;
+	snd_mixer_elem_t* mElem = nullptr;
 };
 
 bool AlsaSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
@@ -299,41 +303,40 @@ bool AlsaSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
   const char* elemName = alsaDevice->mElemName.c_str();
 
 	MixerHelper help(cardID, elemName);
-	if (help.elem)
+	if (help.mElem)
 	{
 	  switch((EventType)message.mEventType)
 	  {
 		case EventType::SetEnabled:
 			{
 				bool enabled = message.mEventParam.b;
+        //printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
         switch(alsaDevice->mType)
         {
         case AlsaDevice::Type::Playback:
-          snd_mixer_selem_set_playback_switch(help.elem, SND_MIXER_SCHN_MONO, enabled ? 1 : 0);
+          snd_mixer_selem_set_playback_switch_all(help.mElem, enabled ? 1 : 0);
           break;
         case AlsaDevice::Type::Capture:
-          snd_mixer_selem_set_capture_switch(help.elem, SND_MIXER_SCHN_MONO, enabled ? 1 : 0);
+          snd_mixer_selem_set_capture_switch_all(help.mElem, enabled ? 1 : 0);
           break;
         }
 			}
 			break;
 
 		case EventType::SetVolume:
-			for(int channel = 0; channel < SND_MIXER_SCHN_LAST; ++channel)
-			{
-				float value = message.mEventParam.f;
-
+      {
+        float value = message.mEventParam.f;
+        //printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
         switch(alsaDevice->mType)
         {
         case AlsaDevice::Type::Playback:
-          snd_mixer_selem_set_playback_volume(help.elem, (snd_mixer_selem_channel_id_t)channel, (long)value);
+          snd_mixer_selem_set_playback_volume_all(help.mElem, (long)value);
           break;
         case AlsaDevice::Type::Capture:
-          snd_mixer_selem_set_capture_volume(help.elem, (snd_mixer_selem_channel_id_t)channel, (long)value);
+          snd_mixer_selem_set_capture_volume_all(help.mElem, (long)value);
           break;
-        }
-
-			}
+  			}
+      }
 			break;
 	  }
 	}
