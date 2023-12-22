@@ -167,12 +167,22 @@ void MPD::Tick()
 		  	uri = mpd_song_get_uri(song);
 		  	//printf("uri:%s\n", uri);
 
-			  while(const char* slash = strchr(uri, '/'))
-			  	uri = slash + 1;
+		  	char detail[2048];
+		  	if (artist && track && name)
+		  	{
+				  sprintf(detail, "%s - %s - %s", artist, track, name);
+		  	}
+		  	else
+		  	{
+				  while(const char* slash = strchr(uri, '/'))
+				  	uri = slash + 1;
 
-			  sprintf(text, "%d / %d : %s - %s - %s (%s)", 
+		  		strcpy(detail,uri);
+		  	}
+
+			  sprintf(text, "%d / %d : %s", 
 			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-			  	artist, track, name, uri);
+			  	detail);
 
 		  	mpd_song_free(song);
 			}
