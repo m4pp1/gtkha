@@ -9,7 +9,7 @@ class MPD
 public:
 	MPD();
 
-	void Attach(GtkWidget* window, GtkWidget* parent);
+	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
 	void Tick();
 
 	void Play();
@@ -35,9 +35,9 @@ private:
   GtkWidget* mControls[(int)Control::Num];
 
   GtkWidget* mTrackPos = nullptr;
-  GtkWidget* mTimeText = nullptr;
 
-  GtkWidget* mStatusText = nullptr;
+  GtkWidget* mTimeText = nullptr;
+  GtkWidget* mTrackText = nullptr;
 
   GtkWidget* mVolume = nullptr;
 

@@ -86,13 +86,45 @@ void MPD::WriteINI()
 	}
 }
 
-void MPD::Attach(GtkWidget* window, GtkWidget* parent)
+void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
 {
 	mWindow = window;
 
-	// controls
+	//
+	const int SliderWidth = 400; // TODO: should be 'fill'
 	const int spacing = 0;
-  GtkWidget* box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+	GtkWidget* box;
+	GtkStyleContext* context;
+
+  // track details
+  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+  gtk_container_add(GTK_CONTAINER(parent), box);
+
+  mTimeText = gtk_label_new("");
+
+  mTrackText = gtk_label_new("");
+  //gtk_widget_set_size_request(mTrackText, 300, -1);
+  //gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
+  gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
+  gtk_widget_set_hexpand(mTrackText, false);
+
+  gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), mTrackText, false, false, 5);
+
+  // seek
+  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+  gtk_container_add(GTK_CONTAINER(parent), box);
+
+  mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
+  gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
+  g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
+  context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
+  gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+  gtk_box_pack_start(GTK_BOX(box), mTrackPos, false, false, 5);
+
+	// controls (TODO: should be centred)
+ 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
   gtk_container_add(GTK_CONTAINER(parent), box);
 
   GtkWidget* toolbar = gtk_toolbar_new();
@@ -137,37 +169,15 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent)
   }
   gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
 
-  // time
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
-
-  mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
-  gtk_widget_set_size_request(mTrackPos, /*SliderWidth*/100, 1);
-  g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
-  mTimeText = gtk_label_new("");
-
-  gtk_box_pack_start(GTK_BOX(box), mTrackPos, false, false, 5);
-  gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
-
-  // status
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
-
-  mStatusText = gtk_label_new("");
-  //gtk_widget_set_size_request(mStatusText, 300, -1);
-  //gtk_label_set_max_width_chars(GTK_LABEL(mStatusText), 10);
-  gtk_label_set_ellipsize(GTK_LABEL(mStatusText), PANGO_ELLIPSIZE_END);
-  gtk_widget_set_hexpand(mStatusText, false);
-
-  gtk_box_pack_start(GTK_BOX(box), mStatusText, false, false, 5);
-
   // volume
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
   gtk_container_add(GTK_CONTAINER(parent), box);
 
   mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, MaxVolume, 0.05f);
-  gtk_widget_set_size_request(mVolume, /*SliderWidth*/100, 1);
+  gtk_widget_set_size_request(mVolume, SliderWidth, 1);
   g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
+  context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
+  gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
   gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
 }
@@ -193,8 +203,6 @@ void MPD::Tick()
 
 		if (mpd_status* status = mpd_recv_status(conn))
 		{
-			int curr_track = 0, num_tracks = 0;
-
 			// playback state
 			{
 				mpd_state state = mpd_status_get_state(status);
@@ -203,6 +211,9 @@ void MPD::Tick()
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
 
+				int curr_track = mpd_status_get_song_pos(status);
+				int num_tracks = mpd_status_get_queue_length(status);
+
 				// track pos
 				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 				unsigned leng = mpd_status_get_total_time(status);
@@ -210,16 +221,15 @@ void MPD::Tick()
 			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
 
 			  char text[256];
-			  sprintf(text, "%dm%02ds", curr / 60, curr % 60);
+			  sprintf(text, "%02d/%02d %dm%02ds", 
+			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+			  	curr / 60, curr % 60);
 			  gtk_label_set_label(GTK_LABEL(mTimeText), text);
 
 			  // volume
 			  int volume = mpd_status_get_volume(status);
 			  gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
 
-			  // read all the other status stuff then free it
-				curr_track = mpd_status_get_song_pos(status);
-				num_tracks = mpd_status_get_queue_length(status);
 				mpd_status_free(status);
 			}
 
@@ -228,7 +238,7 @@ void MPD::Tick()
 				printf("mpd_response_next failed\n");
 
 		  // status text (sample code loops both for song and tags)
-		  char text[2048] = {0};
+		  char detail[2048] = {0};
 		  if (mpd_song* song = mpd_recv_song(conn))
 		  {
 			  const char* artist = nullptr;
@@ -243,7 +253,6 @@ void MPD::Tick()
 		  	uri = mpd_song_get_uri(song);
 		  	//printf("uri:%s\n", uri);
 
-		  	char detail[2048];
 		  	if (artist && track && name)
 		  	{
 				  sprintf(detail, "%s - %s - %s", artist, track, name);
@@ -256,14 +265,10 @@ void MPD::Tick()
 		  		strcpy(detail,uri);
 		  	}
 
-			  sprintf(text, "%d / %d : %s", 
-			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-			  	detail);
-
 		  	mpd_song_free(song);
 			}
 
-		  gtk_label_set_label(GTK_LABEL(mStatusText), text);
+		  gtk_label_set_label(GTK_LABEL(mTrackText), detail);
 		}
 		else
 			printf("mpd_run_status() failed\n");
