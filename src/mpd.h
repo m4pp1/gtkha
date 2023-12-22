@@ -27,15 +27,22 @@ private:
 
   	Num
   };
+  GtkWidget* mWindow = nullptr;
+
   GtkWidget* mControls[(int)Control::Num];
+
   GtkWidget* mTrackPos = nullptr;
+  GtkWidget* mTimeText = nullptr;
+
   GtkWidget* mStatusText = nullptr;
+  
   GtkWidget* mVolume = nullptr;
 
 	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
 	void Seek(float value);
 	void SetVolume(float value);
+	void Browse();
 
 	bool mInTick = false;
 };

@@ -42,6 +42,7 @@
 #include <mpd/entity.h>
 #include <mpd/list.h>
 #include <mpd/mixer.h>
+#include <mpd/queue.h>
 
 const float MaxVolume = 100.0f;
 
@@ -64,6 +65,8 @@ MPD::MPD()
 
 void MPD::Attach(GtkWidget* window)
 {
+	mWindow = window;
+
 	// controls
 	const int spacing = 0;
   GtkWidget* box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
@@ -118,8 +121,10 @@ void MPD::Attach(GtkWidget* window)
   mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
   gtk_widget_set_size_request(mTrackPos, /*SliderWidth*/100, 1);
   g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
+  mTimeText = gtk_label_new("");
 
   gtk_box_pack_start(GTK_BOX(box), mTrackPos, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
 
   // status
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
@@ -180,6 +185,10 @@ void MPD::Tick()
 				unsigned leng = mpd_status_get_total_time(status);
 				float progress = float(curr) / float(leng);
 			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
+
+			  char text[256];
+			  sprintf(text, "%dm%02ds", curr / 60, curr % 60);
+			  gtk_label_set_label(GTK_LABEL(mTimeText), text);
 
 			  // volume
 			  int volume = mpd_status_get_volume(status);
@@ -305,6 +314,7 @@ void MPD::ControlClicked(Control control)
 				ok = mpd_run_next(conn);
 				break;
 			case Control::Eject:
+				Browse();
 				break;
 			}
 
@@ -359,4 +369,37 @@ void MPD::Play()
 void MPD::Pause()
 {
 	ControlClicked(Control::Pause);
+}
+
+void MPD::Browse()
+{
+	// GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
+	if (GtkWidget* dialog = gtk_file_chooser_dialog_new(
+		"Open File",
+    GTK_WINDOW(mWindow), GTK_FILE_CHOOSER_ACTION_OPEN,
+    "_Cancel", GTK_RESPONSE_CANCEL,
+    "_Open", GTK_RESPONSE_OK,
+    NULL))
+	{
+		gint res = gtk_dialog_run(GTK_DIALOG(dialog));
+		if (res == GTK_RESPONSE_OK)
+	  {
+	    GtkFileChooser* chooser = GTK_FILE_CHOOSER(dialog);
+	    char* filename = gtk_file_chooser_get_filename(chooser);
+	    printf("chose: %s\n", filename);
+
+			if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+			{
+				mpd_run_clear(conn);
+				bool ok = mpd_run_add(conn, filename);
+				if (!ok)
+					printf("add failed\n");
+
+				mpd_connection_free(conn);
+			}
+
+	    g_free(filename);
+	  }
+		gtk_widget_destroy(dialog);
+	}
 }
