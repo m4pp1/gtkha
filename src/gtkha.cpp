@@ -110,7 +110,10 @@ public:
   void Queue()
   {
     std::lock_guard<std::mutex> lock(mDataMutex);
-    _Queue();
+    if (mData.mState == State::Idle)
+      _Queue();
+    else
+      printf("refresh: ignored - busy\n");
   }
 
   void _Queue()
@@ -119,7 +122,7 @@ public:
     mData.mState = State::WaitingForThread;
 
     #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh queued\n");
+    printf("refresh: queued\n");
     #endif
 
     Worker::QueueMessage(new RefreshMessage);
@@ -139,7 +142,7 @@ public:
     }
 
     #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh started\n");
+    printf("refresh: started\n");
     #endif
 
     JsonBuf jsonBuf;
@@ -154,7 +157,7 @@ public:
     }
 
     #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh finished\n");
+    printf("refresh: finished\n");
     #endif
 
     return true;
@@ -164,11 +167,11 @@ public:
   void Tick()
   {
     std::lock_guard<std::mutex> lock(mDataMutex);
-    printf("Tick() state=%d\n", mData.mState);
+    printf("refresh: Tick() state=%d\n", mData.mState);
     if (mData.mState == State::ResultsWaiting)
     {
       #ifdef QUEUE_MESSAGE_DEBUG
-      printf("refresh applying\n");
+      printf("refresh: applying\n");
       #endif
 
       for(Device* newDevice : mData.mNewDevices)
@@ -201,7 +204,7 @@ public:
         enabledDevice.SetRefreshing(false);
 
       #ifdef QUEUE_MESSAGE_DEBUG
-      printf("refresh applied\n");
+      printf("refresh: applied\n");
       #endif
     }
     else if (mData.mState == State::Idle)
@@ -276,7 +279,7 @@ static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
   }
 
   {
-    GtkWidget* button = gtk_toggle_button_new_with_label("refresh");
+    GtkWidget* button = gtk_button_new_with_label("refresh");
     g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
   }
