@@ -8,8 +8,9 @@ class Device;
 
 struct UIDevice
 {
-  UIDevice(Device* device)
+  UIDevice(Device* device, const std::string& friendlyName)
     : mDevice(device)
+    , mFriendlyName(friendlyName)
   {
   }
   ~UIDevice()
@@ -23,6 +24,7 @@ struct UIDevice
   void SetRefreshing(bool refreshing);
 
   Device* mDevice;
+  std::string mFriendlyName;
 
   // TODO: store these as the derived types
   GtkWidget* mButton = nullptr;

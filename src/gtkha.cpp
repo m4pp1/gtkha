@@ -54,17 +54,20 @@ void InitEnabledDevices()
 
     for(Device* device : devices)
     {
-      bool isEnabled = 
-        source->IsEnabled(device->mName) ||
-        source->IsEnabled(device->mIDStr);
+      const std::string* friendlyName = source->GetFriendlyNameIfEnabled(device->mName);
+      if (!friendlyName)
+        friendlyName = source->GetFriendlyNameIfEnabled(device->mIDStr);
+      bool isEnabled = (friendlyName != nullptr);
 
-      printf("%d %s %s: %d %.02f %s\n", 
+      printf("%d %s %s: %d %.02f", 
         device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
-        device->mEnabled, device->mValue,
-        isEnabled ? "[enabled]" : "");
+        device->mEnabled, device->mValue);
+      if (isEnabled)
+        printf(" [enabled as %s]", friendlyName->c_str());
+      printf("\n");
 
       if (isEnabled)
-        gEnabledDevices.push_back(UIDevice(device));
+        gEnabledDevices.push_back(UIDevice(device, *friendlyName));
       else
         delete device;
     }

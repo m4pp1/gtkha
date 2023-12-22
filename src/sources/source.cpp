@@ -8,17 +8,30 @@ Source::Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const cha
 {
   if (const ConfigFile::Section* section = config.GetSection(sectionName))
     for(const ConfigFile::KeyValue& keyValue : section->m_keys)
-      if (keyValue.m_key == "add")
-        mEnabledNames.push_back(keyValue.m_value);
+    {
+  		const char* cKey = keyValue.m_key.c_str();
+  		assert(cKey);
+  		if (*cKey == '+')
+  		{
+  			std::string id(cKey + 1);
+  			const std::string& friendly = 
+  				keyValue.m_value.size() ?
+  				keyValue.m_value :
+  				id;
+
+  			mEnabledMap[id] = friendly;
+  		}
+    }
 }
 
-bool Source::IsEnabled(const std::string& findName) const
+const std::string* Source::GetFriendlyNameIfEnabled(const std::string& deviceName) const
 {
-	for(const std::string& name : mEnabledNames)
-		if (name == findName)
-			return true;
-	return false;
-} 
+	TEnabledMap::const_iterator iter = mEnabledMap.find(deviceName);
+	if (iter != mEnabledMap.end())
+		return &iter->second;
+
+	return nullptr;
+}
 
 bool Source::HandleMessage(std::shared_ptr<Message> message)
 {

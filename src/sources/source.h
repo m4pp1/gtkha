@@ -54,9 +54,8 @@ class Source : public MessageHandler
 public:
 	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
 
-	// these are populated from the ini during ctor
-	const std::vector<std::string>& GetEnabledNames() const { return mEnabledNames; }
-	bool IsEnabled(const std::string& findName) const;
+	// data populated from ini during ctor
+	const std::string* GetFriendlyNameIfEnabled(const std::string& deviceName) const;
 
 	// synchronously populate list and fill data
 	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
@@ -73,8 +72,8 @@ protected:
 	Curl& mCurl;
 
 private:
-	//std::map<std::string, std::string> mEnabledMap;
-	std::vector<std::string> mEnabledNames;
+	typedef std::map<std::string, std::string> TEnabledMap;
+	TEnabledMap mEnabledMap;
 };
 
 //

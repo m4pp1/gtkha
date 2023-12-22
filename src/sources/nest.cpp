@@ -25,7 +25,7 @@ const float NestRetryDelay = 30.0f;
 void NestDevice::GetState(UIState& uiState) const
 {
 	char text[256];
-	sprintf(text, "%s (%d)", mName.c_str(), (int)mCurrent);
+	sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
 	uiState.mText = text;
 
 	uiState.mEnableButtonPressed = mValue > mCurrent;

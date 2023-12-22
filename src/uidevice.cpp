@@ -36,7 +36,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   int deviceID = mDevice->mIDInt;
 
   UIState uiState;
-  uiState.mText = mDevice->mName;
+  uiState.mText = mFriendlyName;
   mDevice->GetState(uiState);
 
   {
