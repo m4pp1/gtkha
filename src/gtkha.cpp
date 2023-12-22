@@ -8,14 +8,12 @@
 // - https://docs.gtk.org/gtk3/getting_started.html
 // - ToggleButton: https://python-gtk-3-tutorial.readthedocs.io/en/latest/button_widgets.html
 
+#include "common.h"
 #include <gtk/gtk.h>
-#include <assert.h>
-#include <string>
-#include <map>
 #include "jsonbuf.h"
-#include "hue.h"
-#include "nest.h"
-#include "mixer.h"
+#include "sources/hue.h"
+#include "sources/nest.h"
+#include "sources/alsa.h"
 #include "ConfigFile.h"
 #include "uidevice.h"
 #include "worker.h"

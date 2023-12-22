@@ -1,5 +1,5 @@
 #pragma once
-#include "source.h"
+#include "sources/source.h"
 
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 

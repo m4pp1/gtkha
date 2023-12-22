@@ -1,4 +1,4 @@
-#include "source.h"
+#include "sources/source.h"
 #include "jsonbuf.h"
 
 bool Source::IsEnabled(const std::string& findName) const

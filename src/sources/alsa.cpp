@@ -14,7 +14,7 @@
 //   - https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/issues/1365
 //     says default is 200ms
 
-#include "mixer.h"
+#include "sources/alsa.h"
 #include <alsa/asoundlib.h>
 #include "ConfigFile.h"
 
