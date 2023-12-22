@@ -41,6 +41,9 @@
 #include <mpd/song.h>
 #include <mpd/entity.h>
 #include <mpd/list.h>
+#include <mpd/mixer.h>
+
+const float MaxVolume = 100.0f;
 
 const gchar* gControlIcons[] = 
 {
@@ -101,6 +104,16 @@ void MPD::Attach(GtkWidget* window)
   gtk_widget_set_hexpand(mStatusText, false);
 
   gtk_box_pack_start(GTK_BOX(box), mStatusText, false, false, 5);
+
+  // volume
+  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+  gtk_container_add(GTK_CONTAINER(window), box);
+
+  mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, MaxVolume, 0.05f);
+  gtk_widget_set_size_request(mVolume, /*SliderWidth*/100, 1);
+  g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
+
+  gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
@@ -134,12 +147,15 @@ void MPD::Tick()
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
 
-				// slider
+				// track pos
 				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 				unsigned leng = mpd_status_get_total_time(status);
-				//printf("time:%d/%d vol:%d\n", curr, leng, mpd_status_get_volume(status));
 				float progress = float(curr) / float(leng);
 			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
+
+			  // volume
+			  int volume = mpd_status_get_volume(status);
+			  gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
 
 			  // read all the other status stuff then free it
 				curr_track = mpd_status_get_song_pos(status);
@@ -215,8 +231,15 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 
 	if (widget == mpd->mTrackPos)
 	{
-	  float value = gtk_range_get_value(GTK_RANGE(mpd->mTrackPos));
+	  float value = gtk_range_get_value(GTK_RANGE(widget));
 	  mpd->Seek(value);
+		return;
+	}
+
+	if (widget == mpd->mVolume)
+	{
+	  float value = gtk_range_get_value(GTK_RANGE(widget));
+	  mpd->SetVolume(value);
 		return;
 	}
 
@@ -286,6 +309,16 @@ void MPD::Seek(float value)
 
 			mpd_status_free(status);
 		}
+		mpd_connection_free(conn);
+	}
+}
+
+void MPD::SetVolume(float value)
+{
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		mpd_run_set_volume(conn, (int)value); // TODO: async
+
 		mpd_connection_free(conn);
 	}
 }
