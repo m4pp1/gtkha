@@ -137,7 +137,7 @@ void MPD::Tick()
 				// slider
 				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 				unsigned leng = mpd_status_get_total_time(status);
-				printf("time:%d/%d vol:%d\n", curr, leng, mpd_status_get_volume(status));
+				//printf("time:%d/%d vol:%d\n", curr, leng, mpd_status_get_volume(status));
 				float progress = float(curr) / float(leng);
 			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
 
