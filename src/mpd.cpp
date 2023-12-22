@@ -46,6 +46,7 @@
 #include <mpd/queue.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <algorithm>
 
 const float MaxVolume = 100.0f;
 
@@ -429,6 +430,15 @@ void MPD::Browse()
 	    		if ((dirent->d_type & DT_DIR) == 0)
 	    		{
 	    			const char* filename = dirent->d_name;
+	    			const char* ext = strchr(filename, '.');
+	    			if (ext && !strcmp(ext, ".mp3")) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
+	    				;
+	    			else
+	    			{
+	    				printf("x %s\n", filename);
+	    				continue;
+	    			}
+
 	    			std::string pathedFilename = dirname + std::string("/") + std::string(filename);
 	    			files.push_back(pathedFilename);
 	    			printf("- %s\n", filename);
@@ -439,6 +449,8 @@ void MPD::Browse()
 	    else
 	    	printf("mpd: opendir() failed\n");
 
+	    std::sort(files.begin(), files.end());
+
 			if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 			{
 				// TODO: most of this doesn't need to be blocking
@@ -447,7 +459,7 @@ void MPD::Browse()
 				{
 					bool ok = mpd_run_add(conn, file.c_str());
 					if (!ok)
-						printf("mpd: add failed %s\n");
+						printf("mpd: add failed %s (%s)\n", file.c_str(), mpd_connection_get_error_message(conn));
 				}
 
 				mLastFolder = dirname;
