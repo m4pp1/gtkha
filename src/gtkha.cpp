@@ -338,7 +338,7 @@ static void activate(GtkApplication* app, gpointer user_data)
     // right panel
     GtkWidget* rBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     {
-      gMPD.Attach(rBox);
+      gMPD.Attach(window, rBox);
     }
 
     // add two panels to main box

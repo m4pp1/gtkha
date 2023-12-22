@@ -44,6 +44,8 @@
 #include <mpd/list.h>
 #include <mpd/mixer.h>
 #include <mpd/queue.h>
+#include <sys/stat.h>
+#include <dirent.h>
 
 const float MaxVolume = 100.0f;
 
@@ -84,14 +86,14 @@ void MPD::WriteINI()
 	}
 }
 
-void MPD::Attach(GtkWidget* window)
+void MPD::Attach(GtkWidget* window, GtkWidget* parent)
 {
 	mWindow = window;
 
 	// controls
 	const int spacing = 0;
   GtkWidget* box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(window), box);
+  gtk_container_add(GTK_CONTAINER(parent), box);
 
   GtkWidget* toolbar = gtk_toolbar_new();
   //gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
@@ -137,7 +139,7 @@ void MPD::Attach(GtkWidget* window)
 
   // time
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(window), box);
+  gtk_container_add(GTK_CONTAINER(parent), box);
 
   mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
   gtk_widget_set_size_request(mTrackPos, /*SliderWidth*/100, 1);
@@ -149,7 +151,7 @@ void MPD::Attach(GtkWidget* window)
 
   // status
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(window), box);
+  gtk_container_add(GTK_CONTAINER(parent), box);
 
   mStatusText = gtk_label_new("");
   //gtk_widget_set_size_request(mStatusText, 300, -1);
@@ -161,7 +163,7 @@ void MPD::Attach(GtkWidget* window)
 
   // volume
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(window), box);
+  gtk_container_add(GTK_CONTAINER(parent), box);
 
   mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, MaxVolume, 0.05f);
   gtk_widget_set_size_request(mVolume, /*SliderWidth*/100, 1);
@@ -394,10 +396,10 @@ void MPD::Pause()
 
 void MPD::Browse()
 {
-	// GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
 	if (GtkWidget* dialog = gtk_file_chooser_dialog_new(
 		"Open File",
-    GTK_WINDOW(mWindow), GTK_FILE_CHOOSER_ACTION_OPEN,
+    GTK_WINDOW(mWindow), 
+    GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
     "_Cancel", GTK_RESPONSE_CANCEL,
     "_Open", GTK_RESPONSE_OK,
     NULL))
@@ -408,19 +410,42 @@ void MPD::Browse()
 			gtk_file_chooser_set_current_folder(chooser, mLastFolder.c_str());
 
 		gint res = gtk_dialog_run(GTK_DIALOG(dialog));
+		printf("mpd: tk_dialog_run() returned %d\n", res);
 		if (res == GTK_RESPONSE_OK)
 	  {
-	    char* filename = gtk_file_chooser_get_filename(chooser);
-	    printf("chose: %s\n", filename);
+	    char* dirname = gtk_file_chooser_get_current_folder(chooser);
+	    printf("mpd: chose %s\n", dirname);
+
+	    std::vector<std::string> files;
+	    if (DIR* dir = opendir(dirname))
+	    {
+	    	while(dirent* dirent = readdir(dir))
+	    	{
+	    		if ((dirent->d_type & DT_DIR) == 0)
+	    		{
+	    			const char* filename = dirent->d_name;
+	    			std::string pathedFilename = dirname + std::string("/") + std::string(filename);
+	    			files.push_back(pathedFilename);
+	    			printf("- %s\n", filename);
+	    		}
+	    	}
+	    	closedir(dir);
+	    }
+	    else
+	    	printf("mpd: opendir() failed\n");
 
 			if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 			{
+				// TODO: most of this doesn't need to be blocking
 				mpd_run_clear(conn);
-				bool ok = mpd_run_add(conn, filename);
-				if (!ok)
-					printf("add failed\n");
+				for(const std::string file : files)
+				{
+					bool ok = mpd_run_add(conn, file.c_str());
+					if (!ok)
+						printf("mpd: add failed %s\n");
+				}
 
-				mLastFolder = gtk_file_chooser_get_current_folder(chooser);
+				mLastFolder = dirname;
 
 				#if 0 // sanity check that cwd hasn't changed
 				char cwd[512];
@@ -434,8 +459,6 @@ void MPD::Browse()
 
 				mpd_connection_free(conn);
 			}
-
-	    g_free(filename);
 	  }
 		gtk_widget_destroy(dialog);
 	}

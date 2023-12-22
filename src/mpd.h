@@ -9,7 +9,7 @@ class MPD
 public:
 	MPD();
 
-	void Attach(GtkWidget* window);
+	void Attach(GtkWidget* window, GtkWidget* parent);
 	void Tick();
 
 	void Play();
