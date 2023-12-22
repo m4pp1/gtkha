@@ -35,6 +35,7 @@
 // 
 
 #include "mpd.h"
+#include "ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>
 #include <mpd/response.h>
@@ -61,6 +62,26 @@ MPD::MPD()
 {
   assert(sizeof(gControlIcons) / sizeof(gControlIcons[0]) == (int)Control::Num);
   memset(mControls, 0, sizeof(mControls));
+
+  ReadINI();
+}
+
+void MPD::ReadINI()
+{
+	ConfigFile ini("mpd.ini");
+	if (const ConfigFile::Section* section = ini.GetSection("mpd"))
+		if (const char* value = section->GetValue("folder"))
+			mLastFolder = value;
+}
+
+void MPD::WriteINI()
+{
+	if (FILE* fout = fopen("mpd.ini", "wt"))
+	{
+		fprintf(fout, "[mpd]\n");
+		fprintf(fout, "folder=%s\n", mLastFolder.c_str());
+		fclose(fout);
+	}
 }
 
 void MPD::Attach(GtkWidget* window)
@@ -381,10 +402,14 @@ void MPD::Browse()
     "_Open", GTK_RESPONSE_OK,
     NULL))
 	{
+    GtkFileChooser* chooser = GTK_FILE_CHOOSER(dialog);
+
+		if (mLastFolder.length())
+			gtk_file_chooser_set_current_folder(chooser, mLastFolder.c_str());
+
 		gint res = gtk_dialog_run(GTK_DIALOG(dialog));
 		if (res == GTK_RESPONSE_OK)
 	  {
-	    GtkFileChooser* chooser = GTK_FILE_CHOOSER(dialog);
 	    char* filename = gtk_file_chooser_get_filename(chooser);
 	    printf("chose: %s\n", filename);
 
@@ -394,6 +419,18 @@ void MPD::Browse()
 				bool ok = mpd_run_add(conn, filename);
 				if (!ok)
 					printf("add failed\n");
+
+				mLastFolder = gtk_file_chooser_get_current_folder(chooser);
+
+				#if 0 // sanity check that cwd hasn't changed
+				char cwd[512];
+				getcwd(cwd, sizeof(cwd));
+				printf("cwd:%s\n", cwd);
+				#endif
+
+				WriteINI();
+
+				Play();
 
 				mpd_connection_free(conn);
 			}

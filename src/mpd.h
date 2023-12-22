@@ -16,6 +16,9 @@ public:
 	void Pause();
 
 private:
+	void ReadINI();
+	void WriteINI();
+
   enum class Control
   {
   	Back,
@@ -35,7 +38,7 @@ private:
   GtkWidget* mTimeText = nullptr;
 
   GtkWidget* mStatusText = nullptr;
-  
+
   GtkWidget* mVolume = nullptr;
 
 	static void StaticCallback(GtkWidget* widget, gpointer data);
@@ -45,4 +48,6 @@ private:
 	void Browse();
 
 	bool mInTick = false;
+
+	std::string mLastFolder;
 };
