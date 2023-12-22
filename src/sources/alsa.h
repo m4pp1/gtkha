@@ -3,7 +3,7 @@
 
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
-struct MixerDevice : Device
+struct AlsaDevice : Device
 {
 	float mMin, mMax;
 	std::string mCardID;
@@ -19,10 +19,10 @@ struct MixerDevice : Device
   virtual void ValueChanged(UIState& uiState) override;
 };
 
-class MixerSource : public Source
+class AlsaSource : public Source
 {
 public:
-  MixerSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
+  AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
 
@@ -33,13 +33,13 @@ public:
   };
 
 protected:
-	friend MixerDevice;
+	friend AlsaDevice;
 	virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
 
 private:
   void PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
   void AddDevice(
     const char* cardID, const char* sname, snd_mixer_elem_t* elem,
-    MixerDevice::Type type,
+    AlsaDevice::Type type,
     int& uid, std::vector<Device*>& devices);
 };

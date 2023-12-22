@@ -24,7 +24,7 @@ const bool MixerDebug = false;
 //
 //
 
-void MixerDevice::GetState(UIState& uiState) const
+void AlsaDevice::GetState(UIState& uiState) const
 {
   uiState.mEnableButtonPressed = mEnabled;
   uiState.mValueButtonEnabled = true; // TODO: it's not a button :P
@@ -35,28 +35,28 @@ void MixerDevice::GetState(UIState& uiState) const
 	uiState.mStep = (mMax - mMin) / 100.0f;
 }
 
-void MixerDevice::EnabledClicked(UIState& uiState)
+void AlsaDevice::EnabledClicked(UIState& uiState)
 {
   bool enabled = uiState.mEnableButtonPressed;
 
   SourceMessage* event = new SourceMessage;
   event->mSource = mSource;
   event->mDevice = this;
-  event->mEventType = (int)MixerSource::EventType::SetEnabled;
+  event->mEventType = (int)AlsaSource::EventType::SetEnabled;
 	event->mEventParam.b = enabled;
   Worker::QueueMessage(event);
 
   mEnabled = enabled;
 }
 
-void MixerDevice::ValueChanged(UIState& uiState)
+void AlsaDevice::ValueChanged(UIState& uiState)
 {
   float value = uiState.mValue;
 
   SourceMessage* event = new SourceMessage; // TODO: consistently use message instead of event
   event->mSource = mSource;
   event->mDevice = this;
-  event->mEventType = (int)MixerSource::EventType::SetVolume;
+  event->mEventType = (int)AlsaSource::EventType::SetVolume;
   event->mEventParam.f = value;
   Worker::QueueMessage(event);
 
@@ -67,10 +67,10 @@ void MixerDevice::ValueChanged(UIState& uiState)
 //
 //
 
-MixerSource::MixerSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
+AlsaSource::AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
   : Source(config, curl, jsonBuf)
 {
-  if (const ConfigFile::Section* section = config.GetSection("mixer"))
+  if (const ConfigFile::Section* section = config.GetSection("alsa"))
   {
     for(const ConfigFile::KeyValue& keyValue : section->m_keys)
       if (keyValue.m_key == "add")
@@ -78,7 +78,7 @@ MixerSource::MixerSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
   }
 }
 
-void MixerSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void AlsaSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 {
   int totalCards = 0;
   int card = -1;
@@ -105,7 +105,7 @@ void MixerSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
   }
 }
 
-void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices)
+void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices)
 {
   // open ctl
   const char* failFunc = nullptr;
@@ -172,7 +172,7 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
                     printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, sname, elem, MixerDevice::Type::Playback, uid, devices);
+                    AddDevice(cardID, sname, elem, AlsaDevice::Type::Playback, uid, devices);
                   }
                 }
 
@@ -183,7 +183,7 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
                     printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, sname, elem, MixerDevice::Type::Capture, uid, devices);
+                    AddDevice(cardID, sname, elem, AlsaDevice::Type::Capture, uid, devices);
                   }
                 }
 							}
@@ -208,12 +208,12 @@ void MixerSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*
 		printf("fail in %s with %d(%s)\n", failFunc, err, snd_strerror(err));
 }
 
-void MixerSource::AddDevice(
+void AlsaSource::AddDevice(
   const char* cardID, const char* sname, snd_mixer_elem_t* elem,
-  MixerDevice::Type type,
+  AlsaDevice::Type type,
   int& uid, std::vector<Device*>& devices)
 {
-  MixerDevice* device = new MixerDevice;
+  AlsaDevice* device = new AlsaDevice;
 
   // we fetch as mono, as we aren't interested in dealing with separate channels
   const char* typeName = nullptr;
@@ -222,13 +222,13 @@ void MixerSource::AddDevice(
 
   switch(type)
   {
-  case MixerDevice::Type::Playback:
+  case AlsaDevice::Type::Playback:
     typeName = "playback";
     snd_mixer_selem_get_playback_volume_range(elem, &minVol, &maxVol);
     snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
     snd_mixer_selem_get_playback_switch(elem, SND_MIXER_SCHN_MONO, &psw);
     break;
-  case MixerDevice::Type::Capture:
+  case AlsaDevice::Type::Capture:
     typeName = "capture";
     snd_mixer_selem_get_capture_volume_range(elem, &minVol, &maxVol);
     snd_mixer_selem_get_capture_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
@@ -293,13 +293,13 @@ struct MixerHelper
 	snd_mixer_elem_t* elem = nullptr;
 };
 
-bool MixerSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
+bool AlsaSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
 {
-	MixerDevice* mixerDevice = (MixerDevice*)message.mDevice;
+	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
 
-  int deviceID = mixerDevice->mIDInt;
-  const char* cardID = mixerDevice->mCardID.c_str();
-  const char* elemName = mixerDevice->mElemName.c_str();
+  int deviceID = alsaDevice->mIDInt;
+  const char* cardID = alsaDevice->mCardID.c_str();
+  const char* elemName = alsaDevice->mElemName.c_str();
 
 	MixerHelper help(cardID, elemName);
 	if (help.elem)
@@ -309,12 +309,12 @@ bool MixerSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
 		case EventType::SetEnabled:
 			{
 				bool enabled = message.mEventParam.b;
-        switch(mixerDevice->mType)
+        switch(alsaDevice->mType)
         {
-        case MixerDevice::Type::Playback:
+        case AlsaDevice::Type::Playback:
           snd_mixer_selem_set_playback_switch(help.elem, SND_MIXER_SCHN_MONO, enabled ? 1 : 0);
           break;
-        case MixerDevice::Type::Capture:
+        case AlsaDevice::Type::Capture:
           snd_mixer_selem_set_capture_switch(help.elem, SND_MIXER_SCHN_MONO, enabled ? 1 : 0);
           break;
         }
@@ -326,12 +326,12 @@ bool MixerSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
 			{
 				float value = message.mEventParam.f;
 
-        switch(mixerDevice->mType)
+        switch(alsaDevice->mType)
         {
-        case MixerDevice::Type::Playback:
+        case AlsaDevice::Type::Playback:
           snd_mixer_selem_set_playback_volume(help.elem, (snd_mixer_selem_channel_id_t)channel, (long)value);
           break;
-        case MixerDevice::Type::Capture:
+        case AlsaDevice::Type::Capture:
           snd_mixer_selem_set_capture_volume(help.elem, (snd_mixer_selem_channel_id_t)channel, (long)value);
           break;
         }
