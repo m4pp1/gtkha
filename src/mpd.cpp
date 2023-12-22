@@ -95,6 +95,11 @@ void MPD::Attach(GtkWidget* window)
   gtk_container_add(GTK_CONTAINER(window), box);
 
   mStatusText = gtk_label_new("");
+  //gtk_widget_set_size_request(mStatusText, 300, -1);
+  //gtk_label_set_max_width_chars(GTK_LABEL(mStatusText), 10);
+  gtk_label_set_ellipsize(GTK_LABEL(mStatusText), PANGO_ELLIPSIZE_END);
+  gtk_widget_set_hexpand(mStatusText, false);
+
   gtk_box_pack_start(GTK_BOX(box), mStatusText, false, false, 5);
 }
 
@@ -105,6 +110,7 @@ void MPD::Tick()
 
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
+		// request what we need
 		if (
 			!mpd_command_list_begin(conn, true) ||
 	    !mpd_send_status(conn) ||
@@ -116,93 +122,65 @@ void MPD::Tick()
 			return;
 		}
 
-		#if 0
-		// mpd_recv_song() fails, but mpd_run_current_song returns _something_
-		if (mpd_song* song = mpd_run_current_song(conn))
+		if (mpd_status* status = mpd_recv_status(conn))
 		{
-		  const char* name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
-		  const char* uri = mpd_song_get_uri(song);
+			int curr_track = 0, num_tracks = 0;
 
-			printf("got song %p name:%s uri:%s\n", song, name, uri);
-	  	mpd_song_free(song);
-		}
-		else
-			printf("failed\n");
-
-		#else
-		// mpd_run_status() seemed ok, but possibly not when we've done command list stuff
-		if (mpd_status* status = /*mpd_run_status*/mpd_recv_status(conn))
-		{
 			// playback state
-			mpd_state state = mpd_status_get_state(status);
+			{
+				mpd_state state = mpd_status_get_state(status);
 
-			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
-			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
-			gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
+				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
+				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
+				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
 
-			// slider
-			unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
-			unsigned leng = mpd_status_get_total_time(status);
-			printf("time:%d/%d vol:%d\n", curr, leng, mpd_status_get_volume(status));
-			float progress = float(curr) / float(leng);
-		  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
+				// slider
+				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
+				unsigned leng = mpd_status_get_total_time(status);
+				printf("time:%d/%d vol:%d\n", curr, leng, mpd_status_get_volume(status));
+				float progress = float(curr) / float(leng);
+			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
 
-		  // read all the other status stuff then free it
-			int curr_track = mpd_status_get_song_pos(status);
-			int num_tracks = mpd_status_get_queue_length(status);
-			mpd_status_free(status);
+			  // read all the other status stuff then free it
+				curr_track = mpd_status_get_song_pos(status);
+				num_tracks = mpd_status_get_queue_length(status);
+				mpd_status_free(status);
+			}
 
 			// do something else...
 			if (!mpd_response_next(conn))
 				printf("mpd_response_next failed\n");
 
 		  // status text (sample code loops both for song and tags)
-		  const char* artist = nullptr;
-		  const char* track = nullptr;
-		  const char* name = nullptr;
-		  const char* uri = nullptr;
-		  mpd_song* song = mpd_recv_song(conn);
-		  if (song)
+		  char text[2048] = {0};
+		  if (mpd_song* song = mpd_recv_song(conn))
 		  {
-		  	printf("mpd_recv_song() ok\n");
+			  const char* artist = nullptr;
+			  const char* track = nullptr;
+			  const char* name = nullptr;
+			  const char* uri = nullptr;
+
+		  	//printf("mpd_recv_song() ok\n");
 		  	artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
 		  	track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
 		  	name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
 		  	uri = mpd_song_get_uri(song);
-		  	printf("uri:%s\n", uri);
+		  	//printf("uri:%s\n", uri);
 
-		  }
-		  else if (mpd_song* song = mpd_run_current_song(conn))
-		  {
-		  	printf("mpd_run_current_song() failed\n");
-		  }
-		  else
-		  {
-		  	if (mpd_entity* entity = mpd_recv_entity(conn))
-		  	{
-			  	printf("mpd_recv_entity() failed\n");
+			  while(const char* slash = strchr(uri, '/'))
+			  	uri = slash + 1;
 
-			  	mpd_entity_free(entity);
-		  	}
-		  	else
-		  		printf("everything failed\n");
-		  }
+			  sprintf(text, "%d / %d : %s - %s - %s (%s)", 
+			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+			  	artist, track, name, uri);
 
-		  while(const char* slash = strchr(uri, '/'))
-		  	uri = slash + 1;
-
-		  char text[2048];
-		  sprintf(text, "%d / %d : %s - %s - %s (%s)", 
-		  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-		  	artist, track, name, uri);
-		  gtk_label_set_label(GTK_LABEL(mStatusText), text);
-
-			if (song)
 		  	mpd_song_free(song);
+			}
+
+		  gtk_label_set_label(GTK_LABEL(mStatusText), text);
 		}
 		else
 			printf("mpd_run_status() failed\n");
-		#endif
 
 		mpd_connection_free(conn);
 	}
