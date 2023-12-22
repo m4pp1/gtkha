@@ -350,3 +350,13 @@ void MPD::SetVolume(float value)
 		mpd_connection_free(conn);
 	}
 }
+
+void MPD::Play()
+{
+	ControlClicked(Control::Play); // TODO: this changes icon states etc, not ideal
+}
+
+void MPD::Pause()
+{
+	ControlClicked(Control::Pause);
+}

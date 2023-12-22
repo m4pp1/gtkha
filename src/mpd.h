@@ -12,6 +12,9 @@ public:
 	void Attach(GtkWidget* window);
 	void Tick();
 
+	void Play();
+	void Pause();
+
 private:
   enum class Control
   {

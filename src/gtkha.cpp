@@ -288,6 +288,25 @@ static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
   }
 }
 
+gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
+{
+  //printf("key pressed: %s %x (%d)\n", event->string, event->keyval, event->hardware_keycode);
+
+  switch(event->keyval)
+  {
+  case GDK_KEY_AudioPause:
+    //printf("pause\n");
+    gMPD.Pause();
+    break;
+  case GDK_KEY_AudioPlay:
+    //printf("play\n");
+    gMPD.Play();
+    break;
+  }
+
+  return false;
+}
+
 static void activate(GtkApplication* app, gpointer user_data)
 {
   printf("activate\n");
@@ -300,6 +319,8 @@ static void activate(GtkApplication* app, gpointer user_data)
   GtkWidget *window = gtk_application_window_new(app);
   gtk_window_set_title (GTK_WINDOW(window), WindowTitle);
   gtk_window_set_default_size(GTK_WINDOW(window), workarea.width, workarea.height);
+
+  g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(key_pressed), NULL);
 
   // css
   GtkCssProvider* provider = activate_loadcss();
