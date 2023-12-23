@@ -48,6 +48,9 @@
 #include <dirent.h>
 #include <algorithm>
 
+// volume comes from 'Source', rather than embedding it within the player
+#define SOURCE_VOLUME
+
 const float MaxVolume = 100.0f;
 
 const gchar* gControlIcons[] = 
@@ -170,6 +173,9 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
   }
   gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
 
+	#ifdef SOURCE_VOLUME
+	// use MPDDevice
+	#else	
   // volume
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
   gtk_container_add(GTK_CONTAINER(parent), box);
@@ -181,6 +187,7 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
   gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
   gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
+	#endif
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
@@ -228,8 +235,12 @@ void MPD::Tick()
 			  gtk_label_set_label(GTK_LABEL(mTimeText), text);
 
 			  // volume
+				#ifdef SOURCE_VOLUME
+				// TODO: ideally we would have some way of updating the device
+				#else			  
 			  int volume = mpd_status_get_volume(status);
 			  gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
+			  #endif
 
 				mpd_status_free(status);
 			}
@@ -302,12 +313,15 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 		return;
 	}
 
+	#ifdef SOURCE_VOLUME
+	#else
 	if (widget == mpd->mVolume)
 	{
 	  float value = gtk_range_get_value(GTK_RANGE(widget));
 	  mpd->SetVolume(value);
 		return;
 	}
+	#endif
 
 	assert(false);
 }
@@ -378,6 +392,24 @@ void MPD::Seek(float value)
 		}
 		mpd_connection_free(conn);
 	}
+}
+
+float MPD::GetVolume() const
+{
+	float volume = MaxVolume;
+
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		if (mpd_status* status = mpd_run_status(conn))
+		{
+			volume = mpd_status_get_volume(status);
+			mpd_status_free(status);
+		}
+
+		mpd_connection_free(conn);
+	}
+
+	return volume;
 }
 
 void MPD::SetVolume(float value)
@@ -479,4 +511,53 @@ void MPD::Browse()
 	  }
 		gtk_widget_destroy(dialog);
 	}
+}
+
+//
+//
+//
+
+void MPDDevice::GetState(UIState& uiState) const
+{
+	MPDSource* source = (MPDSource*)mSource;
+
+	// TODO: enabled state could come from 'playing'?
+	uiState.mEnableButtonPressed = true;
+	uiState.mValue = source->GetVolume();
+	uiState.mMax = MaxVolume;
+}
+
+void MPDDevice::EnabledClicked(UIState& uiState)
+{
+	uiState.mEnableButtonPressed = true;
+}
+
+void MPDDevice::ValueChanged(UIState& uiState)
+{
+	MPDSource* source = (MPDSource*)mSource;
+	source->SetVolume(uiState.mValue);
+}
+
+//
+//
+//
+
+MPDSource::MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd)
+	: Source(config, curl, jsonBuf, "mpd")
+	, mMPD(mpd)
+{
+}
+
+void MPDSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+{
+#ifdef SOURCE_VOLUME
+	MPDDevice* device = new MPDDevice;
+
+	device->mIDInt = 6060842;
+	device->mIDStr = "mpd";
+	device->mName = "mpd";
+	device->mSource = this;
+
+	devices.push_back(device);
+#endif
 }

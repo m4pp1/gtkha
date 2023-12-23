@@ -41,6 +41,7 @@ void AddSources()
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
   //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 }
 
 void InitEnabledDevices()

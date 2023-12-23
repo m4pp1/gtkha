@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "sources/source.h"
 #include <gtk/gtk.h>
 
 struct mpd_connection;
@@ -14,6 +15,9 @@ public:
 
 	void Play();
 	void Pause();
+
+	void SetVolume(float value);
+	float GetVolume() const;
 
 private:
 	void ReadINI();
@@ -44,10 +48,36 @@ private:
 	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
 	void Seek(float value);
-	void SetVolume(float value);
 	void Browse();
 
 	bool mInTick = false;
 
 	std::string mLastFolder;
+};
+
+struct MPDDevice : Device
+{
+  virtual void GetState(UIState& uiState) const override;
+  virtual void EnabledClicked(UIState& uiState) override;
+  virtual void ValueChanged(UIState& uiState) override;
+};
+
+class MPDSource : public Source
+{
+public:
+  MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd);
+
+  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+
+  float GetVolume() const { return mMPD.GetVolume(); }
+  void SetVolume(float volume) { mMPD.SetVolume(volume); }
+
+protected:
+	virtual bool QueueCallback(struct SourceMessage& message, JsonBuf& jsonBuf) override 
+	{
+		return true;
+	}
+
+private:
+	MPD& mMPD;
 };
