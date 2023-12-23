@@ -301,11 +301,13 @@ static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
     row++;
   }
 
+  #if 0
   {
     GtkWidget* button = gtk_button_new_with_label("refresh");
     g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
   }
+  #endif
 }
 
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
