@@ -439,6 +439,32 @@ void MPD::Pause()
 	ControlClicked(Control::Pause);
 }
 
+void MPD::TogglePause()
+{
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		if (mpd_status* status = mpd_run_status(conn))
+		{
+			mpd_state state = mpd_status_get_state(status);
+
+			switch(state)
+			{
+			case MPD_STATE_PLAY:
+				Pause();
+				break;
+			case MPD_STATE_STOP:
+			case MPD_STATE_PAUSE:
+				Play();
+				break;
+			}
+
+			mpd_status_free(status);
+		}
+
+		mpd_connection_free(conn);
+	}
+}
+
 void MPD::Browse()
 {
 	if (GtkWidget* dialog = gtk_file_chooser_dialog_new(
@@ -469,7 +495,7 @@ void MPD::Browse()
 	    		if ((dirent->d_type & DT_DIR) == 0)
 	    		{
 	    			const char* filename = dirent->d_name;
-	    			const char* ext = strchr(filename, '.');
+	    			const char* ext = strrchr(filename, '.');
 	    			if (ext && !strcmp(ext, ".mp3")) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
 	    				;
 	    			else

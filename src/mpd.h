@@ -13,6 +13,7 @@ public:
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
 	void Tick();
 
+	void TogglePause();
 	void Play();
 	void Pause();
 

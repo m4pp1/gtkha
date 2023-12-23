@@ -318,12 +318,8 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
   switch(event->keyval)
   {
   case GDK_KEY_AudioPause:
-    //printf("pause\n");
-    gMPD.Pause();
-    break;
   case GDK_KEY_AudioPlay:
-    //printf("play\n");
-    gMPD.Play();
+    gMPD.TogglePause();
     break;
   }
 
