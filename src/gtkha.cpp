@@ -52,6 +52,18 @@ void InitEnabledDevices()
     std::vector<Device*> devices;
     source->Populate(jsonBuf, devices);
 
+    // add enabled devices to a local list
+    struct TempEnabled
+    {
+      TempEnabled(Device* device, const std::string& friendly) 
+        : mDevice(device), mFriendlyName(friendly) 
+      {
+      }
+      Device* mDevice;
+      std::string mFriendlyName;
+    };
+    std::vector<TempEnabled> enableds;
+
     for(Device* device : devices)
     {
       const std::string* friendlyName = source->GetFriendlyNameIfEnabled(device->mName);
@@ -67,9 +79,17 @@ void InitEnabledDevices()
       printf("\n");
 
       if (isEnabled)
-        gEnabledDevices.push_back(UIDevice(device, *friendlyName));
+        enableds.push_back(TempEnabled(device, *friendlyName));
       else
         delete device;
+    }
+
+    // add to gEnabledDevices[] in ini file order
+    for(const std::pair<std::string, std::string>& pair : source->GetEnabledMap())
+    {
+      for(const TempEnabled& enabled : enableds)
+        if (enabled.mFriendlyName == pair.second)
+          gEnabledDevices.push_back(UIDevice(enabled.mDevice, enabled.mFriendlyName));
     }
   }
 }

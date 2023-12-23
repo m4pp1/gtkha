@@ -52,10 +52,13 @@ struct Device
 class Source : public MessageHandler
 {
 public:
+	typedef std::map<std::string, std::string> TEnabledMap;
+
 	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
 
 	// data populated from ini during ctor
 	const std::string* GetFriendlyNameIfEnabled(const std::string& deviceName) const;
+	const TEnabledMap& GetEnabledMap() const { return mEnabledMap; }
 
 	// synchronously populate list and fill data
 	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
@@ -72,7 +75,6 @@ protected:
 	Curl& mCurl;
 
 private:
-	typedef std::map<std::string, std::string> TEnabledMap;
 	TEnabledMap mEnabledMap;
 };
 
