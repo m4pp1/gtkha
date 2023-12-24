@@ -108,8 +108,11 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
 	GtkStyleContext* context;
 
   // track details
+	GtkWidget* frame = gtk_frame_new(nullptr);
+  gtk_container_add(GTK_CONTAINER(parent), frame);
+
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
+  gtk_container_add(GTK_CONTAINER(frame), box);
 
   mTimeText = gtk_label_new("");
 
@@ -127,12 +130,12 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
   gtk_container_add(GTK_CONTAINER(parent), box);
 
   mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
-  gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
+  //gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
   g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
   context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
   gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-  gtk_box_pack_start(GTK_BOX(box), mTrackPos, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), mTrackPos, true, true, 5);
 
 	// controls (TODO: should be centred)
  	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
@@ -178,7 +181,7 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
     else
   		printf("failed creating toolbar button %d\n", i);
   }
-  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
 
 	#ifdef SOURCE_VOLUME
 	// use MPDDevice

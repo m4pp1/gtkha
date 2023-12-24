@@ -357,11 +357,12 @@ static void activate(GtkApplication* app, gpointer user_data)
     // right panel
     GtkWidget* rBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     {
+      gtk_widget_set_size_request(rBox, 400, -1);
       gMPD.Attach(window, rBox, provider);
     }
 
     // add two panels to main box
-    gtk_box_pack_start(GTK_BOX(hSplit), lBox, false, false, 5);
+    gtk_box_pack_start(GTK_BOX(hSplit), lBox, true, true, 5);
     gtk_box_pack_start(GTK_BOX(hSplit), rBox, false, false, 5);
   }
 
