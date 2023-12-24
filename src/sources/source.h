@@ -59,6 +59,8 @@ public:
 	// data populated from ini during ctor
 	const std::string* GetFriendlyNameIfEnabled(const std::string& deviceName) const;
 	const TEnabledMap& GetEnabledMap() const { return mEnabledMap; }
+	const std::vector<std::string>& GetOrderedFriendlyNames() const { return mOrderedFriendlyNames; }
+
 
 	// synchronously populate list and fill data
 	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
@@ -76,6 +78,7 @@ protected:
 
 private:
 	TEnabledMap mEnabledMap;
+	std::vector<std::string> mOrderedFriendlyNames;
 };
 
 //

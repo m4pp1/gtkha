@@ -20,6 +20,7 @@ Source::Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const cha
   				id;
 
   			mEnabledMap[id] = friendly;
+  			mOrderedFriendlyNames.push_back(friendly);
   		}
     }
 }

@@ -72,7 +72,7 @@ void InitEnabledDevices()
         friendlyName = source->GetFriendlyNameIfEnabled(device->mIDStr);
       bool isEnabled = (friendlyName != nullptr);
 
-      printf("%d %s %s: %d %.02f", 
+      printf("%d %s/%s: %d %.02f", 
         device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
         device->mEnabled, device->mValue);
       if (isEnabled)
@@ -81,16 +81,21 @@ void InitEnabledDevices()
 
       if (isEnabled)
         enableds.push_back(TempEnabled(device, *friendlyName));
+        //gEnabledDevices.push_back(UIDevice(device, *friendlyName));
       else
         delete device;
     }
 
     // add to gEnabledDevices[] in ini file order
-    for(const std::pair<std::string, std::string>& pair : source->GetEnabledMap())
+    for(const std::string& search : source->GetOrderedFriendlyNames())
     {
+      //printf("searching for match for %s\n", search.c_str());
       for(const TempEnabled& enabled : enableds)
-        if (enabled.mFriendlyName == pair.second)
+      {
+        //printf("pair:%d:%s/%s\n", enabled.mDevice->mIDInt, enabled.mDevice->mName.c_str(), enabled.mFriendlyName.c_str());
+        if (enabled.mFriendlyName == search)
           gEnabledDevices.push_back(UIDevice(enabled.mDevice, enabled.mFriendlyName));
+      }
     }
   }
 }
