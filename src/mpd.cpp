@@ -25,13 +25,6 @@
 // - you can cifs mount it with (obvs create /mnt/music first and ensure /mnt and /mnt/music are go+rx)
 //   sudo mount -t cifs //odroid/music /mnt/music
 //
-// loopback
-// - if you want linein to be audiable over bluetooth (another device), you need loopback.
-//   be aware the default latency is 200ms
-// - https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/issues/1365
-// - pactl load-module module-loopback latency_msec=1
-// - pactl unload-module module-loopback
-//
 // https://www.musicpd.org/doc/libmpdclient/structmpd__connection.html
 // - the mpc connection is async by default, commands are issued with 
 // - mpd_send_x(conn) then block and wait for the return value of mpd_response_finish(conn)
