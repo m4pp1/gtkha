@@ -39,7 +39,7 @@ protected:
 private:
   void PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
   void AddDevice(
-    const char* cardID, const char* sname, snd_mixer_elem_t* elem,
+    const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
     AlsaDevice::Type type,
     int& uid, std::vector<Device*>& devices);
 };

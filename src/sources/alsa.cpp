@@ -120,11 +120,13 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
 			failFunc = "snd_ctl_card_info";
 		else
 		{
-			const char* cardName = snd_ctl_card_info_get_id(info);
+			const char* cardAnotherID = snd_ctl_card_info_get_id(info);
+      const char* cardName = snd_ctl_card_info_get_name(info);
 			const char* cardLongName = snd_ctl_card_info_get_longname(info);
 			
       if (MixerDebug)
-        printf("mixer: found card %s name=%s longName(%s)\n", cardID, cardName, cardLongName);
+        printf("mixer: found card %s anotherId=%s name=%s longName(%s)\n", 
+          cardID, cardAnotherID, cardName, cardLongName);
 
 			// get handle
 		  snd_mixer_t* mhandle;
@@ -169,7 +171,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
                     printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, sname, elem, AlsaDevice::Type::Playback, uid, devices);
+                    AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
                   }
                 }
 
@@ -180,7 +182,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
                     printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, sname, elem, AlsaDevice::Type::Capture, uid, devices);
+                    AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
                   }
                 }
 							}
@@ -206,7 +208,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
 }
 
 void AlsaSource::AddDevice(
-  const char* cardID, const char* sname, snd_mixer_elem_t* elem,
+  const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
   AlsaDevice::Type type,
   int& uid, std::vector<Device*>& devices)
 {
@@ -233,12 +235,16 @@ void AlsaSource::AddDevice(
     break;
   }
 
-  char name[256];
-  sprintf(name, "%s-%s-%s", cardID, sname, typeName);
+  char fmtName[256];
 
   device->mIDInt = uid++;
-  device->mIDStr = name;
-  device->mName = name;
+
+  // likely this is the most useful name, though may not be consistent
+  sprintf(fmtName, "%s-%s-%s", cardID, sname, typeName);
+  device->mIDStr = fmtName;
+
+  sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
+  device->mName = fmtName;
   device->mSource = this;
 
   device->mCardID = cardID;
