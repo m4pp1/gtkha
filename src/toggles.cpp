@@ -6,6 +6,12 @@
 //
 //
 
+const bool TogglesNoisy = false;
+
+//
+//
+//
+
 bool Toggle::Read(const ConfigFile::Section& section)
 {
 	const char* label = section.GetValue("label");
@@ -50,7 +56,8 @@ void Toggles::Init(const ConfigFile& config)
 
 void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter)
 {
-	printf("Toggles::Attach()\n");
+	if (TogglesNoisy)
+		printf("Toggles::Attach()\n");
 
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(parent), grid);
@@ -76,16 +83,24 @@ void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 
 void Toggles::Refresh()
 {
-	printf("Toggles::Refresh()\n");
+	if (TogglesNoisy)
+		printf("Toggles::Refresh()\n");
+
 	for(Toggle& toggle : mToggles)
 	{
-		const char* cmd = toggle.mCheck.c_str();
-		int ret = system(cmd);
+		std::string cmd = toggle.mCheck;
+
+		if (TogglesNoisy == false)
+			cmd += " > /dev/null";
+
+		int ret = system(cmd.c_str());
 		// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
 		// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
 		bool enabled = (ret == 0);
 
-		printf("Toggles: refresh: %s returned %d (%s)\n", cmd, ret, enabled ? "on" : "off");
+		if (TogglesNoisy)
+			printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
+
 		toggle.mEnabled = enabled;
 
 		mRunCallbacks = false;
@@ -107,10 +122,15 @@ void Toggles::toggle_clicked(GtkWidget *widget, gpointer data)
 		if (toggle.mWidget == widget)
 		{
 			bool pressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
-			const char* cmd = pressed ? toggle.mEnable.c_str() : toggle.mDisable.c_str();
-			int ret = system(cmd);
+			std::string cmd = pressed ? toggle.mEnable.c_str() : toggle.mDisable.c_str();
 
-			printf("Toggles: click: %s returned %d\n", cmd, ret);
+			if (TogglesNoisy == false)
+				cmd += " > /dev/null";
+
+			int ret = system(cmd.c_str());
+
+			if (TogglesNoisy)
+				printf("Toggles: click: %s returned %d\n", cmd.c_str(), ret);
 
 			// note: we'll leave the button state in the 'new' state and assume it worked
 			// rather than Refresh()ing now
