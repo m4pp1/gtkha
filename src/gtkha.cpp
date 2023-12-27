@@ -18,6 +18,7 @@
 #include "uidevice.h"
 #include "worker.h"
 #include "mpd.h"
+#include "toggles.h"
 
 #ifdef MESSAGE_DEBUG
   #define QUEUE_MESSAGE_DEBUG
@@ -29,6 +30,7 @@ ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
 MPD gMPD;
+Toggles gToggles;
 
 //
 //
@@ -39,7 +41,7 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 }
@@ -242,6 +244,9 @@ public:
       {
         mSecondsSinceRefresh = 0;
         _Queue();
+
+        // TODO: this really shouldn't be on the main thread
+        gToggles.Refresh();
       }
     }
 
@@ -288,7 +293,7 @@ static GtkCssProvider* activate_loadcss()
   const char* css = "scale slider { min-width: 25px; }"; // min-height: 20px;
   GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
   gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
-  return provider;  
+  return provider;
 }
 
 static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
@@ -364,6 +369,7 @@ static void activate(GtkApplication* app, gpointer user_data)
     {
       gtk_widget_set_size_request(rBox, 400, -1);
       gMPD.Attach(window, rBox, provider);
+      gToggles.Attach(window, rBox, provider);
     }
 
     // add two panels to main box
@@ -388,6 +394,7 @@ int main (int argc,char** argv)
 
   AddSources();
   InitEnabledDevices();
+  gToggles.Init(gConfig);
 
 #if 0
   //CurlDemo();
