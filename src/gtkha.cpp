@@ -404,7 +404,30 @@ static void activate(GtkApplication* app, gpointer user_data)
     // page selector
     GtkWidget* sidebar = gtk_stack_sidebar_new();
     assert(sidebar);
+
+    #if 0
     gtk_widget_set_size_request(sidebar, 200, -1);
+    #elif 0 // #bigbutton: feels like something like this should work
+            // see also https://generatepress.com/forums/topic/change-size-of-buttons-in-sidebar/
+    {
+      const char* css = "label { min-width: 200px; min-height: 50px }";
+      //const char* css = "button { min-width: 200px; min-height: 50px }";
+      //const char* css = "button { padding: 5px 10px; }";
+      GtkCssProvider* provider = gtk_css_provider_new();
+      if (gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr))
+      {
+        GtkStyleContext* context = gtk_widget_get_style_context(sidebar);
+        gtk_style_context_add_provider(
+          context, 
+          GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+      }
+      else
+      {
+        printf("failed creating sidebar provider\n");
+        assert(false);
+      }
+    }
+    #endif
 
     // afaics one uber high page which the sidebar scrolls to individual pages of
     GtkWidget* stack = gtk_stack_new();
@@ -426,6 +449,45 @@ static void activate(GtkApplication* app, gpointer user_data)
       // add the hbox to the vbox (expanded to max remaining size and filling)
       gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
     }
+
+    // walk: https://stackoverflow.com/questions/5401327/finding-children-of-a-gtkwidget
+    #if 1 // #bigbutton: this is horrific, but it does work
+    struct Helper
+    {
+      static void Walk(int indent, GtkWidget* parent)
+      {
+        const char* name = gtk_widget_get_name(parent);
+        for(int i = 0; i < indent; ++i)
+          printf(" ");
+        printf("walking %s\n", name);
+        #if 0 // gtk4 :(
+        for(
+          GtkWidget* child = gtk_widget_get_first_child(parent);
+          child;
+          child = gtk_widget_get_next_sibling(child))
+        {
+          Walk(child);
+        }
+        #else
+        if (GTK_IS_CONTAINER(parent))
+        {
+          GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
+          while(children)
+          {
+            Walk(indent + 1, GTK_WIDGET(children->data));
+
+            children = children->next;
+          }
+        }
+        if (!strcmp(name, "GtkLabel"))
+        {
+          gtk_widget_set_size_request(parent, 100, 50);
+        }
+        #endif
+      }
+    };
+    Helper::Walk(0, sidebar);
+    #endif
   }
 
   // add separator between areas
