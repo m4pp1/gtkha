@@ -9,6 +9,8 @@ struct Toggle
 	std::string mCheck;
 	std::string mEnable;
 	std::string mDisable;
+	std::string mPage;
+
 	bool mEnabled = false;
 	GtkWidget* mWidget = nullptr;
 
@@ -21,7 +23,7 @@ public:
 	Toggles() {}
 	void Init(const ConfigFile& config);
 
-	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
+	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter);
 	void Refresh();
 
 private:

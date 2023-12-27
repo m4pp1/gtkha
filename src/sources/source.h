@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "worker.h"
+#include "page.h"
 
 class Curl;
 class ConfigFile;
@@ -61,9 +62,10 @@ public:
 	const TEnabledMap& GetEnabledMap() const { return mEnabledMap; }
 	const std::vector<std::string>& GetOrderedFriendlyNames() const { return mOrderedFriendlyNames; }
 
-
 	// synchronously populate list and fill data
 	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
+
+	virtual Page GetPage() const = 0;
 
 protected:
 	friend class Worker;

@@ -10,7 +10,7 @@ class MPD
 public:
 	MPD();
 
-	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
+	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 	void Tick();
 
 	void TogglePause();
@@ -69,6 +69,7 @@ public:
   MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd);
 
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+  virtual Page GetPage() const override { return Page::Audio; }
 
   float GetVolume() const { return mMPD.GetVolume(); }
   void SetVolume(float volume) { mMPD.SetVolume(volume); }

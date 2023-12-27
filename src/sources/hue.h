@@ -28,6 +28,7 @@ public:
   HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+  virtual Page GetPage() const override { return Page::Light; }
 
   enum class EventType
   {

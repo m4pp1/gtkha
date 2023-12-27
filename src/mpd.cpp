@@ -90,7 +90,7 @@ void MPD::WriteINI()
 	}
 }
 
-void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
+void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages)
 {
 	mWindow = window;
 
@@ -101,8 +101,17 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
 	GtkStyleContext* context;
 
   // track details
-	GtkWidget* frame = gtk_frame_new(nullptr);
-  gtk_container_add(GTK_CONTAINER(parent), frame);
+  GtkWidget* frame;
+	if (usePages)
+	{
+		frame = parent;
+	}
+	else
+	{
+		// wrap status in frame
+		frame = gtk_frame_new(nullptr);
+	  gtk_container_add(GTK_CONTAINER(parent), frame);
+	}
 
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
   gtk_container_add(GTK_CONTAINER(frame), box);
@@ -131,8 +140,15 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
   gtk_box_pack_start(GTK_BOX(box), mTrackPos, true, true, 5);
 
 	// controls (TODO: should be centred)
- 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
+	if (usePages)
+	{
+		// merge seek and controls onto single line
+	}
+	else
+	{
+	 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+	  gtk_container_add(GTK_CONTAINER(parent), box);
+	}
 
   GtkWidget* toolbar = gtk_toolbar_new();
   //gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
@@ -174,7 +190,11 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
     else
   		printf("failed creating toolbar button %d\n", i);
   }
-  gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
+
+  if (usePages)
+	  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
+	else
+	  gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
 
 	#ifdef SOURCE_VOLUME
 	// use MPDDevice

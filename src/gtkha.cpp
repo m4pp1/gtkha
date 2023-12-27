@@ -24,6 +24,8 @@
   #define QUEUE_MESSAGE_DEBUG
 #endif
 
+#define MULTI_PAGE
+
 const char* WindowTitle = "Another Home Assistant";
 
 ConfigFile gConfig("gtkha.ini");
@@ -42,7 +44,7 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 }
@@ -312,7 +314,7 @@ static GtkCssProvider* activate_loadcss()
   return provider;
 }
 
-static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
+static void activate_sources(GtkWidget* box, GtkCssProvider* provider, Page page)
 {
   GtkWidget *grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(box), grid);
@@ -320,6 +322,10 @@ static void activate_sources(GtkWidget* box, GtkCssProvider* provider)
   int row = 0;
   for(UIDevice& enabledDevice : gEnabledDevices)
   {
+    Page devicePage = enabledDevice.mDevice->mSource->GetPage();
+    if (devicePage != page)
+      continue;
+
     enabledDevice.CreateUI(grid, row);
 
     GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
@@ -352,6 +358,23 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
   return false;
 }
 
+static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, Page page)
+{
+  const char* groupName = GetPageName(page);
+  printf("add group %d\n", (int)page);
+
+  // create a container
+  GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  assert(vbox);
+
+  // add contents
+  activate_sources(vbox, provider, page);
+  gToggles.Attach(window, vbox, provider, groupName);
+
+  // add vbox to stack
+  gtk_stack_add_titled(GTK_STACK(stack), vbox, groupName, groupName);
+}
+
 static void activate(GtkApplication* app, gpointer user_data)
 {
   printf("activate\n");
@@ -370,6 +393,48 @@ static void activate(GtkApplication* app, gpointer user_data)
   // css
   GtkCssProvider* provider = activate_loadcss();
 
+  // body
+#ifdef MULTI_PAGE // sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html
+  // create outer vertical box
+  GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_container_add(GTK_CONTAINER(window), vbox);
+
+  // create upper area (page selection and page body)
+  {
+    // page selector
+    GtkWidget* sidebar = gtk_stack_sidebar_new();
+    assert(sidebar);
+    gtk_widget_set_size_request(sidebar, 200, -1);
+
+    // afaics one uber high page which the sidebar scrolls to individual pages of
+    GtkWidget* stack = gtk_stack_new();
+    assert(stack);
+    gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
+    gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(sidebar), GTK_STACK(stack));
+
+    for(int i = 0; i < (int)Page::Num; ++i)
+    {
+      activate_page(window, stack, provider, (Page)i);
+    }
+
+    if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
+    {
+      // add things to hbox
+      gtk_box_pack_start(GTK_BOX(hbox), sidebar, false, false, 0);
+      gtk_box_pack_start(GTK_BOX(hbox), stack, false, false, 0);
+
+      // add the hbox to the vbox (expanded to max remaining size and filling)
+      gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
+    }
+  }
+
+  // add separator between areas
+  GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
+  gtk_box_pack_start(GTK_BOX(vbox), separator, false, false, 0);
+
+  // add lower mp3 player
+  gMPD.Attach(window, vbox, provider, true);
+#else
   // container for left and right panels
   GtkWidget* hSplit = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_container_add(GTK_CONTAINER(window), hSplit);
@@ -377,15 +442,16 @@ static void activate(GtkApplication* app, gpointer user_data)
     // left panel
     GtkWidget* lBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     {
-      activate_sources(lBox, provider);
+      for(int i = 0; i < (int)Page::Num; ++i)
+        activate_sources(lBox, provider, (Page)i);
     }
 
     // right panel
     GtkWidget* rBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     {
       gtk_widget_set_size_request(rBox, 400, -1);
-      gMPD.Attach(window, rBox, provider);
-      gToggles.Attach(window, rBox, provider);
+      gMPD.Attach(window, rBox, provider, false);
+      gToggles.Attach(window, rBox, provider, nullptr);
 
       if (GtkWidget* label = gtk_label_new(nullptr))
       {
@@ -400,12 +466,15 @@ static void activate(GtkApplication* app, gpointer user_data)
     gtk_box_pack_start(GTK_BOX(hSplit), lBox, true, true, 5);
     gtk_box_pack_start(GTK_BOX(hSplit), rBox, false, false, 5);
   }
+#endif
 
   // show
   gtk_widget_show_all(window);
 
   // add tick
   g_timeout_add_seconds(1, timer_update, nullptr);
+
+  printf("end of activate\n");
 }
 
 //

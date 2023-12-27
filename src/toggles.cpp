@@ -12,6 +12,7 @@ bool Toggle::Read(const ConfigFile::Section& section)
   const char* check = section.GetValue("check");
   const char* enable = section.GetValue("enable");
   const char* disable = section.GetValue("disable");
+  const char* page = section.GetValue("page");
 
   if (label && check && enable && disable)
   {
@@ -19,6 +20,7 @@ bool Toggle::Read(const ConfigFile::Section& section)
   	mCheck = check;
   	mEnable = enable;
   	mDisable = disable;
+  	mPage = page ? page : "";
   	return true;
   }
 
@@ -46,7 +48,7 @@ void Toggles::Init(const ConfigFile& config)
   }
 }
 
-void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
+void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter)
 {
 	printf("Toggles::Attach()\n");
 
@@ -56,6 +58,10 @@ void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
   int row = 0;
 	for(Toggle& toggle : mToggles)
 	{
+		if (pageFilter)
+			if (toggle.mPage != pageFilter)
+				continue;
+
     if (GtkWidget* button = gtk_toggle_button_new_with_label(toggle.mLabel.c_str()))
     {
 	    g_signal_connect(button, "clicked", G_CALLBACK(toggle_clicked), this);
