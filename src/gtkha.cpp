@@ -31,6 +31,7 @@ Curl gCurl;
 std::vector<Source*> gSources;
 MPD gMPD;
 Toggles gToggles;
+GtkWidget* gClockLabel;
 
 //
 //
@@ -251,6 +252,21 @@ public:
     }
 
     gMPD.Tick();
+
+    if (gClockLabel)
+    {
+      // alt, exec: date +"%a %d/%m/%Y %H:%M"
+      time_t rawTime;
+      time(&rawTime);
+      struct tm* timeInfo = localtime(&rawTime);
+      char* timeString = asctime(timeInfo);
+
+      // https://docs.gtk.org/Pango/pango_markup.html
+      char fmtTime[256];
+      sprintf(fmtTime, "<big>%s</big>", timeString);
+
+      gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
+    }
   }
 } gRefreshHandler;
 
@@ -370,6 +386,14 @@ static void activate(GtkApplication* app, gpointer user_data)
       gtk_widget_set_size_request(rBox, 400, -1);
       gMPD.Attach(window, rBox, provider);
       gToggles.Attach(window, rBox, provider);
+
+      if (GtkWidget* label = gtk_label_new(nullptr))
+      {
+        gtk_widget_set_halign(label, GTK_ALIGN_END);
+        gtk_box_pack_end(GTK_BOX(rBox), label, false, false, 5);
+
+        gClockLabel = label;
+      }
     }
 
     // add two panels to main box
