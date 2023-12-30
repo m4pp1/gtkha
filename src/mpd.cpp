@@ -132,6 +132,7 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
   gtk_container_add(GTK_CONTAINER(parent), box);
 
   mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
+  gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
   //gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
   g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
   context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
@@ -204,6 +205,7 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
   gtk_container_add(GTK_CONTAINER(parent), box);
 
   mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL);
+
   gtk_widget_set_size_request(mVolume, SliderWidth, 1);
   g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
   context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
@@ -211,6 +213,9 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
 
   gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
 	#endif
+
+  // force an update so the ui starts populated
+	Tick();
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
