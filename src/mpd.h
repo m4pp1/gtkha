@@ -13,6 +13,7 @@ public:
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 	void Tick();
 
+	bool IsPlaying();
 	void TogglePause();
 	void Play();
 	void Pause();
@@ -70,6 +71,9 @@ public:
 
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
+
+  bool IsPlaying() const { return mMPD.IsPlaying(); }
+  void SetPlaying(bool enable) { if (enable) mMPD.Play(); else mMPD.Pause(); }
 
   float GetVolume() const { return mMPD.GetVolume(); }
   void SetVolume(float volume) { mMPD.SetVolume(volume); }

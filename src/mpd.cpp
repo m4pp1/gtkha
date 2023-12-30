@@ -460,8 +460,10 @@ void MPD::Pause()
 	ControlClicked(Control::Pause);
 }
 
-void MPD::TogglePause()
+bool MPD::IsPlaying()
 {
+	bool isPlaying = false;
+
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		if (mpd_status* status = mpd_run_status(conn))
@@ -471,11 +473,11 @@ void MPD::TogglePause()
 			switch(state)
 			{
 			case MPD_STATE_PLAY:
-				Pause();
+				isPlaying = true;
 				break;
 			case MPD_STATE_STOP:
 			case MPD_STATE_PAUSE:
-				Play();
+				isPlaying = false;
 				break;
 			}
 
@@ -484,6 +486,17 @@ void MPD::TogglePause()
 
 		mpd_connection_free(conn);
 	}
+
+	return isPlaying;
+}
+
+
+void MPD::TogglePause()
+{
+	if (IsPlaying())
+		Pause();
+	else
+		Play();
 }
 
 void MPD::Browse()
@@ -575,15 +588,17 @@ void MPDDevice::GetState(UIState& uiState) const
 {
 	MPDSource* source = (MPDSource*)mSource;
 
-	// TODO: enabled state could come from 'playing'?
-	uiState.mEnableButtonPressed = true;
+	uiState.mEnableButtonPressed = source->IsPlaying();
 	uiState.mValue = source->GetVolume();
 	//uiState.mMax = MaxVolume;
 }
 
 void MPDDevice::EnabledClicked(UIState& uiState)
 {
-	uiState.mEnableButtonPressed = true;
+	MPDSource* source = (MPDSource*)mSource;
+	
+	source->SetPlaying(uiState.mEnableButtonPressed);
+	uiState.mEnableButtonPressed = source->IsPlaying();
 }
 
 void MPDDevice::ValueChanged(UIState& uiState)
