@@ -6,6 +6,7 @@
 //
 
 const int SliderWidth = 200;
+const int SliderHeight = -1;
 
 //
 //
@@ -48,7 +49,8 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
 
   {
     GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
-    gtk_widget_set_size_request(slider, SliderWidth, 1);
+    gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
+    gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
     g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
     gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
     mSlider = slider;

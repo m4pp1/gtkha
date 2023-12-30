@@ -308,7 +308,7 @@ static gboolean timer_update(gpointer data)
 
 static GtkCssProvider* activate_loadcss()
 {
-  const char* css = "scale slider { min-width: 25px; }"; // min-height: 20px;
+  const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
   GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
   gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
   return provider;
