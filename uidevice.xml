@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+	<!-- define reusable UIDevice
+	<template class="UIDevice" parent="GtkWidget">
+		<child>
+			<object class="GtkButton" id="enabled">
+				<property name="label">loading</property>
+				<signal name="clicked" handler="enable-clicked"/>
+			</object>
+		</child>
+
+		<child>
+			<object class="GtkScale" id="value">
+				<property name="value-pos">GTK_POS_RIGHT</property>
+				<property name="width-request">200</property>
+				<signal name="value-changed" handler="value-changed"/>
+			</object>
+		</child>
+
+	</template>
+	-->
+
+	<template class="ExampleWidget" parent="GtkBox">
+		<property name="visible">True</property>
+
+		<child>
+			<object class="GtkButton" id="button">
+  			<property name="visible">True</property>
+        <property name="label">Hello</property>
+			</object>
+		</child>
+
+	</template>
+
+</interface>

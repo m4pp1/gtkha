@@ -540,7 +540,97 @@ static void activate(GtkApplication* app, gpointer user_data)
 }
 
 //
+// GBytes: https://docs.gtk.org/glib/ctor.Bytes.new.html
 //
+
+GBytes* loadfile(const char* name)
+{
+  if (FILE* fin = fopen("uidevice.xml", "rt"))
+  {
+    fseek(fin, 0, SEEK_END);
+    size_t size = ftell(fin);
+    rewind(fin);
+
+    char* buffer = new char[size];
+    fread(buffer, 1, size, fin);
+
+    fclose(fin);
+
+    return g_bytes_new(buffer, size);
+  }
+
+  return nullptr;
+}
+
+//
+// https://developer.gnome.org/documentation/tutorials/widget-templates.html
+// - note: samples inherit GtkWidget, then define children, which isn't valid
+//
+
+G_DECLARE_FINAL_TYPE(
+  ExampleWidget,  // ModuleObjName   (camel case name of new type)
+  example_widget, // module_obj_name (same again, but lowercase and _)
+  EXAMPLE,        // MODULE
+  WIDGET,         // OBJ_NAME
+  /*GtkWidget*/GtkBox)      // ParentName
+
+struct _ExampleWidget
+{
+  GtkWidget parent_type;
+
+  GtkWidget* entry;
+  GtkWidget* button;
+};
+
+G_DEFINE_TYPE(
+  ExampleWidget,  // Name of the new type, in camel case
+  example_widget, // lowercase
+  /*GTK_TYPE_WIDGET*/GTK_TYPE_BOX)// GType of parent
+
+static void example_widget_class_init(ExampleWidgetClass* klass)
+{
+  printf("example_widget_class_init()\n");
+  GtkWidgetClass* widget_class = GTK_WIDGET_CLASS(klass);
+
+  // see https://stackoverflow.com/questions/41219172/basic-ui-gtk-with-xml-interfaces
+  // a resource is not a file
+  //gtk_widget_class_set_template_from_resource(widget_class, "uidevice.xml");
+  if (GBytes* bytes = loadfile("uidevice.xml"))
+  {
+    gtk_widget_class_set_template(widget_class, bytes);
+  }
+
+  printf("binding\n");
+  //gtk_widget_class_bind_template_child(widget_class, ExampleWidget, entry);
+  //gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
+  printf("bound\n");
+}
+
+static void example_widget_init(ExampleWidget* self)
+{
+  printf("example_widget_init() start\n");
+
+  gtk_widget_init_template(GTK_WIDGET(self));
+
+  // It is now possible to access self->entry and self->button
+
+  printf("example_widget_init() end\n");
+}
+
+static void example_widget_dispose(GObject* gobject)
+{
+  printf("example_widget_dispose()\n");
+
+  //ExampleWidget* self = EXAMPLE_WIDGET(gobject);
+
+  #if 0 // v4.8+ :(
+  GType type = example_widget_get_type();
+  gtk_widget_dispose_template(GTK_WIDGET(gobject), type);
+  #endif
+
+  G_OBJECT_CLASS(example_widget_parent_class)->dispose(gobject);
+}
+
 //
 
 int main (int argc,char** argv)
@@ -551,7 +641,71 @@ int main (int argc,char** argv)
   InitEnabledDevices();
   gToggles.Init(gConfig);
 
-#if 0
+#if 1
+  gtk_init(&argc, &argv);
+
+  // guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
+  GType type = example_widget_get_type();
+  g_type_ensure(type);
+  //gtk_widget_class_set_template_from_resource(ExampleWidget, "ui.xml");
+
+  // https://github.com/bstpierre/gtk-examples/blob/master/c/builder.c
+  GtkBuilder* builder = gtk_builder_new_from_file("ui.xml");
+  //GtkBuilder* builder = gtk_builder_new();
+  //gboolean ok = gtk_builder_add_from_file(builder, "ui.xml", NULL);
+  //assert(ok);
+  assert(builder);
+
+  GObject* window = gtk_builder_get_object(builder, "main_window");
+  assert(window);
+  gtk_widget_show(GTK_WIDGET(window));
+
+  GtkWidget* found = nullptr;
+  GSList* list = gtk_builder_get_objects(builder);
+  printf("dumping list %p\n", list);
+  for(GSList* item = list; item; item = item->next)
+  {
+    GtkWidget* widget = GTK_WIDGET(item->data);
+    const char* name = gtk_widget_get_name(widget);
+    bool visible = gtk_widget_get_visible(widget);
+
+    printf("%p (widget=%s, %d)\n", item->data, widget ? name : nullptr, visible);
+
+    if (!strcmp(name, "ExampleWidget"))
+      found = widget;
+  }
+  printf("dumped\n");
+
+  if (found)
+  {
+    struct Helper
+    {
+      static void Walk(int indent, GtkWidget* parent)
+      {
+        const char* name = gtk_widget_get_name(parent);
+        for(int i = 0; i < indent; ++i)
+          printf(" ");
+        printf("walking %s (%d)\n", name, gtk_widget_get_visible(parent));
+
+        if (GTK_IS_CONTAINER(parent))
+        {
+          GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
+          while(children)
+          {
+            Walk(indent + 1, GTK_WIDGET(children->data));
+
+            children = children->next;
+          }
+        }
+      }
+    };
+    Helper::Walk(0, found);
+  }
+
+  g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+  gtk_main();
+  return 0;
+#elif 0
   //CurlDemo();
   //DecodeLights();
   //DecodeNests();
