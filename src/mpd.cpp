@@ -58,8 +58,11 @@ const gchar* gControlIcons[] =
 	// https://specifications.freedesktop.org/icon-naming-spec/icon-naming-spec-latest.html
 	"media-skip-backward",
 	"media-playback-start",
+	#ifdef SIMPLE_PLAY_STATE
+	#else
 	"media-playback-pause",
 	"media-playback-stop",
+	#endif
 	"media-skip-forward",
 	"media-eject",
 };
@@ -243,9 +246,13 @@ void MPD::Tick()
 			{
 				mpd_state state = mpd_status_get_state(status);
 
+				#ifdef SIMPLE_PLAY_STATE
+				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
+				#else
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
 				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
+				#endif
 
 				int curr_track = mpd_status_get_song_pos(status);
 				int num_tracks = mpd_status_get_queue_length(status);
@@ -372,6 +379,11 @@ void MPD::ControlClicked(Control control)
 			case Control::Back:
 				ok = mpd_run_previous(conn);
 				break;
+			#ifdef SIMPLE_PLAY_STATE
+			case Control::Play:
+				TogglePause();
+				break;
+			#else				
 			case Control::Play:
 				ok = mpd_run_play(conn);
 				break;
@@ -381,6 +393,7 @@ void MPD::ControlClicked(Control control)
 			case Control::Stop:
 				ok = mpd_run_stop(conn);
 				break;
+			#endif
 			case Control::Forward:
 				ok = mpd_run_next(conn);
 				break;
@@ -390,8 +403,15 @@ void MPD::ControlClicked(Control control)
 			}
 
 			mInTick = true;
-			GtkToggleToolButton* toggle = GTK_TOGGLE_TOOL_BUTTON(mControls[(int)control]);
-			gtk_toggle_tool_button_set_active(toggle, false);
+			if (GtkToggleToolButton* toggle = GTK_TOGGLE_TOOL_BUTTON(mControls[(int)control]))
+			{
+				bool newState = false;
+				#ifdef SIMPLE_PLAY_STATE
+				if (control == Control::Play)
+					newState = IsPlaying(); // synchronous, so implies above call must also be sync
+				#endif
+				gtk_toggle_tool_button_set_active(toggle, newState);
+			}
 			mInTick = false;
 
 			if (!ok)
@@ -450,14 +470,18 @@ void MPD::SetVolume(float value)
 	}
 }
 
-void MPD::Play()
+void MPD::SetPlaying(bool playing)
 {
-	ControlClicked(Control::Play); // TODO: this changes icon states etc, not ideal
-}
+	// TODO: ideally this would update the MPDDevice UIState.mEnableButtonPressed
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		if (playing)
+			mpd_run_play(conn);
+		else
+			mpd_run_pause(conn, true);
 
-void MPD::Pause()
-{
-	ControlClicked(Control::Pause);
+		mpd_connection_free(conn);
+	}
 }
 
 bool MPD::IsPlaying()
@@ -490,13 +514,9 @@ bool MPD::IsPlaying()
 	return isPlaying;
 }
 
-
 void MPD::TogglePause()
 {
-	if (IsPlaying())
-		Pause();
-	else
-		Play();
+	SetPlaying(!IsPlaying());
 }
 
 void MPD::Browse()
@@ -571,7 +591,7 @@ void MPD::Browse()
 
 				WriteINI();
 
-				Play();
+				SetPlaying(true);
 
 				mpd_connection_free(conn);
 			}
@@ -596,7 +616,7 @@ void MPDDevice::GetState(UIState& uiState) const
 void MPDDevice::EnabledClicked(UIState& uiState)
 {
 	MPDSource* source = (MPDSource*)mSource;
-	
+
 	source->SetPlaying(uiState.mEnableButtonPressed);
 	uiState.mEnableButtonPressed = source->IsPlaying();
 }

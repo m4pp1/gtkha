@@ -3,6 +3,8 @@
 #include "sources/source.h"
 #include <gtk/gtk.h>
 
+#define SIMPLE_PLAY_STATE
+
 struct mpd_connection;
 
 class MPD
@@ -14,9 +16,8 @@ public:
 	void Tick();
 
 	bool IsPlaying();
+	void SetPlaying(bool playing);
 	void TogglePause();
-	void Play();
-	void Pause();
 
 	void SetVolume(float value);
 	float GetVolume() const;
@@ -29,8 +30,11 @@ private:
   {
   	Back,
   	Play,
+		#ifdef SIMPLE_PLAY_STATE
+		#else
   	Pause,
   	Stop,
+  	#endif
   	Forward,
   	Eject,
 
@@ -73,7 +77,7 @@ public:
   virtual Page GetPage() const override { return Page::Audio; }
 
   bool IsPlaying() const { return mMPD.IsPlaying(); }
-  void SetPlaying(bool enable) { if (enable) mMPD.Play(); else mMPD.Pause(); }
+  void SetPlaying(bool playing) { mMPD.SetPlaying(playing); }
 
   float GetVolume() const { return mMPD.GetVolume(); }
   void SetVolume(float volume) { mMPD.SetVolume(volume); }
