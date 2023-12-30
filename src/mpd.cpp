@@ -203,7 +203,7 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
   gtk_container_add(GTK_CONTAINER(parent), box);
 
-  mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, MaxVolume, 0.05f);
+  mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL);
   gtk_widget_set_size_request(mVolume, SliderWidth, 1);
   g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
   context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
@@ -261,7 +261,7 @@ void MPD::Tick()
 				#ifdef SOURCE_VOLUME
 				// TODO: ideally we would have some way of updating the device
 				#else			  
-			  int volume = mpd_status_get_volume(status);
+			  int volume = (float)mpd_status_get_volume(status) / MaxVolume;
 			  gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
 			  #endif
 
@@ -419,13 +419,13 @@ void MPD::Seek(float value)
 
 float MPD::GetVolume() const
 {
-	float volume = MaxVolume;
+	float volume = 1.0f;
 
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		if (mpd_status* status = mpd_run_status(conn))
 		{
-			volume = mpd_status_get_volume(status);
+			volume = mpd_status_get_volume(status) / MaxVolume; // cache scaled volume to de-dupe?
 			mpd_status_free(status);
 		}
 
@@ -439,7 +439,7 @@ void MPD::SetVolume(float value)
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
-		mpd_run_set_volume(conn, (int)value); // TODO: async
+		mpd_run_set_volume(conn, (int)(value * MaxVolume)); // TODO: async
 
 		mpd_connection_free(conn);
 	}
@@ -573,7 +573,7 @@ void MPDDevice::GetState(UIState& uiState) const
 	// TODO: enabled state could come from 'playing'?
 	uiState.mEnableButtonPressed = true;
 	uiState.mValue = source->GetVolume();
-	uiState.mMax = MaxVolume;
+	//uiState.mMax = MaxVolume;
 }
 
 void MPDDevice::EnabledClicked(UIState& uiState)

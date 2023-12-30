@@ -5,7 +5,7 @@ typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
 struct AlsaDevice : Device
 {
-	float mMin, mMax;
+	float mMin, mMax, mRange;
 	std::string mCardID;
 	std::string mElemName;
   enum class Type
@@ -13,6 +13,9 @@ struct AlsaDevice : Device
     Playback,
     Capture,
   } mType;
+
+  float UnitToVolume(const float unit) const   { return (unit * mRange) + mMin; }
+  float VolumeToUnit(const float volume) const { return (volume - mMin) / mRange; }
 
   virtual void GetState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
