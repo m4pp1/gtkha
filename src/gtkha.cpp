@@ -576,10 +576,10 @@ G_DECLARE_FINAL_TYPE(
 
 struct _ExampleWidget
 {
-  GtkWidget parent_type;
+  GtkBox parent_type;
 
-  GtkWidget* entry;
-  GtkWidget* button;
+  //GtkWidget* entry = nullptr;
+  GtkWidget* button = nullptr;
 };
 
 G_DEFINE_TYPE(
@@ -602,19 +602,20 @@ static void example_widget_class_init(ExampleWidgetClass* klass)
 
   printf("binding\n");
   //gtk_widget_class_bind_template_child(widget_class, ExampleWidget, entry);
-  //gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
+  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
   printf("bound\n");
 }
 
 static void example_widget_init(ExampleWidget* self)
 {
-  printf("example_widget_init() start\n");
+  printf("example_widget_init(%p) start\n", self);
 
   gtk_widget_init_template(GTK_WIDGET(self));
 
   // It is now possible to access self->entry and self->button
+  printf("button: %p\n", self->button);
 
-  printf("example_widget_init() end\n");
+  printf("example_widget_init(%p) end\n", self);
 }
 
 static void example_widget_dispose(GObject* gobject)
