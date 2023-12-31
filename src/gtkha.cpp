@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include <gtk/gtk.h>
+#include <gdk/gdk.h> // for GTK_CHECK_CAST?
 #include "jsonbuf.h"
 #include "sources/hue.h"
 #include "sources/nest.h"
@@ -44,7 +45,7 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 }
@@ -567,6 +568,8 @@ GBytes* loadfile(const char* name)
 // - note: samples inherit GtkWidget, then define children, which isn't valid
 //
 
+#define USE_PROPERTIES
+
 G_DECLARE_FINAL_TYPE(
   ExampleWidget,  // ModuleObjName   (camel case name of new type)
   example_widget, // module_obj_name (same again, but lowercase and _)
@@ -578,8 +581,14 @@ struct _ExampleWidget
 {
   GtkBox parent_type;
 
-  //GtkWidget* entry = nullptr;
+  // https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.h#L4
+  // just has a pointer to GtkEntryPrivate* here, which has the actual data
+  // i've instead put all the data directly in here, per the sample
+
   GtkWidget* button = nullptr;
+  GtkWidget* value = nullptr;
+
+  gchar* source = nullptr; // im_module in _GtkEntryPrivate
 };
 
 G_DEFINE_TYPE(
@@ -587,9 +596,40 @@ G_DEFINE_TYPE(
   example_widget, // lowercase
   /*GTK_TYPE_WIDGET*/GTK_TYPE_BOX)// GType of parent
 
+// https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.h#L4
+//G_BEGIN_DECLS
+#if 1
+#define TYPE_EXAMPLE_WIDGET                  (example_widget_get_type())
+#define EXAMPLE_WIDGET(obj)                  (G_TYPE_CHECK_INSTANCE_CAST ((obj), TYPE_EXAMPLE_WIDGET, ExampleWidget))
+//#define EXAMPLE_WIDGET_CLASS(klass)          (G_TYPE_CHECK_CLASS_CAST ((klass), TYPE_EXAMPLE_WIDGET, ExampleWidgetClass))
+#else // https://sites.cc.gatech.edu/data_files/public/doc/gtk/tutorial/gtk_tut-20.html
+#define EXAMPLE_WIDGET(obj)          GTK_CHECK_CAST(obj, example_widget_get_type(), ExampleWidget)
+#define EXAMPLE_WIDGET_CLASS(klass)  GTK_CHECK_CLASS_CAST(klass, example_widget_get_type(), ExampleWidgetClass)
+#define IS_EXAMPLE_WIDGET(obj)       GTK_CHECK_TYPE(obj, example_widget_get_type())
+#endif
+//G_END_DECLS
+
+enum
+{
+  PROP_0,
+
+  PROP_SOURCE,
+};
+
+#ifdef USE_PROPERTIES
+static void example_widget_set_property(GObject* object, guint prop_id, const GValue* value, GParamSpec* pspec);
+static void example_widget_get_property(GObject* object, guint prop_id, GValue* value, GParamSpec* pspec);
+#endif
+
 static void example_widget_class_init(ExampleWidgetClass* klass)
 {
   printf("example_widget_class_init()\n");
+  GObjectClass* gobject_class = G_OBJECT_CLASS(klass);
+  #ifdef USE_PROPERTIES
+  gobject_class->set_property = example_widget_set_property;
+  gobject_class->get_property = example_widget_get_property;
+  #endif
+
   GtkWidgetClass* widget_class = GTK_WIDGET_CLASS(klass);
 
   // see https://stackoverflow.com/questions/41219172/basic-ui-gtk-with-xml-interfaces
@@ -600,10 +640,29 @@ static void example_widget_class_init(ExampleWidgetClass* klass)
     gtk_widget_class_set_template(widget_class, bytes);
   }
 
+  // note: gtk_widget_class_bind_template_child() is a macro, it stringifys the symbol
   printf("binding\n");
-  //gtk_widget_class_bind_template_child(widget_class, ExampleWidget, entry);
   gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
+  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, value);
   printf("bound\n");
+
+  #if 1
+  // i want derived classes to be able to override property values
+  // there is some discussion on adding properties, and then binding them.
+  // https://www.manpagez.com/html/gobject/gobject-2.56.0/gobject-The-Base-Object-Type.php#g-object-class-install-property
+  // suggests the 'property_id's can be locally defined
+  // https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.c#L836
+  // g_object_class_install_properties (gobject_class, NUM_PROPERTIES, entry_props);
+  g_object_class_install_property(gobject_class, PROP_SOURCE, 
+    g_param_spec_string(
+      "source", // name
+      nullptr,  // nick P_("blah"), human readable name
+      nullptr,  // blurb, descriptive text
+      "",       // default value
+      G_PARAM_READWRITE/*|G_PARAM_EXPLICIT_NOTIFY*/
+    )
+  );
+  #endif
 }
 
 static void example_widget_init(ExampleWidget* self)
@@ -614,6 +673,7 @@ static void example_widget_init(ExampleWidget* self)
 
   // It is now possible to access self->entry and self->button
   printf("button: %p\n", self->button);
+  printf("value: %p\n", self->value);
 
   printf("example_widget_init(%p) end\n", self);
 }
@@ -631,6 +691,49 @@ static void example_widget_dispose(GObject* gobject)
 
   G_OBJECT_CLASS(example_widget_parent_class)->dispose(gobject);
 }
+
+#ifdef USE_PROPERTIES
+void example_widget_set_property(GObject* object, guint prop_id, const GValue* value, GParamSpec* pspec)
+{
+  //GtkEntry* entry = GTK_ENTRY(object);
+  //GtkEntryPrivate* priv = entry->priv;
+  ExampleWidget* widget = EXAMPLE_WIDGET(object);
+
+  switch(prop_id)
+  {
+  case PROP_SOURCE: // PROP_IM_MODULE
+    g_free(widget->source);
+    widget->source = g_value_dup_string(value);
+    //if (GTK_IS_IM_MULTICONTEXT(priv->im_context))
+    //  gtk_im_multicontext_set_context_id(GTK_IM_MULTICONTEXT(priv->im_context), priv->im_module);
+    g_object_notify_by_pspec(object, pspec);    
+    break;
+  default:
+    G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+    break;
+  }
+}
+
+void example_widget_get_property(GObject* object, guint prop_id, GValue* value, GParamSpec* pspec)
+{
+  //GtkEntry* entry = GTK_ENTRY(object);
+  //GtkEntryPrivate* priv = entry->priv;
+  ExampleWidget* widget = EXAMPLE_WIDGET(object);
+
+  switch (prop_id)
+  {
+  case PROP_SOURCE:
+    g_value_set_string(value, widget->source);
+    break;
+  default:
+    G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+    break;
+  }
+}
+#endif
+
+// note: static void gtk_entry_finalize (GObject *object) { g_free (priv->im_module); }
+
 
 //
 
@@ -684,6 +787,7 @@ int main (int argc,char** argv)
       static void Walk(int indent, GtkWidget* parent)
       {
         const char* name = gtk_widget_get_name(parent);
+        //name = gtk_builder_get_object(builder, name);
         for(int i = 0; i < indent; ++i)
           printf(" ");
         printf("walking %s (%d)\n", name, gtk_widget_get_visible(parent));

@@ -16,6 +16,19 @@
 
 				<child>
 					<object class="ExampleWidget">
+						<!--
+						<property name="foo">plap</property>
+						-->
+
+						<property name="source">plap</property>
+
+						<child>
+							<object class="GtkButton" id="button">
+				  			<property name="visible">True</property>
+								<property name="label">plap</property>
+							</object>
+						</child>
+
 					</object>
 				</child>
 
