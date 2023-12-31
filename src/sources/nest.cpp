@@ -10,7 +10,7 @@ static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/
 static const char* ExpectedContentType = "application/json";
 
 const float TempMin = 9.0f;
-const float TempMax = 20.0f;
+const float TempMax = 22.0f; // should be in the .ini
 const float TempStep = 1.0f;
 
 // delay sends to reduce the chance of being rate limited
