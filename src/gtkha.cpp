@@ -20,6 +20,7 @@
 #include "worker.h"
 #include "mpd.h"
 #include "toggles.h"
+#include "buttons.h"
 
 #ifdef MESSAGE_DEBUG
   #define QUEUE_MESSAGE_DEBUG
@@ -34,6 +35,7 @@ Curl gCurl;
 std::vector<Source*> gSources;
 MPD gMPD;
 Toggles gToggles;
+Buttons gButtons;
 GtkWidget* gClockLabel;
 
 //
@@ -371,6 +373,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
   // add contents
   activate_sources(vbox, provider, page);
   gToggles.Attach(window, vbox, provider, groupName);
+  gButtons.Attach(window, vbox, provider, groupName);
 
   // add vbox to stack
   gtk_stack_add_titled(GTK_STACK(stack), vbox, groupName, groupName);
@@ -515,6 +518,7 @@ static void activate(GtkApplication* app, gpointer user_data)
       gtk_widget_set_size_request(rBox, 400, -1);
       gMPD.Attach(window, rBox, provider, false);
       gToggles.Attach(window, rBox, provider, nullptr);
+      gButtons.Attach(window, rBox, provider, nullptr);
 
       if (GtkWidget* label = gtk_label_new(nullptr))
       {
@@ -744,8 +748,9 @@ int main (int argc,char** argv)
   AddSources();
   InitEnabledDevices();
   gToggles.Init(gConfig);
+  gButtons.Init(gConfig);
 
-#if 1
+#if 0
   gtk_init(&argc, &argv);
 
   // guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
