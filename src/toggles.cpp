@@ -1,5 +1,4 @@
 #include "toggles.h"
-#include "ConfigFile.h"
 #include <stdlib.h>
 
 //
@@ -122,7 +121,7 @@ void Toggles::toggle_clicked(GtkWidget *widget, gpointer data)
 		if (toggle.mWidget == widget)
 		{
 			bool pressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
-			std::string cmd = pressed ? toggle.mEnable.c_str() : toggle.mDisable.c_str();
+			std::string cmd = pressed ? toggle.mEnable : toggle.mDisable;
 
 			if (TogglesNoisy == false)
 				cmd += " > /dev/null";
