@@ -16,26 +16,17 @@
 
 				<child>
 					<object class="ExampleWidget">
-						<!--
-						<property name="foo">plap</property>
-						-->
-
-						<property name="source">plap</property>
-
-						<child>
-							<object class="GtkButton" id="button">
-				  			<property name="visible">True</property>
-								<property name="label">plap</property>
-							</object>
-						</child>
-
+						<!-- bind me to the text label -->
+						<property name="label">Main light</property>
+						<!-- sources will need to be registered by name, so we can do lookup here. 
+						name is already passed to base ctor -->
+						<property name="source">hue</property>
+						<property name="device">Main light</property>
 					</object>
 				</child>
 
-
 			</object>
 		</child>
-
 	</object>
 
 </interface>

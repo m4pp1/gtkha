@@ -436,33 +436,36 @@ GBytes* loadfile(const char* name)
 // - note: samples inherit GtkWidget, then define children, which isn't valid
 //
 
-#define USE_PROPERTIES
-
 G_DECLARE_FINAL_TYPE(
   ExampleWidget,  // ModuleObjName   (camel case name of new type)
   example_widget, // module_obj_name (same again, but lowercase and _)
   EXAMPLE,        // MODULE
   WIDGET,         // OBJ_NAME
-  /*GtkWidget*/GtkBox)      // ParentName
+  GtkBox)         // ParentName
 
 struct _ExampleWidget
 {
+  // baseclass data (we could derive instead?)
   GtkBox parent_type;
 
+  // serialised properties from instance data
+  gchar* label = nullptr; // im_module in _GtkEntryPrivate
+  gchar* source = nullptr;
+  gchar* device = nullptr;
+
+  // widgets looked up from template
+  //
   // https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.h#L4
   // just has a pointer to GtkEntryPrivate* here, which has the actual data
   // i've instead put all the data directly in here, per the sample
-
   GtkWidget* button = nullptr;
   GtkWidget* value = nullptr;
-
-  gchar* source = nullptr; // im_module in _GtkEntryPrivate
 };
 
 G_DEFINE_TYPE(
   ExampleWidget,  // Name of the new type, in camel case
   example_widget, // lowercase
-  /*GTK_TYPE_WIDGET*/GTK_TYPE_BOX)// GType of parent
+  GTK_TYPE_BOX)   // GType of parent
 
 // https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.h#L4
 //G_BEGIN_DECLS
@@ -481,56 +484,65 @@ enum
 {
   PROP_0,
 
+  PROP_LABEL,
   PROP_SOURCE,
+  PROP_DEVICE,
+
+  NUM_PROPERTIES
 };
 
-#ifdef USE_PROPERTIES
+// not sure if these need to be global, they are in gtkentry.c
+static GParamSpec* entry_props[NUM_PROPERTIES] = { NULL, };
+
 static void example_widget_set_property(GObject* object, guint prop_id, const GValue* value, GParamSpec* pspec);
 static void example_widget_get_property(GObject* object, guint prop_id, GValue* value, GParamSpec* pspec);
-#endif
 
 static void example_widget_class_init(ExampleWidgetClass* klass)
 {
   printf("example_widget_class_init()\n");
+
+  // GObject pointers
   GObjectClass* gobject_class = G_OBJECT_CLASS(klass);
-  #ifdef USE_PROPERTIES
   gobject_class->set_property = example_widget_set_property;
   gobject_class->get_property = example_widget_get_property;
-  #endif
 
+  // Widget setup
   GtkWidgetClass* widget_class = GTK_WIDGET_CLASS(klass);
 
-  // see https://stackoverflow.com/questions/41219172/basic-ui-gtk-with-xml-interfaces
-  // a resource is not a file
-  //gtk_widget_class_set_template_from_resource(widget_class, "uidevice.xml");
+  // load data from file
+  // - see https://stackoverflow.com/questions/41219172/basic-ui-gtk-with-xml-interfaces
+  // - which uses gtk_widget_class_set_template_from_resource(widget_class, "uidevice.xml");
+  //   a resource is not a file, but this might be worth switching to at some point
   if (GBytes* bytes = loadfile("uidevice.xml"))
   {
     gtk_widget_class_set_template(widget_class, bytes);
   }
 
-  // note: gtk_widget_class_bind_template_child() is a macro, it stringifys the symbol
-  printf("binding\n");
-  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
-  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, value);
-  printf("bound\n");
-
-  #if 1
+  // setup serailised properties
+  //
   // i want derived classes to be able to override property values
   // there is some discussion on adding properties, and then binding them.
   // https://www.manpagez.com/html/gobject/gobject-2.56.0/gobject-The-Base-Object-Type.php#g-object-class-install-property
   // suggests the 'property_id's can be locally defined
   // https://github.com/gooroom/gtk3/blob/728dd8d3c513deb3933cffc91ff2e851c5e95c82/gtk/gtkentry.c#L836
   // g_object_class_install_properties (gobject_class, NUM_PROPERTIES, entry_props);
-  g_object_class_install_property(gobject_class, PROP_SOURCE, 
-    g_param_spec_string(
-      "source", // name
-      nullptr,  // nick P_("blah"), human readable name
-      nullptr,  // blurb, descriptive text
-      "",       // default value
-      G_PARAM_READWRITE/*|G_PARAM_EXPLICIT_NOTIFY*/
-    )
-  );
-  #endif
+  //
+  // name, 
+  // nick P_("blah"), human readable name
+  // blurb; descriptive text
+  // default value
+  // flags, eg. G_PARAM_READWRITE/*|G_PARAM_EXPLICIT_NOTIFY*/
+  entry_props[PROP_LABEL ] = g_param_spec_string("label",  nullptr, nullptr, "", G_PARAM_READWRITE);
+  entry_props[PROP_SOURCE] = g_param_spec_string("source", nullptr, nullptr, "", G_PARAM_READWRITE);
+  entry_props[PROP_DEVICE] = g_param_spec_string("device", nullptr, nullptr, "", G_PARAM_READWRITE);
+  g_object_class_install_properties(gobject_class, NUM_PROPERTIES, entry_props);
+
+  // bind widgets from template
+  // note: gtk_widget_class_bind_template_child() is a macro, it stringifys the symbol
+  printf("binding\n");
+  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, button);
+  gtk_widget_class_bind_template_child(widget_class, ExampleWidget, value);
+  printf("bound\n");
 }
 
 static void example_widget_init(ExampleWidget* self)
@@ -560,7 +572,13 @@ static void example_widget_dispose(GObject* gobject)
   G_OBJECT_CLASS(example_widget_parent_class)->dispose(gobject);
 }
 
-#ifdef USE_PROPERTIES
+// see PROP_IM_MODULE handling in gtkentry.c
+void update_string(gchar*& string, const GValue* newValue)
+{
+  g_free(string);
+  string = g_value_dup_string(newValue);
+}
+
 void example_widget_set_property(GObject* object, guint prop_id, const GValue* value, GParamSpec* pspec)
 {
   //GtkEntry* entry = GTK_ENTRY(object);
@@ -569,13 +587,24 @@ void example_widget_set_property(GObject* object, guint prop_id, const GValue* v
 
   switch(prop_id)
   {
-  case PROP_SOURCE: // PROP_IM_MODULE
-    g_free(widget->source);
-    widget->source = g_value_dup_string(value);
-    //if (GTK_IS_IM_MULTICONTEXT(priv->im_context))
-    //  gtk_im_multicontext_set_context_id(GTK_IM_MULTICONTEXT(priv->im_context), priv->im_module);
+  case PROP_LABEL:
+    if (widget->button)
+      gtk_button_set_label(GTK_BUTTON(widget->button), g_value_get_string(value));
+
+    update_string(widget->label, value);
     g_object_notify_by_pspec(object, pspec);    
     break;
+
+  case PROP_SOURCE:
+    update_string(widget->source, value);
+    g_object_notify_by_pspec(object, pspec);    
+    break;
+
+  case PROP_DEVICE:
+    update_string(widget->device, value);
+    g_object_notify_by_pspec(object, pspec);    
+    break;
+
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
     break;
@@ -590,15 +619,23 @@ void example_widget_get_property(GObject* object, guint prop_id, GValue* value, 
 
   switch (prop_id)
   {
+  case PROP_LABEL:
+    g_value_set_string(value, widget->label);
+    break;
+
   case PROP_SOURCE:
     g_value_set_string(value, widget->source);
     break;
+
+  case PROP_DEVICE:
+    g_value_set_string(value, widget->device);
+    break;
+
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
     break;
   }
 }
-#endif
 
 // note: static void gtk_entry_finalize (GObject *object) { g_free (priv->im_module); }
 
@@ -614,7 +651,7 @@ int main (int argc,char** argv)
   gToggles.Init(gConfig);
   gButtons.Init(gConfig);
 
-#if 0
+#if 1
   gtk_init(&argc, &argv);
 
   // guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
