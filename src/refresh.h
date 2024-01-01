@@ -1,0 +1,44 @@
+#pragma once
+#include "common.h"
+#include "worker.h"
+
+struct Device;
+
+struct RefreshMessage : Message
+{
+  virtual MessageHandler* GetHandler() override;
+  virtual bool ContentsCompatible(const Message& other) const override { return true; }
+  virtual size_t GetSize() const override { return sizeof(*this); }
+};
+
+class RefreshHandler : public MessageHandler
+{
+public:
+  enum class State
+  {
+    Idle,
+    WaitingForThread,
+    BuildingResults,
+    ResultsWaiting,
+  };
+  struct Data
+  {
+    State mState = State::Idle;
+    std::vector<Device*> mNewDevices;
+  } mData;
+  std::mutex mDataMutex;
+
+  std::vector<Source*>* mSources = nullptr;
+
+  void Queue();
+  void _Queue();
+
+  float mSecondsSinceRefresh = 0;
+
+  virtual bool HandleMessage(std::shared_ptr<Message> message) override;
+
+  // called once per second
+  bool Tick();
+};
+
+extern RefreshHandler gRefreshHandler;

@@ -21,6 +21,7 @@
 #include "mpd.h"
 #include "toggles.h"
 #include "buttons.h"
+#include "refresh.h"
 
 #ifdef MESSAGE_DEBUG
   #define QUEUE_MESSAGE_DEBUG
@@ -50,6 +51,8 @@ void AddSources()
   gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
+
+  gRefreshHandler.mSources = &gSources;
 }
 
 void InitEnabledDevices()
@@ -120,166 +123,6 @@ void FreeEnabledDevices()
 //
 //
 
-struct RefreshMessage : Message
-{
-  virtual MessageHandler* GetHandler() override;
-  virtual bool ContentsCompatible(const Message& other) const override { return true; }
-  virtual size_t GetSize() const override { return sizeof(*this); }
-};
-
-class RefreshHandler : public MessageHandler
-{
-public:
-  enum class State
-  {
-    Idle,
-    WaitingForThread,
-    BuildingResults,
-    ResultsWaiting,
-  };
-  struct Data
-  {
-    State mState = State::Idle;
-    std::vector<Device*> mNewDevices;
-  } mData;
-  std::mutex mDataMutex;
-
-  void Queue()
-  {
-    std::lock_guard<std::mutex> lock(mDataMutex);
-    if (mData.mState == State::Idle)
-      _Queue();
-    else
-      printf("refresh: ignored - busy\n");
-  }
-
-  void _Queue()
-  {
-    assert(mData.mState == State::Idle);
-    mData.mState = State::WaitingForThread;
-
-    #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh: queued\n");
-    #endif
-
-    Worker::QueueMessage(new RefreshMessage);
-
-    for(UIDevice& enabledDevice : gEnabledDevices)
-      enabledDevice.SetRefreshing(true);
-  }
-
-  float mSecondsSinceRefresh = 0;
-
-  virtual bool HandleMessage(std::shared_ptr<Message> message)
-  {
-    {
-      std::lock_guard<std::mutex> lock(mDataMutex);
-      assert(mData.mState == State::WaitingForThread);
-      mData.mState = State::BuildingResults;
-    }
-
-    #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh: started\n");
-    #endif
-
-    JsonBuf jsonBuf;
-    std::vector<Device*> newDevices;
-    for(Source* source : gSources)
-      source->Populate(jsonBuf, newDevices);
-
-    {
-      std::lock_guard<std::mutex> lock(mDataMutex);
-      mData.mNewDevices = newDevices;
-      mData.mState = State::ResultsWaiting;
-    }
-
-    #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh: finished\n");
-    #endif
-
-    return true;
-  }
-
-  // called once per second
-  void Tick()
-  {
-    std::lock_guard<std::mutex> lock(mDataMutex);
-    printf("refresh: Tick() state=%d\n", mData.mState);
-    if (mData.mState == State::ResultsWaiting)
-    {
-      #ifdef QUEUE_MESSAGE_DEBUG
-      printf("refresh: applying\n");
-      #endif
-
-      for(Device* newDevice : mData.mNewDevices)
-      {
-        // if this is a known device
-        if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
-        {
-          // tell the source to update the devices state from the new state
-          Device* oldDevice = oldEnabledDevice->mDevice;
-          oldDevice->UpdateStateFrom(*newDevice);
-
-          // re-fetch the ui state
-          UIState uiState;
-          uiState.mText = oldDevice->mName;
-          oldDevice->GetState(uiState);
-
-          // apply it
-          oldEnabledDevice->WriteStateToUI(uiState, true);
-        }
-
-        // delete the temp device
-        delete newDevice;
-      }
-
-      mData.mNewDevices.clear();
-      mData.mState = State::Idle;
-      mSecondsSinceRefresh = 0;
-
-      for(UIDevice& enabledDevice : gEnabledDevices)
-        enabledDevice.SetRefreshing(false);
-
-      #ifdef QUEUE_MESSAGE_DEBUG
-      printf("refresh: applied\n");
-      #endif
-    }
-    else if (mData.mState == State::Idle)
-    {
-      if (++mSecondsSinceRefresh >= 10.0f)
-      {
-        mSecondsSinceRefresh = 0;
-        _Queue();
-
-        // TODO: this really shouldn't be on the main thread
-        gToggles.Refresh();
-      }
-    }
-
-    gMPD.Tick();
-
-    if (gClockLabel)
-    {
-      // alt, exec: date +"%a %d/%m/%Y %H:%M"
-      time_t rawTime;
-      time(&rawTime);
-      struct tm* timeInfo = localtime(&rawTime);
-      char* timeString = asctime(timeInfo);
-
-      // https://docs.gtk.org/Pango/pango_markup.html
-      char fmtTime[256];
-      sprintf(fmtTime, "<big>%s</big>", timeString);
-
-      gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
-    }
-  }
-} gRefreshHandler;
-
-MessageHandler* RefreshMessage::GetHandler()
-{
-  return &gRefreshHandler;
-}
-
 static void refresh_devices(GtkWidget* widget, gpointer data)
 {
 #if 1
@@ -299,7 +142,28 @@ static gboolean timer_update(gpointer data)
   printf("timer\n");
   #endif
 
-  gRefreshHandler.Tick();
+  if (bool applyRefresh = gRefreshHandler.Tick())
+  {
+    // TODO: this really shouldn't be on the main thread
+    gToggles.Refresh();
+  }
+
+  gMPD.Tick();
+
+  if (gClockLabel)
+  {
+    // alt, exec: date +"%a %d/%m/%Y %H:%M"
+    time_t rawTime;
+    time(&rawTime);
+    struct tm* timeInfo = localtime(&rawTime);
+    char* timeString = asctime(timeInfo);
+
+    // https://docs.gtk.org/Pango/pango_markup.html
+    char fmtTime[256];
+    sprintf(fmtTime, "<big>%s</big>", timeString);
+
+    gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
+  }
 
   bool continueTimer = true;
   return continueTimer;
