@@ -21,7 +21,7 @@
 						<!-- sources will need to be registered by name, so we can do lookup here. 
 						name is already passed to base ctor -->
 						<property name="source">hue</property>
-						<property name="device">Main light</property>
+						<property name="device">office main light</property>
 					</object>
 				</child>
 

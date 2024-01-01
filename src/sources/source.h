@@ -57,6 +57,8 @@ public:
 
 	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
 
+	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
+
 	// data populated from ini during ctor
 	const std::string* GetFriendlyNameIfEnabled(const std::string& deviceName) const;
 	const TEnabledMap& GetEnabledMap() const { return mEnabledMap; }

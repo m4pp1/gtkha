@@ -46,7 +46,6 @@
 #include <mpd/queue.h>
 #include <sys/stat.h>
 #include <dirent.h>
-#include <algorithm>
 
 // volume comes from 'Source', rather than embedding it within the player
 #define SOURCE_VOLUME

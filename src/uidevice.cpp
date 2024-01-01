@@ -59,6 +59,44 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   WriteStateToUI(uiState);
 }
 
+void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
+{
+  assert(mDevice);
+  Source* source = mDevice->mSource;
+  assert(source);
+
+  int deviceID = mDevice->mIDInt;
+
+  UIState uiState;
+  uiState.mText = mFriendlyName;
+  mDevice->GetState(uiState);
+
+  {
+    assert(button);
+    mButton = button;
+    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
+  }
+
+  {
+    assert(slider);
+    mSlider = slider;
+
+    #if 1
+    // idk if this is enough to update the range, it certainly doesn't set the step
+    // gtk_scale_new_with_range() calls: adj = gtk_adjustment_new (min, min, max, step, 10 * step, 0);
+    gtk_range_set_range(GTK_RANGE(slider), uiState.mMin, uiState.mMax);
+    #else
+    GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+    #endif
+
+    gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
+    gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
+    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
+  }
+
+  WriteStateToUI(uiState);
+}
+
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
   uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));

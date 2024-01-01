@@ -27,6 +27,7 @@
   #define QUEUE_MESSAGE_DEBUG
 #endif
 
+#define NEW_UI
 #define MULTI_PAGE
 
 const char* WindowTitle = "Another Home Assistant";
@@ -48,13 +49,14 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 
   gRefreshHandler.mSources = &gSources;
 }
 
+#if !defined(NEW_UI)
 void InitEnabledDevices()
 {
   for(Source* source : gSources)
@@ -110,6 +112,7 @@ void InitEnabledDevices()
     }
   }
 }
+#endif
 
 void FreeEnabledDevices()
 {
@@ -545,6 +548,9 @@ static void example_widget_class_init(ExampleWidgetClass* klass)
   printf("bound\n");
 }
 
+typedef std::vector<ExampleWidget*> ExampleWidgetVector;
+ExampleWidgetVector gWidgets;
+
 static void example_widget_init(ExampleWidget* self)
 {
   printf("example_widget_init(%p) start\n", self);
@@ -556,13 +562,18 @@ static void example_widget_init(ExampleWidget* self)
   printf("value: %p\n", self->value);
 
   printf("example_widget_init(%p) end\n", self);
+
+  gWidgets.push_back(self);
 }
 
 static void example_widget_dispose(GObject* gobject)
 {
   printf("example_widget_dispose()\n");
+  ExampleWidget* self = EXAMPLE_WIDGET(gobject);
 
-  //ExampleWidget* self = EXAMPLE_WIDGET(gobject);
+  ExampleWidgetVector::iterator iter = std::find(gWidgets.begin(), gWidgets.end(), self);
+  assert(iter != gWidgets.end());
+  gWidgets.erase(iter);
 
   #if 0 // v4.8+ :(
   GType type = example_widget_get_type();
@@ -639,26 +650,9 @@ void example_widget_get_property(GObject* object, guint prop_id, GValue* value, 
 
 // note: static void gtk_entry_finalize (GObject *object) { g_free (priv->im_module); }
 
-
-//
-
-int main (int argc,char** argv)
+#ifdef NEW_UI
+static void example_activate(GtkApplication* app, gpointer user_data)
 {
-  Worker gWorker;
-
-  AddSources();
-  InitEnabledDevices();
-  gToggles.Init(gConfig);
-  gButtons.Init(gConfig);
-
-#if 1
-  gtk_init(&argc, &argv);
-
-  // guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
-  GType type = example_widget_get_type();
-  g_type_ensure(type);
-  //gtk_widget_class_set_template_from_resource(ExampleWidget, "ui.xml");
-
   // https://github.com/bstpierre/gtk-examples/blob/master/c/builder.c
   GtkBuilder* builder = gtk_builder_new_from_file("ui.xml");
   //GtkBuilder* builder = gtk_builder_new();
@@ -669,6 +663,8 @@ int main (int argc,char** argv)
   GObject* window = gtk_builder_get_object(builder, "main_window");
   assert(window);
   gtk_widget_show(GTK_WIDGET(window));
+
+  gtk_window_set_application (GTK_WINDOW (window), app); // NEW_UI
 
   GtkWidget* found = nullptr;
   GSList* list = gtk_builder_get_objects(builder);
@@ -713,10 +709,75 @@ int main (int argc,char** argv)
     Helper::Walk(0, found);
   }
 
-  g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
-  gtk_main();
-  return 0;
-#elif 0
+  // unlike original code we now populate from inside activate()
+  // as loading ui.xml decides which devices we'll need to reference
+  printf("example_activate\n");
+
+#if 1
+  for(Source* source : gSources)
+  {
+    const char* sourceName = source->GetName();
+    printf("source: %s\n", sourceName);
+
+    // populate the device list for this source
+    JsonBuf jsonBuf;
+    std::vector<Device*> devices;
+    source->Populate(jsonBuf, devices);
+
+    // iterate over widgets (in defined order)
+    for(ExampleWidget* widget : gWidgets)
+    {
+      printf("- matching widget %s/%s/%s\n", widget->source, widget->device, widget->label);
+      // find matching source
+      if (!strcmp(widget->source, sourceName))
+      {
+        printf("-- found source\n");
+        // find matching device
+        for(Device* device : devices)
+        {
+          if (!strcmp(widget->device, device->mName.c_str()) ||
+              !strcmp(widget->device, device->mIDStr.c_str()))
+          {
+            printf("--- found device\n");
+            gEnabledDevices.push_back(UIDevice(device, widget->label));
+            UIDevice& uiDevice = gEnabledDevices[gEnabledDevices.size() - 1];
+            uiDevice.AttachUI(widget->button, widget->value);
+          }
+        }
+      }
+    }
+  }
+#endif
+
+  // https://gitlab.gnome.org/GNOME/gtk/-/blob/main/examples/builder.c
+  //gtk_window_present (GTK_WINDOW (window));
+  //g_object_unref (builder);
+}
+#endif
+
+//
+
+int main (int argc,char** argv)
+{
+  Worker gWorker;
+
+  AddSources();
+  #ifdef NEW_UI
+  // do this later
+  #else
+  InitEnabledDevices();
+  #endif
+  gToggles.Init(gConfig);
+  gButtons.Init(gConfig);
+
+#ifdef NEW_UI
+  // guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
+  GType type = example_widget_get_type();
+  g_type_ensure(type);
+  //gtk_widget_class_set_template_from_resource(ExampleWidget, "ui.xml");
+#endif
+
+#if 0
   //CurlDemo();
   //DecodeLights();
   //DecodeNests();
@@ -728,10 +789,17 @@ int main (int argc,char** argv)
   int status;
 
   app = gtk_application_new ("org.gtk.example", G_APPLICATION_FLAGS_NONE);
+
+  #ifdef NEW_UI
+  g_signal_connect(app, "activate", G_CALLBACK (example_activate), NULL);
+  #else
   g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
+  #endif
+
   status = g_application_run (G_APPLICATION (app), argc, argv);
+  printf("g_application_run() returned %d\n", status);
   g_object_unref (app);
 
   return status;
-  #endif
+#endif
 }
