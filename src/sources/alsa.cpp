@@ -13,6 +13,15 @@
 //   - pactl unload-module module-loopback
 //   - https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/issues/1365
 //     says default is 200ms
+// - multiple input loopback
+//   - https://unix.stackexchange.com/questions/58484/what-is-the-alsamixer-of-pulse-audio
+//     - install from apt and) use "pavucontrol" and look at the levels for both input devices
+//   - https://unix.stackexchange.com/questions/573843/how-to-connect-audio-devices-to-loopback-devices-with-pulseaudio
+//     - run "pactl list sources short" and look for sources with names starting "alsa-input"...
+//     - pactl load-module module-loopback source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input # 58
+//     - pactl load-module module-loopback source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2 # 60
+//     - obviously add the latency fixes
+// - you can load/unload these using a [toggle], remember "cmd1 && cmd2" syntax to run multiple
 //
 // https://chromium.googlesource.com/chromiumos/third_party/alsa-utils/+/8709ffe841e6f33094f7a547ee86591b29a40cf4/amixer/amixer.c
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
