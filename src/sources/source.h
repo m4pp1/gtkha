@@ -3,6 +3,8 @@
 #include "worker.h"
 #include "page.h"
 
+#define LAZY_START // all data is populated by refresh, rather than having two populates
+
 class Curl;
 class ConfigFile;
 struct JsonBuf;
@@ -11,7 +13,9 @@ struct SourceMessage;
 
 struct UIState
 {
+	bool mEnableButtonEnabled;
 	bool mEnableButtonPressed;
+
 	bool mValueButtonEnabled;
 	float mValue;
 	// only valid for UI_GetState
@@ -30,6 +34,8 @@ struct Device
 
 	class Source* mSource;
 
+	bool mValid = false;
+
 	// TODO: abstract into DeviceFields
 	bool mEnabled;
 	float mValue;
@@ -39,11 +45,18 @@ struct Device
 	// - current ui state is passed in
 	// - you update device state
 	// - then change anything in ui state which needs updating
-	virtual void GetState(UIState& uiState) const = 0;
+	virtual void GetState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
 	virtual void EnabledClicked(UIState& uiState) = 0;
 	virtual void ValueChanged(UIState& uiState) = 0;
 	virtual void UpdateStateFrom(const Device& srcDevice)
 	{
+		#ifdef LAZY_START
+		mIDInt = srcDevice.mIDInt;
+		mIDStr = srcDevice.mIDStr;
+		mName = srcDevice.mName;
+		mValid = true;
+		#endif
+
 		mEnabled = srcDevice.mEnabled;
 		mValue = srcDevice.mValue;
 	}
@@ -58,6 +71,10 @@ public:
 	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
 
 	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
+
+	// create Device of suitable type with uninitialised data
+	// which will be filled in during a Populate() later
+	virtual Device* CreateDevice() = 0;
 
 	// data populated from ini during ctor
 	const std::string* GetFriendlyNameIfEnabled(const std::string& deviceName) const;

@@ -605,6 +605,8 @@ void MPD::Browse()
 
 void MPDDevice::GetState(UIState& uiState) const
 {
+  Device::GetState(uiState);
+
 	MPDSource* source = (MPDSource*)mSource;
 
 	uiState.mEnableButtonPressed = source->IsPlaying();

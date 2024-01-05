@@ -49,7 +49,7 @@ void AddSources()
   JsonBuf jsonBuf;
 
   gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  //gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
+  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 
@@ -59,8 +59,29 @@ void AddSources()
 #if !defined(NEW_UI)
 void InitEnabledDevices()
 {
+  int badID = 100;
+
   for(Source* source : gSources)
   {
+    #ifdef LAZY_START
+    // weird two stage reverse setup for now because the map wrecks the order
+    for(const std::string& label : source->GetOrderedFriendlyNames())
+    {
+      std::string id;
+      for(const std::pair<std::string, std::string>& pair : source->GetEnabledMap())
+        if (pair.second == label)
+          id = pair.first;
+      assert(label.size());
+
+      printf("adding device with id %s (%d)\n", id.c_str(), badID);
+      Device* device = source->CreateDevice();
+      device->mIDInt = badID++;
+      device->mIDStr = id;
+      device->mSource = source;
+
+      gEnabledDevices.push_back(UIDevice(device, label));
+    }
+    #else
     // populate the device list for this source
     JsonBuf jsonBuf;
     std::vector<Device*> devices;
@@ -110,6 +131,7 @@ void InitEnabledDevices()
           gEnabledDevices.push_back(UIDevice(enabled.mDevice, enabled.mFriendlyName));
       }
     }
+    #endif
   }
 }
 #endif

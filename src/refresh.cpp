@@ -22,6 +22,13 @@ MessageHandler* RefreshMessage::GetHandler()
 //
 //
 
+RefreshHandler::RefreshHandler()
+{
+  #ifdef LAZY_START
+  mSecondsSinceRefresh = 1000.0f; // refresh immediately!
+  #endif
+}
+
 void RefreshHandler::Queue()
 {
   std::lock_guard<std::mutex> lock(mDataMutex);
@@ -92,8 +99,30 @@ bool RefreshHandler::Tick()
     for(Device* newDevice : mData.mNewDevices)
     {
       // if this is a known device
-      if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
+      #ifdef LAZY_START
+      // ignore FindDeviceForID() and read gEnabledDevices[] directly
+      UIDevice* oldEnabledDevice = nullptr;
+      for(UIDevice& oldDevice : gEnabledDevices)
       {
+        // get value set in InitEnabledDevices
+        std::string oldDeviceName = oldDevice.mDevice->mIDStr;
+        // match using same logic as GetFriendlyNameIfEnabled() 
+        // calls in original InitEnabledDevices() code
+        // TODO: multiple keys is bad
+        if (newDevice->mIDStr == oldDeviceName || newDevice->mName == oldDeviceName)
+          oldEnabledDevice = &oldDevice;
+      }
+      /*printf("refresh: data available for (%s/%s) oldEnabledDevice=%p\n", 
+        newDevice->mIDStr.c_str(),
+        newDevice->mName.c_str(),
+        oldEnabledDevice);*/
+      if (oldEnabledDevice)
+      #else
+      if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
+      #endif
+      {
+        /*printf("updating device!\n");*/
+
         // tell the source to update the devices state from the new state
         Device* oldDevice = oldEnabledDevice->mDevice;
         oldDevice->UpdateStateFrom(*newDevice);

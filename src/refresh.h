@@ -30,6 +30,8 @@ public:
 
   std::vector<Source*>* mSources = nullptr;
 
+  RefreshHandler();
+
   void Queue();
   void _Queue();
 

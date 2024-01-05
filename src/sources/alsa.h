@@ -20,6 +20,7 @@ struct AlsaDevice : Device
   virtual void GetState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
   virtual void ValueChanged(UIState& uiState) override;
+  virtual void UpdateStateFrom(const Device& srcDevice) override;
 };
 
 class AlsaSource : public Source
@@ -27,6 +28,7 @@ class AlsaSource : public Source
 public:
   AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
+  virtual Device* CreateDevice() override { return new AlsaDevice; }
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
 

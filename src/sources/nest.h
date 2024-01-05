@@ -20,6 +20,7 @@ class NestSource : public Source
 public:
   NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
+  virtual Device* CreateDevice() override { return new NestDevice; }
   virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Light; }
 

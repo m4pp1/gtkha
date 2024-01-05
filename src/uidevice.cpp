@@ -34,16 +34,26 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   Source* source = mDevice->mSource;
   assert(source);
 
-  int deviceID = mDevice->mIDInt;
+  int deviceID = mDevice->mIDInt; // note for LAZY_START this is 0 :(
 
   UIState uiState;
   uiState.mText = mFriendlyName;
+  #ifdef LAZY_START
+  // no point calling GetState() as it won't be inited
+  // the min and max won't be correct either, we'll have to fix after
+  // we'll just fill some dummies in for now, ideally we'd have an EnableButtonEnabled
+  uiState.mEnableButtonEnabled = false;
+  uiState.mEnableButtonPressed = false;
+  uiState.mValueButtonEnabled = false;
+  uiState.mValue = 0;
+  #else
   mDevice->GetState(uiState);
+  #endif
 
   {
     GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
-    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
     mButton = button;
   }
 
@@ -51,8 +61,8 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
     GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
     gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
     gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
     gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
     mSlider = slider;
   }
 
@@ -102,6 +112,13 @@ void UIDevice::ReadStateFromUI(UIState& uiState)
   uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
   uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
+
+  // since WriteStateToUI() is now using gtk_set_range, 
+  // then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
+  GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
+  uiState.mMin = gtk_adjustment_get_lower(adjustment);
+  uiState.mMax = gtk_adjustment_get_upper(adjustment);
+  uiState.mStep = gtk_adjustment_get_step_increment(adjustment);
 }
 
 void UIDevice::SetRefreshing(bool refreshing)
@@ -111,6 +128,17 @@ void UIDevice::SetRefreshing(bool refreshing)
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 {
+  #if 0
+  printf("WriteStateToUI(%d", mDevice->mIDInt);
+  if (
+    mDevice->mIDInt == 103 ||      // int assigned during startup
+    mDevice->mIDInt == -107424449) // hash of device name
+  {
+    printf(" %.02f .. %.02f step %.02f", uiState.mMin, uiState.mMax, uiState.mStep);
+  }
+  printf(")\n");
+  #endif
+
   if (!isRefresh)
   {
     // if this message isn't from the refresh system (it's from the ui)
@@ -130,8 +158,19 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
   }
 
   gInCallback = true;
+  gtk_widget_set_sensitive(mButton, uiState.mEnableButtonEnabled);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
+
   gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);
+  #if 1
+  GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
+  gtk_adjustment_set_lower(adjustment, uiState.mMin);
+  gtk_adjustment_set_upper(adjustment, uiState.mMax);
+  gtk_adjustment_set_step_increment(adjustment, uiState.mStep); // isn't working
+  #else
+  // TODO: step
+  gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
+  #endif
   gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
   gInCallback = false;
 }
@@ -141,7 +180,17 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
   if (gInCallback)
     return;
 
+  #ifdef LAZY_START
+  // explicitly checking pointers is weird, but
+  // the mIDInt was only unique by hackery in the first place
+  UIDevice* enabledDevice = nullptr;
+  for(UIDevice& uiDevice : gEnabledDevices)
+    if (uiDevice.mButton == widget || uiDevice.mSlider == widget)
+      enabledDevice = &uiDevice;
+  #else
   UIDevice* enabledDevice = FindDeviceForID((int)data);
+  if (!enabledDevice) printf("uidevice: cannot identify %d\n", data);
+  #endif
   assert(enabledDevice);
 
   Device* device = enabledDevice->mDevice;
@@ -174,8 +223,11 @@ void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
 
 void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 {
-  float value = gtk_range_get_value(GTK_RANGE(widget));
-  printf("device_setvalue(%d) %.02f (%d)\n", (int)data, value, gInCallback);
+  if (!gInCallback)
+  {
+    float value = gtk_range_get_value(GTK_RANGE(widget));
+    printf("device_setvalue(%d) %.02f (%d)\n", (int)data, value, gInCallback);
+  }
 
   device_common(widget, data, Event::ValueChanged);
 }
