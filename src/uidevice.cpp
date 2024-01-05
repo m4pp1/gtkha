@@ -109,6 +109,7 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
+  uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
   uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
   uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
