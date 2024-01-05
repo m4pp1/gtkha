@@ -73,13 +73,13 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 
   {
     assert(button);
-    mButton = button;
+    gtk_button_set_label(GTK_BUTTON(button), uiState.mText.c_str());
     g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
+    mButton = button;
   }
 
   {
     assert(slider);
-    mSlider = slider;
 
     #if 1
     // idk if this is enough to update the range, it certainly doesn't set the step
@@ -89,9 +89,9 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
     GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
     #endif
 
-    gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
     gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
     g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
+    mSlider = slider;
   }
 
   WriteStateToUI(uiState);

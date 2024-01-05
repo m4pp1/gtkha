@@ -27,7 +27,7 @@
   #define QUEUE_MESSAGE_DEBUG
 #endif
 
-#define NEW_UI
+//#define NEW_UI
 #define MULTI_PAGE
 
 const char* WindowTitle = "Another Home Assistant";
@@ -599,9 +599,8 @@ void example_widget_set_property(GObject* object, guint prop_id, const GValue* v
   switch(prop_id)
   {
   case PROP_LABEL:
-    if (widget->button)
-      gtk_button_set_label(GTK_BUTTON(widget->button), g_value_get_string(value));
-
+    //if (widget->button)
+    //  gtk_button_set_label(GTK_BUTTON(widget->button), g_value_get_string(value));
     update_string(widget->label, value);
     g_object_notify_by_pspec(object, pspec);    
     break;

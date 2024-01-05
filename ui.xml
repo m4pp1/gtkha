@@ -16,10 +16,7 @@
 
 				<child>
 					<object class="ExampleWidget">
-						<!-- bind me to the text label -->
 						<property name="label">Main light</property>
-						<!-- sources will need to be registered by name, so we can do lookup here. 
-						name is already passed to base ctor -->
 						<property name="source">hue</property>
 						<property name="device">office main light</property>
 					</object>
