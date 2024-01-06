@@ -163,7 +163,7 @@ void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 	sprintf(url, "%s/%s", Server, Path);
 
 	std::string response = mCurl.Get(url, &headers, true);
-  printf("NestSource: populate response %s\n", response.c_str());
+  //printf("NestSource: populate response %s\n", response.c_str());
 
 	if (const json_t* json = jsonBuf.create(response))
   {
