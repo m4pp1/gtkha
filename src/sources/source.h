@@ -39,14 +39,6 @@ struct Device
 	bool mEnabled;
 	float mValue;
 
-	// synchronous fetch/update ui state
-	// for updates
-	// - current ui state is passed in
-	// - you update device state
-	// - then change anything in ui state which needs updating
-	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
-	virtual void EnabledClicked(UIState& uiState) = 0;
-	virtual void ValueChanged(UIState& uiState) = 0;
 	virtual void RefreshFrom(const Device& srcDevice)
 	{
 		#ifdef LAZY_START
@@ -60,6 +52,14 @@ struct Device
 		mEnabled = srcDevice.mEnabled;
 		mValue = srcDevice.mValue;
 	}
+	// synchronous fetch/update ui state
+	// for updates
+	// - current ui state is passed in
+	// - you update device state
+	// - then change anything in ui state which needs updating
+	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
+	virtual void EnabledClicked(UIState& uiState) = 0;
+	virtual void ValueChanged(UIState& uiState) = 0;
 };
 
 // Source of Devices

@@ -17,10 +17,22 @@ struct AlsaDevice : Device
   float UnitToVolume(const float unit) const   { return (unit * mRange) + mMin; }
   float VolumeToUnit(const float volume) const { return (volume - mMin) / mRange; }
 
+  virtual void RefreshFrom(const Device& srcDevice) override
+  {
+    Device::RefreshFrom(srcDevice);
+
+    const AlsaDevice& srcAlsaDevice = (const AlsaDevice&)srcDevice;
+    mMin = srcAlsaDevice.mMin;
+    mMax = srcAlsaDevice.mMax;
+    mRange = srcAlsaDevice.mRange;
+    mCardID = srcAlsaDevice.mCardID;
+    mElemName = srcAlsaDevice.mElemName;
+    mType = srcAlsaDevice.mType;
+  }
+
   virtual void GetUIState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
   virtual void ValueChanged(UIState& uiState) override;
-  virtual void RefreshFrom(const Device& srcDevice) override;
 };
 
 class AlsaSource : public Source

@@ -83,16 +83,6 @@ void NestDevice::ValueChanged(UIState& uiState)
 	uiState.mEnableButtonPressed = mValue > mCurrent;
 }
 
-void NestDevice::RefreshFrom(const Device& srcDevice)
-{
-	//printf("NestDevice::UpdateStateFrom()\n");
-
-	Device::RefreshFrom(srcDevice);
-
-	const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
-	mCurrent = srcNestDevice.mCurrent;
-}
-
 //
 //
 //

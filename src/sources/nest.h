@@ -9,10 +9,17 @@ struct NestDevice : Device
 	// mValue will be 'target'
 	float mCurrent;
 
+  virtual void RefreshFrom(const Device& srcDevice) override
+  {
+		Device::RefreshFrom(srcDevice);
+
+		const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
+		mCurrent = srcNestDevice.mCurrent;
+  }
+
   virtual void GetUIState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
   virtual void ValueChanged(UIState& uiState) override;
-  virtual void RefreshFrom(const Device& srcDevice) override;
 };
 
 class NestSource : public Source

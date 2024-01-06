@@ -73,21 +73,6 @@ void AlsaDevice::ValueChanged(UIState& uiState)
   mValue = value;
 }
 
-void AlsaDevice::RefreshFrom(const Device& srcDevice)
-{
-  Device::RefreshFrom(srcDevice);
-
-  #ifdef LAZY_START
-  const AlsaDevice& srcAlsaDevice = (const AlsaDevice&)srcDevice;
-  mMin = srcAlsaDevice.mMin;
-  mMax = srcAlsaDevice.mMax;
-  mRange = srcAlsaDevice.mRange;
-  mCardID = srcAlsaDevice.mCardID;
-  mElemName = srcAlsaDevice.mElemName;
-  mType = srcAlsaDevice.mType;
-  #endif
-}
-
 //
 //
 //

@@ -86,15 +86,6 @@ void HueDevice::ValueChanged(UIState& uiState)
   mValue = value;
 }
 
-void HueDevice::RefreshFrom(const Device& srcDevice)
-{
-  Device::RefreshFrom(srcDevice);
-
-  #ifdef LAZY_START
-  mType = ((HueDevice&)srcDevice).mType;
-  #endif
-}
-
 //
 //
 //

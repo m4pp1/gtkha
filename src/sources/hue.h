@@ -17,10 +17,16 @@ struct HueDevice : Device
 
   Type mType;
 
+  virtual void RefreshFrom(const Device& srcDevice) override
+  {
+    Device::RefreshFrom(srcDevice);
+
+    mType = ((HueDevice&)srcDevice).mType;
+  }
+
   virtual void GetUIState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
   virtual void ValueChanged(UIState& uiState) override;
-  virtual void RefreshFrom(const Device& srcDevice) override;
 };
 
 class HueSource : public Source
