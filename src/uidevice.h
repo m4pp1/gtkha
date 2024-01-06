@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "worker.h"
+#include "page.h"
 #include <gtk/gtk.h>
 
 struct UIState;
@@ -41,12 +42,15 @@ struct UIDevice
 	  ValueChanged,
 	};
 
+  static void Static_AddUninitDevice(Device* device, const std::string& label);
+  static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page);
+  static void Static_RefreshStarted();
+  static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+  static void Static_CleanUp();
+
 	static void device_toggle(GtkWidget *widget, gpointer data);
 	static void device_setvalue(GtkWidget* widget, gpointer data);
 	static void device_common(GtkWidget *widget, gpointer data, Event event);
 
 	static bool gInCallback;
 };
-
-extern std::vector<UIDevice> gEnabledDevices;
-UIDevice* FindDeviceForID(int id);

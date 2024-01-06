@@ -13,20 +13,46 @@ const int SliderHeight = -1;
 //
 
 std::vector<UIDevice> gEnabledDevices;
+bool UIDevice::gInCallback;
 
-UIDevice* FindDeviceForID(int id)
+//
+// Creation
+//
+
+void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label)
+{
+  gEnabledDevices.push_back(UIDevice(device, label));
+}
+
+void UIDevice::Static_CleanUp()
 {
   for(UIDevice& enabledDevice : gEnabledDevices)
-    if (enabledDevice.mDevice->mIDInt == id)
-      return &enabledDevice;
-  return nullptr;
+    delete enabledDevice.mDevice;
+
+  gEnabledDevices.clear();
 }
 
 //
-//
+// GTK setup
 //
 
-bool UIDevice::gInCallback;
+void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page)
+{
+  int row = 0;
+  for(UIDevice& enabledDevice : gEnabledDevices)
+  {
+    Page devicePage = enabledDevice.mDevice->mSource->GetPage();
+    if (devicePage != page)
+      continue;
+
+    enabledDevice.CreateUI(grid, row);
+
+    GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
+    gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+    row++;
+  }
+}
 
 void UIDevice::CreateUI(GtkWidget* grid, int row)
 {
@@ -107,6 +133,10 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
   WriteStateToUI(uiState);
 }
 
+//
+// UIState <-> GTK
+//
+
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
   uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
@@ -176,22 +206,21 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
   gInCallback = false;
 }
 
+//
+// GTK callbacks
+//
+
 void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
 {
   if (gInCallback)
     return;
 
-  #ifdef LAZY_START
   // explicitly checking pointers is weird, but
   // the mIDInt was only unique by hackery in the first place
   UIDevice* enabledDevice = nullptr;
   for(UIDevice& uiDevice : gEnabledDevices)
     if (uiDevice.mButton == widget || uiDevice.mSlider == widget)
       enabledDevice = &uiDevice;
-  #else
-  UIDevice* enabledDevice = FindDeviceForID((int)data);
-  if (!enabledDevice) printf("uidevice: cannot identify %d\n", data);
-  #endif
   assert(enabledDevice);
 
   Device* device = enabledDevice->mDevice;
@@ -231,4 +260,52 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
   }
 
   device_common(widget, data, Event::ValueChanged);
+}
+
+//
+// refresh
+//
+
+void UIDevice::Static_RefreshStarted()
+{
+  for(UIDevice& enabledDevice : gEnabledDevices)
+    enabledDevice.SetRefreshing(true);
+}
+
+void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
+{
+  for(Device* newDevice : newDevices)
+  {
+    if (isValid)
+    {
+      // if this is a known device
+      UIDevice* oldEnabledDevice = nullptr;
+      for(UIDevice& oldDevice : gEnabledDevices)
+        if (newDevice->mIniID == oldDevice.mDevice->mIniID)
+          oldEnabledDevice = &oldDevice;
+
+      if (oldEnabledDevice)
+      {
+        /*printf("updating device!\n");*/
+
+        // tell the source to update the devices state from the new state
+        Device* oldDevice = oldEnabledDevice->mDevice;
+        oldDevice->UpdateStateFrom(*newDevice);
+
+        // re-fetch the ui state
+        UIState uiState;
+        uiState.mText = oldDevice->mPrettyName;
+        oldDevice->GetState(uiState);
+
+        // apply it
+        oldEnabledDevice->WriteStateToUI(uiState, true);
+      }
+    }
+
+    // delete the temp device
+    delete newDevice;
+  }
+
+  for(UIDevice& enabledDevice : gEnabledDevices)
+    enabledDevice.SetRefreshing(false);
 }

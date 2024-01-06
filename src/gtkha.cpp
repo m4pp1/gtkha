@@ -99,21 +99,13 @@ void InitEnabledDevices()
           device->mIniID = id;
           device->mSource = source;
 
-          gEnabledDevices.push_back(UIDevice(device, label));
+          UIDevice::Static_AddUninitDevice(device, label);
         }
       }
     }
   }
 }
 #endif
-
-void FreeEnabledDevices()
-{
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    delete enabledDevice.mDevice;
-
-  gEnabledDevices.clear();
-}
 
 //
 //
@@ -179,23 +171,10 @@ static GtkCssProvider* activate_loadcss()
 
 static void activate_sources(GtkWidget* box, GtkCssProvider* provider, Page page)
 {
-  GtkWidget *grid = gtk_grid_new();
+  GtkWidget* grid = gtk_grid_new();
   gtk_container_add(GTK_CONTAINER(box), grid);
 
-  int row = 0;
-  for(UIDevice& enabledDevice : gEnabledDevices)
-  {
-    Page devicePage = enabledDevice.mDevice->mSource->GetPage();
-    if (devicePage != page)
-      continue;
-
-    enabledDevice.CreateUI(grid, row);
-
-    GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
-    gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-    row++;
-  }
+  UIDevice::Static_CreateUIForPage(grid, provider, page);
 
   #if 0
   {
@@ -757,6 +736,7 @@ static void example_activate(GtkApplication* app, gpointer user_data)
 int main (int argc,char** argv)
 {
   Worker gWorker;
+  int status = 0;
 
   AddSources();
   #ifdef NEW_UI
@@ -779,13 +759,8 @@ int main (int argc,char** argv)
   //DecodeLights();
   //DecodeNests();
   //TestMPD();
-
-  return 0;
 #else
-  GtkApplication *app;
-  int status;
-
-  app = gtk_application_new ("org.gtk.example", G_APPLICATION_FLAGS_NONE);
+  GtkApplication *app = gtk_application_new ("org.gtk.example", G_APPLICATION_FLAGS_NONE);
 
   #ifdef NEW_UI
   g_signal_connect(app, "activate", G_CALLBACK (example_activate), NULL);
@@ -796,7 +771,8 @@ int main (int argc,char** argv)
   status = g_application_run (G_APPLICATION (app), argc, argv);
   printf("g_application_run() returned %d\n", status);
   g_object_unref (app);
-
-  return status;
 #endif
+
+  UIDevice::Static_CleanUp();
+  return status;
 }

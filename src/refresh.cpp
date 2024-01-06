@@ -53,8 +53,7 @@ void RefreshHandler::_Queue()
 
   Worker::QueueMessage(new RefreshMessage);
 
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    enabledDevice.SetRefreshing(true);
+  UIDevice::Static_RefreshStarted();
 }
 
 bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
@@ -108,52 +107,11 @@ bool RefreshHandler::Tick()
     printf("refresh: %s\n", applyResults ? "applying" : "skip apply - messages pending");
     #endif
 
-    for(Device* newDevice : mData.mNewDevices)
-    {
-      if (applyResults)
-      {
-        // if this is a known device
-        #ifdef LAZY_START
-        // ignore FindDeviceForID() and read gEnabledDevices[] directly
-        UIDevice* oldEnabledDevice = nullptr;
-        for(UIDevice& oldDevice : gEnabledDevices)
-          if (newDevice->mIniID == oldDevice.mDevice->mIniID)
-            oldEnabledDevice = &oldDevice;
-        /*printf("refresh: data available for (%s/%s) oldEnabledDevice=%p\n", 
-          newDevice->mIDStr.c_str(),
-          newDevice->mName.c_str(),
-          oldEnabledDevice);*/
-        if (oldEnabledDevice)
-        #else
-        if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
-        #endif
-        {
-          /*printf("updating device!\n");*/
-
-          // tell the source to update the devices state from the new state
-          Device* oldDevice = oldEnabledDevice->mDevice;
-          oldDevice->UpdateStateFrom(*newDevice);
-
-          // re-fetch the ui state
-          UIState uiState;
-          uiState.mText = oldDevice->mPrettyName;
-          oldDevice->GetState(uiState);
-
-          // apply it
-          oldEnabledDevice->WriteStateToUI(uiState, true);
-        }
-      }
-
-      // delete the temp device
-      delete newDevice;
-    }
+    UIDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
 
     mData.mNewDevices.clear();
     mData.mState = State::Idle;
     mSecondsSinceRefresh = 0;
-
-    for(UIDevice& enabledDevice : gEnabledDevices)
-      enabledDevice.SetRefreshing(false);
 
     #ifdef QUEUE_MESSAGE_DEBUG
     printf("refresh: applied\n");
