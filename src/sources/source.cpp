@@ -6,6 +6,7 @@ Source::Source(const ConfigFile& config, const char* sectionName)
 {
 }
 
+// TODO: this is a slightly pointless intermediary
 bool Source::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	#ifdef MESSAGE_DEBUG		

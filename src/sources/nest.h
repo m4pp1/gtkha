@@ -18,8 +18,8 @@ struct NestDevice : Device
   }
 
   virtual void GetUIState(UIState& uiState) const override;
-  virtual void EnabledClicked(UIState& uiState) override;
-  virtual void ValueChanged(UIState& uiState) override;
+  virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
+  virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
 };
 
 class NestSource : public Source
@@ -31,10 +31,10 @@ public:
   virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Light; }
 
-  enum class EventType
+  /*enum class EventType
   {
   	SetTarget,
-  };
+  };*/
 
 protected:
 	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;

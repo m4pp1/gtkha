@@ -64,8 +64,8 @@ private:
 struct MPDDevice : Device
 {
   virtual void GetUIState(UIState& uiState) const override;
-  virtual void EnabledClicked(UIState& uiState) override;
-  virtual void ValueChanged(UIState& uiState) override;
+  virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
+  virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
 };
 
 class MPDSource : public Source
@@ -84,10 +84,7 @@ public:
   void SetVolume(float volume) { mMPD.SetVolume(volume); }
 
 protected:
-	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) override 
-	{
-		return true;
-	}
+	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) override;
 
 private:
 	MPD& mMPD;

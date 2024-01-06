@@ -23,67 +23,14 @@ void HueDevice::GetUIState(UIState& uiState) const
   uiState.mValue = mValue;
 }
 
-void HueDevice::EnabledClicked(UIState& uiState)
+void HueDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
-  HueSource* hueSource = (HueSource*)mSource;
-  bool enabled = uiState.mEnableButtonPressed;
-
-  SourceMessage* event = new SourceMessage;
-  event->mSource = mSource;
-  event->mDevice = this;
-
-  switch(mType)
-  {
-  case HueDevice::Type::Group:
-    #if 0
-    hueSource->SetGroupEnabled(mIDInt, enabled);
-    #else
-    event->mEventType = (int)HueSource::EventType::SetGroupEnabled;
-    event->mEventParam.b = enabled;
-    Worker::QueueMessage(event);
-    #endif
-    break;
-  case HueDevice::Type::Light:
-    #if 0
-    hueSource->SetLightEnabled(mIDInt, enabled);
-    #else
-    event->mEventType = (int)HueSource::EventType::SetLightEnabled;
-    event->mEventParam.b = enabled;
-    Worker::QueueMessage(event);
-    #endif
-    break;
-  }
-
-  mEnabled = enabled;
-  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
+  mEnabled = uiState.mEnableButtonPressed;
 }
 
-void HueDevice::ValueChanged(UIState& uiState)
+void HueDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
-  HueSource* hueSource = (HueSource*)mSource;
-  float value = uiState.mValue;
-
-  SourceMessage* event = new SourceMessage;
-  event->mSource = mSource;
-  event->mDevice = this;
-
-  switch(mType)
-  {
-  case HueDevice::Type::Group:
-    assert(false);
-    break;
-  case HueDevice::Type::Light:
-    #if 0
-    hueSource->SetLightValue(mIDInt, value);
-    #else
-    event->mEventType = (int)HueSource::EventType::SetLightValue;
-    event->mEventParam.f = value;
-    Worker::QueueMessage(event);
-    #endif
-    break;
-  }
-
-  mValue = value;
+  mValue = uiState.mValue;
 }
 
 //
@@ -203,27 +150,39 @@ bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerD
   #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");
   #endif
-  int deviceID = atoi(message.mDevice->mSourceID.c_str());
+  HueDevice* hueDevice = (HueDevice*)message.mDevice;
+  int deviceID = atoi(hueDevice->mSourceID.c_str());
 
-  switch((EventType)message.mEventType)
+  switch(message.mEventType)
   {
-  case EventType::SetGroupEnabled:
-    //#ifdef MESSAGE_DEBUG
-    printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
-    //#endif
-    Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
+  case SourceMessage::Event::EnableClicked:
+    switch(hueDevice->mType)
+    {
+    case HueDevice::Type::Group:
+      //#ifdef MESSAGE_DEBUG
+      printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
+      //#endif
+      Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
+      break;
+    case HueDevice::Type::Light:
+      //#ifdef MESSAGE_DEBUG
+      printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
+      //#endif
+      Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
+      break;
+    }
     break;
-  case EventType::SetLightEnabled:
-    //#ifdef MESSAGE_DEBUG
-    printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
-    //#endif
-    Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
-    break;
-  case EventType::SetLightValue:
-    //#ifdef MESSAGE_DEBUG
-    printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
-    //#endif
-    Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
+
+  case SourceMessage::Event::ValueChanged:
+    switch(hueDevice->mType)
+    {
+    case HueDevice::Type::Light:
+      //#ifdef MESSAGE_DEBUG
+      printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
+      //#endif
+      Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
+      break;    
+    }
     break;
   }
 

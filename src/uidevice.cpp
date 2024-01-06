@@ -210,7 +210,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // GTK callbacks
 //
 
-void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
+void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Event event)
 {
   if (gInCallback)
     return;
@@ -226,6 +226,12 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
   Device* device = enabledDevice->mDevice;
   Source* source = device->mSource;
 
+  // prepare genenric message
+  SourceMessage* sourceMessage = new SourceMessage;
+  sourceMessage->mSource = source;
+  sourceMessage->mDevice = device;
+  sourceMessage->mEventType = event;
+
   // read widget states
   UIState uiState;
   enabledDevice->ReadStateFromUI(uiState);
@@ -233,22 +239,27 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, Event event)
   // update device state
   switch(event)
   {
-  case Event::EnableClicked:
-    device->EnabledClicked(uiState);
+  case SourceMessage::Event::EnableClicked:
+    sourceMessage->mEventParam.b = uiState.mEnableButtonPressed;
+    device->EnabledClicked(uiState, *sourceMessage);
     break;
 
-  case Event::ValueChanged:
-    device->ValueChanged(uiState);
+  case SourceMessage::Event::ValueChanged:
+    sourceMessage->mEventParam.f = uiState.mValue;
+    device->ValueChanged(uiState, *sourceMessage);
     break;
   }
 
   // update widget states
   enabledDevice->WriteStateToUI(uiState);
+
+  // queue message, will ultimately call Source::Worker_HandleMessage()
+  Worker::QueueMessage(sourceMessage);
 }
 
 void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
 {
-  device_common(widget, data, Event::EnableClicked);
+  device_common(widget, data, SourceMessage::Event::EnableClicked);
 }
 
 void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
@@ -259,7 +270,7 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
     printf("device_setvalue(%d) %.02f (%d)\n", (int)data, value, gInCallback);
   }
 
-  device_common(widget, data, Event::ValueChanged);
+  device_common(widget, data, SourceMessage::Event::ValueChanged);
 }
 
 //

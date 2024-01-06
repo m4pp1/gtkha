@@ -58,8 +58,8 @@ struct Device
 	// - you update device state
 	// - then change anything in ui state which needs updating
 	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
-	virtual void EnabledClicked(UIState& uiState) = 0;
-	virtual void ValueChanged(UIState& uiState) = 0;
+	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) = 0;
+	virtual void ValueChanged(UIState& uiState, SourceMessage& message) = 0;
 };
 
 // Source of Devices
@@ -116,6 +116,12 @@ struct SourceMessage : public Message
 
 	Source* mSource;
 	Device* mDevice;
-	int mEventType;
+
+  // conceptually private
+	enum class Event
+	{
+	  EnableClicked,
+	  ValueChanged,
+	} mEventType;
 	union { bool b; int i; float f; } mEventParam;
 };

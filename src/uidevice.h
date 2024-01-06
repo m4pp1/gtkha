@@ -2,6 +2,7 @@
 #include "common.h"
 #include "worker.h"
 #include "page.h"
+#include "sources/source.h" // for SourceMessage::Event enum
 #include <gtk/gtk.h>
 
 struct UIState;
@@ -35,13 +36,6 @@ struct UIDevice
   bool mRefreshing = false;
   bool mChangedSinceRefresh = false;
 
-  // conceptually private
-	enum class Event
-	{
-	  EnableClicked,
-	  ValueChanged,
-	};
-
   static void Static_AddUninitDevice(Device* device, const std::string& label);
   static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page);
   static void Static_RefreshStarted();
@@ -50,7 +44,7 @@ struct UIDevice
 
 	static void device_toggle(GtkWidget *widget, gpointer data);
 	static void device_setvalue(GtkWidget* widget, gpointer data);
-	static void device_common(GtkWidget *widget, gpointer data, Event event);
+	static void device_common(GtkWidget *widget, gpointer data, SourceMessage::Event event);
 
 	static bool gInCallback;
 };

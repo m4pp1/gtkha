@@ -614,7 +614,7 @@ void MPDDevice::GetUIState(UIState& uiState) const
 	//uiState.mMax = MaxVolume;
 }
 
-void MPDDevice::EnabledClicked(UIState& uiState)
+void MPDDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
 	MPDSource* source = (MPDSource*)mSource;
 
@@ -622,7 +622,7 @@ void MPDDevice::EnabledClicked(UIState& uiState)
 	uiState.mEnableButtonPressed = source->IsPlaying();
 }
 
-void MPDDevice::ValueChanged(UIState& uiState)
+void MPDDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
 	MPDSource* source = (MPDSource*)mSource;
 	source->SetVolume(uiState.mValue);
@@ -649,4 +649,12 @@ void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& de
 
 	devices.push_back(device);
 #endif
+}
+
+bool MPDSource::Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) 
+{
+	// note: EnabledClicked/ValueChanged() will still cause this to be called
+	// but since we needed to update the ui from the result, payload is there instead
+
+	return true;
 }

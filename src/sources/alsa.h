@@ -31,8 +31,8 @@ struct AlsaDevice : Device
   }
 
   virtual void GetUIState(UIState& uiState) const override;
-  virtual void EnabledClicked(UIState& uiState) override;
-  virtual void ValueChanged(UIState& uiState) override;
+  virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
+  virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
 };
 
 class AlsaSource : public Source
@@ -43,12 +43,6 @@ public:
   virtual Device* CreateDevice() override { return new AlsaDevice; }
   virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
-
-  enum class EventType
-  {
-  	SetEnabled,
-  	SetVolume,
-  };
 
 protected:
 	friend AlsaDevice;

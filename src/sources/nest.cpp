@@ -40,44 +40,28 @@ void NestDevice::GetUIState(UIState& uiState) const
 	uiState.mStep = TempStep;
 }
 
-void NestDevice::EnabledClicked(UIState& uiState)
+void NestDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
 	NestSource* nestSource = (NestSource*)mSource;
   bool enabled = uiState.mEnableButtonPressed;
 
 	float target = enabled ? TempMax : TempMin;
-	#if 0
-	nestSource->SetTarget(mIDStr.c_str(), target);
-	#else
-  SourceMessage* event = new SourceMessage;
-  event->mSource = mSource;
-  event->mDevice = this;
-  event->mEventType = (int)NestSource::EventType::SetTarget;
-  event->mEventParam.f = target;
-  Worker::QueueMessage(event, NestSendDelay);
-	#endif
+
+	// curio: we change the event type
+	message.mEventType = SourceMessage::Event::ValueChanged;
+	message.mEventParam.f = target;
 
 	mEnabled = enabled;
+
 	uiState.mValue = target;
 }
 
-void NestDevice::ValueChanged(UIState& uiState)
+void NestDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
 	//printf("NestDevice::ValueChanged()\n");
 
 	NestSource* nestSource = (NestSource*)mSource;
   float value = uiState.mValue;
-
-	#if 0
-	nestSource->SetTarget(mIDStr.c_str(), value);
-	#else // duped code
-  SourceMessage* event = new SourceMessage;
-  event->mSource = mSource;
-  event->mDevice = this;
-  event->mEventType = (int)NestSource::EventType::SetTarget;
-  event->mEventParam.f = value;
-  Worker::QueueMessage(event, NestSendDelay);
-	#endif
 
 	mValue = value;
 	uiState.mEnableButtonPressed = mValue > mCurrent;
@@ -161,7 +145,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
     {
       const char* code = json_getPropertyValue(error, "code");
 
-    	printf("NestSource: error (%s)\n", code);
+    	printf("NestSource: error (%s)\n", response.c_str());
   		if (!strcmp(code, "401"))
   		{
   			printf("NestSource: reset mBearerToken\n");
@@ -223,11 +207,16 @@ bool NestSource::Worker_QueueCallback(SourceMessage& message, WorkerData& worker
   const char* deviceID = message.mDevice->mSourceID.c_str();
   bool ok = true;
 
-  switch((EventType)message.mEventType)
+  switch(message.mEventType)
   {
-	case EventType::SetTarget:
+  case SourceMessage::Event::EnableClicked:
+  	assert(false);
+  	break;
+
+  case SourceMessage::Event::ValueChanged:
     printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
     ok = Worker_SetTarget(workerData, deviceID, message.mEventParam.f);
+    break;
   }
 
   if (!ok)
