@@ -77,7 +77,7 @@ public:
 	virtual Device* CreateDevice() = 0;
 
 	// synchronously populate list and fill data
-	virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) = 0;
+	virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) = 0;
 
 	virtual Page GetPage() const = 0;
 

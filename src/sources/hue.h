@@ -35,7 +35,7 @@ public:
   HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
   virtual Device* CreateDevice() override { return new HueDevice; }
-  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Light; }
 
   enum class EventType
@@ -47,8 +47,8 @@ public:
 
 protected:
   friend HueDevice;
-  void PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices);
-  void PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices);
+  void PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
+  void PopulateLights(WorkerData& workerData, std::vector<Device*>& devices);
   void SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
   void SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
   void SetLightValue(WorkerData& workerData, int lightID, float brightness);

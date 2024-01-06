@@ -54,10 +54,12 @@ void AddSources()
   gRefreshHandler.mSources = &gSources;
 
   #if 0 // -list
+  WorkerData workerData(jsonBuf, gCurl);
+
   for(Source* source : gSources)
   {
     std::vector<Device*> devices;
-    source->Populate(jsonBuf, devices);
+    source->Populate(workerData, devices);
 
     for(Device* device : devices)
     {

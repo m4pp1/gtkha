@@ -107,7 +107,7 @@ NestSource::NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
 		printf("failed to read [nest] from config\n");
 }
 
-void NestSource::RefreshBearerToken(JsonBuf& jsonBuf)
+void NestSource::RefreshBearerToken(WorkerData& workerData)
 {
 	char url[512];
   sprintf(url, "https://www.googleapis.com/oauth2/v4/token?client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token",
@@ -115,10 +115,10 @@ void NestSource::RefreshBearerToken(JsonBuf& jsonBuf)
       mClientSecret.c_str(),
       mRefreshToken.c_str());
 
-  std::string response = mCurl.Put(url, nullptr, "", false);
+  std::string response = workerData.mCurl.Put(url, nullptr, "", false);
   //printf("response: %s\n", response.c_str());
 
-	if (const json_t* json = jsonBuf.create(response))
+	if (const json_t* json = workerData.mJsonBuf.create(response))
 	{
     if (const char* access_token = json_getPropertyValue(json, "access_token"))
     {
@@ -128,13 +128,13 @@ void NestSource::RefreshBearerToken(JsonBuf& jsonBuf)
 	}
 }
 
-void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void NestSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 	if (mBearerToken.length() == 0)
 	{
 		printf("NestSource: refreshing bearer token\n");
 
-		RefreshBearerToken(jsonBuf);
+		RefreshBearerToken(workerData);
 
 		if (mBearerToken.length() == 0)
 		{
@@ -152,10 +152,10 @@ void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 	char url[512];
 	sprintf(url, "%s/%s", Server, Path);
 
-	std::string response = mCurl.Get(url, &headers, true);
+	std::string response = workerData.mCurl.Get(url, &headers, true);
   //printf("NestSource: populate response %s\n", response.c_str());
 
-	if (const json_t* json = jsonBuf.create(response))
+	if (const json_t* json = workerData.mJsonBuf.create(response))
   {
     if (const json_t* error = json_getProperty(json, "error"))
     {

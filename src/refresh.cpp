@@ -70,7 +70,7 @@ bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message, WorkerData&
 
   std::vector<Device*> newDevices;
   for(Source* source : *mSources) // TODO: read is outside a mutex lock
-    source->Populate(workerData.mJsonBuf, newDevices);
+    source->Populate(workerData, newDevices);
 
   {
     std::lock_guard<std::mutex> lock(mDataMutex);

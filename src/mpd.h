@@ -74,7 +74,7 @@ public:
   MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd);
 
   virtual Device* CreateDevice() override { return new MPDDevice; }
-  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
 
   bool IsPlaying() const { return mMPD.IsPlaying(); }

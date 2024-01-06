@@ -85,7 +85,7 @@ AlsaSource::AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
   }
 }
 
-void AlsaSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void AlsaSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
   int totalCards = 0;
   int card = -1;

@@ -105,21 +105,21 @@ HueSource::HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
   }
 }
 
-void HueSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void HueSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
   assert(mHub.size() && mKey.size()); // TODO:
 
-  PopulateGroups(jsonBuf, devices);
-  PopulateLights(jsonBuf, devices);
+  PopulateGroups(workerData, devices);
+  PopulateLights(workerData, devices);
 }
 
-void HueSource::PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void HueSource::PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/groups", mHub.c_str(), mKey.c_str());
-  std::string json = mCurl.Get(url, &mHeaders);
+  std::string json = workerData.mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = jsonBuf.create(json))
+  if (const json_t* root = workerData.mJsonBuf.create(json))
   {
     for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
     {
@@ -157,13 +157,13 @@ void HueSource::PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices)
   }
 }
 
-void HueSource::PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices)
+void HueSource::PopulateLights(WorkerData& workerData, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights", mHub.c_str(), mKey.c_str());
-  std::string response = mCurl.Get(url, &mHeaders);
+  std::string response = workerData.mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = jsonBuf.create(response))
+  if (const json_t* root = workerData.mJsonBuf.create(response))
   {
     for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
     {

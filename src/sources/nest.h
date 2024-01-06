@@ -28,7 +28,7 @@ public:
   NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
 
   virtual Device* CreateDevice() override { return new NestDevice; }
-  virtual void Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices) override;
+  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Light; }
 
   enum class EventType
@@ -39,7 +39,7 @@ public:
 protected:
 	virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
-	void RefreshBearerToken(JsonBuf& jsonBuf);
+	void RefreshBearerToken(WorkerData& workerData);
 
 	friend NestDevice;
 	bool SetTarget(WorkerData& workerData, const char* deviceID, float target);
