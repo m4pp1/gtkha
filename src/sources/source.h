@@ -44,10 +44,10 @@ struct Device
 	// - current ui state is passed in
 	// - you update device state
 	// - then change anything in ui state which needs updating
-	virtual void GetState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
+	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
 	virtual void EnabledClicked(UIState& uiState) = 0;
 	virtual void ValueChanged(UIState& uiState) = 0;
-	virtual void UpdateStateFrom(const Device& srcDevice)
+	virtual void RefreshFrom(const Device& srcDevice)
 	{
 		#ifdef LAZY_START
 		mIDInt = srcDevice.mIDInt;

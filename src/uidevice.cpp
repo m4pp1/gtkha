@@ -73,7 +73,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   uiState.mValueButtonEnabled = false;
   uiState.mValue = 0;
   #else
-  mDevice->GetState(uiState);
+  mDevice->GetUIState(uiState);
   #endif
 
   {
@@ -105,7 +105,7 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 
   UIState uiState;
   uiState.mText = mFriendlyName;
-  mDevice->GetState(uiState);
+  mDevice->GetUIState(uiState);
 
   {
     assert(button);
@@ -279,26 +279,26 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
     if (isValid)
     {
       // if this is a known device
-      UIDevice* oldEnabledDevice = nullptr;
-      for(UIDevice& oldDevice : gEnabledDevices)
-        if (newDevice->mIniID == oldDevice.mDevice->mIniID)
-          oldEnabledDevice = &oldDevice;
+      UIDevice* uiDeviceToUpdate = nullptr;
+      for(UIDevice& uiDevice : gEnabledDevices)
+        if (newDevice->mIniID == uiDevice.mDevice->mIniID)
+          uiDeviceToUpdate = &uiDevice;
 
-      if (oldEnabledDevice)
+      if (uiDeviceToUpdate)
       {
         /*printf("updating device!\n");*/
 
         // tell the source to update the devices state from the new state
-        Device* oldDevice = oldEnabledDevice->mDevice;
-        oldDevice->UpdateStateFrom(*newDevice);
+        Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
+        deviceToUpdate->RefreshFrom(*newDevice);
 
         // re-fetch the ui state
         UIState uiState;
-        uiState.mText = oldDevice->mPrettyName;
-        oldDevice->GetState(uiState);
+        uiState.mText = deviceToUpdate->mPrettyName;
+        deviceToUpdate->GetUIState(uiState);
 
         // apply it
-        oldEnabledDevice->WriteStateToUI(uiState, true);
+        uiDeviceToUpdate->WriteStateToUI(uiState, true);
       }
     }
 

@@ -36,9 +36,9 @@ const bool MixerDebug = false;
 //
 //
 
-void AlsaDevice::GetState(UIState& uiState) const
+void AlsaDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetState(uiState);
+  Device::GetUIState(uiState);
   
   uiState.mEnableButtonPressed = mEnabled;
   uiState.mValueButtonEnabled = true; // TODO: it's not a button :P
@@ -73,9 +73,9 @@ void AlsaDevice::ValueChanged(UIState& uiState)
   mValue = value;
 }
 
-void AlsaDevice::UpdateStateFrom(const Device& srcDevice)
+void AlsaDevice::RefreshFrom(const Device& srcDevice)
 {
-  Device::UpdateStateFrom(srcDevice);
+  Device::RefreshFrom(srcDevice);
 
   #ifdef LAZY_START
   const AlsaDevice& srcAlsaDevice = (const AlsaDevice&)srcDevice;

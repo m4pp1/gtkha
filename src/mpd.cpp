@@ -603,9 +603,9 @@ void MPD::Browse()
 //
 //
 
-void MPDDevice::GetState(UIState& uiState) const
+void MPDDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetState(uiState);
+  Device::GetUIState(uiState);
 
 	MPDSource* source = (MPDSource*)mSource;
 

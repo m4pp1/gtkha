@@ -17,10 +17,10 @@ struct AlsaDevice : Device
   float UnitToVolume(const float unit) const   { return (unit * mRange) + mMin; }
   float VolumeToUnit(const float volume) const { return (volume - mMin) / mRange; }
 
-  virtual void GetState(UIState& uiState) const override;
+  virtual void GetUIState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState) override;
   virtual void ValueChanged(UIState& uiState) override;
-  virtual void UpdateStateFrom(const Device& srcDevice) override;
+  virtual void RefreshFrom(const Device& srcDevice) override;
 };
 
 class AlsaSource : public Source

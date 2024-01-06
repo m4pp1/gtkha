@@ -22,10 +22,10 @@ const float NestRetryDelay = 30.0f;
 //
 //
 
-void NestDevice::GetState(UIState& uiState) const
+void NestDevice::GetUIState(UIState& uiState) const
 {
 	//printf("NestDevice::GetState()\n");
-  Device::GetState(uiState);
+  Device::GetUIState(uiState);
 	
 	char text[256];
 	sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
@@ -83,11 +83,11 @@ void NestDevice::ValueChanged(UIState& uiState)
 	uiState.mEnableButtonPressed = mValue > mCurrent;
 }
 
-void NestDevice::UpdateStateFrom(const Device& srcDevice)
+void NestDevice::RefreshFrom(const Device& srcDevice)
 {
 	//printf("NestDevice::UpdateStateFrom()\n");
 
-	Device::UpdateStateFrom(srcDevice);
+	Device::RefreshFrom(srcDevice);
 
 	const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
 	mCurrent = srcNestDevice.mCurrent;

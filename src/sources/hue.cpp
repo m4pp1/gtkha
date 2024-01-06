@@ -15,9 +15,9 @@ const int MaxBrightness = 254; // from docs
 //
 //
 
-void HueDevice::GetState(UIState& uiState) const
+void HueDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetState(uiState);
+  Device::GetUIState(uiState);
   uiState.mEnableButtonPressed = mEnabled;
   uiState.mValueButtonEnabled = mEnabled;
   uiState.mValue = mValue;
@@ -86,9 +86,9 @@ void HueDevice::ValueChanged(UIState& uiState)
   mValue = value;
 }
 
-void HueDevice::UpdateStateFrom(const Device& srcDevice)
+void HueDevice::RefreshFrom(const Device& srcDevice)
 {
-  Device::UpdateStateFrom(srcDevice);
+  Device::RefreshFrom(srcDevice);
 
   #ifdef LAZY_START
   mType = ((HueDevice&)srcDevice).mType;
