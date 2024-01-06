@@ -52,6 +52,21 @@ void AddSources()
   gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
 
   gRefreshHandler.mSources = &gSources;
+
+  #if 0 // -list
+  for(Source* source : gSources)
+  {
+    std::vector<Device*> devices;
+    source->Populate(jsonBuf, devices);
+
+    for(Device* device : devices)
+    {
+      printf("%d %s/%s: %d %.02f\n", 
+        device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
+        device->mEnabled, device->mValue);
+    }
+  }
+  #endif
 }
 
 #if !defined(NEW_UI)
@@ -61,75 +76,32 @@ void InitEnabledDevices()
 
   for(Source* source : gSources)
   {
-    #ifdef LAZY_START
-    // weird two stage reverse setup for now because the map wrecks the order
-    for(const std::string& label : source->GetOrderedFriendlyNames())
+    // assumes LAZY_START
+    const char* sectionName = source->GetName();
+    if (const ConfigFile::Section* section = gConfig.GetSection(sectionName))
     {
-      std::string id;
-      for(const std::pair<std::string, std::string>& pair : source->GetEnabledMap())
-        if (pair.second == label)
-          id = pair.first;
-      assert(label.size());
-
-      printf("adding device with id %s (%d)\n", id.c_str(), badID);
-      Device* device = source->CreateDevice();
-      device->mIDInt = badID++;
-      device->mIDStr = id;
-      device->mSource = source;
-
-      gEnabledDevices.push_back(UIDevice(device, label));
-    }
-    #else
-    // populate the device list for this source
-    JsonBuf jsonBuf;
-    std::vector<Device*> devices;
-    source->Populate(jsonBuf, devices);
-
-    // add enabled devices to a local list
-    struct TempEnabled
-    {
-      TempEnabled(Device* device, const std::string& friendly) 
-        : mDevice(device), mFriendlyName(friendly) 
+      for(const ConfigFile::KeyValue& keyValue : section->m_keys)
       {
-      }
-      Device* mDevice;
-      std::string mFriendlyName;
-    };
-    std::vector<TempEnabled> enableds;
+        const char* cKey = keyValue.m_key.c_str();
+        assert(cKey);
+        if (*cKey == '+')
+        {
+          std::string id(cKey + 1);
+          const std::string& label = 
+            keyValue.m_value.size() ?
+            keyValue.m_value :
+            id;
 
-    for(Device* device : devices)
-    {
-      const std::string* friendlyName = source->GetFriendlyNameIfEnabled(device->mName);
-      if (!friendlyName)
-        friendlyName = source->GetFriendlyNameIfEnabled(device->mIDStr);
-      bool isEnabled = (friendlyName != nullptr);
+          printf("adding device with id %s (%d)\n", id.c_str(), badID);
+          Device* device = source->CreateDevice();
+          device->mIDInt = badID++;
+          device->mIDStr = id;
+          device->mSource = source;
 
-      printf("%d %s/%s: %d %.02f", 
-        device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
-        device->mEnabled, device->mValue);
-      if (isEnabled)
-        printf(" [enabled as %s]", friendlyName->c_str());
-      printf("\n");
-
-      if (isEnabled)
-        enableds.push_back(TempEnabled(device, *friendlyName));
-        //gEnabledDevices.push_back(UIDevice(device, *friendlyName));
-      else
-        delete device;
-    }
-
-    // add to gEnabledDevices[] in ini file order
-    for(const std::string& search : source->GetOrderedFriendlyNames())
-    {
-      //printf("searching for match for %s\n", search.c_str());
-      for(const TempEnabled& enabled : enableds)
-      {
-        //printf("pair:%d:%s/%s\n", enabled.mDevice->mIDInt, enabled.mDevice->mName.c_str(), enabled.mFriendlyName.c_str());
-        if (enabled.mFriendlyName == search)
-          gEnabledDevices.push_back(UIDevice(enabled.mDevice, enabled.mFriendlyName));
+          gEnabledDevices.push_back(UIDevice(device, label));
+        }
       }
     }
-    #endif
   }
 }
 #endif
