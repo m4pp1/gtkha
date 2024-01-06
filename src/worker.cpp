@@ -1,4 +1,7 @@
 #include "worker.h"
+#include "jsonbuf.h"
+#include "curl.h"
+
 #ifdef MESSAGE_DEBUG
 	#define SOURCE_MESSAGE_DEBUG // assumes all messages are "SourceMessage"s, which they aren't
 #endif
@@ -97,6 +100,10 @@ bool Worker::HasPendingMessages()
 
 void Worker::ServiceQueue()
 {
+	JsonBuf jsonBuf;
+	Curl curl;
+	WorkerData workerData(jsonBuf, curl); 
+
 	while(true)
 	{
 		// try to pop event from queue
@@ -146,7 +153,7 @@ void Worker::ServiceQueue()
 			printf("with handler %p\n", handler);
 			#endif
 			assert(handler);
-			handler->HandleMessage(message);
+			handler->HandleMessage(message, workerData);
 
 			#ifdef MESSAGE_DEBUG
 			printf("message handled\n");

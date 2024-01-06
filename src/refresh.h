@@ -38,7 +38,7 @@ public:
 
   float mSecondsSinceRefresh = 0;
 
-  virtual bool HandleMessage(std::shared_ptr<Message> message) override;
+  virtual bool HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
   // called once per second
   bool Tick();

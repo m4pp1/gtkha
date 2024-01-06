@@ -26,6 +26,8 @@
 //#define NEW_UI
 #define MULTI_PAGE
 
+//#define DEBUG_NARROW_WINDOW
+
 const char* WindowTitle = "Another Home Assistant";
 
 ConfigFile gConfig("gtkha.ini");
@@ -272,6 +274,9 @@ static void activate(GtkApplication* app, gpointer user_data)
   GdkRectangle workarea = {0};
   GdkMonitor* monitor = gdk_display_get_primary_monitor(gdk_display_get_default());
   gdk_monitor_get_workarea(monitor, &workarea);
+  #ifdef DEBUG_NARROW_WINDOW
+  workarea.width -= 400;
+  #endif
 
   GtkWidget *window = gtk_application_window_new(app);
   gtk_window_set_title (GTK_WINDOW(window), WindowTitle);
@@ -429,6 +434,7 @@ static void activate(GtkApplication* app, gpointer user_data)
   printf("end of activate\n");
 }
 
+#if 0 // NEW_UI
 //
 // GBytes: https://docs.gtk.org/glib/ctor.Bytes.new.html
 //
@@ -771,6 +777,7 @@ static void example_activate(GtkApplication* app, gpointer user_data)
   //g_object_unref (builder);
 }
 #endif
+#endif // 0
 
 //
 

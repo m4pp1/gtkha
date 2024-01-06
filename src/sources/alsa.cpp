@@ -325,7 +325,7 @@ struct MixerHelper
 	snd_mixer_elem_t* mElem = nullptr;
 };
 
-bool AlsaSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf)
+bool AlsaSource::QueueCallback(SourceMessage& message, WorkerData& workerData)
 {
 	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
 

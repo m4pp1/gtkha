@@ -1,6 +1,5 @@
 #include "sources/source.h"
 #include "ConfigFile.h"
-#include "jsonbuf.h"
 
 Source::Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName)
 	: mCurl(curl)
@@ -34,14 +33,13 @@ const std::string* Source::GetFriendlyNameIfEnabled(const std::string& deviceNam
 	return nullptr;
 }
 
-bool Source::HandleMessage(std::shared_ptr<Message> message)
+bool Source::HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	#ifdef MESSAGE_DEBUG		
 	printf("in Source::HandleMessage()\n");
 	#endif
 
-	JsonBuf jsonBuf;
 	Message* messageRef = message.get();
 	SourceMessage& sourceMessage = (SourceMessage&)*messageRef;
-	return QueueCallback(sourceMessage, jsonBuf);
+	return QueueCallback(sourceMessage, workerData);
 }

@@ -9,9 +9,12 @@
 //#define MESSAGE_DEBUG
 
 struct Device;
-class Source;
+class  Source;
+struct JsonBuf;
+class  Curl;
 
-class MessageHandler;
+class  MessageHandler;
+struct WorkerData;
 
 struct Message
 {
@@ -30,7 +33,19 @@ struct Message
 class MessageHandler
 {
 public:
-	virtual bool HandleMessage(std::shared_ptr<Message> message) = 0;
+	virtual bool HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) = 0;
+};
+
+struct WorkerData
+{
+	WorkerData(JsonBuf& jsonBuf, Curl& curl)
+		: mJsonBuf(jsonBuf)
+		, mCurl(curl)
+	{
+	}
+
+	JsonBuf& mJsonBuf;
+	Curl& mCurl;
 };
 
 class Worker

@@ -205,7 +205,7 @@ void HueSource::PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices)
   }
 }
 
-bool HueSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) // TODO: surely const message
+bool HueSource::QueueCallback(SourceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
   #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");
@@ -218,26 +218,26 @@ bool HueSource::QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) // TODO:
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
     //#endif
-    SetGroupEnabled(deviceID, message.mEventParam.b);
+    SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightEnabled:
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
     //#endif
-    SetLightEnabled(deviceID, message.mEventParam.b);
+    SetLightEnabled(workerData, deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightValue:
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
     //#endif
-    SetLightValue(deviceID, message.mEventParam.f);
+    SetLightValue(workerData, deviceID, message.mEventParam.f);
     break;
   }
 
   return true;
 }
 
-void HueSource::SetGroupEnabled(int groupID, bool enabled)
+void HueSource::SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/groups/%d/action", mHub.c_str(), mKey.c_str(), groupID);
@@ -245,10 +245,10 @@ void HueSource::SetGroupEnabled(int groupID, bool enabled)
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  mCurl.Put(url, &mHeaders, json);
+  workerData.mCurl.Put(url, &mHeaders, json);
 }
 
-void HueSource::SetLightEnabled(int lightID, bool enabled)
+void HueSource::SetLightEnabled(WorkerData& workerData, int lightID, bool enabled)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
@@ -256,10 +256,10 @@ void HueSource::SetLightEnabled(int lightID, bool enabled)
   char json[512];
   sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  mCurl.Put(url, &mHeaders, json);
+  workerData.mCurl.Put(url, &mHeaders, json);
 }
 
-void HueSource::SetLightValue(int lightID, float brightness)
+void HueSource::SetLightValue(WorkerData& workerData, int lightID, float brightness)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
@@ -267,5 +267,5 @@ void HueSource::SetLightValue(int lightID, float brightness)
   char json[512];
   sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
 
-  mCurl.Put(url, &mHeaders, json);
+  workerData.mCurl.Put(url, &mHeaders, json);
 }

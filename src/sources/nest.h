@@ -30,12 +30,12 @@ public:
   };
 
 protected:
-	virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
+	virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
 	void RefreshBearerToken(JsonBuf& jsonBuf);
 
 	friend NestDevice;
-	bool SetTarget(JsonBuf& jsonBuf, const char* deviceID, float target);
+	bool SetTarget(WorkerData& workerData, const char* deviceID, float target);
 
 private:
 	std::string mClientID;

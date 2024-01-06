@@ -84,7 +84,7 @@ public:
   void SetVolume(float volume) { mMPD.SetVolume(volume); }
 
 protected:
-	virtual bool QueueCallback(struct SourceMessage& message, JsonBuf& jsonBuf) override 
+	virtual bool QueueCallback(struct SourceMessage& message, WorkerData& workerData) override 
 	{
 		return true;
 	}

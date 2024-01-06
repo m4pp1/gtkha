@@ -57,7 +57,7 @@ void RefreshHandler::_Queue()
     enabledDevice.SetRefreshing(true);
 }
 
-bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message)
+bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
   {
     std::lock_guard<std::mutex> lock(mDataMutex);
@@ -69,10 +69,9 @@ bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message)
   printf("refresh: started\n");
   #endif
 
-  JsonBuf jsonBuf;
   std::vector<Device*> newDevices;
   for(Source* source : *mSources) // TODO: read is outside a mutex lock
-    source->Populate(jsonBuf, newDevices);
+    source->Populate(workerData.mJsonBuf, newDevices);
 
   {
     std::lock_guard<std::mutex> lock(mDataMutex);

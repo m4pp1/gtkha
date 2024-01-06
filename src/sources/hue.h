@@ -43,11 +43,11 @@ protected:
   friend HueDevice;
   void PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices);
   void PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices);
-  void SetGroupEnabled(int groupID, bool enabled);
-  void SetLightEnabled(int lightID, bool enabled);
-  void SetLightValue(int lightID, float brightness);
+  void SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
+  void SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
+  void SetLightValue(WorkerData& workerData, int lightID, float brightness);
 
-  virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
+  virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
 private:
   std::string mHub;

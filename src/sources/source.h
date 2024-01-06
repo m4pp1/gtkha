@@ -5,9 +5,7 @@
 
 #define LAZY_START // all data is populated by refresh, rather than having two populates
 
-class Curl;
-class ConfigFile;
-struct JsonBuf;
+class  ConfigFile;
 
 struct SourceMessage;
 
@@ -89,10 +87,10 @@ public:
 protected:
 	friend class Worker;
 
-	bool HandleMessage(std::shared_ptr<Message> message);
+	virtual bool HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 	// callback fired on worker thread
-	virtual bool QueueCallback(struct SourceMessage& message, JsonBuf& jsonBuf) = 0;
+	virtual bool QueueCallback(struct SourceMessage& message, WorkerData& workerData) = 0;
 
 	const char* mSectionName;
 	Curl& mCurl;

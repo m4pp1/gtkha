@@ -40,7 +40,7 @@ public:
 
 protected:
 	friend AlsaDevice;
-	virtual bool QueueCallback(SourceMessage& message, JsonBuf& jsonBuf) override;
+	virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
 private:
   void PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
