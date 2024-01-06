@@ -307,7 +307,7 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 
         // re-fetch the ui state
         UIState uiState;
-        uiState.mText = deviceToUpdate->mPrettyName;
+        uiState.mText = uiDeviceToUpdate->mFriendlyName;
         deviceToUpdate->GetUIState(uiState);
 
         // apply it
