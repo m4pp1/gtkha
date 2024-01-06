@@ -33,7 +33,7 @@ struct Message
 class MessageHandler
 {
 public:
-	virtual bool HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) = 0;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) = 0;
 };
 
 struct WorkerData

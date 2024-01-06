@@ -6,7 +6,7 @@ Source::Source(const ConfigFile& config, const char* sectionName)
 {
 }
 
-bool Source::HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool Source::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	#ifdef MESSAGE_DEBUG		
 	printf("in Source::HandleMessage()\n");
@@ -14,5 +14,5 @@ bool Source::HandleMessage(std::shared_ptr<Message> message, WorkerData& workerD
 
 	Message* messageRef = message.get();
 	SourceMessage& sourceMessage = (SourceMessage&)*messageRef;
-	return QueueCallback(sourceMessage, workerData);
+	return Worker_QueueCallback(sourceMessage, workerData);
 }

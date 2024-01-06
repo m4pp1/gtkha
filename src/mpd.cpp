@@ -638,7 +638,7 @@ MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
 {
 }
 
-void MPDSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
+void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 #ifdef SOURCE_VOLUME
 	MPDDevice* device = new MPDDevice;

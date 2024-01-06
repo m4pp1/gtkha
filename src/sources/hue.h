@@ -35,7 +35,7 @@ public:
   HueSource(const ConfigFile& config);
 
   virtual Device* CreateDevice() override { return new HueDevice; }
-  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+  virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Light; }
 
   enum class EventType
@@ -47,13 +47,14 @@ public:
 
 protected:
   friend HueDevice;
-  void PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
-  void PopulateLights(WorkerData& workerData, std::vector<Device*>& devices);
-  void SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
-  void SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
-  void SetLightValue(WorkerData& workerData, int lightID, float brightness);
+  void Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
+  void Worker_PopulateLights(WorkerData& workerData, std::vector<Device*>& devices);
+  
+  virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
+  void Worker_SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
+  void Worker_SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
+  void Worker_SetLightValue(WorkerData& workerData, int lightID, float brightness);
 
-  virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
 private:
   std::string mHub;

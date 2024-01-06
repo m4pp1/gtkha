@@ -41,7 +41,7 @@ public:
   AlsaSource(const ConfigFile& config);
 
   virtual Device* CreateDevice() override { return new AlsaDevice; }
-  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+  virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
 
   enum class EventType
@@ -52,11 +52,11 @@ public:
 
 protected:
 	friend AlsaDevice;
-	virtual bool QueueCallback(SourceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
 
 private:
-  void PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
-  void AddDevice(
+  void Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
+  void Worker_AddDevice(
     const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
     AlsaDevice::Type type,
     int& uid, std::vector<Device*>& devices);

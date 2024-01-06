@@ -74,7 +74,7 @@ public:
   MPDSource(const ConfigFile& config, MPD& mpd);
 
   virtual Device* CreateDevice() override { return new MPDDevice; }
-  virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+  virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
   virtual Page GetPage() const override { return Page::Audio; }
 
   bool IsPlaying() const { return mMPD.IsPlaying(); }
@@ -84,7 +84,7 @@ public:
   void SetVolume(float volume) { mMPD.SetVolume(volume); }
 
 protected:
-	virtual bool QueueCallback(struct SourceMessage& message, WorkerData& workerData) override 
+	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) override 
 	{
 		return true;
 	}

@@ -85,7 +85,7 @@ AlsaSource::AlsaSource(const ConfigFile& config)
   }
 }
 
-void AlsaSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
+void AlsaSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
   int totalCards = 0;
   int card = -1;
@@ -101,18 +101,18 @@ void AlsaSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
 
   int uid = 4096; // TODO: this is not a good way to stop ids colliding between sources
 
-  PopulateCard("default", uid, devices);
+  Worker_PopulateCard("default", uid, devices);
 
   for(int card = 0; card < totalCards; ++card)
   {
     char cardID[64];
     sprintf(cardID, "hw:%d", card);
 
-    PopulateCard(cardID, uid, devices);
+    Worker_PopulateCard(cardID, uid, devices);
   }
 }
 
-void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices)
+void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices)
 {
   // open ctl
   const char* failFunc = nullptr;
@@ -181,7 +181,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
                     printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
+                    Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
                   }
                 }
 
@@ -192,7 +192,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
                     printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
                   if (hasVolume && hasSwitch)
                   {
-                    AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
+                    Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
                   }
                 }
 							}
@@ -217,7 +217,7 @@ void AlsaSource::PopulateCard(const char* cardID, int& uid, std::vector<Device*>
 		printf("fail in %s with %d(%s)\n", failFunc, err, snd_strerror(err));
 }
 
-void AlsaSource::AddDevice(
+void AlsaSource::Worker_AddDevice(
   const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
   AlsaDevice::Type type,
   int& uid, std::vector<Device*>& devices)
@@ -316,7 +316,7 @@ struct MixerHelper
 	snd_mixer_elem_t* mElem = nullptr;
 };
 
-bool AlsaSource::QueueCallback(SourceMessage& message, WorkerData& workerData)
+bool AlsaSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData)
 {
 	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
 

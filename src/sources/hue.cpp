@@ -105,15 +105,15 @@ HueSource::HueSource(const ConfigFile& config)
   }
 }
 
-void HueSource::Populate(WorkerData& workerData, std::vector<Device*>& devices)
+void HueSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
   assert(mHub.size() && mKey.size()); // TODO:
 
-  PopulateGroups(workerData, devices);
-  PopulateLights(workerData, devices);
+  Worker_PopulateGroups(workerData, devices);
+  Worker_PopulateLights(workerData, devices);
 }
 
-void HueSource::PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices)
+void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/groups", mHub.c_str(), mKey.c_str());
@@ -157,7 +157,7 @@ void HueSource::PopulateGroups(WorkerData& workerData, std::vector<Device*>& dev
   }
 }
 
-void HueSource::PopulateLights(WorkerData& workerData, std::vector<Device*>& devices)
+void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device*>& devices)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights", mHub.c_str(), mKey.c_str());
@@ -198,7 +198,7 @@ void HueSource::PopulateLights(WorkerData& workerData, std::vector<Device*>& dev
   }
 }
 
-bool HueSource::QueueCallback(SourceMessage& message, WorkerData& workerData) // TODO: surely const message
+bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
   #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");
@@ -211,26 +211,26 @@ bool HueSource::QueueCallback(SourceMessage& message, WorkerData& workerData) //
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
     //#endif
-    SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
+    Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightEnabled:
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
     //#endif
-    SetLightEnabled(workerData, deviceID, message.mEventParam.b);
+    Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
     break;
   case EventType::SetLightValue:
     //#ifdef MESSAGE_DEBUG
     printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
     //#endif
-    SetLightValue(workerData, deviceID, message.mEventParam.f);
+    Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
     break;
   }
 
   return true;
 }
 
-void HueSource::SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled)
+void HueSource::Worker_SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/groups/%d/action", mHub.c_str(), mKey.c_str(), groupID);
@@ -241,7 +241,7 @@ void HueSource::SetGroupEnabled(WorkerData& workerData, int groupID, bool enable
   workerData.mCurl.Put(url, &mHeaders, json);
 }
 
-void HueSource::SetLightEnabled(WorkerData& workerData, int lightID, bool enabled)
+void HueSource::Worker_SetLightEnabled(WorkerData& workerData, int lightID, bool enabled)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
@@ -252,7 +252,7 @@ void HueSource::SetLightEnabled(WorkerData& workerData, int lightID, bool enable
   workerData.mCurl.Put(url, &mHeaders, json);
 }
 
-void HueSource::SetLightValue(WorkerData& workerData, int lightID, float brightness)
+void HueSource::Worker_SetLightValue(WorkerData& workerData, int lightID, float brightness)
 {
   char url[512];
   sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);

@@ -153,7 +153,7 @@ void Worker::ServiceQueue()
 			printf("with handler %p\n", handler);
 			#endif
 			assert(handler);
-			handler->HandleMessage(message, workerData);
+			handler->Worker_HandleMessage(message, workerData);
 
 			#ifdef MESSAGE_DEBUG
 			printf("message handled\n");
