@@ -191,6 +191,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
   gInCallback = true;
   gtk_widget_set_sensitive(mButton, uiState.mEnableButtonEnabled);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
+  gtk_button_set_label(GTK_BUTTON(mButton), uiState.mText.c_str());
 
   gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);
   #if 1
@@ -234,6 +235,7 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 
   // read widget states
   UIState uiState;
+  uiState.mText = device->mPrettyName;
   enabledDevice->ReadStateFromUI(uiState);
 
   // update device state

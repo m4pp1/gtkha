@@ -20,6 +20,8 @@ struct NestDevice : Device
   virtual void GetUIState(UIState& uiState) const override;
   virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
   virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+
+  void UpdateText(UIState& uiState) const;
 };
 
 class NestSource : public Source

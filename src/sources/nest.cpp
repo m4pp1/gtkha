@@ -27,9 +27,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 	//printf("NestDevice::GetState()\n");
   Device::GetUIState(uiState);
 	
-	char text[256];
-	sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
-	uiState.mText = text;
+  UpdateText(uiState);
 
 	uiState.mEnableButtonPressed = mValue > mCurrent;
 	uiState.mValueButtonEnabled = true;
@@ -63,8 +61,17 @@ void NestDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 	NestSource* nestSource = (NestSource*)mSource;
   float value = uiState.mValue;
 
+  UpdateText(uiState);
+
 	mValue = value;
 	uiState.mEnableButtonPressed = mValue > mCurrent;
+}
+
+void NestDevice::UpdateText(UIState& uiState) const
+{
+	char text[256];
+	sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
+	uiState.mText = text;
 }
 
 //
