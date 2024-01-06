@@ -77,8 +77,8 @@ void AlsaDevice::ValueChanged(UIState& uiState)
 //
 //
 
-AlsaSource::AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-  : Source(config, curl, jsonBuf, "alsa")
+AlsaSource::AlsaSource(const ConfigFile& config)
+  : Source(config, "alsa")
 {
   if (const ConfigFile::Section* section = config.GetSection(mSectionName))
   {

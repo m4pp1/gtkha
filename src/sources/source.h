@@ -68,7 +68,7 @@ class Source : public MessageHandler
 public:
 	typedef std::map<std::string, std::string> TEnabledMap;
 
-	Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName);
+	Source(const ConfigFile& config, const char* sectionName);
 
 	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
 
@@ -90,7 +90,6 @@ protected:
 	virtual bool QueueCallback(struct SourceMessage& message, WorkerData& workerData) = 0;
 
 	const char* mSectionName;
-	Curl& mCurl;
 };
 
 //

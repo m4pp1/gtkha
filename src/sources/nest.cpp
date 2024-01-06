@@ -87,8 +87,8 @@ void NestDevice::ValueChanged(UIState& uiState)
 //
 //
 
-NestSource::NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-	: Source(config, curl, jsonBuf, "nest")
+NestSource::NestSource(const ConfigFile& config)
+	: Source(config, "nest")
 {
 	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
 	{

@@ -1,9 +1,8 @@
 #include "sources/source.h"
 #include "util/ConfigFile.h"
 
-Source::Source(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, const char* sectionName)
-	: mCurl(curl)
-	, mSectionName(sectionName)
+Source::Source(const ConfigFile& config, const char* sectionName)
+	: mSectionName(sectionName)
 {
 }
 

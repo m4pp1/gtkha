@@ -632,8 +632,8 @@ void MPDDevice::ValueChanged(UIState& uiState)
 //
 //
 
-MPDSource::MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd)
-	: Source(config, curl, jsonBuf, "mpd")
+MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
+	: Source(config, "mpd")
 	, mMPD(mpd)
 {
 }

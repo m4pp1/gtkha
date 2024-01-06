@@ -46,10 +46,10 @@ void AddSources()
 {
   JsonBuf jsonBuf;
 
-  gSources.push_back(new HueSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new NestSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new AlsaSource(gConfig, gCurl, jsonBuf));
-  gSources.push_back(new MPDSource(gConfig, gCurl, jsonBuf, gMPD));
+  gSources.push_back(new HueSource(gConfig));
+  gSources.push_back(new NestSource(gConfig));
+  gSources.push_back(new AlsaSource(gConfig));
+  gSources.push_back(new MPDSource(gConfig, gMPD));
 
   gRefreshHandler.mSources = &gSources;
 

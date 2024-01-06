@@ -32,7 +32,7 @@ struct HueDevice : Device
 class HueSource : public Source
 {
 public:
-  HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
+  HueSource(const ConfigFile& config);
 
   virtual Device* CreateDevice() override { return new HueDevice; }
   virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

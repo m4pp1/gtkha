@@ -71,7 +71,7 @@ struct MPDDevice : Device
 class MPDSource : public Source
 {
 public:
-  MPDSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf, MPD& mpd);
+  MPDSource(const ConfigFile& config, MPD& mpd);
 
   virtual Device* CreateDevice() override { return new MPDDevice; }
   virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

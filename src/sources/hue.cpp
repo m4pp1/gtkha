@@ -90,8 +90,8 @@ void HueDevice::ValueChanged(UIState& uiState)
 //
 //
 
-HueSource::HueSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf)
-  : Source(config, curl, jsonBuf, "hue")
+HueSource::HueSource(const ConfigFile& config)
+  : Source(config, "hue")
 {
   mHeaders.Add("Content-Type: application/json");
 

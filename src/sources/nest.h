@@ -25,7 +25,7 @@ struct NestDevice : Device
 class NestSource : public Source
 {
 public:
-  NestSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
+  NestSource(const ConfigFile& config);
 
   virtual Device* CreateDevice() override { return new NestDevice; }
   virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

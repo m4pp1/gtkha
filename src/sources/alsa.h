@@ -38,7 +38,7 @@ struct AlsaDevice : Device
 class AlsaSource : public Source
 {
 public:
-  AlsaSource(const ConfigFile& config, Curl& curl, JsonBuf& jsonBuf);
+  AlsaSource(const ConfigFile& config);
 
   virtual Device* CreateDevice() override { return new AlsaDevice; }
   virtual void Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
