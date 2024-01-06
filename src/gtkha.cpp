@@ -61,11 +61,12 @@ void AddSources()
 
     for(Device* device : devices)
     {
-      printf("%d %s/%s: %d %.02f\n", 
-        device->mIDInt, device->mIDStr.c_str(), device->mName.c_str(), 
+      printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
+        device->mIDInt, device->mIniID.c_str(), device->mSourceID.c_str(), device->mPrettyName.c_str(), 
         device->mEnabled, device->mValue);
     }
   }
+  return;
   #endif
 }
 
@@ -95,7 +96,7 @@ void InitEnabledDevices()
           printf("adding device with id %s (%d)\n", id.c_str(), badID);
           Device* device = source->CreateDevice();
           device->mIDInt = badID++;
-          device->mIDStr = id;
+          device->mIniID = id;
           device->mSource = source;
 
           gEnabledDevices.push_back(UIDevice(device, label));

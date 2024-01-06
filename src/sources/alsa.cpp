@@ -264,12 +264,18 @@ void AlsaSource::AddDevice(
 
   device->mIDInt = uid++;
 
-  // likely this is the most useful name, though may not be consistent
+  // neither of these names are great tbh
+  // but at least
+  // - mIniID should be ok for matching, if the devices switch hw:id
+  // - mSourceID should be unique
+
   sprintf(fmtName, "%s-%s-%s", cardID, sname, typeName);
-  device->mIDStr = fmtName;
+  device->mSourceID = fmtName;
 
   sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
-  device->mName = fmtName;
+  device->mIniID = fmtName;
+
+  device->mPrettyName = fmtName;
   device->mSource = this;
 
   device->mCardID = cardID;

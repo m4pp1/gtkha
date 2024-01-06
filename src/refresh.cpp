@@ -117,15 +117,8 @@ bool RefreshHandler::Tick()
         // ignore FindDeviceForID() and read gEnabledDevices[] directly
         UIDevice* oldEnabledDevice = nullptr;
         for(UIDevice& oldDevice : gEnabledDevices)
-        {
-          // get value set in InitEnabledDevices
-          std::string oldDeviceName = oldDevice.mDevice->mIDStr;
-          // match using same logic as GetFriendlyNameIfEnabled() 
-          // calls in original InitEnabledDevices() code
-          // TODO: multiple keys is bad
-          if (newDevice->mIDStr == oldDeviceName || newDevice->mName == oldDeviceName)
+          if (newDevice->mIniID == oldDevice.mDevice->mIniID)
             oldEnabledDevice = &oldDevice;
-        }
         /*printf("refresh: data available for (%s/%s) oldEnabledDevice=%p\n", 
           newDevice->mIDStr.c_str(),
           newDevice->mName.c_str(),
@@ -143,7 +136,7 @@ bool RefreshHandler::Tick()
 
           // re-fetch the ui state
           UIState uiState;
-          uiState.mText = oldDevice->mName;
+          uiState.mText = oldDevice->mPrettyName;
           oldDevice->GetState(uiState);
 
           // apply it

@@ -146,9 +146,10 @@ void HueSource::PopulateGroups(JsonBuf& jsonBuf, std::vector<Device*>& devices)
         bool isLightOn = (!strcmp(anyOn, "true"));
 
         HueDevice* device = new HueDevice;
-        device->mIDInt = 256 + atoi(lightId);
-        device->mIDStr = lightId;
-        device->mName = lightName;
+        //device->mIDInt = 256 + atoi(lightId);
+        device->mIniID = lightName;
+        device->mSourceID = lightId;
+        device->mPrettyName = lightName;
         device->mSource = this;
 
         device->mEnabled = isLightOn;
@@ -186,9 +187,10 @@ void HueSource::PopulateLights(JsonBuf& jsonBuf, std::vector<Device*>& devices)
         bool isLightOn = (!strcmp(isOn, "true"));
 
         HueDevice* device = new HueDevice;
-        device->mIDInt = atoi(lightId);
-        device->mIDStr = lightId;
-        device->mName = lightName;
+        //device->mIDInt = atoi(lightId);
+        device->mIniID = lightName;
+        device->mSourceID = lightId;
+        device->mPrettyName = lightName;
         device->mSource = this;
 
         device->mEnabled = isLightOn;
@@ -210,7 +212,7 @@ bool HueSource::QueueCallback(SourceMessage& message, WorkerData& workerData) //
   #ifdef MESSAGE_DEBUG
   printf("HueSource::QueueCallback()\n");
   #endif
-  int deviceID = message.mDevice->mIDInt;
+  int deviceID = atoi(message.mDevice->mSourceID.c_str());
 
   switch((EventType)message.mEventType)
   {

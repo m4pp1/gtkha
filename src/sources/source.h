@@ -25,10 +25,11 @@ struct UIState
 struct Device
 {
 	// unique identifiers, both should be set for commands, Source decides which to use
-	int mIDInt;         // generally for ui
-	std::string mIDStr; // generally for sending commands
+	int mIDInt;         		// legacy ui idenfifier (TODO: deprecate)
+	std::string mIniID;			// identifier used in ini file, populate matches against this
+	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 
-	std::string mName;  // human readable name
+	std::string mPrettyName;// human readable name from device
 
 	class Source* mSource;
 
@@ -50,8 +51,9 @@ struct Device
 	{
 		#ifdef LAZY_START
 		mIDInt = srcDevice.mIDInt;
-		mIDStr = srcDevice.mIDStr;
-		mName = srcDevice.mName;
+		mIniID = srcDevice.mIniID;
+		mSourceID = srcDevice.mSourceID;
+		mPrettyName = srcDevice.mPrettyName;
 		mValid = true;
 		#endif
 

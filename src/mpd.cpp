@@ -643,9 +643,8 @@ void MPDSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 #ifdef SOURCE_VOLUME
 	MPDDevice* device = new MPDDevice;
 
-	device->mIDInt = 6060842;
-	device->mIDStr = "mpd";
-	device->mName = "mpd";
+	//device->mIDInt = 6060842;
+	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
 	device->mSource = this;
 
 	devices.push_back(device);

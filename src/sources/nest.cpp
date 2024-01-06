@@ -210,9 +210,10 @@ void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
             {
           		NestDevice* device = new NestDevice;
 
-        			device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
-          		device->mIDStr = deviceID;
-          		device->mName = humanName;
+        			//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
+          		device->mIniID = humanName;
+          		device->mSourceID = deviceID;
+          		device->mPrettyName = humanName;
           		device->mSource = this;
 
           		device->mCurrent = currTempFloat;
@@ -229,7 +230,7 @@ void NestSource::Populate(JsonBuf& jsonBuf, std::vector<Device*>& devices)
 
 bool NestSource::QueueCallback(SourceMessage& message, WorkerData& workerData)
 {
-  const char* deviceID = message.mDevice->mIDStr.c_str();
+  const char* deviceID = message.mDevice->mSourceID.c_str();
   bool ok = true;
 
   switch((EventType)message.mEventType)
