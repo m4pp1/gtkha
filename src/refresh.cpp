@@ -3,6 +3,10 @@
 #include "jsonbuf.h"
 #include "sources/source.h"
 
+#ifdef MESSAGE_DEBUG
+  #define QUEUE_MESSAGE_DEBUG
+#endif
+
 //
 //
 //
@@ -74,6 +78,7 @@ bool RefreshHandler::HandleMessage(std::shared_ptr<Message> message)
     std::lock_guard<std::mutex> lock(mDataMutex);
     mData.mNewDevices = newDevices;
     mData.mState = State::ResultsWaiting;
+    mData.mValid = (Worker::HasPendingMessages() == false); // fetch state before anything else processed
   }
 
   #ifdef QUEUE_MESSAGE_DEBUG
@@ -92,48 +97,59 @@ bool RefreshHandler::Tick()
   printf("refresh: Tick() state=%d\n", mData.mState);
   if (mData.mState == State::ResultsWaiting)
   {
+    // interacting with a widget while a refresh is active means that when the refresh completes
+    // it will apply a ui update changing the widget state back to data which is potentially stale.
+    // we could
+    // - apply filtering, skip the apply for any devices in the queue
+    // - reapply the ui update when the message completes anyway (fiddly)
+    // for now, we'll go for the simple option and ignore the apply, another will be along soon enough
+    bool applyResults = mData.mValid;
+
     #ifdef QUEUE_MESSAGE_DEBUG
-    printf("refresh: applying\n");
+    printf("refresh: %s\n", applyResults ? "applying" : "skip apply - messages pending");
     #endif
 
     for(Device* newDevice : mData.mNewDevices)
     {
-      // if this is a known device
-      #ifdef LAZY_START
-      // ignore FindDeviceForID() and read gEnabledDevices[] directly
-      UIDevice* oldEnabledDevice = nullptr;
-      for(UIDevice& oldDevice : gEnabledDevices)
+      if (applyResults)
       {
-        // get value set in InitEnabledDevices
-        std::string oldDeviceName = oldDevice.mDevice->mIDStr;
-        // match using same logic as GetFriendlyNameIfEnabled() 
-        // calls in original InitEnabledDevices() code
-        // TODO: multiple keys is bad
-        if (newDevice->mIDStr == oldDeviceName || newDevice->mName == oldDeviceName)
-          oldEnabledDevice = &oldDevice;
-      }
-      /*printf("refresh: data available for (%s/%s) oldEnabledDevice=%p\n", 
-        newDevice->mIDStr.c_str(),
-        newDevice->mName.c_str(),
-        oldEnabledDevice);*/
-      if (oldEnabledDevice)
-      #else
-      if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
-      #endif
-      {
-        /*printf("updating device!\n");*/
+        // if this is a known device
+        #ifdef LAZY_START
+        // ignore FindDeviceForID() and read gEnabledDevices[] directly
+        UIDevice* oldEnabledDevice = nullptr;
+        for(UIDevice& oldDevice : gEnabledDevices)
+        {
+          // get value set in InitEnabledDevices
+          std::string oldDeviceName = oldDevice.mDevice->mIDStr;
+          // match using same logic as GetFriendlyNameIfEnabled() 
+          // calls in original InitEnabledDevices() code
+          // TODO: multiple keys is bad
+          if (newDevice->mIDStr == oldDeviceName || newDevice->mName == oldDeviceName)
+            oldEnabledDevice = &oldDevice;
+        }
+        /*printf("refresh: data available for (%s/%s) oldEnabledDevice=%p\n", 
+          newDevice->mIDStr.c_str(),
+          newDevice->mName.c_str(),
+          oldEnabledDevice);*/
+        if (oldEnabledDevice)
+        #else
+        if (UIDevice* oldEnabledDevice = FindDeviceForID(newDevice->mIDInt))
+        #endif
+        {
+          /*printf("updating device!\n");*/
 
-        // tell the source to update the devices state from the new state
-        Device* oldDevice = oldEnabledDevice->mDevice;
-        oldDevice->UpdateStateFrom(*newDevice);
+          // tell the source to update the devices state from the new state
+          Device* oldDevice = oldEnabledDevice->mDevice;
+          oldDevice->UpdateStateFrom(*newDevice);
 
-        // re-fetch the ui state
-        UIState uiState;
-        uiState.mText = oldDevice->mName;
-        oldDevice->GetState(uiState);
+          // re-fetch the ui state
+          UIState uiState;
+          uiState.mText = oldDevice->mName;
+          oldDevice->GetState(uiState);
 
-        // apply it
-        oldEnabledDevice->WriteStateToUI(uiState, true);
+          // apply it
+          oldEnabledDevice->WriteStateToUI(uiState, true);
+        }
       }
 
       // delete the temp device

@@ -40,6 +40,7 @@ public:
 	~Worker();
 
 	static void QueueMessage(Message* newMessage, float delay = 0.0f);
+	static bool HasPendingMessages();
 
 private:
 	void ServiceQueue();

@@ -23,10 +23,6 @@
 #include "buttons.h"
 #include "refresh.h"
 
-#ifdef MESSAGE_DEBUG
-  #define QUEUE_MESSAGE_DEBUG
-#endif
-
 //#define NEW_UI
 #define MULTI_PAGE
 

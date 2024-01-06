@@ -4,7 +4,7 @@
 #endif
 
 #ifdef SOURCE_MESSAGE_DEBUG
-#include "source.h"
+#include "sources/source.h"
 #endif
 
 Worker* Worker::gInstance;
@@ -53,7 +53,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 			Message* oldMessageData = oldMessage.get();
 
-			#if SOURCE_MESSAGE_DEBUG3
+			#ifdef SOURCE_MESSAGE_DEBUG
 			SourceMessage* oldSrc = (SourceMessage*)oldMessageData;
 			SourceMessage* newSrc = (SourceMessage*)newMessage;
 			printf("%.02f -> %.02f\n", oldSrc->mEventParam.f, newSrc->mEventParam.f);
@@ -61,7 +61,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 			memcpy(oldMessageData, newMessage, newMessage->GetSize());
 
-			#if SOURCE_MESSAGE_DEBUG
+			#ifdef SOURCE_MESSAGE_DEBUG
 			printf("after %.02f\n", oldSrc->mEventParam.f);
 			#endif
 
@@ -87,6 +87,12 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 	#ifdef MESSAGE_DEBUG
 	printf("queue complete\n");
 	#endif
+}
+
+bool Worker::HasPendingMessages()
+{
+	std::lock_guard<std::mutex> lock(gInstance->mMutex);
+	return (gInstance->mQueue.size() != 0);
 }
 
 void Worker::ServiceQueue()

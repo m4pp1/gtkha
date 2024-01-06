@@ -25,6 +25,7 @@ public:
   {
     State mState = State::Idle;
     std::vector<Device*> mNewDevices;
+    bool mValid;
   } mData;
   std::mutex mDataMutex;
 
