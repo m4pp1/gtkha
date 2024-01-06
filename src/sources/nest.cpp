@@ -1,8 +1,8 @@
 #include "sources/nest.h"
-#include "curl.h"
-#include "ConfigFile.h"
-#include "jsonbuf.h"
-#include "crc32.h"
+#include "util/curl.h"
+#include "util/ConfigFile.h"
+#include "util/jsonbuf.h"
+#include "util/crc32.h"
 #include "worker.h"
 
 static const char* Server = "https://smartdevicemanagement.googleapis.com";

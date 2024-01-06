@@ -1,6 +1,6 @@
 #pragma once
 #include "sources/source.h"
-#include "curl.h"
+#include "util/curl.h"
 
 struct HueDevice : Device
 {

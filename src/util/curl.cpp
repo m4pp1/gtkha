@@ -1,7 +1,7 @@
 // curl
 // - https://stackoverflow.com/questions/7569826/send-string-in-put-request-with-libcurl
 
-#include "curl.h"
+#include "util/curl.h"
 #include <curl/curl.h>
 #include <assert.h>
 #include <string.h>

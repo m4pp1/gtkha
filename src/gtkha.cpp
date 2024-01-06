@@ -11,11 +11,11 @@
 #include "common.h"
 #include <gtk/gtk.h>
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
-#include "jsonbuf.h"
+#include "util/jsonbuf.h"
+#include "util/ConfigFile.h"
 #include "sources/hue.h"
 #include "sources/nest.h"
 #include "sources/alsa.h"
-#include "ConfigFile.h"
 #include "uidevice.h"
 #include "worker.h"
 #include "mpd.h"

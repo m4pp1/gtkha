@@ -27,8 +27,8 @@
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
 
 #include "sources/alsa.h"
+#include "util/ConfigFile.h"
 #include <alsa/asoundlib.h>
-#include "ConfigFile.h"
 
 const bool MixerDebug = false;
 

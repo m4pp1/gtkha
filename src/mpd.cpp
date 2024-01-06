@@ -35,7 +35,7 @@
 // 
 
 #include "mpd.h"
-#include "ConfigFile.h"
+#include "util/ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>
 #include <mpd/response.h>

@@ -1,6 +1,6 @@
 #include "worker.h"
-#include "jsonbuf.h"
-#include "curl.h"
+#include "util/jsonbuf.h"
+#include "util/curl.h"
 
 #ifdef MESSAGE_DEBUG
 	#define SOURCE_MESSAGE_DEBUG // assumes all messages are "SourceMessage"s, which they aren't

@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "ConfigFile.h"
+#include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
 struct Button

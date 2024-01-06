@@ -1,6 +1,6 @@
 #include "refresh.h"
 #include "uidevice.h" // use gEnabledDevices[] directly, bit weird
-#include "jsonbuf.h"
+#include "util/jsonbuf.h"
 #include "sources/source.h"
 
 #ifdef MESSAGE_DEBUG
