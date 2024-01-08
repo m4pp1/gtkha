@@ -10,20 +10,17 @@
 //   the post below suggests using "127.0.0.1" instead of "localhost"
 // - change /etc/pulse/default.pa adding 
 //   load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
-//   then restart pulseaudio service (--user)
+//   then systemctl --user restart pulseaudio
 // - incidentally ffmpeg has similar issues, ie. this works as local user but not 'su'd as mpd
 //   ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
 // configure a samba share in the music database
 // - in /etc/mpd.conf
-// - comment out the db_file line
-// - add/uncomment
-//		music_directory "smb://odroid/music"
-//		database {
-//        plugin "proxy"
-//        host "fileserver.local"
-//		}
+//		music_directory "/home/mappy/Music"
 // - you can cifs mount it with (obvs create /mnt/music first and ensure /mnt and /mnt/music are go+rx)
-//   sudo mount -t cifs //odroid/music /mnt/music
+//   mkdir /mnt/music # make a mount point
+//   sudo apt-get install cifs-utils # install cifs support
+//   sudo mount -t cifs //odroid/music /mnt/music # mount remote share into /mnt/music
+//   ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point
 //
 // https://www.musicpd.org/doc/libmpdclient/structmpd__connection.html
 // - the mpc connection is async by default, commands are issued with 
