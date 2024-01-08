@@ -3,6 +3,9 @@ CMakeCache.txt
 CMakeFiles/*
 *.cmake
 Makefile
+CMakeSettings.json
+out/*
+gtkha
 
 gtka
 *.o
