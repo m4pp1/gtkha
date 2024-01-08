@@ -269,7 +269,7 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
   if (!gInCallback)
   {
     float value = gtk_range_get_value(GTK_RANGE(widget));
-    printf("device_setvalue(%d) %.02f (%d)\n", (int)data, value, gInCallback);
+    printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
   }
 
   device_common(widget, data, SourceMessage::Event::ValueChanged);
