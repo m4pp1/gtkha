@@ -1,9 +1,9 @@
-// needs apt packages:
+// to build, needs apt packages:
 // - gtk:  libgtk-3-dev 
 // - curl: libcurl4-openssl-dev (since i use openssl)
 // - alsa: libasound2-dev
 // - mpd:  libmpdclient-dev
-//
+// 
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
 // - ToggleButton: https://python-gtk-3-tutorial.readthedocs.io/en/latest/button_widgets.html
@@ -762,7 +762,7 @@ int main (int argc,char** argv)
   //DecodeNests();
   //TestMPD();
 #else
-  GtkApplication *app = gtk_application_new ("org.gtk.example", G_APPLICATION_FLAGS_NONE);
+  GtkApplication *app = gtk_application_new ("org.gtk.example", G_APPLICATION_DEFAULT_FLAGS);
 
   #ifdef NEW_UI
   g_signal_connect(app, "activate", G_CALLBACK (example_activate), NULL);
