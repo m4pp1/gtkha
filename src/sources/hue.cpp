@@ -25,6 +25,8 @@ void HueDevice::GetUIState(UIState& uiState) const
 
 void HueDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
+  uiState.mValueButtonEnabled = uiState.mEnableButtonPressed;
+  
   mEnabled = uiState.mEnableButtonPressed;
 }
 

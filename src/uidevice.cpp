@@ -235,7 +235,7 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 
   // read widget states
   UIState uiState;
-  uiState.mText = device->mPrettyName;
+  uiState.mText = enabledDevice->mFriendlyName;
   enabledDevice->ReadStateFromUI(uiState);
 
   // update device state
