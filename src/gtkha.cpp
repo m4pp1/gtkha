@@ -762,7 +762,14 @@ int main (int argc,char** argv)
   //DecodeNests();
   //TestMPD();
 #else
-  GtkApplication *app = gtk_application_new ("org.gtk.example", G_APPLICATION_DEFAULT_FLAGS);
+  GApplicationFlags flags;
+  #if GLIB_CHECK_VERSION(2, 74, 0)
+    flags = G_APPLICATION_DEFAULT_FLAGS;
+  #else
+    flags = G_APPLICATION_FLAGS_NONE;
+  #endif
+
+  GtkApplication *app = gtk_application_new ("org.gtk.example", flags);
 
   #ifdef NEW_UI
   g_signal_connect(app, "activate", G_CALLBACK (example_activate), NULL);
