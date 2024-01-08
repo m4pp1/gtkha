@@ -228,13 +228,19 @@ void MPD::Tick()
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		// request what we need
-		if (
-			!mpd_command_list_begin(conn, true) ||
-	    !mpd_send_status(conn) ||
-	    !mpd_send_current_song(conn) ||
-	    !mpd_command_list_end(conn))
+		bool ok = false;
+		if (mpd_command_list_begin(conn, true))
+			if (mpd_send_status(conn))
+				if (mpd_send_current_song(conn))
+					if (mpd_command_list_end(conn))
+						ok = true;
+					else printf("mpd_command_list_end() failed\n");
+				else printf("mpd_send_current_song() failed\n");
+			else printf("mpd_send_status() failed\n");
+		else printf("mpd_command_list_begin() failed\n");
+
+		if (!ok)
 		{
-			printf("some command list problem\n");
 			mpd_connection_free(conn);
 			return;
 		}
