@@ -79,7 +79,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   {
     GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
+    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
     mButton = button;
   }
 
@@ -88,7 +88,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
     gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
     gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
     gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
-    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
+    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
     mSlider = slider;
   }
 
@@ -110,7 +110,7 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
   {
     assert(button);
     gtk_button_set_label(GTK_BUTTON(button), uiState.mText.c_str());
-    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), gpointer(deviceID));
+    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
     mButton = button;
   }
 
@@ -126,7 +126,7 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
     #endif
 
     gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), gpointer(deviceID));
+    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
     mSlider = slider;
   }
 
