@@ -52,14 +52,17 @@ void AddSources()
   gSources.push_back(new MPDSource(gConfig, gMPD));
 
   gRefreshHandler.mSources = &gSources;
+}
 
-  #if 0 // -list
+void ListDevices()
+{
+  JsonBuf jsonBuf;
   WorkerData workerData(jsonBuf, gCurl);
 
   for(Source* source : gSources)
   {
     std::vector<Device*> devices;
-    source->Populate(workerData, devices);
+    source->Worker_Populate(workerData, devices);
 
     for(Device* device : devices)
     {
@@ -69,7 +72,6 @@ void AddSources()
     }
   }
   return;
-  #endif
 }
 
 #if !defined(NEW_UI)
@@ -227,7 +229,10 @@ static void activate(GtkApplication* app, gpointer user_data)
   // create window to fill workspace
   GdkRectangle workarea = {0};
   GdkMonitor* monitor = gdk_display_get_primary_monitor(gdk_display_get_default());
-  gdk_monitor_get_workarea(monitor, &workarea);
+  if (monitor)
+    gdk_monitor_get_workarea(monitor, &workarea);
+  else
+    workarea.width = 800, workarea.height = 444; // from pi
   #ifdef DEBUG_NARROW_WINDOW
   workarea.width -= 400;
   #endif
@@ -746,6 +751,14 @@ int main (int argc,char** argv)
   #else
   InitEnabledDevices();
   #endif
+
+  for(int i = 1; i < argc; ++i)
+    if (!strcmp(argv[i], "-list"))
+    {
+        ListDevices();
+        return 0;
+    }
+
   gToggles.Init(gConfig);
   gButtons.Init(gConfig);
 

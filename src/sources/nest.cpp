@@ -144,6 +144,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 	sprintf(url, "%s/%s", Server, Path);
 
 	std::string response = workerData.mCurl.Get(url, &headers, true);
+    std::string unmangledResponse = response;
   //printf("NestSource: populate response %s\n", response.c_str());
 
 	if (const json_t* json = workerData.mJsonBuf.create(response))
@@ -152,7 +153,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
     {
       const char* code = json_getPropertyValue(error, "code");
 
-    	printf("NestSource: error (%s)\n", response.c_str());
+    	printf("NestSource: error (%s)\n", unmangledResponse.c_str()); // json methods corrupt buffer
   		if (!strcmp(code, "401"))
   		{
   			printf("NestSource: reset mBearerToken\n");
