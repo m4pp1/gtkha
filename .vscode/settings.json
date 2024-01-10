@@ -1,0 +1,6 @@
+{
+    // https://stackoverflow.com/questions/63958885/setting-working-directory-in-vscode-14-6-x-when-using-cmake-tools-to-something-e
+    "cmake.debugConfig": {
+        "cwd": "${workspaceFolder}"
+    },
+}
