@@ -1,4 +1,5 @@
 // to build, needs apt packages:
+// - build-essential: for gcc etc
 // - gtk:  libgtk-3-dev 
 // - curl: libcurl4-openssl-dev (since i use openssl)
 // - alsa: libasound2-dev
@@ -7,6 +8,12 @@
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
 // - ToggleButton: https://python-gtk-3-tutorial.readthedocs.io/en/latest/button_widgets.html
+//
+// wsl
+// - install wsl2
+// - gwsl (from Store) will give you x. it also has pulseaudio integrated - sound works in some apps, but i can't get mpd to use it
+// - install vscode (from .deb file)
+// - to debug: install gdb from apt and ensure .vscode/settings.json exists to set the cwd
 
 #include "common.h"
 #include <gtk/gtk.h>
