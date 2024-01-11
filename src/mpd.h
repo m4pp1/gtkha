@@ -15,6 +15,8 @@ public:
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 	void Tick();
 
+	void BrowserAttach(GtkWidget* parent);
+
 	bool IsPlaying();
 	void SetPlaying(bool playing);
 	void TogglePause();

@@ -225,6 +225,9 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
   gToggles.Attach(window, vbox, provider, groupName);
   gButtons.Attach(window, vbox, provider, groupName);
 
+  if (page == Page::MPDBrowser)
+    gMPD.BrowserAttach(vbox);
+
   // add vbox to stack
   gtk_stack_add_titled(GTK_STACK(stack), vbox, groupName, groupName);
 }
