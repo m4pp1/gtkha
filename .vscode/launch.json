@@ -8,10 +8,18 @@
             "name": "C++ Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/gtkhaARSE",
+            // note:   "${workspaceFolder}/gtkha" is built by build.sh
+            // whereas "${workspaceFolder}/build/gtkha" is built by vscode cmake tools
+            "program": "${workspaceFolder}/build/gtkha",
             "args": [],
-            "environment": [{ "name": "config", "value": "Debug" }],
+            "environment": [
+                { "name": "config", "value": "Debug" },
+                { "name": "G_DEBUG", "value": "fatal-warnings" }
+            ],
             "cwd": "${workspaceFolder}",
+            // be able to see stl types in debugger
+            // https://github.com/microsoft/vscode-cpptools/issues/201
+            "setupCommands": [ { "text": "-enable-pretty-printing" } ]
         }
     ]
 }
