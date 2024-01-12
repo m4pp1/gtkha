@@ -24,6 +24,8 @@ public:
 	void SetVolume(float value);
 	float GetVolume() const;
 
+	void PlayDirectory(const char* dirname);
+
 private:
 	void ReadINI();
 	void WriteINI();

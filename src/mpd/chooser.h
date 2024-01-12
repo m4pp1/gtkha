@@ -16,8 +16,13 @@ private:
     {
         ((Chooser*)userData)->RowSelected(self, row, userData);
     }
+	static void StaticButtonPressed(GtkWidget* widget, gpointer userData)
+    {
+        ((Chooser*)userData)->ButtonPressed(widget);
+    }
 
-    void RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_data);
+    void RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData);
+    void ButtonPressed(GtkWidget* widget);
 
     void PopulateListbox();
     void AddRow(const char* label, const bool isDir);
@@ -26,9 +31,12 @@ private:
 private:
     MPD& mMPD;
     GtkWidget* mPathWidget = nullptr;
+    GtkWidget* mHomeButton = nullptr;
+    GtkWidget* mUpButton = nullptr;
+    GtkWidget* mLoadButton = nullptr;
 
     PangoAttrList* mAttrList;
-    GtkWidget* mScroll;
+    GtkWidget* mScroll = nullptr;
     GtkWidget* mListbox = nullptr;
     struct Row
     {
@@ -41,5 +49,6 @@ private:
     std::vector<Row> mRows;
     bool mInCallback = false;
 
+    std::string mHomePath;
     std::string mCurrPath;
 };

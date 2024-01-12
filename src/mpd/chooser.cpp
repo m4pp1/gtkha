@@ -6,6 +6,7 @@ constexpr bool gChooserDebug = false;
 Chooser::Chooser(MPD& MPD)
     : mMPD(MPD)
 {
+    mHomePath = "/mnt/music"; // TODO: ini
     mCurrPath = MPD.GetLastFolder();
     if (!mCurrPath.length())
         mCurrPath="/";
@@ -23,16 +24,22 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
     GtkIconSize iconSize = GTK_ICON_SIZE_DIALOG; // 48px
 	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		GtkWidget* home = gtk_button_new_from_icon_name("go-home", GTK_ICON_SIZE_DIALOG);
-		gtk_container_add(GTK_CONTAINER(hbox), home);
+		if (mHomeButton = gtk_button_new_from_icon_name("go-home", GTK_ICON_SIZE_DIALOG))
+        {
+            g_signal_connect(mHomeButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
+            gtk_container_add(GTK_CONTAINER(hbox), mHomeButton);
+        }
 
 		mPathWidget = gtk_label_new("a path goes here");
         gtk_label_set_ellipsize(GTK_LABEL(mPathWidget), PANGO_ELLIPSIZE_START);
         gtk_widget_set_hexpand(mPathWidget, false);        
 		gtk_box_pack_start(GTK_BOX(hbox), mPathWidget, true, true, 5);
 
-		GtkWidget* back = gtk_button_new_from_icon_name("go-up", GTK_ICON_SIZE_DIALOG);
-		gtk_container_add(GTK_CONTAINER(hbox), back);
+		if (mUpButton = gtk_button_new_from_icon_name("go-up", GTK_ICON_SIZE_DIALOG))
+        {
+            g_signal_connect(mUpButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
+		    gtk_container_add(GTK_CONTAINER(hbox), mUpButton);
+        }
 
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
 	}
@@ -51,14 +58,17 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 
 	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		GtkWidget* ok = gtk_button_new_with_label("Load");
-		gtk_box_pack_start(GTK_BOX(hbox), ok, true, true, 5);
+		if (mLoadButton = gtk_button_new_with_label("Load"))
+        {
+            g_signal_connect(mLoadButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
+		    gtk_box_pack_start(GTK_BOX(hbox), mLoadButton, true, true, 5);
+        }
 
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
 	}
 }
 
-void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_data)
+void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)
 {
     if (mInCallback == false)
     {
@@ -81,6 +91,27 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_da
         if (gChooserDebug) printf("chooser: leave callback\n");
         mInCallback = false;
     }
+}
+
+void Chooser::ButtonPressed(GtkWidget* widget)
+{
+    if (widget == mHomeButton)
+    {
+        if (ChangeDirectory(mHomePath.c_str()))
+            PopulateListbox();
+
+    }
+    else if (widget == mUpButton)
+    {
+        if (ChangeDirectory(".."))
+            PopulateListbox();
+    }
+    else if (widget == mLoadButton)
+    {
+        mMPD.PlayDirectory(mCurrPath.c_str());
+    }
+    else
+        assert(false);
 }
 
 void Chooser::PopulateListbox()
@@ -129,7 +160,7 @@ void Chooser::PopulateListbox()
 
     if (gChooserDebug) printf("chooser: add\n");
     const char* dirname = mCurrPath.c_str();
-    if (DIR* dir = opendir(dirname)) // tbh could probably just use cwd (once we've done all our ini loading)
+    if (DIR* dir = opendir(dirname))
     {
         struct CleanEntry
         {
@@ -157,7 +188,7 @@ void Chooser::PopulateListbox()
 
         for(const CleanEntry& entry : cleanEntries)
         {
-            if (entry.mName == ".")
+            if (entry.mName == "." || entry.mName == "..")
                 continue;
 
             AddRow(entry.mName.c_str(), entry.mIsDir);
@@ -210,12 +241,6 @@ void Chooser::AddRow(const char* label, const bool isDir)
         gtk_widget_set_visible(labelWidget, true);
         gtk_widget_set_visible(rowWidget, true);
 
-        /*if (!i)
-        {
-            // if we click on row 0, then this does fix errors
-            gtk_list_box_select_row(GTK_LIST_BOX(mListbox), GTK_LIST_BOX_ROW(row.mRow));
-        }*/
-
         if (gChooserDebug) printf("- added row %p\n", row);
     }
 }
@@ -227,7 +252,12 @@ bool Chooser::ChangeDirectory(const char* relativePath)
     char oldDir[512];
     getcwd(oldDir, sizeof(oldDir));
 
-    std::string tryDir = mCurrPath + "/" + relativePath;
+    std::string tryDir;
+    if (*relativePath == '/')
+        tryDir = relativePath;
+    else
+        tryDir = mCurrPath + "/" + relativePath;
+
     if (chdir(tryDir.c_str()) == 0)
     {
         // get the updated path after the chdir()

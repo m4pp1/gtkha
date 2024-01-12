@@ -525,13 +525,13 @@ void MPD::Browse()
 {
 	if (GtkWidget* dialog = gtk_file_chooser_dialog_new(
 		"Open File",
-    GTK_WINDOW(mWindow), 
-    GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
-    "_Cancel", GTK_RESPONSE_CANCEL,
-    "_Open", GTK_RESPONSE_OK,
-    NULL))
+		GTK_WINDOW(mWindow), 
+		GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
+		"_Cancel", GTK_RESPONSE_CANCEL,
+		"_Open", GTK_RESPONSE_OK,
+		NULL))
 	{
-    GtkFileChooser* chooser = GTK_FILE_CHOOSER(dialog);
+		GtkFileChooser* chooser = GTK_FILE_CHOOSER(dialog);
 
 		if (mLastFolder.length())
 			gtk_file_chooser_set_current_folder(chooser, mLastFolder.c_str());
@@ -539,67 +539,73 @@ void MPD::Browse()
 		gint res = gtk_dialog_run(GTK_DIALOG(dialog));
 		printf("mpd: tk_dialog_run() returned %d\n", res);
 		if (res == GTK_RESPONSE_OK)
-	  {
-	    char* dirname = gtk_file_chooser_get_current_folder(chooser);
-	    printf("mpd: chose %s\n", dirname);
+		{
+			char* dirname = gtk_file_chooser_get_current_folder(chooser);
+			printf("mpd: chose %s\n", dirname);
 
-	    std::vector<std::string> files;
-	    if (DIR* dir = opendir(dirname))
-	    {
-	    	while(dirent* dirent = readdir(dir))
-	    	{
-	    		if ((dirent->d_type & DT_DIR) == 0)
-	    		{
-	    			const char* filename = dirent->d_name;
-	    			const char* ext = strrchr(filename, '.');
-	    			if (ext && (!strcasecmp(ext, ".mp3") || !strcasecmp(ext, ".ogg")) ) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
-	    				;
-	    			else
-	    			{
-	    				printf("x %s\n", filename);
-	    				continue;
-	    			}
+			PlayDirectory(dirname);
+		}
 
-	    			std::string pathedFilename = dirname + std::string("/") + std::string(filename);
-	    			files.push_back(pathedFilename);
-	    			printf("- %s\n", filename);
-	    		}
-	    	}
-	    	closedir(dir);
-	    }
-	    else
-	    	printf("mpd: opendir() failed\n");
-
-	    std::sort(files.begin(), files.end());
-
-			if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
-			{
-				// TODO: most of this doesn't need to be blocking
-				mpd_run_clear(conn);
-				for(const std::string file : files)
-				{
-					bool ok = mpd_run_add(conn, file.c_str());
-					if (!ok)
-						printf("mpd: add failed %s (%s)\n", file.c_str(), mpd_connection_get_error_message(conn));
-				}
-
-				mLastFolder = dirname;
-
-				#if 0 // sanity check that cwd hasn't changed
-				char cwd[512];
-				getcwd(cwd, sizeof(cwd));
-				printf("cwd:%s\n", cwd);
-				#endif
-
-				WriteINI();
-
-				SetPlaying(true);
-
-				mpd_connection_free(conn);
-			}
-	  }
 		gtk_widget_destroy(dialog);
 	}
+}
+
+void MPD::PlayDirectory(const char* dirname)
+{
+	if (DIR* dir = opendir(dirname))
+	{
+		std::vector<std::string> files;
+		while(dirent* dirent = readdir(dir))
+		{
+			if ((dirent->d_type & DT_DIR) == 0)
+			{
+				const char* filename = dirent->d_name;
+				const char* ext = strrchr(filename, '.');
+				if (ext && (!strcasecmp(ext, ".mp3") || !strcasecmp(ext, ".ogg")) ) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
+					;
+				else
+				{
+					printf("x %s\n", filename);
+					continue;
+				}
+
+				std::string pathedFilename = dirname + std::string("/") + std::string(filename);
+				files.push_back(pathedFilename);
+				printf("- %s\n", filename);
+			}
+		}
+		closedir(dir);
+
+		std::sort(files.begin(), files.end());
+
+		if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+		{
+			// TODO: most of this doesn't need to be blocking
+			mpd_run_clear(conn);
+			for(const std::string file : files)
+			{
+				bool ok = mpd_run_add(conn, file.c_str());
+				if (!ok)
+					printf("mpd: add failed %s (%s)\n", file.c_str(), mpd_connection_get_error_message(conn));
+			}
+
+			mLastFolder = dirname;
+
+			#if 0 // sanity check that cwd hasn't changed
+			char cwd[512];
+			getcwd(cwd, sizeof(cwd));
+			printf("cwd:%s\n", cwd);
+			#endif
+
+			WriteINI();
+
+			SetPlaying(true);
+
+			mpd_connection_free(conn);
+		}
+	}
+	else
+		printf("mpd: opendir() failed\n");
 }
 
 //
