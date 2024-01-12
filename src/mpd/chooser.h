@@ -24,6 +24,7 @@ private:
 private:
     MPD& mMPD;
     PangoAttrList* mAttrList;
+    GtkWidget* mScroll;
     GtkWidget* mListbox;
     struct Row
     {

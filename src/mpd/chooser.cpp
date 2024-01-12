@@ -30,7 +30,7 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
 	}
 
-	if (GtkWidget* scroll = gtk_scrolled_window_new(nullptr, nullptr))
+	if (mScroll = gtk_scrolled_window_new(nullptr, nullptr))
 	{
 		// https://fossies.org/linux/gtk+/examples/listbox-dnd.c
 		if (mListbox = gtk_list_box_new())
@@ -38,9 +38,9 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
             PopulateListbox();
 			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
 
-			gtk_container_add(GTK_CONTAINER(scroll), mListbox);
+			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
 		}
-		gtk_box_pack_start(GTK_BOX(parent), scroll, true, true, 5);
+		gtk_box_pack_start(GTK_BOX(parent), mScroll, true, true, 5);
 	}
 
 	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
@@ -61,6 +61,23 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_da
 
         int index = gtk_list_box_row_get_index(row);
         printf("chooser: selected %d\n", index);
+
+        #if 1 // just recreate the listbox
+        mRows.clear();
+
+        gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
+        mListbox = nullptr;
+
+        // block copy of the code from Attach()
+        if (mListbox = gtk_list_box_new())
+        {
+            g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+
+            gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
+        }
+
+        gtk_widget_set_visible(mListbox, true);
+        #endif
 
         PopulateListbox();
         
