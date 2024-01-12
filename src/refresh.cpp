@@ -7,6 +7,8 @@
   #define QUEUE_MESSAGE_DEBUG
 #endif
 
+constexpr bool RefreshLogTick = false;
+
 //
 //
 //
@@ -92,7 +94,10 @@ bool RefreshHandler::Tick()
   bool applyRefresh = false;
 
   std::lock_guard<std::mutex> lock(mDataMutex);
-  printf("refresh: Tick() state=%d\n", mData.mState);
+
+  if (RefreshLogTick)
+    printf("refresh: Tick() state=%d\n", mData.mState);
+
   if (mData.mState == State::ResultsWaiting)
   {
     // interacting with a widget while a refresh is active means that when the refresh completes
