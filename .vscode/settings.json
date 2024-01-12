@@ -4,4 +4,5 @@
         "cwd": "${workspaceFolder}"
     },
     "cmake.configureOnOpen": false,
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
 }

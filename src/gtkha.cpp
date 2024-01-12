@@ -25,7 +25,8 @@
 #include "sources/alsa.h"
 #include "uidevice.h"
 #include "worker.h"
-#include "mpd.h"
+#include "mpd/mpd.h"
+#include "mpd/chooser.h"
 #include "toggles.h"
 #include "buttons.h"
 #include "refresh.h"
@@ -41,6 +42,7 @@ ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
 MPD gMPD;
+Chooser gChooser(gMPD);
 Toggles gToggles;
 Buttons gButtons;
 GtkWidget* gClockLabel;
@@ -226,7 +228,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
   gButtons.Attach(window, vbox, provider, groupName);
 
   if (page == Page::MPDBrowser)
-    gMPD.BrowserAttach(vbox);
+    gChooser.Attach(window, vbox, provider, true);
 
   // add vbox to stack
   gtk_stack_add_titled(GTK_STACK(stack), vbox, groupName, groupName);
