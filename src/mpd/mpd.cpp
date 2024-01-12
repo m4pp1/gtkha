@@ -31,7 +31,7 @@
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
 // 
 
-#include "mpd.h"
+#include "mpd/mpd.h"
 #include "util/ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>

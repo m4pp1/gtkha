@@ -24,7 +24,7 @@ public:
 	void Init(const ConfigFile& config);
 
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter);
-	void Refresh();
+	void Refresh(const char* pageFilter = nullptr);
 
 private:
 	static void toggle_clicked(GtkWidget *widget, gpointer data);

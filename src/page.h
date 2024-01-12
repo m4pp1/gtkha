@@ -5,6 +5,7 @@ enum class Page
 {
 	Light,
 	Audio,
+	MPDBrowser,
 
 	Num
 };

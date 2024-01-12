@@ -1,0 +1,25 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "C++ Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            // note:   "${workspaceFolder}/gtkha" is built by build.sh
+            // whereas "${workspaceFolder}/build/gtkha" is built by vscode cmake tools
+            "program": "${workspaceFolder}/build/gtkha",
+            "args": [],
+            "environment": [
+                { "name": "config", "value": "Debug" },
+                { "name": "G_DEBUG", "value": "fatal-warnings" }
+            ],
+            "cwd": "${workspaceFolder}",
+            // be able to see stl types in debugger
+            // https://github.com/microsoft/vscode-cpptools/issues/201
+            "setupCommands": [ { "text": "-enable-pretty-printing" } ]
+        }
+    ]
+}
