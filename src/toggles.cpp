@@ -58,35 +58,37 @@ void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 	if (TogglesNoisy)
 		printf("Toggles::Attach()\n");
 
-  GtkWidget *grid = gtk_grid_new();
-  gtk_container_add(GTK_CONTAINER(parent), grid);
+	GtkWidget *grid = gtk_grid_new();
+	gtk_container_add(GTK_CONTAINER(parent), grid);
 
-  int row = 0;
+	int row = 0;
 	for(Toggle& toggle : mToggles)
 	{
-		if (pageFilter)
-			if (toggle.mPage != pageFilter)
-				continue;
+		if (pageFilter && toggle.mPage != pageFilter)
+			continue;
 
-    if (GtkWidget* button = gtk_toggle_button_new_with_label(toggle.mLabel.c_str()))
-    {
-	    g_signal_connect(button, "clicked", G_CALLBACK(toggle_clicked), this);
-	    gtk_grid_attach(GTK_GRID(grid), button, 0, row++, 1, 1);
+		if (GtkWidget* button = gtk_toggle_button_new_with_label(toggle.mLabel.c_str()))
+		{
+			g_signal_connect(button, "clicked", G_CALLBACK(toggle_clicked), this);
+			gtk_grid_attach(GTK_GRID(grid), button, 0, row++, 1, 1);
 
 			toggle.mWidget = button;
-    }
+		}
 	}
 
-	Refresh();
+	Refresh(pageFilter);
 }
 
-void Toggles::Refresh()
+void Toggles::Refresh(const char* pageFilter)
 {
 	if (TogglesNoisy)
 		printf("Toggles::Refresh()\n");
 
 	for(Toggle& toggle : mToggles)
 	{
+		if (pageFilter && toggle.mPage != pageFilter)
+			continue;
+
 		std::string cmd = toggle.mCheck;
 
 		if (TogglesNoisy == false)
@@ -103,6 +105,7 @@ void Toggles::Refresh()
 		toggle.mEnabled = enabled;
 
 		mRunCallbacks = false;
+		assert(toggle.mWidget);
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(toggle.mWidget), toggle.mEnabled);
 		mRunCallbacks = true;
 	}
