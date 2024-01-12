@@ -12,5 +12,24 @@ public:
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 
 private:
+    static void StaticRowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)
+    {
+        ((Chooser*)userData)->RowSelected(self, row, userData);
+    }
+
+    void RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_data);
+
+    void PopulateListbox();
+
+private:
     MPD& mMPD;
+    PangoAttrList* mAttrList;
+    GtkWidget* mListbox;
+    struct Row
+    {
+        GtkWidget* mRow;
+        GtkWidget* mLabel;
+    };
+    std::vector<Row> mRows;
+    bool mInCallback = false;
 };
