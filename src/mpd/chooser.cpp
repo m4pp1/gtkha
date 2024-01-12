@@ -27,6 +27,8 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 		gtk_container_add(GTK_CONTAINER(hbox), home);
 
 		mPathWidget = gtk_label_new("a path goes here");
+        gtk_label_set_ellipsize(GTK_LABEL(mPathWidget), PANGO_ELLIPSIZE_START);
+        gtk_widget_set_hexpand(mPathWidget, false);        
 		gtk_box_pack_start(GTK_BOX(hbox), mPathWidget, true, true, 5);
 
 		GtkWidget* back = gtk_button_new_from_icon_name("go-up", GTK_ICON_SIZE_DIALOG);
@@ -40,6 +42,9 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
         mInCallback = true;
         PopulateListbox();
         mInCallback = false;
+
+        if (GtkWidget* scroll = gtk_scrolled_window_get_vscrollbar(GTK_SCROLLED_WINDOW(mScroll)))
+            gtk_widget_set_size_request(scroll, 50, -1); 
 
 		gtk_box_pack_start(GTK_BOX(parent), mScroll, true, true, 5);
 	}
@@ -63,13 +68,15 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_da
         int index = gtk_list_box_row_get_index(row);
         if (gChooserDebug) printf("chooser: selected %d\n", index);
 
-        GtkWidget* label = mRows[index].mLabel;
-        const gchar* text = gtk_label_get_text(GTK_LABEL(label));
-
-        if (ChangeDirectory(text))
-            PopulateListbox();
-        else
-            printf("%s: failed to chdir\n", text);
+        const Row& row = mRows[index];
+        if (row.mIsDir)
+        {
+            const char* name = row.mName.c_str();
+            if (ChangeDirectory(name))
+                PopulateListbox();
+            else
+                printf("%s: failed to chdir\n", name);
+        }
         
         if (gChooserDebug) printf("chooser: leave callback\n");
         mInCallback = false;
@@ -124,15 +131,36 @@ void Chooser::PopulateListbox()
     const char* dirname = mCurrPath.c_str();
     if (DIR* dir = opendir(dirname)) // tbh could probably just use cwd (once we've done all our ini loading)
     {
+        struct CleanEntry
+        {
+            static bool comparitor(const CleanEntry& a, const CleanEntry& b)
+            {
+                if ((int)a.mIsDir < (int)b.mIsDir)
+                    return false;
+
+                return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
+            }
+
+            std::string mName;
+            bool mIsDir;
+        };
+
+        std::vector<CleanEntry> cleanEntries;
         while(dirent* dirent = readdir(dir))
         {
-            const char* name = dirent->d_name;
-            bool isDir = (dirent->d_type & DT_DIR);
+            CleanEntry cleanEntry;
+            cleanEntry.mName = dirent->d_name;
+            cleanEntry.mIsDir = (dirent->d_type & DT_DIR);
+            cleanEntries.push_back(cleanEntry);
+        }
+        std::sort(cleanEntries.begin(), cleanEntries.end(), CleanEntry::comparitor);
 
-            if (!strcmp(name, "."))
+        for(const CleanEntry& entry : cleanEntries)
+        {
+            if (entry.mName == ".")
                 continue;
 
-            AddRow(dirent->d_name, isDir);
+            AddRow(entry.mName.c_str(), entry.mIsDir);
         }
 
         closedir(dir);
@@ -155,7 +183,7 @@ void Chooser::AddRow(const char* label, const bool isDir)
     if (GtkWidget* rowWidget = gtk_list_box_row_new())
     {
         GtkWidget* labelWidget;
-        if (labelWidget = gtk_label_new(label))
+        if (labelWidget = gtk_label_new(label)) // TODO: utf8-ify
         {
             if (isDir)
                 gtk_label_set_attributes(GTK_LABEL(labelWidget), mAttrList);
@@ -171,7 +199,10 @@ void Chooser::AddRow(const char* label, const bool isDir)
         }
 
         gtk_list_box_insert(GTK_LIST_BOX(mListbox), rowWidget, -1);
+
         Row row;
+        row.mName = label;
+        row.mIsDir = isDir;
         row.mRow = rowWidget;
         row.mLabel = labelWidget;
         mRows.push_back(row);

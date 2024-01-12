@@ -32,6 +32,9 @@ private:
     GtkWidget* mListbox = nullptr;
     struct Row
     {
+        std::string mName;
+        bool mIsDir;
+
         GtkWidget* mRow;
         GtkWidget* mLabel;
     };
