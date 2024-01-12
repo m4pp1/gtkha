@@ -20,9 +20,13 @@ private:
     void RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_data);
 
     void PopulateListbox();
+    void AddRow(const char* label, const bool isDir);
+    bool ChangeDirectory(const char* relativePath);
 
 private:
     MPD& mMPD;
+    GtkWidget* mPathWidget = nullptr;
+
     PangoAttrList* mAttrList;
     GtkWidget* mScroll;
     GtkWidget* mListbox = nullptr;
@@ -33,4 +37,6 @@ private:
     };
     std::vector<Row> mRows;
     bool mInCallback = false;
+
+    std::string mCurrPath;
 };

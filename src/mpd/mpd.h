@@ -12,6 +12,8 @@ class MPD
 public:
 	MPD();
 
+	const std::string& GetLastFolder() const { return mLastFolder; }
+
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 	void Tick();
 

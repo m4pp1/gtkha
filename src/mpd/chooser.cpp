@@ -6,6 +6,9 @@ constexpr bool gChooserDebug = false;
 Chooser::Chooser(MPD& MPD)
     : mMPD(MPD)
 {
+    mCurrPath = MPD.GetLastFolder();
+    if (!mCurrPath.length())
+        mCurrPath="/";
 }
 
 void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages)
@@ -23,8 +26,8 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 		GtkWidget* home = gtk_button_new_from_icon_name("go-home", GTK_ICON_SIZE_DIALOG);
 		gtk_container_add(GTK_CONTAINER(hbox), home);
 
-		GtkWidget* path = gtk_label_new("a path goes here");
-		gtk_box_pack_start(GTK_BOX(hbox), path, true, true, 5);
+		mPathWidget = gtk_label_new("a path goes here");
+		gtk_box_pack_start(GTK_BOX(hbox), mPathWidget, true, true, 5);
 
 		GtkWidget* back = gtk_button_new_from_icon_name("go-up", GTK_ICON_SIZE_DIALOG);
 		gtk_container_add(GTK_CONTAINER(hbox), back);
@@ -60,7 +63,13 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_da
         int index = gtk_list_box_row_get_index(row);
         if (gChooserDebug) printf("chooser: selected %d\n", index);
 
-        PopulateListbox();
+        GtkWidget* label = mRows[index].mLabel;
+        const gchar* text = gtk_label_get_text(GTK_LABEL(label));
+
+        if (ChangeDirectory(text))
+            PopulateListbox();
+        else
+            printf("%s: failed to chdir\n", text);
         
         if (gChooserDebug) printf("chooser: leave callback\n");
         mInCallback = false;
@@ -112,42 +121,88 @@ void Chooser::PopulateListbox()
     }
 
     if (gChooserDebug) printf("chooser: add\n");
-    for(int i = 0; i < 4; ++i)
+    const char* dirname = mCurrPath.c_str();
+    if (DIR* dir = opendir(dirname)) // tbh could probably just use cwd (once we've done all our ini loading)
     {
-        char a[64];
-        sprintf(a, "%d list item", i);
-
-        if (GtkWidget* rowWidget = gtk_list_box_row_new())
+        while(dirent* dirent = readdir(dir))
         {
-            GtkWidget* labelWidget;
-            if (labelWidget = gtk_label_new(a))
-            {
-                gtk_label_set_attributes(GTK_LABEL(labelWidget), mAttrList);
-                gtk_container_add(GTK_CONTAINER(rowWidget), labelWidget);
-            }
+            const char* name = dirent->d_name;
+            bool isDir = (dirent->d_type & DT_DIR);
 
-            gtk_list_box_insert(GTK_LIST_BOX(mListbox), rowWidget, -1);
-            Row row;
-            row.mRow = rowWidget;
-            row.mLabel = labelWidget;
-            mRows.push_back(row);
+            if (!strcmp(name, "."))
+                continue;
 
-            gtk_widget_set_visible(labelWidget, true);
-            gtk_widget_set_visible(rowWidget, true);
-
-            if (!i)
-            {
-                // if we click on row 0, then this does fix errors
-                gtk_list_box_select_row(GTK_LIST_BOX(mListbox), GTK_LIST_BOX_ROW(row.mRow));
-            }
-
-            if (gChooserDebug) printf("- added row %p\n", row);
+            AddRow(dirent->d_name, isDir);
         }
+
+        closedir(dir);
     }
+    else
+        printf("mpd: opendir(%s) failed\n", dirname);
 
     if (gChooserDebug) 
     {
         printf("chooser: foreach after add\n");
         gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
     }
+
+    //
+    gtk_label_set_text(GTK_LABEL(mPathWidget), mCurrPath.c_str());
+}
+
+void Chooser::AddRow(const char* label, const bool isDir)
+{
+    if (GtkWidget* rowWidget = gtk_list_box_row_new())
+    {
+        GtkWidget* labelWidget;
+        if (labelWidget = gtk_label_new(label))
+        {
+            if (isDir)
+                gtk_label_set_attributes(GTK_LABEL(labelWidget), mAttrList);
+
+            gtk_container_add(GTK_CONTAINER(rowWidget), labelWidget);
+        }
+
+        gtk_list_box_insert(GTK_LIST_BOX(mListbox), rowWidget, -1);
+        Row row;
+        row.mRow = rowWidget;
+        row.mLabel = labelWidget;
+        mRows.push_back(row);
+
+        gtk_widget_set_visible(labelWidget, true);
+        gtk_widget_set_visible(rowWidget, true);
+
+        /*if (!i)
+        {
+            // if we click on row 0, then this does fix errors
+            gtk_list_box_select_row(GTK_LIST_BOX(mListbox), GTK_LIST_BOX_ROW(row.mRow));
+        }*/
+
+        if (gChooserDebug) printf("- added row %p\n", row);
+    }
+}
+
+bool Chooser::ChangeDirectory(const char* relativePath)
+{
+    bool ok = false;
+
+    char oldDir[512];
+    getcwd(oldDir, sizeof(oldDir));
+
+    std::string tryDir = mCurrPath + "/" + relativePath;
+    if (chdir(tryDir.c_str()) == 0)
+    {
+        // get the updated path after the chdir()
+        char newDir[512];
+        getcwd(newDir, sizeof(newDir));
+
+        mCurrPath = newDir;
+
+        // restore old directory
+        chdir(oldDir);
+
+        ok = true;
+    }
+
+    return ok;
 }
