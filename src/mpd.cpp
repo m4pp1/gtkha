@@ -552,7 +552,7 @@ void MPD::Browse()
 	    		{
 	    			const char* filename = dirent->d_name;
 	    			const char* ext = strrchr(filename, '.');
-	    			if (ext && !strcasecmp(ext, ".mp3")) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
+	    			if (ext && (!strcasecmp(ext, ".mp3") || !strcasecmp(ext, ".ogg")) ) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
 	    				;
 	    			else
 	    			{
