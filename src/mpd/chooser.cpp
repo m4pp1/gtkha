@@ -1,6 +1,8 @@
 #include "mpd/chooser.h"
 #include "mpd/mpd.h"
 
+constexpr bool gChooserDebug = false;
+
 Chooser::Chooser(MPD& MPD)
     : mMPD(MPD)
 {
@@ -32,14 +34,10 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 
 	if (mScroll = gtk_scrolled_window_new(nullptr, nullptr))
 	{
-		// https://fossies.org/linux/gtk+/examples/listbox-dnd.c
-		if (mListbox = gtk_list_box_new())
-		{
-            PopulateListbox();
-			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+        mInCallback = true;
+        PopulateListbox();
+        mInCallback = false;
 
-			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
-		}
 		gtk_box_pack_start(GTK_BOX(parent), mScroll, true, true, 5);
 	}
 
@@ -57,31 +55,14 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer user_da
     if (mInCallback == false)
     {
         mInCallback = true;
-        printf("chooser: enter callback\n");
+        if (gChooserDebug) printf("chooser: enter callback\n");
 
         int index = gtk_list_box_row_get_index(row);
-        printf("chooser: selected %d\n", index);
-
-        #if 1 // just recreate the listbox
-        mRows.clear();
-
-        gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
-        mListbox = nullptr;
-
-        // block copy of the code from Attach()
-        if (mListbox = gtk_list_box_new())
-        {
-            g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
-
-            gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
-        }
-
-        gtk_widget_set_visible(mListbox, true);
-        #endif
+        if (gChooserDebug) printf("chooser: selected %d\n", index);
 
         PopulateListbox();
         
-        printf("chooser: leave callback\n");
+        if (gChooserDebug) printf("chooser: leave callback\n");
         mInCallback = false;
     }
 }
@@ -96,26 +77,41 @@ void Chooser::PopulateListbox()
         }
     };
 
-    //gtk_list_box_select_row(GTK_LIST_BOX(mListbox), nullptr); // error fix?
-    gtk_list_box_unselect_all(GTK_LIST_BOX(mListbox));
-
-    printf("chooser: foreach before remove\n");
-    gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
-
-    printf("chooser: remove\n");
-    for(Row& row : mRows)
+    // remove old listbox
+    // listbox generates gtk errors if you remove all its contents from a callback
+    // - you can do some cool things with model, 
+    //   https://github.com/ToshioCP/Gtk4-tutorial/blob/main/gfm/sec29.md
+    //   but it requires exposing the symbol table for the reflection to work
+    // - i noticed that file chooser just recreates the model in 
+    //   update_current_folder_get_info_cb()
+    //   so i'm going with a simple design like that
+    if (mListbox)
     {
-        // remove the label from the row
-        gtk_container_remove(GTK_CONTAINER(row.mRow), row.mLabel);
-        // remove the row from the listbox
-        gtk_container_remove(GTK_CONTAINER(mListbox), row.mRow);
+        mRows.clear();
+
+        gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
+        mListbox = nullptr;
     }
-    mRows.clear();
 
-    printf("chooser: foreach after remove\n");
-    gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+    // create listbox
+    if (mListbox = gtk_list_box_new())
+    {
+        g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
 
-    printf("chooser: add\n");
+        gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
+    }
+
+    gtk_widget_set_visible(mListbox, true);
+
+    // populate listbox
+    // https://fossies.org/linux/gtk+/examples/listbox-dnd.c
+    if (gChooserDebug)
+    {
+        printf("chooser: foreach after remove\n");
+        gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+    }
+
+    if (gChooserDebug) printf("chooser: add\n");
     for(int i = 0; i < 4; ++i)
     {
         char a[64];
@@ -145,10 +141,13 @@ void Chooser::PopulateListbox()
                 gtk_list_box_select_row(GTK_LIST_BOX(mListbox), GTK_LIST_BOX_ROW(row.mRow));
             }
 
-            printf("- added row %p\n", row);
+            if (gChooserDebug) printf("- added row %p\n", row);
         }
     }
 
-    printf("chooser: foreach after add\n");
-    gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+    if (gChooserDebug) 
+    {
+        printf("chooser: foreach after add\n");
+        gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+    }
 }
