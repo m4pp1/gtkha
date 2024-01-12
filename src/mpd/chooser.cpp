@@ -160,6 +160,13 @@ void Chooser::AddRow(const char* label, const bool isDir)
             if (isDir)
                 gtk_label_set_attributes(GTK_LABEL(labelWidget), mAttrList);
 
+            gtk_widget_set_halign(labelWidget, GTK_ALIGN_START);
+
+            constexpr bool cropStart = false;
+            PangoEllipsizeMode mode = cropStart ? PANGO_ELLIPSIZE_START : PANGO_ELLIPSIZE_END;
+            gtk_label_set_ellipsize(GTK_LABEL(labelWidget), mode);
+            gtk_widget_set_hexpand(labelWidget, false);
+
             gtk_container_add(GTK_CONTAINER(rowWidget), labelWidget);
         }
 

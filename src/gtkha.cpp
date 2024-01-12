@@ -309,14 +309,14 @@ static void activate(GtkApplication* app, gpointer user_data)
     {
       // add things to hbox
       gtk_box_pack_start(GTK_BOX(hbox), sidebar, false, false, 0);
-      gtk_box_pack_start(GTK_BOX(hbox), stack, false, false, 0);
+      gtk_box_pack_start(GTK_BOX(hbox), stack, true, true, 0); // consume all remaining space
 
       // add the hbox to the vbox (expanded to max remaining size and filling)
       gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
     }
 
     // walk: https://stackoverflow.com/questions/5401327/finding-children-of-a-gtkwidget
-    #if 1 // #bigbutton: this is horrific, but it does work
+    #if 1 // #bigbutton: this is horrific, but it does work (set sidebar button size; wider and taller)
     struct Helper
     {
       static void Walk(int indent, GtkWidget* parent)
