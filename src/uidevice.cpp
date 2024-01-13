@@ -6,7 +6,7 @@
 //
 
 const int ButtonWidth = 100;
-const int ButtonHeight = 50;
+const int ButtonHeight = 80;
 
 const int SliderWidth = 200;
 const int SliderHeight = -1;
