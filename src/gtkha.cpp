@@ -100,7 +100,15 @@ void InitEnabledDevices()
         assert(cKey);
         if (*cKey == '+')
         {
-          std::string id(cKey + 1);
+          int numChars = strlen(cKey);
+          int col = 0;
+          if (char* colStr = (char*)strrchr(cKey, ':'))
+          {
+            col = atoi(colStr + 1);
+            numChars = (colStr - cKey);
+          }
+
+          std::string id(cKey + 1, numChars - 1);
           const std::string& label = 
             keyValue.m_value.size() ?
             keyValue.m_value :
@@ -110,6 +118,7 @@ void InitEnabledDevices()
           Device* device = source->CreateDevice();
           device->mIDInt = badID++;
           device->mIniID = id;
+          device->mColumn = col;
           device->mSource = source;
 
           UIDevice::Static_AddUninitDevice(device, label);

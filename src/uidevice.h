@@ -20,7 +20,7 @@ struct UIDevice
     //delete mDevice; << can't do this here due to copy ctor use during add
   }
 
-  void CreateUI(GtkWidget* grid, int row); // original
+  void CreateUI(GtkWidget* grid, int row, int col); // original
   void AttachUI(GtkWidget* button, GtkWidget* slider); // newui
   void ReadStateFromUI(UIState& uiState);
   void WriteStateToUI(const UIState& uiState, bool isRefresh = false);

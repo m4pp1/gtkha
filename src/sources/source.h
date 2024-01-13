@@ -32,6 +32,9 @@ struct Device
 
 	std::string mPrettyName;// human readable name from device
 
+	static const int MaxColumns = 2;
+	int mColumn = 0;
+
 	class Source* mSource;
 
 	bool mValid = false;
@@ -47,6 +50,7 @@ struct Device
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
 		mPrettyName = srcDevice.mPrettyName;
+		mColumn = srcDevice.mColumn;
 		mValid = true;
 		#endif
 

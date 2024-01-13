@@ -41,23 +41,26 @@ void UIDevice::Static_CleanUp()
 
 void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page)
 {
-  int row = 0;
+  int row[Device::MaxColumns];
+  memset(row, 0, sizeof(row));
+
   for(UIDevice& enabledDevice : gEnabledDevices)
   {
     Page devicePage = enabledDevice.mDevice->mSource->GetPage();
     if (devicePage != page)
       continue;
 
-    enabledDevice.CreateUI(grid, row);
+    int deviceColumn = enabledDevice.mDevice->mColumn;
+    enabledDevice.CreateUI(grid, row[deviceColumn], deviceColumn);
 
     GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
     gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-    row++;
+    row[deviceColumn]++;
   }
 }
 
-void UIDevice::CreateUI(GtkWidget* grid, int row)
+void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 {
   assert(mDevice);
   Source* source = mDevice->mSource;
@@ -83,7 +86,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   {
     GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
     gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
-    gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
     g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
     mButton = button;
   }
@@ -92,7 +95,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
     GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
     gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
     gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-    gtk_grid_attach(GTK_GRID(grid), slider, 1, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
     g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
     mSlider = slider;
   }
