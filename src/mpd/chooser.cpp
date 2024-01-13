@@ -155,6 +155,7 @@ void Chooser::PopulateListbox(const char* focus)
     if (mListbox = gtk_list_box_new())
     {
         g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+        mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
 
         gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
     }
@@ -266,14 +267,24 @@ GtkWidget* Chooser::AddRow(const char* label, const bool isDir)
     return nullptr;
 }
 
-void Chooser::Tick()
+bool Chooser::Draw(GtkWidget* widget, cairo_t* cr)
+{
+    if (ScrollListbox())
+    {
+        g_signal_handler_disconnect(mListbox, mListboxDrawSignalHandler);
+        mListboxDrawSignalHandler = 0;
+    }
+
+    return false;
+}
+
+bool Chooser::ScrollListbox()
 {
     if (mScrollRow)
     {
         // https://stackoverflow.com/questions/62453446/scroll-to-selected-row-in-gtklistbox
         // approach basically works, but my listbox is wrapped in a scroll, so we need to use the scroll instead of the listbox
-        // various other approaches use g_idle_add(), i just wait
-        // ideally we should hook something saying "i've updated" instead 
+        // various other approaches use g_idle_add(), i've hooked the draw signal, i suspect we no longer need the 'if'
         gint x, y;
         if (gtk_widget_translate_coordinates(mScrollRow, mScroll, 0, 0, &x, &y) && y >= 0)
         {
@@ -290,7 +301,13 @@ void Chooser::Tick()
 
             mScrollRow = nullptr;
         }
+        else
+        {
+            return false;
+        }
     }
+
+    return true;
 }
 
 bool Chooser::ChangeDirectory(const char* relativePath)
