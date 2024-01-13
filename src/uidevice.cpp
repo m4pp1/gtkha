@@ -5,6 +5,9 @@
 //
 //
 
+const int ButtonWidth = 100;
+const int ButtonHeight = 50;
+
 const int SliderWidth = 200;
 const int SliderHeight = -1;
 
@@ -79,6 +82,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
 
   {
     GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
+    gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
     gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
     g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
     mButton = button;
