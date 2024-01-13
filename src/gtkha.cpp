@@ -236,7 +236,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
   gToggles.Attach(window, vbox, provider, groupName);
   gButtons.Attach(window, vbox, provider, groupName);
 
-  if (page == Page::MPDBrowser)
+  if (page == Page::Play)
     gChooser.Attach(window, vbox, provider, true);
 
   // add vbox to stack

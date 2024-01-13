@@ -6,7 +6,7 @@ const char* GetPageName(const Page page)
 	{
 	case Page::Light: return "Light";
 	case Page::Audio: return "Audio";
-	case Page::MPDBrowser: return "Browser"; // not a good name
+	case Page::Play: return "Play";
 	}
 	assert(false);
 	return nullptr;
