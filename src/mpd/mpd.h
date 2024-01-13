@@ -52,6 +52,7 @@ private:
 
   GtkWidget* mTimeText = nullptr;
   GtkWidget* mTrackText = nullptr;
+  GtkWidget* mNegativeTimeText = nullptr;
 
   GtkWidget* mVolume = nullptr;
 

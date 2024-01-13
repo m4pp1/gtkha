@@ -123,8 +123,11 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
   gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
   gtk_widget_set_hexpand(mTrackText, false);
 
+  mNegativeTimeText = gtk_label_new("");
+
   gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
-  gtk_box_pack_start(GTK_BOX(box), mTrackText, false, false, 5);
+  gtk_box_pack_start(GTK_BOX(box), mTrackText, true, true, 5);
+  gtk_box_pack_start(GTK_BOX(box), mNegativeTimeText, false, false, 5);
 
   // seek
   box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
@@ -270,6 +273,10 @@ void MPD::Tick()
 			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 			  	curr / 60, curr % 60);
 			  gtk_label_set_label(GTK_LABEL(mTimeText), text);
+
+				unsigned negativecurr = leng - curr;
+				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
+				gtk_label_set_label(GTK_LABEL(mNegativeTimeText), text);
 
 			  // volume
 				#ifdef SOURCE_VOLUME
