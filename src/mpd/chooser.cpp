@@ -232,7 +232,18 @@ GtkWidget* Chooser::AddRow(const char* label, const bool isDir)
     if (GtkWidget* rowWidget = gtk_list_box_row_new())
     {
         GtkWidget* labelWidget;
-        if (labelWidget = gtk_label_new(label)) // TODO: utf8-ify
+
+        // i'm definitely getting non-utf8 back from readdir() under wsl2, eg. trentem<\xf8>ller
+        // attempts to convert readdir() results into utf-8, all fail. despite this indicating it's exactly what you need
+        // https://web.mit.edu/barnowl/share/gtk-doc/html/glib/glib-Character-Set-Conversion.html
+        // also tried direct from the readdir() call, no change
+        //
+        //gchar* utf8label = g_convert(label, -1, "ISO-8859-1", "UTF-8", nullptr, nullptr, nullptr);
+        //gchar* utf8label = g_locale_to_utf8(label, -1, nullptr, nullptr, nullptr);
+        GError* error = nullptr;
+        gchar* utf8label = g_filename_to_utf8(label, -1, nullptr, nullptr, &error);
+
+        if (labelWidget = gtk_label_new(utf8label ? utf8label : label))
         {
             if (isDir)
                 gtk_label_set_attributes(GTK_LABEL(labelWidget), mAttrList);
@@ -260,6 +271,9 @@ GtkWidget* Chooser::AddRow(const char* label, const bool isDir)
         gtk_widget_set_visible(rowWidget, true);
 
         if (gChooserDebug) printf("- added row %p\n", row);
+
+        if (utf8label)
+            g_free(utf8label);
 
         return rowWidget;
     }
