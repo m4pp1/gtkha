@@ -150,6 +150,7 @@ static gboolean timer_update(gpointer data)
   }
 
   gMPD.Tick();
+  gChooser.Tick();
 
   if (gClockLabel)
   {

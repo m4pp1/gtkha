@@ -95,26 +95,37 @@ void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userDat
 
 void Chooser::ButtonPressed(GtkWidget* widget)
 {
-    if (widget == mHomeButton)
+    if (mInCallback == false)
     {
-        if (ChangeDirectory(mHomePath.c_str()))
-            PopulateListbox();
+        mInCallback = true;
 
+        if (widget == mHomeButton)
+        {
+            if (ChangeDirectory(mHomePath.c_str()))
+                PopulateListbox();
+
+        }
+        else if (widget == mUpButton)
+        {
+            std::string focus;
+            if (const char* tail = strrchr(mCurrPath.c_str(), '/'))
+                focus = (tail + 1);
+
+            if (ChangeDirectory(".."))
+                PopulateListbox(focus.length() ? focus.c_str() : nullptr);
+        }
+        else if (widget == mLoadButton)
+        {
+            mMPD.PlayDirectory(mCurrPath.c_str());
+        }
+        else
+            assert(false);
+
+        mInCallback = false;
     }
-    else if (widget == mUpButton)
-    {
-        if (ChangeDirectory(".."))
-            PopulateListbox();
-    }
-    else if (widget == mLoadButton)
-    {
-        mMPD.PlayDirectory(mCurrPath.c_str());
-    }
-    else
-        assert(false);
 }
 
-void Chooser::PopulateListbox()
+void Chooser::PopulateListbox(const char* focus)
 {
     struct Dummy
     {
@@ -191,7 +202,13 @@ void Chooser::PopulateListbox()
             if (entry.mName == "." || entry.mName == "..")
                 continue;
 
-            AddRow(entry.mName.c_str(), entry.mIsDir);
+            bool isRow = false;
+            if (focus && entry.mName == focus)
+                isRow = true;
+
+            GtkWidget* newRow = AddRow(entry.mName.c_str(), entry.mIsDir);
+            if (focus && entry.mName == focus)
+                mScrollRow = newRow;
         }
 
         closedir(dir);
@@ -209,7 +226,7 @@ void Chooser::PopulateListbox()
     gtk_label_set_text(GTK_LABEL(mPathWidget), mCurrPath.c_str());
 }
 
-void Chooser::AddRow(const char* label, const bool isDir)
+GtkWidget* Chooser::AddRow(const char* label, const bool isDir)
 {
     if (GtkWidget* rowWidget = gtk_list_box_row_new())
     {
@@ -242,6 +259,37 @@ void Chooser::AddRow(const char* label, const bool isDir)
         gtk_widget_set_visible(rowWidget, true);
 
         if (gChooserDebug) printf("- added row %p\n", row);
+
+        return rowWidget;
+    }
+
+    return nullptr;
+}
+
+void Chooser::Tick()
+{
+    if (mScrollRow)
+    {
+        // https://stackoverflow.com/questions/62453446/scroll-to-selected-row-in-gtklistbox
+        // approach basically works, but my listbox is wrapped in a scroll, so we need to use the scroll instead of the listbox
+        // various other approaches use g_idle_add(), i just wait
+        // ideally we should hook something saying "i've updated" instead 
+        gint x, y;
+        if (gtk_widget_translate_coordinates(mScrollRow, mScroll, 0, 0, &x, &y) && y >= 0)
+        {
+            #if 0
+            // in the sample code this is used to scroll 'up a bit', ie. subtract prefh*2
+            // maybe we want the item to be in the centre of the screen?
+            gint minw, prefh;
+            gtk_widget_get_preferred_height(mScrollRow, &minw, &prefh);
+            printf("%d,%d\n", minw, prefh);
+            #endif
+
+            GtkAdjustment* adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(mScroll));
+            gtk_adjustment_set_value(adjustment, y);
+
+            mScrollRow = nullptr;
+        }
     }
 }
 

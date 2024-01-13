@@ -10,6 +10,7 @@ public:
     Chooser(MPD& MPD);
 
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
+    void Tick();
 
 private:
     static void StaticRowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)
@@ -24,8 +25,8 @@ private:
     void RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData);
     void ButtonPressed(GtkWidget* widget);
 
-    void PopulateListbox();
-    void AddRow(const char* label, const bool isDir);
+    void PopulateListbox(const char* focus = nullptr);
+    GtkWidget* AddRow(const char* label, const bool isDir);
     bool ChangeDirectory(const char* relativePath);
 
 private:
@@ -51,4 +52,6 @@ private:
 
     std::string mHomePath;
     std::string mCurrPath;
+
+    GtkWidget* mScrollRow = nullptr;
 };
