@@ -627,7 +627,7 @@ void MPDDevice::GetUIState(UIState& uiState) const
 
 	uiState.mEnableButtonPressed = source->IsPlaying();
 	uiState.mValue = source->GetVolume();
-	uiState.mValueButtonEnabled = true;
+	uiState.mValueSliderEnabled = true;
 	uiState.mValueSliderVisible = true;
 	//uiState.mMax = MaxVolume;
 }

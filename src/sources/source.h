@@ -14,7 +14,7 @@ struct UIState
 	bool mEnableButtonEnabled;
 	bool mEnableButtonPressed;
 
-	bool mValueButtonEnabled;
+	bool mValueSliderEnabled;
 	bool mValueSliderVisible;
 	float mValue;
 	// only valid for UI_GetState

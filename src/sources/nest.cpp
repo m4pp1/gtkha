@@ -30,7 +30,7 @@ void NestDevice::GetUIState(UIState& uiState) const
   UpdateText(uiState);
 
 	uiState.mEnableButtonPressed = mValue > mCurrent;
-	uiState.mValueButtonEnabled = true;
+	uiState.mValueSliderEnabled = true;
 	uiState.mValueSliderVisible = true;
 	uiState.mValue = mValue;
 
