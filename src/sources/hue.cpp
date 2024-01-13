@@ -20,6 +20,7 @@ void HueDevice::GetUIState(UIState& uiState) const
   Device::GetUIState(uiState);
   uiState.mEnableButtonPressed = mEnabled;
   uiState.mValueButtonEnabled = mEnabled;
+  uiState.mValueSliderVisible = mHasBrightness;
   uiState.mValue = mValue;
 }
 
@@ -93,6 +94,7 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
         device->mSource = this;
 
         device->mEnabled = isLightOn;
+        device->mHasBrightness = (bri != nullptr);
         if (bri)
           device->mValue = (float)atof(bri) / (float)MaxBrightness;
         else
@@ -118,6 +120,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
     {
       const char* lightId = json_getName(device);
       const char* lightName = json_getPropertyValue(device, "name");
+      const char* lightType = json_getPropertyValue(device, "type");
 
       if (const json_t* state = json_getProperty(device, "state"))
       {
@@ -134,6 +137,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
         device->mSource = this;
 
         device->mEnabled = isLightOn;
+        device->mHasBrightness = (bri != nullptr);
         if (bri)
           device->mValue = (float)atof(bri) / (float)MaxBrightness;
         else

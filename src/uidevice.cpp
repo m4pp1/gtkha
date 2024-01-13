@@ -71,6 +71,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row)
   uiState.mEnableButtonEnabled = false;
   uiState.mEnableButtonPressed = false;
   uiState.mValueButtonEnabled = false;
+  uiState.mValueSliderVisible = true;
   uiState.mValue = 0;
   #else
   mDevice->GetUIState(uiState);
@@ -142,6 +143,7 @@ void UIDevice::ReadStateFromUI(UIState& uiState)
   uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
   uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
   uiState.mValueButtonEnabled = gtk_widget_get_sensitive(mSlider);
+  uiState.mValueSliderVisible = gtk_widget_get_visible(mSlider);
   uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
 
   // since WriteStateToUI() is now using gtk_set_range, 
@@ -194,6 +196,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
   gtk_button_set_label(GTK_BUTTON(mButton), uiState.mText.c_str());
 
   gtk_widget_set_sensitive(mSlider, uiState.mValueButtonEnabled);
+  gtk_widget_set_visible(mSlider, uiState.mValueSliderVisible);
   #if 1
   GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
   gtk_adjustment_set_lower(adjustment, uiState.mMin);

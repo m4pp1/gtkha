@@ -621,12 +621,14 @@ void MPD::PlayDirectory(const char* dirname)
 
 void MPDDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetUIState(uiState);
+	Device::GetUIState(uiState);
 
 	MPDSource* source = (MPDSource*)mSource;
 
 	uiState.mEnableButtonPressed = source->IsPlaying();
 	uiState.mValue = source->GetVolume();
+	uiState.mValueButtonEnabled = true;
+	uiState.mValueSliderVisible = true;
 	//uiState.mMax = MaxVolume;
 }
 

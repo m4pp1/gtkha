@@ -15,6 +15,7 @@ struct UIState
 	bool mEnableButtonPressed;
 
 	bool mValueButtonEnabled;
+	bool mValueSliderVisible;
 	float mValue;
 	// only valid for UI_GetState
 	std::string mText;

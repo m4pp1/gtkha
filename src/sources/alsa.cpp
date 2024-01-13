@@ -42,6 +42,7 @@ void AlsaDevice::GetUIState(UIState& uiState) const
   
   uiState.mEnableButtonPressed = mEnabled;
   uiState.mValueButtonEnabled = true; // TODO: it's not a button :P
+  uiState.mValueSliderVisible = true;
   uiState.mValue = mValue;
 }
 

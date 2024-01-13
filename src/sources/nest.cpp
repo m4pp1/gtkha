@@ -31,6 +31,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 
 	uiState.mEnableButtonPressed = mValue > mCurrent;
 	uiState.mValueButtonEnabled = true;
+	uiState.mValueSliderVisible = true;
 	uiState.mValue = mValue;
 
 	uiState.mMin = TempMin;

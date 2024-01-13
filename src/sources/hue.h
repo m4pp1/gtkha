@@ -16,12 +16,15 @@ struct HueDevice : Device
   };
 
   Type mType;
+  bool mHasBrightness;
 
   virtual void RefreshFrom(const Device& srcDevice) override
   {
     Device::RefreshFrom(srcDevice);
+    const HueDevice& hueDevice = (const HueDevice&)srcDevice;
 
-    mType = ((HueDevice&)srcDevice).mType;
+    mType = hueDevice.mType;
+    mHasBrightness = hueDevice.mHasBrightness;
   }
 
   virtual void GetUIState(UIState& uiState) const override;
