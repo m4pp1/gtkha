@@ -35,7 +35,7 @@ struct Device
 	static const int MaxColumns = 2;
 	int mColumn = 0;
 
-	class Source* mSource;
+	MessageHandler* mHandler = nullptr;
 
 	bool mValid = false;
 
@@ -96,12 +96,13 @@ protected:
 	const char* mSectionName;
 };
 
-//
+// TODO: rename to DeviceMessage?
+// TODO: storing the Handler in the Message also seems weird
 struct SourceMessage : public Message
 {
 	virtual MessageHandler* GetHandler() override
 	{
-		return mSource;
+		return mHandler;
 	}
 
 	virtual bool ContentsCompatible(const Message& other) const override
@@ -109,7 +110,7 @@ struct SourceMessage : public Message
 		SourceMessage& otherSourceMessage = (SourceMessage&)other;
 
 		return
-			mSource == otherSourceMessage.mSource &&
+			mHandler == otherSourceMessage.mHandler &&
 			mDevice == otherSourceMessage.mDevice &&
 			mEventType == otherSourceMessage.mEventType;
 	}
@@ -119,7 +120,7 @@ struct SourceMessage : public Message
 		return sizeof(*this);
 	}
 
-	Source* mSource;
+	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 
 	// conceptually private

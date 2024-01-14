@@ -91,7 +91,7 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
 				device->mPrettyName = lightName;
-				device->mSource = this;
+				device->mHandler = this;
 
 				device->mEnabled = isLightOn;
 				device->mHasBrightness = (bri != nullptr);
@@ -134,7 +134,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
 				device->mPrettyName = lightName;
-				device->mSource = this;
+				device->mHandler = this;
 
 				device->mEnabled = isLightOn;
 				device->mHasBrightness = (bri != nullptr);
@@ -144,6 +144,15 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 					device->mValue = isLightOn ? 1.0f : 0.0f;
 
 				device->mType = HueDevice::Type::Light;
+
+				#if 0 // send test message
+				SourceMessage* dummy = new SourceMessage;
+				dummy->mDevice = device;
+				JsonBuf json;
+				Curl curl;
+				WorkerData workerData(json, curl);
+				device->mHandler->Worker_HandleMessage(std::shared_ptr<Message>(dummy), workerData);
+				#endif
 
 				devices.push_back(device);
 			}

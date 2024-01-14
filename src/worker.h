@@ -73,5 +73,5 @@ private:
 	std::mutex mMutex;
 	std::thread mThread;
 	std::vector<QueuedMessage> mQueue;
-	bool mQuit = false;
+	bool mQuit;
 };

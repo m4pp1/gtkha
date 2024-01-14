@@ -13,7 +13,8 @@
 Worker* Worker::gInstance;
 
 Worker::Worker()
-	: mThread(&Worker::ServiceQueue, this)
+	: mQuit(false)
+	, mThread(&Worker::ServiceQueue, this)
 {
 	assert(!gInstance);
 	gInstance = this;
@@ -21,6 +22,7 @@ Worker::Worker()
 
 Worker::~Worker()
 {
+	printf("Worker::~Worker()\n");
 	// signal worker thread to quit, and wait
 	{
 		std::lock_guard<std::mutex> lock(mMutex);
@@ -106,6 +108,9 @@ void Worker::ServiceQueue()
 
 	while(true)
 	{
+		// sleep (moved sleep to start as we set gInstance *after* creating the thread, which i think is sometimes causing confusion)
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
 		// try to pop event from queue
 		std::shared_ptr<Message> message;
 		bool handle = false;
@@ -114,7 +119,10 @@ void Worker::ServiceQueue()
 			std::lock_guard<std::mutex> lock(mMutex);
 
 			if (mQuit)
+			{
+				printf("Worker thread quitting\n");
 				return;
+			}
 
 			if (mQueue.size())
 			{
@@ -159,8 +167,5 @@ void Worker::ServiceQueue()
 			printf("message handled\n");
 			#endif
 		}
-
-		// sleep
-		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	}
 }

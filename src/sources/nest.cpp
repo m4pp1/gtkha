@@ -41,7 +41,6 @@ void NestDevice::GetUIState(UIState& uiState) const
 
 void NestDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
-	NestSource* nestSource = (NestSource*)mSource;
 	bool enabled = uiState.mEnableButtonPressed;
 
 	float target = enabled ? TempMax : TempMin;
@@ -59,7 +58,6 @@ void NestDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
 	//printf("NestDevice::ValueChanged()\n");
 
-	NestSource* nestSource = (NestSource*)mSource;
 	float value = uiState.mValue;
 
 	UpdateText(uiState);
@@ -197,7 +195,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mIniID = humanName;
 							device->mSourceID = deviceID;
 							device->mPrettyName = humanName;
-							device->mSource = this;
+							device->mHandler = this;
 
 							device->mCurrent = currTempFloat;
 							device->mValue = targetTempFloat;

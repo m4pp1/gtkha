@@ -68,6 +68,13 @@ private:
 
 struct MPDDevice : Device
 {
+	MPDDevice(MPD& mpd)
+		: mMPD(mpd)
+	{
+	}
+
+	MPD& mMPD;
+
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
 	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
@@ -78,15 +85,9 @@ class MPDSource : public Source
 public:
 	MPDSource(const ConfigFile& config, MPD& mpd);
 
-	virtual Device* CreateDevice() override { return new MPDDevice; }
+	virtual Device* CreateDevice() override { return new MPDDevice(mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual Page GetPage() const override { return Page::Audio; }
-
-	bool IsPlaying() const { return mMPD.IsPlaying(); }
-	void SetPlaying(bool playing) { mMPD.SetPlaying(playing); }
-
-	float GetVolume() const { return mMPD.GetVolume(); }
-	void SetVolume(float volume) { mMPD.SetVolume(volume); }
 
 protected:
 	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) override;

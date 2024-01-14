@@ -119,9 +119,9 @@ void InitEnabledDevices()
           device->mIDInt = badID++;
           device->mIniID = id;
           device->mColumn = col;
-          device->mSource = source;
+          device->mHandler = source;
 
-          UIDevice::Static_AddUninitDevice(device, label);
+          UIDevice::Static_AddUninitDevice(device, label, source->GetPage());
         }
       }
     }

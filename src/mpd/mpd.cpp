@@ -623,10 +623,8 @@ void MPDDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	MPDSource* source = (MPDSource*)mSource;
-
-	uiState.mEnableButtonPressed = source->IsPlaying();
-	uiState.mValue = source->GetVolume();
+	uiState.mEnableButtonPressed = mMPD.IsPlaying();
+	uiState.mValue = mMPD.GetVolume();
 	uiState.mValueSliderEnabled = true;
 	uiState.mValueSliderVisible = true;
 	//uiState.mMax = MaxVolume;
@@ -634,16 +632,13 @@ void MPDDevice::GetUIState(UIState& uiState) const
 
 void MPDDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
-	MPDSource* source = (MPDSource*)mSource;
-
-	source->SetPlaying(uiState.mEnableButtonPressed);
-	uiState.mEnableButtonPressed = source->IsPlaying();
+	mMPD.SetPlaying(uiState.mEnableButtonPressed);
+	uiState.mEnableButtonPressed = mMPD.IsPlaying();
 }
 
 void MPDDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
-	MPDSource* source = (MPDSource*)mSource;
-	source->SetVolume(uiState.mValue);
+	mMPD.SetVolume(uiState.mValue);
 }
 
 //
@@ -659,11 +654,11 @@ MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
 void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 #ifdef SOURCE_VOLUME
-	MPDDevice* device = new MPDDevice;
+	MPDDevice* device = new MPDDevice(mMPD); // TODO: should use CreateDevice()?
 
 	//device->mIDInt = 6060842;
 	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
-	device->mSource = this;
+	device->mHandler = this;
 
 	devices.push_back(device);
 #endif

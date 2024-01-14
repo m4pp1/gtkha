@@ -22,9 +22,9 @@ bool UIDevice::gInCallback;
 // Creation
 //
 
-void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label)
+void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, Page page)
 {
-	gEnabledDevices.push_back(UIDevice(device, label));
+	gEnabledDevices.push_back(UIDevice(device, label, page));
 }
 
 void UIDevice::Static_CleanUp()
@@ -46,7 +46,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 
 	for(UIDevice& enabledDevice : gEnabledDevices)
 	{
-		Page devicePage = enabledDevice.mDevice->mSource->GetPage();
+		Page devicePage = enabledDevice.mPage;
 		if (devicePage != page)
 			continue;
 
@@ -63,9 +63,6 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 {
 	assert(mDevice);
-	Source* source = mDevice->mSource;
-	assert(source);
-
 	int deviceID = mDevice->mIDInt; // note for LAZY_START this is 0 :(
 
 	UIState uiState;
@@ -106,9 +103,6 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 {
 	assert(mDevice);
-	Source* source = mDevice->mSource;
-	assert(source);
-
 	int deviceID = mDevice->mIDInt;
 
 	UIState uiState;
@@ -235,11 +229,11 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 	assert(enabledDevice);
 
 	Device* device = enabledDevice->mDevice;
-	Source* source = device->mSource;
+	MessageHandler* handler = device->mHandler;
 
 	// prepare genenric message
 	SourceMessage* sourceMessage = new SourceMessage;
-	sourceMessage->mSource = source;
+	sourceMessage->mHandler = handler;
 	sourceMessage->mDevice = device;
 	sourceMessage->mEventType = event;
 
