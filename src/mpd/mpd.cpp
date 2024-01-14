@@ -7,25 +7,25 @@
 // allow mpd to use pulseaudio
 // - https://askubuntu.com/questions/555103/mpd-with-pulseaudio
 // - change /etc/mpd.conf exactly as shown (ie. including the name of "My PULSE Device")
-//   the post below suggests using "127.0.0.1" instead of "localhost"
+//	 the post below suggests using "127.0.0.1" instead of "localhost"
 // - change /etc/pulse/default.pa adding 
-//   load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
-//   then systemctl --user restart pulseaudio
+//	 load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
+//	 then systemctl --user restart pulseaudio
 // - incidentally ffmpeg has similar issues, ie. this works as local user but not 'su'd as mpd
-//   ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+//	 ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
 // configure a samba share in the music database
 // - in /etc/mpd.conf
 //		music_directory "/home/mappy/Music"
 // - you can cifs mount it with (obvs create /mnt/music first and ensure /mnt and /mnt/music are go+rx)
-//   mkdir /mnt/music # make a mount point
-//   sudo apt-get install cifs-utils # install cifs support
-//   sudo mount -t cifs //odroid/music /mnt/music # mount remote share into /mnt/music
-//   ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point
+//	 mkdir /mnt/music # make a mount point
+//	 sudo apt-get install cifs-utils # install cifs support
+//	 sudo mount -t cifs //odroid/music /mnt/music # mount remote share into /mnt/music
+//	 ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point
 //
 // https://www.musicpd.org/doc/libmpdclient/structmpd__connection.html
 // - the mpc connection is async by default, commands are issued with 
 // - mpd_send_x(conn) then block and wait for the return value of mpd_response_finish(conn)
-//   which actually flushes the command correctly
+//	 which actually flushes the command correctly
 // - alternately you can use the synchronous versions mpd_run_x(conn) which will block
 // examples
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
@@ -65,10 +65,10 @@ const gchar* gControlIcons[] =
 
 MPD::MPD()
 {
-  assert(sizeof(gControlIcons) / sizeof(gControlIcons[0]) == (int)Control::Num);
-  memset(mControls, 0, sizeof(mControls));
+	assert(sizeof(gControlIcons) / sizeof(gControlIcons[0]) == (int)Control::Num);
+	memset(mControls, 0, sizeof(mControls));
 
-  ReadINI();
+	ReadINI();
 }
 
 void MPD::ReadINI()
@@ -99,8 +99,8 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
 	GtkWidget* box;
 	GtkStyleContext* context;
 
-  // track details
-  GtkWidget* frame;
+	// track details
+	GtkWidget* frame;
 	if (usePages)
 	{
 		frame = parent;
@@ -109,38 +109,38 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
 	{
 		// wrap status in frame
 		frame = gtk_frame_new(nullptr);
-	  gtk_container_add(GTK_CONTAINER(parent), frame);
+		gtk_container_add(GTK_CONTAINER(parent), frame);
 	}
 
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(frame), box);
+	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+	gtk_container_add(GTK_CONTAINER(frame), box);
 
-  mTimeText = gtk_label_new("");
+	mTimeText = gtk_label_new("");
 
-  mTrackText = gtk_label_new("");
-  //gtk_widget_set_size_request(mTrackText, 300, -1);
-  //gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
-  gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
-  gtk_widget_set_hexpand(mTrackText, false);
+	mTrackText = gtk_label_new("");
+	//gtk_widget_set_size_request(mTrackText, 300, -1);
+	//gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
+	gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
+	gtk_widget_set_hexpand(mTrackText, false);
 
-  mNegativeTimeText = gtk_label_new("");
+	mNegativeTimeText = gtk_label_new("");
 
-  gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
-  gtk_box_pack_start(GTK_BOX(box), mTrackText, true, true, 5);
-  gtk_box_pack_start(GTK_BOX(box), mNegativeTimeText, false, false, 5);
+	gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
+	gtk_box_pack_start(GTK_BOX(box), mTrackText, true, true, 5);
+	gtk_box_pack_start(GTK_BOX(box), mNegativeTimeText, false, false, 5);
 
-  // seek
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
+	// seek
+	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+	gtk_container_add(GTK_CONTAINER(parent), box);
 
-  mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
-  gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
-  //gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
-  g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
-  context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
-  gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+	mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
+	gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
+	//gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
+	g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
+	context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
+	gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-  gtk_box_pack_start(GTK_BOX(box), mTrackPos, true, true, 5);
+	gtk_box_pack_start(GTK_BOX(box), mTrackPos, true, true, 5);
 
 	// controls (TODO: should be centred)
 	if (usePages)
@@ -150,73 +150,73 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider,
 	else
 	{
 	 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-	  gtk_container_add(GTK_CONTAINER(parent), box);
+		gtk_container_add(GTK_CONTAINER(parent), box);
 	}
 
-  GtkWidget* toolbar = gtk_toolbar_new();
-  //gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
-  gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
+	GtkWidget* toolbar = gtk_toolbar_new();
+	//gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
+	gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
 
-  for(int i = 0; i < (int)Control::Num; i++)
-  {
-    if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
-    {
-  		gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
+	for(int i = 0; i < (int)Control::Num; i++)
+	{
+		if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
+		{
+			gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
 
-  		#if 0 // stock item size
-  		GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
-  		assert(icon_widget);
-  		#else // embiggen
-  		// - https://docs.gtk.org/gtk3/class.IconTheme.html
+			#if 0 // stock item size
+			GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
+			assert(icon_widget);
+			#else // embiggen
+			// - https://docs.gtk.org/gtk3/class.IconTheme.html
 			// - https://stackoverflow.com/questions/12521134/gtktoolbutton-with-custom-icon-but-of-stock-icon-size
 			// 	 didn't actually work, but good ideas
-  		GError *error = NULL;
-  		GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
-  		assert(icon_theme);
-  		GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
-  			icon_theme,
+			GError *error = NULL;
+			GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
+			assert(icon_theme);
+			GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
+				icon_theme,
 				gControlIcons[i], // icon name
 				48, // icon size (48)
-				(GtkIconLookupFlags)0,  // flags
+				(GtkIconLookupFlags)0,	// flags
 				&error);
-  		assert(pixbuf);
+			assert(pixbuf);
 			GtkWidget *tray_icon = gtk_image_new_from_pixbuf(pixbuf);
 			assert(tray_icon);
 			gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(button), tray_icon);
-  		#endif
+			#endif
 
-	    g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
+			g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
 			gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(button), -1);
 
-	    mControls[i] = button;
-    }
-    else
-  		printf("failed creating toolbar button %d\n", i);
-  }
+			mControls[i] = button;
+		}
+		else
+			printf("failed creating toolbar button %d\n", i);
+	}
 
-  if (usePages)
-	  gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
+	if (usePages)
+		gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
 	else
-	  gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
+		gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
 
 	#ifdef SOURCE_VOLUME
 	// use MPDDevice
 	#else	
-  // volume
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-  gtk_container_add(GTK_CONTAINER(parent), box);
+	// volume
+	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
+	gtk_container_add(GTK_CONTAINER(parent), box);
 
-  mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL);
+	mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL);
 
-  gtk_widget_set_size_request(mVolume, SliderWidth, 1);
-  g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
-  context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
-  gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+	gtk_widget_set_size_request(mVolume, SliderWidth, 1);
+	g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
+	context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
+	gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-  gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
+	gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
 	#endif
 
-  // force an update so the ui starts populated
+	// force an update so the ui starts populated
 	Tick();
 }
 
@@ -266,25 +266,25 @@ void MPD::Tick()
 				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 				unsigned leng = mpd_status_get_total_time(status);
 				float progress = float(curr) / float(leng);
-			  gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
+				gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
 
-			  char text[256];
-			  sprintf(text, "%02d/%02d %dm%02ds", 
-			  	curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-			  	curr / 60, curr % 60);
-			  gtk_label_set_label(GTK_LABEL(mTimeText), text);
+				char text[256];
+				sprintf(text, "%02d/%02d %dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					curr / 60, curr % 60);
+				gtk_label_set_label(GTK_LABEL(mTimeText), text);
 
 				unsigned negativecurr = leng - curr;
 				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
 				gtk_label_set_label(GTK_LABEL(mNegativeTimeText), text);
 
-			  // volume
+				// volume
 				#ifdef SOURCE_VOLUME
 				// TODO: ideally we would have some way of updating the device
-				#else			  
-			  int volume = (float)mpd_status_get_volume(status) / MaxVolume;
-			  gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
-			  #endif
+				#else				
+				int volume = (float)mpd_status_get_volume(status) / MaxVolume;
+				gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
+				#endif
 
 				mpd_status_free(status);
 			}
@@ -293,38 +293,38 @@ void MPD::Tick()
 			if (!mpd_response_next(conn))
 				printf("mpd_response_next failed\n");
 
-		  // status text (sample code loops both for song and tags)
-		  char detail[2048] = {0};
-		  if (mpd_song* song = mpd_recv_song(conn))
-		  {
-			  const char* artist = nullptr;
-			  const char* track = nullptr;
-			  const char* name = nullptr;
-			  const char* uri = nullptr;
+			// status text (sample code loops both for song and tags)
+			char detail[2048] = {0};
+			if (mpd_song* song = mpd_recv_song(conn))
+			{
+				const char* artist = nullptr;
+				const char* track = nullptr;
+				const char* name = nullptr;
+				const char* uri = nullptr;
 
-		  	//printf("mpd_recv_song() ok\n");
-		  	artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
-		  	track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
-		  	name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
-		  	uri = mpd_song_get_uri(song);
-		  	//printf("uri:%s\n", uri);
+				//printf("mpd_recv_song() ok\n");
+				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
+				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
+				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
+				uri = mpd_song_get_uri(song);
+				//printf("uri:%s\n", uri);
 
-		  	if (artist && track && name)
-		  	{
-				  sprintf(detail, "%s - %s - %s", artist, track, name);
-		  	}
-		  	else
-		  	{
-				  while(const char* slash = strchr(uri, '/'))
-				  	uri = slash + 1;
+				if (artist && track && name)
+				{
+					sprintf(detail, "%s - %s - %s", artist, track, name);
+				}
+				else
+				{
+					while(const char* slash = strchr(uri, '/'))
+						uri = slash + 1;
 
-		  		strcpy(detail,uri);
-		  	}
+					strcpy(detail,uri);
+				}
 
-		  	mpd_song_free(song);
+				mpd_song_free(song);
 			}
 
-		  gtk_label_set_label(GTK_LABEL(mTrackText), detail);
+			gtk_label_set_label(GTK_LABEL(mTrackText), detail);
 		}
 		else
 			printf("mpd_run_status() failed\n");
@@ -352,8 +352,8 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 
 	if (widget == mpd->mTrackPos)
 	{
-	  float value = gtk_range_get_value(GTK_RANGE(widget));
-	  mpd->Seek(value);
+		float value = gtk_range_get_value(GTK_RANGE(widget));
+		mpd->Seek(value);
 		return;
 	}
 
@@ -361,8 +361,8 @@ void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 	#else
 	if (widget == mpd->mVolume)
 	{
-	  float value = gtk_range_get_value(GTK_RANGE(widget));
-	  mpd->SetVolume(value);
+		float value = gtk_range_get_value(GTK_RANGE(widget));
+		mpd->SetVolume(value);
 		return;
 	}
 	#endif
@@ -424,13 +424,13 @@ void MPD::ControlClicked(Control control)
 			mInTick = false;
 
 			if (!ok)
-		    fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));
+				fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));
 		}
 
 		mpd_connection_free(conn);
 	}
-  else
-    fprintf(stderr, "Out of memory\n");
+	else
+		fprintf(stderr, "Out of memory\n");
 }
 
 void MPD::Seek(float value)

@@ -14,22 +14,22 @@ const bool TogglesNoisy = false;
 bool Toggle::Read(const ConfigFile::Section& section)
 {
 	const char* label = section.GetValue("label");
-  const char* check = section.GetValue("check");
-  const char* enable = section.GetValue("enable");
-  const char* disable = section.GetValue("disable");
-  const char* page = section.GetValue("page");
+	const char* check = section.GetValue("check");
+	const char* enable = section.GetValue("enable");
+	const char* disable = section.GetValue("disable");
+	const char* page = section.GetValue("page");
 
-  if (label && check && enable && disable)
-  {
-  	mLabel = label;
-  	mCheck = check;
-  	mEnable = enable;
-  	mDisable = disable;
-  	mPage = page ? page : "";
-  	return true;
-  }
+	if (label && check && enable && disable)
+	{
+		mLabel = label;
+		mCheck = check;
+		mEnable = enable;
+		mDisable = disable;
+		mPage = page ? page : "";
+		return true;
+	}
 
-  return false;
+	return false;
 }
 
 //
@@ -38,19 +38,19 @@ bool Toggle::Read(const ConfigFile::Section& section)
 
 void Toggles::Init(const ConfigFile& config)
 {
-  for(const ConfigFile::Section& section : config.GetSections())
-  {
-  	if (section.m_name == "toggle")
-  	{
-  		Toggle toggle;
-  		if (toggle.Read(section))
-  		{
-  			mToggles.push_back(toggle);
-  		}
-  		else
-  			; // TODO: something
-  	}
-  }
+	for(const ConfigFile::Section& section : config.GetSections())
+	{
+		if (section.m_name == "toggle")
+		{
+			Toggle toggle;
+			if (toggle.Read(section))
+			{
+				mToggles.push_back(toggle);
+			}
+			else
+				; // TODO: something
+		}
+	}
 }
 
 void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter)

@@ -24,15 +24,15 @@ bool UIDevice::gInCallback;
 
 void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label)
 {
-  gEnabledDevices.push_back(UIDevice(device, label));
+	gEnabledDevices.push_back(UIDevice(device, label));
 }
 
 void UIDevice::Static_CleanUp()
 {
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    delete enabledDevice.mDevice;
+	for(UIDevice& enabledDevice : gEnabledDevices)
+		delete enabledDevice.mDevice;
 
-  gEnabledDevices.clear();
+	gEnabledDevices.clear();
 }
 
 //
@@ -41,104 +41,104 @@ void UIDevice::Static_CleanUp()
 
 void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page)
 {
-  int row[Device::MaxColumns];
-  memset(row, 0, sizeof(row));
+	int row[Device::MaxColumns];
+	memset(row, 0, sizeof(row));
 
-  for(UIDevice& enabledDevice : gEnabledDevices)
-  {
-    Page devicePage = enabledDevice.mDevice->mSource->GetPage();
-    if (devicePage != page)
-      continue;
+	for(UIDevice& enabledDevice : gEnabledDevices)
+	{
+		Page devicePage = enabledDevice.mDevice->mSource->GetPage();
+		if (devicePage != page)
+			continue;
 
-    int deviceColumn = enabledDevice.mDevice->mColumn;
-    enabledDevice.CreateUI(grid, row[deviceColumn], deviceColumn);
+		int deviceColumn = enabledDevice.mDevice->mColumn;
+		enabledDevice.CreateUI(grid, row[deviceColumn], deviceColumn);
 
-    GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
-    gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+		GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
+		gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-    row[deviceColumn]++;
-  }
+		row[deviceColumn]++;
+	}
 }
 
 void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 {
-  assert(mDevice);
-  Source* source = mDevice->mSource;
-  assert(source);
+	assert(mDevice);
+	Source* source = mDevice->mSource;
+	assert(source);
 
-  int deviceID = mDevice->mIDInt; // note for LAZY_START this is 0 :(
+	int deviceID = mDevice->mIDInt; // note for LAZY_START this is 0 :(
 
-  UIState uiState;
-  uiState.mText = mFriendlyName;
-  #ifdef LAZY_START
-  // no point calling GetState() as it won't be inited
-  // the min and max won't be correct either, we'll have to fix after
-  // we'll just fill some dummies in for now, ideally we'd have an EnableButtonEnabled
-  uiState.mEnableButtonEnabled = false;
-  uiState.mEnableButtonPressed = false;
-  uiState.mValueSliderEnabled = false;
-  uiState.mValueSliderVisible = true;
-  uiState.mValue = 0;
-  #else
-  mDevice->GetUIState(uiState);
-  #endif
+	UIState uiState;
+	uiState.mText = mFriendlyName;
+	#ifdef LAZY_START
+	// no point calling GetState() as it won't be inited
+	// the min and max won't be correct either, we'll have to fix after
+	// we'll just fill some dummies in for now, ideally we'd have an EnableButtonEnabled
+	uiState.mEnableButtonEnabled = false;
+	uiState.mEnableButtonPressed = false;
+	uiState.mValueSliderEnabled = false;
+	uiState.mValueSliderVisible = true;
+	uiState.mValue = 0;
+	#else
+	mDevice->GetUIState(uiState);
+	#endif
 
-  {
-    GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
-    gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
-    gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
-    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
-    mButton = button;
-  }
+	{
+		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
+		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
+		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
+		g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
+		mButton = button;
+	}
 
-  {
-    GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
-    gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
-    gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-    gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
-    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
-    mSlider = slider;
-  }
+	{
+		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
+		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
+		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
+		g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
+		mSlider = slider;
+	}
 
-  WriteStateToUI(uiState);
+	WriteStateToUI(uiState);
 }
 
 void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 {
-  assert(mDevice);
-  Source* source = mDevice->mSource;
-  assert(source);
+	assert(mDevice);
+	Source* source = mDevice->mSource;
+	assert(source);
 
-  int deviceID = mDevice->mIDInt;
+	int deviceID = mDevice->mIDInt;
 
-  UIState uiState;
-  uiState.mText = mFriendlyName;
-  mDevice->GetUIState(uiState);
+	UIState uiState;
+	uiState.mText = mFriendlyName;
+	mDevice->GetUIState(uiState);
 
-  {
-    assert(button);
-    gtk_button_set_label(GTK_BUTTON(button), uiState.mText.c_str());
-    g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
-    mButton = button;
-  }
+	{
+		assert(button);
+		gtk_button_set_label(GTK_BUTTON(button), uiState.mText.c_str());
+		g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
+		mButton = button;
+	}
 
-  {
-    assert(slider);
+	{
+		assert(slider);
 
-    #if 1
-    // idk if this is enough to update the range, it certainly doesn't set the step
-    // gtk_scale_new_with_range() calls: adj = gtk_adjustment_new (min, min, max, step, 10 * step, 0);
-    gtk_range_set_range(GTK_RANGE(slider), uiState.mMin, uiState.mMax);
-    #else
-    GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
-    #endif
+		#if 1
+		// idk if this is enough to update the range, it certainly doesn't set the step
+		// gtk_scale_new_with_range() calls: adj = gtk_adjustment_new (min, min, max, step, 10 * step, 0);
+		gtk_range_set_range(GTK_RANGE(slider), uiState.mMin, uiState.mMax);
+		#else
+		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+		#endif
 
-    gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-    g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
-    mSlider = slider;
-  }
+		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
+		g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
+		mSlider = slider;
+	}
 
-  WriteStateToUI(uiState);
+	WriteStateToUI(uiState);
 }
 
 //
@@ -147,74 +147,74 @@ void UIDevice::AttachUI(GtkWidget* button, GtkWidget* slider)
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
-  uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
-  uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
-  uiState.mValueSliderEnabled = gtk_widget_get_sensitive(mSlider);
-  uiState.mValueSliderVisible = gtk_widget_get_visible(mSlider);
-  uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
+	uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
+	uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
+	uiState.mValueSliderEnabled = gtk_widget_get_sensitive(mSlider);
+	uiState.mValueSliderVisible = gtk_widget_get_visible(mSlider);
+	uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
 
-  // since WriteStateToUI() is now using gtk_set_range, 
-  // then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
-  GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-  uiState.mMin = gtk_adjustment_get_lower(adjustment);
-  uiState.mMax = gtk_adjustment_get_upper(adjustment);
-  uiState.mStep = gtk_adjustment_get_step_increment(adjustment);
+	// since WriteStateToUI() is now using gtk_set_range, 
+	// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
+	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
+	uiState.mMin = gtk_adjustment_get_lower(adjustment);
+	uiState.mMax = gtk_adjustment_get_upper(adjustment);
+	uiState.mStep = gtk_adjustment_get_step_increment(adjustment);
 }
 
 void UIDevice::SetRefreshing(bool refreshing)
 {
-  mRefreshing = refreshing;
+	mRefreshing = refreshing;
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 {
-  #if 0
-  printf("WriteStateToUI(%d", mDevice->mIDInt);
-  if (
-    mDevice->mIDInt == 103 ||      // int assigned during startup
-    mDevice->mIDInt == -107424449) // hash of device name
-  {
-    printf(" %.02f .. %.02f step %.02f", uiState.mMin, uiState.mMax, uiState.mStep);
-  }
-  printf(")\n");
-  #endif
+	#if 0
+	printf("WriteStateToUI(%d", mDevice->mIDInt);
+	if (
+		mDevice->mIDInt == 103 ||			// int assigned during startup
+		mDevice->mIDInt == -107424449) // hash of device name
+	{
+		printf(" %.02f .. %.02f step %.02f", uiState.mMin, uiState.mMax, uiState.mStep);
+	}
+	printf(")\n");
+	#endif
 
-  if (!isRefresh)
-  {
-    // if this message isn't from the refresh system (it's from the ui)
-    // and refresh in progress, mark to ignore the refresh data when it comes in
-    if (mRefreshing)
-      mChangedSinceRefresh = true;
-  }
-  else
-  {
-    // else if it is a refresh, and it's stale data
-    if (mChangedSinceRefresh)
-    {
-      // clear the flag and abort
-      mChangedSinceRefresh = false;
-      return;
-    }
-  }
+	if (!isRefresh)
+	{
+		// if this message isn't from the refresh system (it's from the ui)
+		// and refresh in progress, mark to ignore the refresh data when it comes in
+		if (mRefreshing)
+			mChangedSinceRefresh = true;
+	}
+	else
+	{
+		// else if it is a refresh, and it's stale data
+		if (mChangedSinceRefresh)
+		{
+			// clear the flag and abort
+			mChangedSinceRefresh = false;
+			return;
+		}
+	}
 
-  gInCallback = true;
-  gtk_widget_set_sensitive(mButton, uiState.mEnableButtonEnabled);
-  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
-  gtk_button_set_label(GTK_BUTTON(mButton), uiState.mText.c_str());
+	gInCallback = true;
+	gtk_widget_set_sensitive(mButton, uiState.mEnableButtonEnabled);
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
+	gtk_button_set_label(GTK_BUTTON(mButton), uiState.mText.c_str());
 
-  gtk_widget_set_sensitive(mSlider, uiState.mValueSliderEnabled);
-  gtk_widget_set_visible(mSlider, uiState.mValueSliderVisible);
-  #if 1
-  GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-  gtk_adjustment_set_lower(adjustment, uiState.mMin);
-  gtk_adjustment_set_upper(adjustment, uiState.mMax);
-  gtk_adjustment_set_step_increment(adjustment, uiState.mStep); // isn't working
-  #else
-  // TODO: step
-  gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
-  #endif
-  gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
-  gInCallback = false;
+	gtk_widget_set_sensitive(mSlider, uiState.mValueSliderEnabled);
+	gtk_widget_set_visible(mSlider, uiState.mValueSliderVisible);
+	#if 1
+	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
+	gtk_adjustment_set_lower(adjustment, uiState.mMin);
+	gtk_adjustment_set_upper(adjustment, uiState.mMax);
+	gtk_adjustment_set_step_increment(adjustment, uiState.mStep); // isn't working
+	#else
+	// TODO: step
+	gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
+	#endif
+	gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
+	gInCallback = false;
 }
 
 //
@@ -223,66 +223,66 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 
 void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Event event)
 {
-  if (gInCallback)
-    return;
+	if (gInCallback)
+		return;
 
-  // explicitly checking pointers is weird, but
-  // the mIDInt was only unique by hackery in the first place
-  UIDevice* enabledDevice = nullptr;
-  for(UIDevice& uiDevice : gEnabledDevices)
-    if (uiDevice.mButton == widget || uiDevice.mSlider == widget)
-      enabledDevice = &uiDevice;
-  assert(enabledDevice);
+	// explicitly checking pointers is weird, but
+	// the mIDInt was only unique by hackery in the first place
+	UIDevice* enabledDevice = nullptr;
+	for(UIDevice& uiDevice : gEnabledDevices)
+		if (uiDevice.mButton == widget || uiDevice.mSlider == widget)
+			enabledDevice = &uiDevice;
+	assert(enabledDevice);
 
-  Device* device = enabledDevice->mDevice;
-  Source* source = device->mSource;
+	Device* device = enabledDevice->mDevice;
+	Source* source = device->mSource;
 
-  // prepare genenric message
-  SourceMessage* sourceMessage = new SourceMessage;
-  sourceMessage->mSource = source;
-  sourceMessage->mDevice = device;
-  sourceMessage->mEventType = event;
+	// prepare genenric message
+	SourceMessage* sourceMessage = new SourceMessage;
+	sourceMessage->mSource = source;
+	sourceMessage->mDevice = device;
+	sourceMessage->mEventType = event;
 
-  // read widget states
-  UIState uiState;
-  uiState.mText = enabledDevice->mFriendlyName;
-  enabledDevice->ReadStateFromUI(uiState);
+	// read widget states
+	UIState uiState;
+	uiState.mText = enabledDevice->mFriendlyName;
+	enabledDevice->ReadStateFromUI(uiState);
 
-  // update device state
-  switch(event)
-  {
-  case SourceMessage::Event::EnableClicked:
-    sourceMessage->mEventParam.b = uiState.mEnableButtonPressed;
-    device->EnabledClicked(uiState, *sourceMessage);
-    break;
+	// update device state
+	switch(event)
+	{
+	case SourceMessage::Event::EnableClicked:
+		sourceMessage->mEventParam.b = uiState.mEnableButtonPressed;
+		device->EnabledClicked(uiState, *sourceMessage);
+		break;
 
-  case SourceMessage::Event::ValueChanged:
-    sourceMessage->mEventParam.f = uiState.mValue;
-    device->ValueChanged(uiState, *sourceMessage);
-    break;
-  }
+	case SourceMessage::Event::ValueChanged:
+		sourceMessage->mEventParam.f = uiState.mValue;
+		device->ValueChanged(uiState, *sourceMessage);
+		break;
+	}
 
-  // update widget states
-  enabledDevice->WriteStateToUI(uiState);
+	// update widget states
+	enabledDevice->WriteStateToUI(uiState);
 
-  // queue message, will ultimately call Source::Worker_HandleMessage()
-  Worker::QueueMessage(sourceMessage);
+	// queue message, will ultimately call Source::Worker_HandleMessage()
+	Worker::QueueMessage(sourceMessage);
 }
 
 void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
 {
-  device_common(widget, data, SourceMessage::Event::EnableClicked);
+	device_common(widget, data, SourceMessage::Event::EnableClicked);
 }
 
 void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 {
-  if (!gInCallback)
-  {
-    float value = gtk_range_get_value(GTK_RANGE(widget));
-    printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
-  }
+	if (!gInCallback)
+	{
+		float value = gtk_range_get_value(GTK_RANGE(widget));
+		printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
+	}
 
-  device_common(widget, data, SourceMessage::Event::ValueChanged);
+	device_common(widget, data, SourceMessage::Event::ValueChanged);
 }
 
 //
@@ -291,44 +291,44 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 
 void UIDevice::Static_RefreshStarted()
 {
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    enabledDevice.SetRefreshing(true);
+	for(UIDevice& enabledDevice : gEnabledDevices)
+		enabledDevice.SetRefreshing(true);
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
 {
-  for(Device* newDevice : newDevices)
-  {
-    if (isValid)
-    {
-      // if this is a known device
-      UIDevice* uiDeviceToUpdate = nullptr;
-      for(UIDevice& uiDevice : gEnabledDevices)
-        if (newDevice->mIniID == uiDevice.mDevice->mIniID)
-          uiDeviceToUpdate = &uiDevice;
+	for(Device* newDevice : newDevices)
+	{
+		if (isValid)
+		{
+			// if this is a known device
+			UIDevice* uiDeviceToUpdate = nullptr;
+			for(UIDevice& uiDevice : gEnabledDevices)
+				if (newDevice->mIniID == uiDevice.mDevice->mIniID)
+					uiDeviceToUpdate = &uiDevice;
 
-      if (uiDeviceToUpdate)
-      {
-        /*printf("updating device!\n");*/
+			if (uiDeviceToUpdate)
+			{
+				/*printf("updating device!\n");*/
 
-        // tell the source to update the devices state from the new state
-        Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
-        deviceToUpdate->RefreshFrom(*newDevice);
+				// tell the source to update the devices state from the new state
+				Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
+				deviceToUpdate->RefreshFrom(*newDevice);
 
-        // re-fetch the ui state
-        UIState uiState;
-        uiState.mText = uiDeviceToUpdate->mFriendlyName;
-        deviceToUpdate->GetUIState(uiState);
+				// re-fetch the ui state
+				UIState uiState;
+				uiState.mText = uiDeviceToUpdate->mFriendlyName;
+				deviceToUpdate->GetUIState(uiState);
 
-        // apply it
-        uiDeviceToUpdate->WriteStateToUI(uiState, true);
-      }
-    }
+				// apply it
+				uiDeviceToUpdate->WriteStateToUI(uiState, true);
+			}
+		}
 
-    // delete the temp device
-    delete newDevice;
-  }
+		// delete the temp device
+		delete newDevice;
+	}
 
-  for(UIDevice& enabledDevice : gEnabledDevices)
-    enabledDevice.SetRefreshing(false);
+	for(UIDevice& enabledDevice : gEnabledDevices)
+		enabledDevice.SetRefreshing(false);
 }

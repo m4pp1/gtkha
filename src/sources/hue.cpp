@@ -17,23 +17,23 @@ const int MaxBrightness = 254; // from docs
 
 void HueDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetUIState(uiState);
-  uiState.mEnableButtonPressed = mEnabled;
-  uiState.mValueSliderEnabled = mEnabled;
-  uiState.mValueSliderVisible = mHasBrightness;
-  uiState.mValue = mValue;
+	Device::GetUIState(uiState);
+	uiState.mEnableButtonPressed = mEnabled;
+	uiState.mValueSliderEnabled = mEnabled;
+	uiState.mValueSliderVisible = mHasBrightness;
+	uiState.mValue = mValue;
 }
 
 void HueDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
-  uiState.mValueSliderEnabled = uiState.mEnableButtonPressed;
-  
-  mEnabled = uiState.mEnableButtonPressed;
+	uiState.mValueSliderEnabled = uiState.mEnableButtonPressed;
+	
+	mEnabled = uiState.mEnableButtonPressed;
 }
 
 void HueDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
-  mValue = uiState.mValue;
+	mValue = uiState.mValue;
 }
 
 //
@@ -41,189 +41,189 @@ void HueDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 //
 
 HueSource::HueSource(const ConfigFile& config)
-  : Source(config, "hue")
+	: Source(config, "hue")
 {
-  mHeaders.Add("Content-Type: application/json");
+	mHeaders.Add("Content-Type: application/json");
 
-  if (const ConfigFile::Section* section = config.GetSection(mSectionName))
-  {
-    if (const char* value = section->GetValue("server"))
-      mHub = value;
+	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
+	{
+		if (const char* value = section->GetValue("server"))
+			mHub = value;
 
-    if (const char* value = section->GetValue("key"))
-      mKey = value;
-  }
+		if (const char* value = section->GetValue("key"))
+			mKey = value;
+	}
 }
 
 void HueSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
-  assert(mHub.size() && mKey.size()); // TODO:
+	assert(mHub.size() && mKey.size()); // TODO:
 
-  Worker_PopulateGroups(workerData, devices);
-  Worker_PopulateLights(workerData, devices);
+	Worker_PopulateGroups(workerData, devices);
+	Worker_PopulateLights(workerData, devices);
 }
 
 void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices)
 {
-  char url[512];
-  sprintf(url, "https://%s/api/%s/groups", mHub.c_str(), mKey.c_str());
-  std::string json = workerData.mCurl.Get(url, &mHeaders);
+	char url[512];
+	sprintf(url, "https://%s/api/%s/groups", mHub.c_str(), mKey.c_str());
+	std::string json = workerData.mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = workerData.mJsonBuf.create(json))
-  {
-    for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
-    {
-      const char* lightId = json_getName(device);
-      const char* lightName = json_getPropertyValue(device, "name");
-      const char* lightType = json_getPropertyValue(device, "type");
+	if (const json_t* root = workerData.mJsonBuf.create(json))
+	{
+		for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
+		{
+			const char* lightId = json_getName(device);
+			const char* lightName = json_getPropertyValue(device, "name");
+			const char* lightType = json_getPropertyValue(device, "type");
 
-      if (lightType && (!strcmp(lightType, "Room") || !strcmp(lightType, "LightGroup")))
-      {
-        const json_t* state = json_getProperty(device, "state");
-        const char* anyOn = json_getPropertyValue(state, "any_on");
-        const json_t* action = json_getProperty(device, "action");
-        const char* bri = json_getPropertyValue(action, "bri");
+			if (lightType && (!strcmp(lightType, "Room") || !strcmp(lightType, "LightGroup")))
+			{
+				const json_t* state = json_getProperty(device, "state");
+				const char* anyOn = json_getPropertyValue(state, "any_on");
+				const json_t* action = json_getProperty(device, "action");
+				const char* bri = json_getPropertyValue(action, "bri");
 
-        bool isLightOn = (!strcmp(anyOn, "true"));
+				bool isLightOn = (!strcmp(anyOn, "true"));
 
-        HueDevice* device = new HueDevice;
-        //device->mIDInt = 256 + atoi(lightId);
-        device->mIniID = lightName;
-        device->mSourceID = lightId;
-        device->mPrettyName = lightName;
-        device->mSource = this;
+				HueDevice* device = new HueDevice;
+				//device->mIDInt = 256 + atoi(lightId);
+				device->mIniID = lightName;
+				device->mSourceID = lightId;
+				device->mPrettyName = lightName;
+				device->mSource = this;
 
-        device->mEnabled = isLightOn;
-        device->mHasBrightness = (bri != nullptr);
-        if (bri)
-          device->mValue = (float)atof(bri) / (float)MaxBrightness;
-        else
-          device->mValue = isLightOn ? 1.0f : 0.0f;
+				device->mEnabled = isLightOn;
+				device->mHasBrightness = (bri != nullptr);
+				if (bri)
+					device->mValue = (float)atof(bri) / (float)MaxBrightness;
+				else
+					device->mValue = isLightOn ? 1.0f : 0.0f;
 
-        device->mType = !strcmp(lightType, "Room") ? HueDevice::Type::Room : HueDevice::Type::Group;
+				device->mType = !strcmp(lightType, "Room") ? HueDevice::Type::Room : HueDevice::Type::Group;
 
-        devices.push_back(device);
-      }
-    }
-  }
+				devices.push_back(device);
+			}
+		}
+	}
 }
 
 void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device*>& devices)
 {
-  char url[512];
-  sprintf(url, "https://%s/api/%s/lights", mHub.c_str(), mKey.c_str());
-  std::string response = workerData.mCurl.Get(url, &mHeaders);
+	char url[512];
+	sprintf(url, "https://%s/api/%s/lights", mHub.c_str(), mKey.c_str());
+	std::string response = workerData.mCurl.Get(url, &mHeaders);
 
-  if (const json_t* root = workerData.mJsonBuf.create(response))
-  {
-    for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
-    {
-      const char* lightId = json_getName(device);
-      const char* lightName = json_getPropertyValue(device, "name");
-      const char* lightType = json_getPropertyValue(device, "type");
+	if (const json_t* root = workerData.mJsonBuf.create(response))
+	{
+		for (const json_t* device = json_getChild(root); device; device = json_getSibling(device))
+		{
+			const char* lightId = json_getName(device);
+			const char* lightName = json_getPropertyValue(device, "name");
+			const char* lightType = json_getPropertyValue(device, "type");
 
-      if (const json_t* state = json_getProperty(device, "state"))
-      {
-        const char* isOn = json_getPropertyValue(state, "on");
-        const char* bri = json_getPropertyValue(state, "bri");
+			if (const json_t* state = json_getProperty(device, "state"))
+			{
+				const char* isOn = json_getPropertyValue(state, "on");
+				const char* bri = json_getPropertyValue(state, "bri");
 
-        bool isLightOn = (!strcmp(isOn, "true"));
+				bool isLightOn = (!strcmp(isOn, "true"));
 
-        HueDevice* device = new HueDevice;
-        //device->mIDInt = atoi(lightId);
-        device->mIniID = lightName;
-        device->mSourceID = lightId;
-        device->mPrettyName = lightName;
-        device->mSource = this;
+				HueDevice* device = new HueDevice;
+				//device->mIDInt = atoi(lightId);
+				device->mIniID = lightName;
+				device->mSourceID = lightId;
+				device->mPrettyName = lightName;
+				device->mSource = this;
 
-        device->mEnabled = isLightOn;
-        device->mHasBrightness = (bri != nullptr);
-        if (bri)
-          device->mValue = (float)atof(bri) / (float)MaxBrightness;
-        else
-          device->mValue = isLightOn ? 1.0f : 0.0f;
+				device->mEnabled = isLightOn;
+				device->mHasBrightness = (bri != nullptr);
+				if (bri)
+					device->mValue = (float)atof(bri) / (float)MaxBrightness;
+				else
+					device->mValue = isLightOn ? 1.0f : 0.0f;
 
-        device->mType = HueDevice::Type::Light;
+				device->mType = HueDevice::Type::Light;
 
-        devices.push_back(device);
-      }
-    }
-  }
+				devices.push_back(device);
+			}
+		}
+	}
 }
 
 bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
-  #ifdef MESSAGE_DEBUG
-  printf("HueSource::QueueCallback()\n");
-  #endif
-  HueDevice* hueDevice = (HueDevice*)message.mDevice;
-  int deviceID = atoi(hueDevice->mSourceID.c_str());
+	#ifdef MESSAGE_DEBUG
+	printf("HueSource::QueueCallback()\n");
+	#endif
+	HueDevice* hueDevice = (HueDevice*)message.mDevice;
+	int deviceID = atoi(hueDevice->mSourceID.c_str());
 
-  switch(message.mEventType)
-  {
-  case SourceMessage::Event::EnableClicked:
-    switch(hueDevice->mType)
-    {
-    case HueDevice::Type::Group:
-      //#ifdef MESSAGE_DEBUG
-      printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
-      //#endif
-      Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
-      break;
-    case HueDevice::Type::Light:
-      //#ifdef MESSAGE_DEBUG
-      printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
-      //#endif
-      Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
-      break;
-    }
-    break;
+	switch(message.mEventType)
+	{
+	case SourceMessage::Event::EnableClicked:
+		switch(hueDevice->mType)
+		{
+		case HueDevice::Type::Group:
+			//#ifdef MESSAGE_DEBUG
+			printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
+			//#endif
+			Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
+			break;
+		case HueDevice::Type::Light:
+			//#ifdef MESSAGE_DEBUG
+			printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
+			//#endif
+			Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
+			break;
+		}
+		break;
 
-  case SourceMessage::Event::ValueChanged:
-    switch(hueDevice->mType)
-    {
-    case HueDevice::Type::Light:
-      //#ifdef MESSAGE_DEBUG
-      printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
-      //#endif
-      Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
-      break;    
-    }
-    break;
-  }
+	case SourceMessage::Event::ValueChanged:
+		switch(hueDevice->mType)
+		{
+		case HueDevice::Type::Light:
+			//#ifdef MESSAGE_DEBUG
+			printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
+			//#endif
+			Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
+			break;		
+		}
+		break;
+	}
 
-  return true;
+	return true;
 }
 
 void HueSource::Worker_SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled)
 {
-  char url[512];
-  sprintf(url, "https://%s/api/%s/groups/%d/action", mHub.c_str(), mKey.c_str(), groupID);
+	char url[512];
+	sprintf(url, "https://%s/api/%s/groups/%d/action", mHub.c_str(), mKey.c_str(), groupID);
 
-  char json[512];
-  sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
+	char json[512];
+	sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  workerData.mCurl.Put(url, &mHeaders, json);
+	workerData.mCurl.Put(url, &mHeaders, json);
 }
 
 void HueSource::Worker_SetLightEnabled(WorkerData& workerData, int lightID, bool enabled)
 {
-  char url[512];
-  sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
+	char url[512];
+	sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
 
-  char json[512];
-  sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
+	char json[512];
+	sprintf(json,"{\"on\": %s}", enabled ? "true" : "false");
 
-  workerData.mCurl.Put(url, &mHeaders, json);
+	workerData.mCurl.Put(url, &mHeaders, json);
 }
 
 void HueSource::Worker_SetLightValue(WorkerData& workerData, int lightID, float brightness)
 {
-  char url[512];
-  sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
+	char url[512];
+	sprintf(url, "https://%s/api/%s/lights/%d/state", mHub.c_str(), mKey.c_str(), lightID);
 
-  char json[512];
-  sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
+	char json[512];
+	sprintf(json,"{\"bri\": %d}", (int)(brightness * MaxBrightness));
 
-  workerData.mCurl.Put(url, &mHeaders, json);
+	workerData.mCurl.Put(url, &mHeaders, json);
 }

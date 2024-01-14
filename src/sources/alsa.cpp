@@ -38,22 +38,22 @@ const bool MixerDebug = false;
 
 void AlsaDevice::GetUIState(UIState& uiState) const
 {
-  Device::GetUIState(uiState);
-  
-  uiState.mEnableButtonPressed = mEnabled;
-  uiState.mValueSliderEnabled = true;
-  uiState.mValueSliderVisible = true;
-  uiState.mValue = mValue;
+	Device::GetUIState(uiState);
+
+	uiState.mEnableButtonPressed = mEnabled;
+	uiState.mValueSliderEnabled = true;
+	uiState.mValueSliderVisible = true;
+	uiState.mValue = mValue;
 }
 
 void AlsaDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 {
-  mEnabled = uiState.mEnableButtonPressed;
+	mEnabled = uiState.mEnableButtonPressed;
 }
 
 void AlsaDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 {
-  mValue = uiState.mValue;
+	mValue = uiState.mValue;
 }
 
 //
@@ -61,47 +61,47 @@ void AlsaDevice::ValueChanged(UIState& uiState, SourceMessage& message)
 //
 
 AlsaSource::AlsaSource(const ConfigFile& config)
-  : Source(config, "alsa")
+	: Source(config, "alsa")
 {
-  if (const ConfigFile::Section* section = config.GetSection(mSectionName))
-  {
-  }
+	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
+	{
+	}
 }
 
 void AlsaSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
-  int totalCards = 0;
-  int card = -1;
-  while(true)
-  {
-    int err = snd_card_next(&card);
-    if (err < 0)
-      break;
-    if (card < 0)
-      break;
-    ++totalCards;
-  }
+	int totalCards = 0;
+	int card = -1;
+	while(true)
+	{
+		int err = snd_card_next(&card);
+		if (err < 0)
+			break;
+		if (card < 0)
+			break;
+		++totalCards;
+	}
 
-  int uid = 4096; // TODO: this is not a good way to stop ids colliding between sources
+	int uid = 4096; // TODO: this is not a good way to stop ids colliding between sources
 
-  Worker_PopulateCard("default", uid, devices);
+	Worker_PopulateCard("default", uid, devices);
 
-  for(int card = 0; card < totalCards; ++card)
-  {
-    char cardID[64];
-    sprintf(cardID, "hw:%d", card);
+	for(int card = 0; card < totalCards; ++card)
+	{
+		char cardID[64];
+		sprintf(cardID, "hw:%d", card);
 
-    Worker_PopulateCard(cardID, uid, devices);
-  }
+		Worker_PopulateCard(cardID, uid, devices);
+	}
 }
 
 void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices)
 {
-  // open ctl
-  const char* failFunc = nullptr;
-  int err;
+	// open ctl
+	const char* failFunc = nullptr;
+	int err;
 
-  snd_ctl_t* handle;
+	snd_ctl_t* handle;
 	if ((err = snd_ctl_open(&handle, cardID, 0)) < 0)
 		failFunc = "snd_ctl_open";
 	else
@@ -114,33 +114,33 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 		else
 		{
 			const char* cardAnotherID = snd_ctl_card_info_get_id(info);
-      const char* cardName = snd_ctl_card_info_get_name(info);
+			const char* cardName = snd_ctl_card_info_get_name(info);
 			const char* cardLongName = snd_ctl_card_info_get_longname(info);
 			
-      if (MixerDebug)
-        printf("mixer: found card %s anotherId=%s name=%s longName(%s)\n", 
-          cardID, cardAnotherID, cardName, cardLongName);
+			if (MixerDebug)
+				printf("mixer: found card %s anotherId=%s name=%s longName(%s)\n", 
+				cardID, cardAnotherID, cardName, cardLongName);
 
 			// get handle
-		  snd_mixer_t* mhandle;
-		  if ((err = snd_mixer_open(&mhandle, 0)) < 0)
-		  	failFunc = "snd_mixer_open";
-		  else
-		  {
-		  	//printf("open ok\n");
+			snd_mixer_t* mhandle;
+			if ((err = snd_mixer_open(&mhandle, 0)) < 0)
+				failFunc = "snd_mixer_open";
+			else
+			{
+				//printf("open ok\n");
 
-	  		if ((err = snd_mixer_attach(mhandle, cardID)) < 0)
-	  			failFunc = "snd_mixer_attach";
-	  		else
-	  		{
-	  			if ((err = snd_mixer_selem_register(mhandle, nullptr, nullptr)) < 0)
-		  			failFunc = "snd_mixer_selem_register";
-		  		else
-	  			{
-				  	// load
-				    if ((err = snd_mixer_load(mhandle)) < 0)
-				    	failFunc = "snd_mixer_load";
-				    else
+			if ((err = snd_mixer_attach(mhandle, cardID)) < 0)
+				failFunc = "snd_mixer_attach";
+			else
+			{
+				if ((err = snd_mixer_selem_register(mhandle, nullptr, nullptr)) < 0)
+					failFunc = "snd_mixer_selem_register";
+				else
+				{
+					// load
+					if ((err = snd_mixer_load(mhandle)) < 0)
+						failFunc = "snd_mixer_load";
+					else
 						{
 							//printf("load ok\n");
 
@@ -157,43 +157,43 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 
 								// only interested in playback
 								// mics also have a playback (their 'record' is 'capture' which i don't care about)
-                {
-                  bool hasVolume = snd_mixer_selem_has_playback_volume(elem);
-                  bool hasSwitch = snd_mixer_selem_has_playback_switch(elem);
-                  if (MixerDebug)
-                    printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
-                  if (hasVolume && hasSwitch)
-                  {
-                    Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
-                  }
-                }
+								{
+									bool hasVolume = snd_mixer_selem_has_playback_volume(elem);
+									bool hasSwitch = snd_mixer_selem_has_playback_switch(elem);
+									if (MixerDebug)
+									printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+									if (hasVolume && hasSwitch)
+									{
+									Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
+									}
+								}
 
-                {
-                  bool hasVolume = snd_mixer_selem_has_capture_volume(elem);
-                  bool hasSwitch = snd_mixer_selem_has_capture_switch(elem);
-                  if (MixerDebug)
-                    printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
-                  if (hasVolume && hasSwitch)
-                  {
-                    Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
-                  }
-                }
+								{
+									bool hasVolume = snd_mixer_selem_has_capture_volume(elem);
+									bool hasSwitch = snd_mixer_selem_has_capture_switch(elem);
+									if (MixerDebug)
+									printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+									if (hasVolume && hasSwitch)
+									{
+									Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
+									}
+								}
 							}
 
-              snd_mixer_free(mhandle); // snd_mixer_load()
+							snd_mixer_free(mhandle); // snd_mixer_load()
 						}
 
-            // snd_mixer_register()
+					// snd_mixer_register()
 					}
 
-          snd_mixer_detach(mhandle, cardID); // snd_mixer_attach()
+					snd_mixer_detach(mhandle, cardID); // snd_mixer_attach()
 				}
 
 				snd_mixer_close(mhandle); // snd_mixer_open()
 			}
 		}
 
-    snd_ctl_close(handle); // snd_ctl_open()
+		snd_ctl_close(handle); // snd_ctl_open()
 	}
 
 	if (err)
@@ -201,69 +201,69 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 }
 
 void AlsaSource::Worker_AddDevice(
-  const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
-  AlsaDevice::Type type,
-  int& uid, std::vector<Device*>& devices)
+	const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
+	AlsaDevice::Type type,
+	int& uid, std::vector<Device*>& devices)
 {
-  AlsaDevice* device = new AlsaDevice;
+	AlsaDevice* device = new AlsaDevice;
 
-  // we fetch as mono, as we aren't interested in dealing with separate channels
-  const char* typeName = nullptr;
-  long minVol, maxVol, curVol;
-  int psw;
+	// we fetch as mono, as we aren't interested in dealing with separate channels
+	const char* typeName = nullptr;
+	long minVol, maxVol, curVol;
+	int psw;
 
-  switch(type)
-  {
-  case AlsaDevice::Type::Playback:
-    typeName = "playback";
-    snd_mixer_selem_get_playback_volume_range(elem, &minVol, &maxVol);
-    snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
-    snd_mixer_selem_get_playback_switch(elem, SND_MIXER_SCHN_MONO, &psw);
-    break;
-  case AlsaDevice::Type::Capture:
-    typeName = "capture";
-    snd_mixer_selem_get_capture_volume_range(elem, &minVol, &maxVol);
-    snd_mixer_selem_get_capture_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
-    snd_mixer_selem_get_capture_switch(elem, SND_MIXER_SCHN_MONO, &psw);
-    break;
-  }
+	switch(type)
+	{
+	case AlsaDevice::Type::Playback:
+		typeName = "playback";
+		snd_mixer_selem_get_playback_volume_range(elem, &minVol, &maxVol);
+		snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
+		snd_mixer_selem_get_playback_switch(elem, SND_MIXER_SCHN_MONO, &psw);
+		break;
+	case AlsaDevice::Type::Capture:
+		typeName = "capture";
+		snd_mixer_selem_get_capture_volume_range(elem, &minVol, &maxVol);
+		snd_mixer_selem_get_capture_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
+		snd_mixer_selem_get_capture_switch(elem, SND_MIXER_SCHN_MONO, &psw);
+		break;
+	}
 
-  char fmtName[256];
+	char fmtName[256];
 
-  device->mIDInt = uid++;
+	device->mIDInt = uid++;
 
-  // neither of these names are great tbh
-  // but at least
-  // - mIniID should be ok for matching, if the devices switch hw:id
-  // - mSourceID should be unique
+	// neither of these names are great tbh
+	// but at least
+	// - mIniID should be ok for matching, if the devices switch hw:id
+	// - mSourceID should be unique
 
-  sprintf(fmtName, "%s-%s-%s", cardID, sname, typeName);
-  device->mSourceID = fmtName;
+	sprintf(fmtName, "%s-%s-%s", cardID, sname, typeName);
+	device->mSourceID = fmtName;
 
-  sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
-  device->mIniID = fmtName;
+	sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
+	device->mIniID = fmtName;
 
-  device->mPrettyName = fmtName;
-  device->mSource = this;
+	device->mPrettyName = fmtName;
+	device->mSource = this;
 
-  device->mCardID = cardID;
-  device->mElemName = sname;
-  device->mType = type;
+	device->mCardID = cardID;
+	device->mElemName = sname;
+	device->mType = type;
 
-  device->mEnabled = (psw != 0);
-  device->mMin = minVol;
-  device->mMax = maxVol;
-  device->mRange = maxVol - minVol;
-  device->mValue = device->VolumeToUnit(curVol);
+	device->mEnabled = (psw != 0);
+	device->mMin = minVol;
+	device->mMax = maxVol;
+	device->mRange = maxVol - minVol;
+	device->mValue = device->VolumeToUnit(curVol);
 
-  devices.push_back(device);
+	devices.push_back(device);
 }
 
 struct MixerHelper
 {
 	MixerHelper(const char* cardID, const char* elemName)
-    : mCardID(cardID)
-    , mElemName(elemName)
+		: mCardID(cardID)
+		, mElemName(elemName)
 	{
 		// open handle in mode 0 (ret 0 == success)
 		if (snd_mixer_open(&mHandle, 0) == 0)
@@ -276,25 +276,25 @@ struct MixerHelper
 			// setup for element lookup
 			snd_mixer_selem_id_t* info;
 			snd_mixer_selem_id_malloc(&info);
-	    snd_mixer_selem_id_set_index(info, 0);
-	    snd_mixer_selem_id_set_name(info, mElemName);
+			snd_mixer_selem_id_set_index(info, 0);
+			snd_mixer_selem_id_set_name(info, mElemName);
 
-	    // get element
-	    mElem = snd_mixer_find_selem(mHandle, info);
-	  }
+			// get element
+			mElem = snd_mixer_find_selem(mHandle, info);
+		}
 	}
 	~MixerHelper()
 	{
-    // cleanup
-    snd_mixer_free(mHandle); // snd_mixer_load()
-    // snd_mixer_selem_register()
-    snd_mixer_detach(mHandle, mCardID); // snd_mixer_attach()
+		// cleanup
+		snd_mixer_free(mHandle); // snd_mixer_load()
+		// snd_mixer_selem_register()
+		snd_mixer_detach(mHandle, mCardID); // snd_mixer_attach()
 
 		snd_mixer_close(mHandle);
 	}
 
-  const char* mCardID;
-  const char* mElemName;
+	const char* mCardID;
+	const char* mElemName;
 	snd_mixer_t* mHandle = nullptr;
 	snd_mixer_elem_t* mElem = nullptr;
 };
@@ -303,48 +303,48 @@ bool AlsaSource::Worker_QueueCallback(SourceMessage& message, WorkerData& worker
 {
 	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
 
-  int deviceID = alsaDevice->mIDInt;
-  const char* cardID = alsaDevice->mCardID.c_str();
-  const char* elemName = alsaDevice->mElemName.c_str();
+	int deviceID = alsaDevice->mIDInt;
+	const char* cardID = alsaDevice->mCardID.c_str();
+	const char* elemName = alsaDevice->mElemName.c_str();
 
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{
-	  switch(message.mEventType)
-	  {
-    case SourceMessage::Event::EnableClicked:
+		switch(message.mEventType)
+		{
+		case SourceMessage::Event::EnableClicked:
 			{
 				bool enabled = message.mEventParam.b;
-        //printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
-        switch(alsaDevice->mType)
-        {
-        case AlsaDevice::Type::Playback:
-          snd_mixer_selem_set_playback_switch_all(help.mElem, enabled ? 1 : 0);
-          break;
-        case AlsaDevice::Type::Capture:
-          snd_mixer_selem_set_capture_switch_all(help.mElem, enabled ? 1 : 0);
-          break;
-        }
+				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
+				switch(alsaDevice->mType)
+				{
+				case AlsaDevice::Type::Playback:
+					snd_mixer_selem_set_playback_switch_all(help.mElem, enabled ? 1 : 0);
+					break;
+				case AlsaDevice::Type::Capture:
+					snd_mixer_selem_set_capture_switch_all(help.mElem, enabled ? 1 : 0);
+					break;
+				}
 			}
 			break;
 
-    case SourceMessage::Event::ValueChanged:
-      {
-        float value = alsaDevice->UnitToVolume(message.mEventParam.f);
+		case SourceMessage::Event::ValueChanged:
+			{
+				float value = alsaDevice->UnitToVolume(message.mEventParam.f);
 
-        //printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
-        switch(alsaDevice->mType)
-        {
-        case AlsaDevice::Type::Playback:
-          snd_mixer_selem_set_playback_volume_all(help.mElem, (long)value);
-          break;
-        case AlsaDevice::Type::Capture:
-          snd_mixer_selem_set_capture_volume_all(help.mElem, (long)value);
-          break;
-  			}
-      }
+				//printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
+				switch(alsaDevice->mType)
+				{
+				case AlsaDevice::Type::Playback:
+				snd_mixer_selem_set_playback_volume_all(help.mElem, (long)value);
+				break;
+				case AlsaDevice::Type::Capture:
+				snd_mixer_selem_set_capture_volume_all(help.mElem, (long)value);
+				break;
+					}
+			}
 			break;
-	  }
+		}
 	}
 
   return true;

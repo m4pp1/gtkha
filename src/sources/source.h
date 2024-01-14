@@ -5,7 +5,7 @@
 
 #define LAZY_START // all data is populated by refresh, rather than having two populates
 
-class  ConfigFile;
+class	ConfigFile;
 
 struct SourceMessage;
 
@@ -26,7 +26,7 @@ struct UIState
 struct Device
 {
 	// unique identifiers, both should be set for commands, Source decides which to use
-	int mIDInt;         		// legacy ui idenfifier (TODO: deprecate)
+	int mIDInt;				 		// legacy ui idenfifier (TODO: deprecate)
 	std::string mIniID;			// identifier used in ini file, populate matches against this
 	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 
@@ -122,11 +122,11 @@ struct SourceMessage : public Message
 	Source* mSource;
 	Device* mDevice;
 
-  // conceptually private
+	// conceptually private
 	enum class Event
 	{
-	  EnableClicked,
-	  ValueChanged,
+		EnableClicked,
+		ValueChanged,
 	} mEventType;
 	union { bool b; int i; float f; } mEventParam;
 };

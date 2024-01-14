@@ -9,34 +9,34 @@ struct NestDevice : Device
 	// mValue will be 'target'
 	float mCurrent;
 
-  virtual void RefreshFrom(const Device& srcDevice) override
-  {
+	virtual void RefreshFrom(const Device& srcDevice) override
+	{
 		Device::RefreshFrom(srcDevice);
 
 		const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
 		mCurrent = srcNestDevice.mCurrent;
-  }
+	}
 
-  virtual void GetUIState(UIState& uiState) const override;
-  virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
-  virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
 
-  void UpdateText(UIState& uiState) const;
+	void UpdateText(UIState& uiState) const;
 };
 
 class NestSource : public Source
 {
 public:
-  NestSource(const ConfigFile& config);
+	NestSource(const ConfigFile& config);
 
-  virtual Device* CreateDevice() override { return new NestDevice; }
-  virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
-  virtual Page GetPage() const override { return Page::Light; }
+	virtual Device* CreateDevice() override { return new NestDevice; }
+	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual Page GetPage() const override { return Page::Light; }
 
-  /*enum class EventType
-  {
-  	SetTarget,
-  };*/
+	/*enum class EventType
+	{
+		SetTarget,
+	};*/
 
 protected:
 	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
