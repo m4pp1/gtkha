@@ -3,7 +3,7 @@
 
 #define LAZY_START // all data is populated by refresh, rather than having two populates
 
-struct SourceMessage;
+struct DeviceMessage;
 
 struct UIState
 {
@@ -59,13 +59,12 @@ struct Device
 	// - you update device state
 	// - then change anything in ui state which needs updating
 	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
-	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) = 0;
-	virtual void ValueChanged(UIState& uiState, SourceMessage& message) = 0;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
 
-// TODO: rename to DeviceMessage?
 // TODO: storing the Handler in the Message also seems weird
-struct SourceMessage : public Message
+struct DeviceMessage : public Message
 {
 	virtual MessageHandler* GetHandler() override
 	{
@@ -74,12 +73,12 @@ struct SourceMessage : public Message
 
 	virtual bool ContentsCompatible(const Message& other) const override
 	{
-		SourceMessage& otherSourceMessage = (SourceMessage&)other;
+		DeviceMessage& otherDeviceMessage = (DeviceMessage&)other;
 
 		return
-			mHandler == otherSourceMessage.mHandler &&
-			mDevice == otherSourceMessage.mDevice &&
-			mEventType == otherSourceMessage.mEventType;
+			mHandler == otherDeviceMessage.mHandler &&
+			mDevice == otherDeviceMessage.mDevice &&
+			mEventType == otherDeviceMessage.mEventType;
 	}
 
 	virtual size_t GetSize() const override

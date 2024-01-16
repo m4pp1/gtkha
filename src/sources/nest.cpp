@@ -39,14 +39,14 @@ void NestDevice::GetUIState(UIState& uiState) const
 	uiState.mStep = TempStep;
 }
 
-void NestDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
+void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
 	bool enabled = uiState.mEnableButtonPressed;
 
 	float target = enabled ? TempMax : TempMin;
 
 	// curio: we change the event type
-	message.mEventType = SourceMessage::Event::ValueChanged;
+	message.mEventType = DeviceMessage::Event::ValueChanged;
 	message.mEventParam.f = target;
 
 	mEnabled = enabled;
@@ -54,7 +54,7 @@ void NestDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
 	uiState.mValue = target;
 }
 
-void NestDevice::ValueChanged(UIState& uiState, SourceMessage& message)
+void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	//printf("NestDevice::ValueChanged()\n");
 
@@ -209,18 +209,18 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 	}
 }
 
-bool NestSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData)
+bool NestSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData)
 {
 	const char* deviceID = message.mDevice->mSourceID.c_str();
 	bool ok = true;
 
 	switch(message.mEventType)
 	{
-	case SourceMessage::Event::EnableClicked:
+	case DeviceMessage::Event::EnableClicked:
 		assert(false);
 		break;
 
-	case SourceMessage::Event::ValueChanged:
+	case DeviceMessage::Event::ValueChanged:
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
 		ok = Worker_SetTarget(workerData, deviceID, message.mEventParam.f);
 		break;
@@ -229,7 +229,7 @@ bool NestSource::Worker_QueueCallback(SourceMessage& message, WorkerData& worker
 	if (!ok)
 	{
 		printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
-		SourceMessage* newMessage = new SourceMessage(message);
+		DeviceMessage* newMessage = new DeviceMessage(message);
 		Worker::QueueMessage(newMessage, NestRetryDelay);
 	}
 

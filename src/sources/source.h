@@ -30,7 +30,7 @@ protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 	// callback fired on worker thread
-	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) = 0;
+	virtual bool Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) = 0;
 
 	const char* mSectionName;
 };

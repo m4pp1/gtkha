@@ -2,7 +2,7 @@
 #include "common.h"
 #include "worker.h"
 #include "page.h"
-#include "device/device.h" // for SourceMessage::Event enum
+#include "device/device.h" // for DeviceMessage::Event enum
 #include <gtk/gtk.h>
 
 struct UIState;
@@ -46,7 +46,7 @@ struct UIDevice
 
 	static void device_toggle(GtkWidget *widget, gpointer data);
 	static void device_setvalue(GtkWidget* widget, gpointer data);
-	static void device_common(GtkWidget *widget, gpointer data, SourceMessage::Event event);
+	static void device_common(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
 
 	static bool gInCallback;
 };

@@ -19,8 +19,8 @@ struct NestDevice : Device
 	}
 
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
-	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
 
 	void UpdateText(UIState& uiState) const;
 };
@@ -40,7 +40,7 @@ public:
 	};*/
 
 protected:
-	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
 
 	void Worker_RefreshBearerToken(WorkerData& workerData);
 

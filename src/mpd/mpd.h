@@ -77,8 +77,8 @@ struct MPDDevice : Device
 	MPD& mMPD;
 
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
-	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
 };
 
 class MPDSource : public Source
@@ -91,7 +91,7 @@ public:
 	virtual Page GetPage() const override { return Page::Audio; }
 
 protected:
-	virtual bool Worker_QueueCallback(struct SourceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) override;
 
 private:
 	MPD& mMPD;

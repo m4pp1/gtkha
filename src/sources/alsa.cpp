@@ -46,12 +46,12 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 	uiState.mValue = mValue;
 }
 
-void AlsaDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
+void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
 	mEnabled = uiState.mEnableButtonPressed;
 }
 
-void AlsaDevice::ValueChanged(UIState& uiState, SourceMessage& message)
+void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	mValue = uiState.mValue;
 }
@@ -299,7 +299,7 @@ struct MixerHelper
 	snd_mixer_elem_t* mElem = nullptr;
 };
 
-bool AlsaSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData)
+bool AlsaSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData)
 {
 	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
 
@@ -312,7 +312,7 @@ bool AlsaSource::Worker_QueueCallback(SourceMessage& message, WorkerData& worker
 	{
 		switch(message.mEventType)
 		{
-		case SourceMessage::Event::EnableClicked:
+		case DeviceMessage::Event::EnableClicked:
 			{
 				bool enabled = message.mEventParam.b;
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
@@ -328,7 +328,7 @@ bool AlsaSource::Worker_QueueCallback(SourceMessage& message, WorkerData& worker
 			}
 			break;
 
-		case SourceMessage::Event::ValueChanged:
+		case DeviceMessage::Event::ValueChanged:
 			{
 				float value = alsaDevice->UnitToVolume(message.mEventParam.f);
 

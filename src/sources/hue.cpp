@@ -24,14 +24,14 @@ void HueDevice::GetUIState(UIState& uiState) const
 	uiState.mValue = mValue;
 }
 
-void HueDevice::EnabledClicked(UIState& uiState, SourceMessage& message)
+void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
 	uiState.mValueSliderEnabled = uiState.mEnableButtonPressed;
 	
 	mEnabled = uiState.mEnableButtonPressed;
 }
 
-void HueDevice::ValueChanged(UIState& uiState, SourceMessage& message)
+void HueDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	mValue = uiState.mValue;
 }
@@ -146,7 +146,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mType = HueDevice::Type::Light;
 
 				#if 0 // send test message
-				SourceMessage* dummy = new SourceMessage;
+				DeviceMessage* dummy = new DeviceMessage;
 				dummy->mDevice = device;
 				JsonBuf json;
 				Curl curl;
@@ -160,7 +160,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 	}
 }
 
-bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) // TODO: surely const message
+bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
 	#ifdef MESSAGE_DEBUG
 	printf("HueSource::QueueCallback()\n");
@@ -170,7 +170,7 @@ bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerD
 
 	switch(message.mEventType)
 	{
-	case SourceMessage::Event::EnableClicked:
+	case DeviceMessage::Event::EnableClicked:
 		switch(hueDevice->mType)
 		{
 		case HueDevice::Type::Group:
@@ -188,7 +188,7 @@ bool HueSource::Worker_QueueCallback(SourceMessage& message, WorkerData& workerD
 		}
 		break;
 
-	case SourceMessage::Event::ValueChanged:
+	case DeviceMessage::Event::ValueChanged:
 		switch(hueDevice->mType)
 		{
 		case HueDevice::Type::Light:

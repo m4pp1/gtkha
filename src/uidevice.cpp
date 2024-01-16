@@ -215,7 +215,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // GTK callbacks
 //
 
-void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Event event)
+void UIDevice::device_common(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
 {
 	if (gInCallback)
 		return;
@@ -232,10 +232,10 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 	MessageHandler* handler = device->mHandler;
 
 	// prepare genenric message
-	SourceMessage* sourceMessage = new SourceMessage;
-	sourceMessage->mHandler = handler;
-	sourceMessage->mDevice = device;
-	sourceMessage->mEventType = event;
+	DeviceMessage* message = new DeviceMessage;
+	message->mHandler = handler;
+	message->mDevice = device;
+	message->mEventType = event;
 
 	// read widget states
 	UIState uiState;
@@ -245,14 +245,14 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 	// update device state
 	switch(event)
 	{
-	case SourceMessage::Event::EnableClicked:
-		sourceMessage->mEventParam.b = uiState.mEnableButtonPressed;
-		device->EnabledClicked(uiState, *sourceMessage);
+	case DeviceMessage::Event::EnableClicked:
+		message->mEventParam.b = uiState.mEnableButtonPressed;
+		device->EnabledClicked(uiState, *message);
 		break;
 
-	case SourceMessage::Event::ValueChanged:
-		sourceMessage->mEventParam.f = uiState.mValue;
-		device->ValueChanged(uiState, *sourceMessage);
+	case DeviceMessage::Event::ValueChanged:
+		message->mEventParam.f = uiState.mValue;
+		device->ValueChanged(uiState, *message);
 		break;
 	}
 
@@ -260,12 +260,12 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, SourceMessage::Ev
 	enabledDevice->WriteStateToUI(uiState);
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
-	Worker::QueueMessage(sourceMessage);
+	Worker::QueueMessage(message);
 }
 
 void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
 {
-	device_common(widget, data, SourceMessage::Event::EnableClicked);
+	device_common(widget, data, DeviceMessage::Event::EnableClicked);
 }
 
 void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
@@ -276,7 +276,7 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 		printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
 	}
 
-	device_common(widget, data, SourceMessage::Event::ValueChanged);
+	device_common(widget, data, DeviceMessage::Event::ValueChanged);
 }
 
 //

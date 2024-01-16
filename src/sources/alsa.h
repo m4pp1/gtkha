@@ -32,8 +32,8 @@ struct AlsaDevice : Device
 	}
 
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
-	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
 };
 
 class AlsaSource : public Source
@@ -47,7 +47,7 @@ public:
 
 protected:
 	friend AlsaDevice;
-	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
 
 private:
 	void Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);

@@ -29,8 +29,8 @@ struct HueDevice : Device
 	}
 
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(UIState& uiState, SourceMessage& message) override;
-	virtual void ValueChanged(UIState& uiState, SourceMessage& message) override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
 };
 
 class HueSource : public Source
@@ -54,7 +54,7 @@ protected:
 	void Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
 	void Worker_PopulateLights(WorkerData& workerData, std::vector<Device*>& devices);
 	
-	virtual bool Worker_QueueCallback(SourceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
 	void Worker_SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
 	void Worker_SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
 	void Worker_SetLightValue(WorkerData& workerData, int lightID, float brightness);
