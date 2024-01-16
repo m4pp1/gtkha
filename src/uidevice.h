@@ -2,7 +2,7 @@
 #include "common.h"
 #include "worker.h"
 #include "page.h"
-#include "sources/source.h" // for SourceMessage::Event enum
+#include "device/device.h" // for SourceMessage::Event enum
 #include <gtk/gtk.h>
 
 struct UIState;

@@ -2,6 +2,7 @@
 #include "uidevice.h" // use gEnabledDevices[] directly, bit weird
 #include "util/jsonbuf.h"
 #include "sources/source.h"
+#include "device/device.h"
 
 #ifdef MESSAGE_DEBUG
 	#define QUEUE_MESSAGE_DEBUG
