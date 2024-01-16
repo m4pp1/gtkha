@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "worker/worker.h"
 
 #define LAZY_START // all data is populated by refresh, rather than having two populates
 
