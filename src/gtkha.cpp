@@ -148,7 +148,7 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 			if (Toggle* toggle = gToggles.CreateDevice(section))
 			{
 				const Page page = GetPageByName(toggle->mPage.c_str());
-				int col = 0; // TODO: resolve from section name or something similar
+				int col = 1; // TODO: resolve from section name or something similar
 
 				CraeteUIDeviceFromDevice(
 					toggle, &gToggles, true,
