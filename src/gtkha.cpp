@@ -85,9 +85,18 @@ void ListDevices()
 
 #if !defined(NEW_UI)
 void CraeteUIDeviceFromDevice(
-	Device* device, MessageHandler* handler,	const bool manualTick,
+	Device* device, MessageHandler* handler, const bool manualTick,
 	const std::string& id, const std::string& label, const Page page, const int col, 
-	int& badID);
+	int& badID)
+{
+	printf("adding device with id %s (%d)\n", id.c_str(), badID);
+	device->mIDInt = badID++;
+	device->mIniID = id;
+	device->mColumn = col;
+	device->mHandler = handler;
+
+	UIDevice::Static_AddUninitDevice(device, manualTick, label, page);
+}
 
 void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui devices"
 {
@@ -148,20 +157,6 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 			}
 		}
 	}
-}
-
-void CraeteUIDeviceFromDevice(
-	Device* device, MessageHandler* handler, const bool manualTick,
-	const std::string& id, const std::string& label, const Page page, const int col, 
-	int& badID)
-{
-	printf("adding device with id %s (%d)\n", id.c_str(), badID);
-	device->mIDInt = badID++;
-	device->mIniID = id;
-	device->mColumn = col;
-	device->mHandler = handler;
-
-	UIDevice::Static_AddUninitDevice(device, manualTick, label, page);
 }
 #endif
 
@@ -227,7 +222,7 @@ static GtkCssProvider* activate_loadcss()
 	return provider;
 }
 
-static void activate_sources(GtkWidget* box, GtkCssProvider* provider, Page page)
+static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, Page page)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
@@ -268,7 +263,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 	assert(vbox);
 
 	// add contents
-	activate_sources(vbox, provider, page); // TODO: rename activate_sources(), as it does more than that now
+	init_uidevices_for_page(vbox, provider, page);
 	gButtons.Attach(window, vbox, provider, groupName);
 
 	if (page == Page::Play)

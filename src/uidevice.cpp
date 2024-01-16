@@ -279,6 +279,17 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 	device_common(widget, data, DeviceMessage::Event::ValueChanged);
 }
 
+void UIDevice::RefreshUIFromDevice()
+{
+	// re-fetch the ui state
+	UIState uiState;
+	uiState.mText = mFriendlyName;
+	mDevice->GetUIState(uiState);
+
+	// apply it
+	WriteStateToUI(uiState, true);
+}
+
 //
 // devices which don't need to use the worker thread refresh mechanism to update their state
 // as they update fast enough for synchronous to be acceptable (i hope :P)
@@ -287,22 +298,8 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 void UIDevice::Static_ManualTick()
 {
 	for(UIDevice& enabledDevice : gEnabledDevices)
-	{
 		if (enabledDevice.mManualTick) 
-		{
-			// TODO: this block is custom, but remainder of function is duplicated from Static_RefreshCompleted() and we could share?
-			UIDevice* uiDeviceToUpdate = &enabledDevice;
-			Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
-
-			// re-fetch the ui state
-			UIState uiState;
-			uiState.mText = uiDeviceToUpdate->mFriendlyName;
-			deviceToUpdate->GetUIState(uiState);
-
-			// apply it
-			uiDeviceToUpdate->WriteStateToUI(uiState, true);
-		}
-	}
+			enabledDevice.RefreshUIFromDevice();
 }
 
 //
@@ -311,9 +308,9 @@ void UIDevice::Static_ManualTick()
 
 void UIDevice::Static_RefreshStarted()
 {
-	// TODO: strictly we only need to do this for those with !mManualTick
 	for(UIDevice& enabledDevice : gEnabledDevices)
-		enabledDevice.SetRefreshing(true);
+		if (enabledDevice.mManualTick == false)
+			enabledDevice.SetRefreshing(true);
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
@@ -337,13 +334,8 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 				assert(uiDeviceToUpdate->mManualTick == false);
 				deviceToUpdate->RefreshFrom(*newDevice);
 
-				// re-fetch the ui state
-				UIState uiState;
-				uiState.mText = uiDeviceToUpdate->mFriendlyName;
-				deviceToUpdate->GetUIState(uiState);
-
-				// apply it
-				uiDeviceToUpdate->WriteStateToUI(uiState, true);
+				// update the ui from the updated device
+				uiDeviceToUpdate->RefreshUIFromDevice();
 			}
 		}
 
@@ -351,6 +343,7 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		delete newDevice;
 	}
 
-	for(UIDevice& enabledDevice : gEnabledDevices) // TODO: see comment in Static_RefreshStarted()
-		enabledDevice.SetRefreshing(false);
+	for(UIDevice& enabledDevice : gEnabledDevices)
+		if (enabledDevice.mManualTick == false)
+			enabledDevice.SetRefreshing(false);
 }

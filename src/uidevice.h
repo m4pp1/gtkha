@@ -27,6 +27,7 @@ struct UIDevice
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void SetRefreshing(bool refreshing);
+	void RefreshUIFromDevice();
 
 	Device* mDevice;
 	std::string mFriendlyName;
