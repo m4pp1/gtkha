@@ -20,3 +20,5 @@ gtkha
 gtka
 *.o
 *.ini
+mountodroid.sh
+
