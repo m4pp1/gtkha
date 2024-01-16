@@ -11,3 +11,14 @@ const char* GetPageName(const Page page)
 	assert(false);
 	return nullptr;
 }
+
+const Page GetPageByName(const char* findPageName)
+{
+	for(int i = 0; i < (int)Page::Num; ++i)
+	{
+		const char* pageName = GetPageName((Page)i);
+		if (!strcmp(pageName, findPageName))
+			return (Page)i;
+	}
+	return Page::Num;
+}

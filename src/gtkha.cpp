@@ -84,10 +84,16 @@ void ListDevices()
 }
 
 #if !defined(NEW_UI)
-void InitEnabledDevices()
+void CraeteUIDeviceFromDevice(
+  Device* device, MessageHandler* handler,  const bool manualTick,
+  const std::string& id, const std::string& label, const Page page, const int col, 
+  int& badID);
+
+void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui devices"
 {
   int badID = 100;
 
+  // Source-based uidevices
   for(Source* source : gSources)
   {
     // assumes LAZY_START
@@ -114,18 +120,48 @@ void InitEnabledDevices()
             keyValue.m_value :
             id;
 
-          printf("adding device with id %s (%d)\n", id.c_str(), badID);
           Device* device = source->CreateDevice();
-          device->mIDInt = badID++;
-          device->mIniID = id;
-          device->mColumn = col;
-          device->mHandler = source;
-
-          UIDevice::Static_AddUninitDevice(device, label, source->GetPage());
+          CraeteUIDeviceFromDevice(
+            device, source, false, 
+            id, label, source->GetPage(), col, 
+            badID);
         }
       }
     }
   }
+
+  // TODO: hopefully we can abstract this
+  // code is really only here so we can call UIDevice::Static_AddUninitDevice()
+	for(const ConfigFile::Section& section : gConfig.GetSections())
+	{
+		if (section.m_name == "toggle")
+		{
+			if (Toggle* toggle = gToggles.CreateDevice(section))
+      {
+        const Page page = GetPageByName(toggle->mPage.c_str());
+        int col = 0; // TODO: resolve from section name or something similar
+
+        CraeteUIDeviceFromDevice(
+          toggle, &gToggles, true,
+          toggle->mIniID, toggle->mIniID, 
+          page, col, badID);
+      }
+		}
+	}
+}
+
+void CraeteUIDeviceFromDevice(
+  Device* device, MessageHandler* handler, const bool manualTick,
+  const std::string& id, const std::string& label, const Page page, const int col, 
+  int& badID)
+{
+    printf("adding device with id %s (%d)\n", id.c_str(), badID);
+    device->mIDInt = badID++;
+    device->mIniID = id;
+    device->mColumn = col;
+    device->mHandler = handler;
+
+    UIDevice::Static_AddUninitDevice(device, manualTick, label, page);
 }
 #endif
 
@@ -155,7 +191,7 @@ static gboolean timer_update(gpointer data)
   if (bool applyRefresh = gRefreshHandler.Tick())
   {
     // TODO: this really shouldn't be on the main thread
-    gToggles.Refresh();
+    UIDevice::Static_ManualTick(); // lolwut, how have i ended up with this on a low frequency tick anyway :P
   }
 
   gMPD.Tick();
@@ -232,8 +268,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
   assert(vbox);
 
   // add contents
-  activate_sources(vbox, provider, page);
-  gToggles.Attach(window, vbox, provider, groupName);
+  activate_sources(vbox, provider, page); // TODO: rename activate_sources(), as it does more than that now
   gButtons.Attach(window, vbox, provider, groupName);
 
   if (page == Page::Play)
@@ -780,7 +815,6 @@ int main (int argc,char** argv)
         return 0;
     }
 
-  gToggles.Init(gConfig);
   gButtons.Init(gConfig);
 
 #ifdef NEW_UI

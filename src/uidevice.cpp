@@ -22,9 +22,9 @@ bool UIDevice::gInCallback;
 // Creation
 //
 
-void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, Page page)
+void UIDevice::Static_AddUninitDevice(Device* device, bool manualTick, const std::string& label, Page page)
 {
-	gEnabledDevices.push_back(UIDevice(device, label, page));
+	gEnabledDevices.push_back(UIDevice(device, manualTick, label, page));
 }
 
 void UIDevice::Static_CleanUp()
@@ -280,11 +280,38 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 }
 
 //
+// devices which don't need to use the worker thread refresh mechanism to update their state
+// as they update fast enough for synchronous to be acceptable (i hope :P)
+//
+
+void UIDevice::Static_ManualTick()
+{
+	for(UIDevice& enabledDevice : gEnabledDevices)
+	{
+		if (enabledDevice.mManualTick) 
+		{
+			// TODO: this block is custom, but remainder of function is duplicated from Static_RefreshCompleted() and we could share?
+			UIDevice* uiDeviceToUpdate = &enabledDevice;
+			Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
+
+			// re-fetch the ui state
+			UIState uiState;
+			uiState.mText = uiDeviceToUpdate->mFriendlyName;
+			deviceToUpdate->GetUIState(uiState);
+
+			// apply it
+			uiDeviceToUpdate->WriteStateToUI(uiState, true);
+		}
+	}
+}
+
+//
 // refresh
 //
 
 void UIDevice::Static_RefreshStarted()
 {
+	// TODO: strictly we only need to do this for those with !mManualTick
 	for(UIDevice& enabledDevice : gEnabledDevices)
 		enabledDevice.SetRefreshing(true);
 }
@@ -307,6 +334,7 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 
 				// tell the source to update the devices state from the new state
 				Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
+				assert(uiDeviceToUpdate->mManualTick == false);
 				deviceToUpdate->RefreshFrom(*newDevice);
 
 				// re-fetch the ui state
@@ -323,6 +351,6 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		delete newDevice;
 	}
 
-	for(UIDevice& enabledDevice : gEnabledDevices)
+	for(UIDevice& enabledDevice : gEnabledDevices) // TODO: see comment in Static_RefreshStarted()
 		enabledDevice.SetRefreshing(false);
 }

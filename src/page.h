@@ -11,3 +11,4 @@ enum class Page
 };
 
 const char* GetPageName(const Page page);
+const Page GetPageByName(const char* findPageName);

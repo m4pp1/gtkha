@@ -21,125 +21,98 @@ bool Toggle::Read(const ConfigFile::Section& section)
 
 	if (label && check && enable && disable)
 	{
-		mLabel = label;
+		mIniID = label;
 		mCheck = check;
 		mEnable = enable;
 		mDisable = disable;
-		mPage = page ? page : "";
+		mPage = page ? page : ""; // TODO: resolve to Page (and validate) now?
 		return true;
 	}
 
 	return false;
 }
 
-//
-//
-//
-
-void Toggles::Init(const ConfigFile& config)
+void Toggle::GetUIState(UIState& uiState) const
 {
-	for(const ConfigFile::Section& section : config.GetSections())
-	{
-		if (section.m_name == "toggle")
-		{
-			Toggle toggle;
-			if (toggle.Read(section))
-			{
-				mToggles.push_back(toggle);
-			}
-			else
-				; // TODO: something
-		}
-	}
-}
+	Device::GetUIState(uiState);
 
-void Toggles::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter)
-{
+	// slow: run the command synchronously
+	std::string cmd = mCheck;
+
+	if (TogglesNoisy == false)
+		cmd += " > /dev/null";
+
+	int ret = system(cmd.c_str());
+	// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
+	// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
+	bool enabled = (ret == 0);
+
 	if (TogglesNoisy)
-		printf("Toggles::Attach()\n");
+		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	GtkWidget *grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(parent), grid);
+	// not great :(
+	Toggle* nonConstThis = const_cast<Toggle*>(this);
+	nonConstThis->mEnabled = enabled;
 
-	int row = 0;
-	for(Toggle& toggle : mToggles)
-	{
-		if (pageFilter && toggle.mPage != pageFilter)
-			continue;
-
-		if (GtkWidget* button = gtk_toggle_button_new_with_label(toggle.mLabel.c_str()))
-		{
-			g_signal_connect(button, "clicked", G_CALLBACK(toggle_clicked), this);
-			gtk_grid_attach(GTK_GRID(grid), button, 0, row++, 1, 1);
-
-			toggle.mWidget = button;
-		}
-	}
-
-	Refresh(pageFilter);
+	//
+	uiState.mEnableButtonEnabled = true; // because we're manual tick, something has to enable us
+	uiState.mEnableButtonPressed = mEnabled;
+	uiState.mValueSliderEnabled = false;
+	uiState.mValueSliderVisible = false;
+	uiState.mValue = 0;
 }
 
-void Toggles::Refresh(const char* pageFilter)
+void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	if (TogglesNoisy)
-		printf("Toggles::Refresh()\n");
+	mEnabled = uiState.mEnableButtonPressed; // should this be default behaviour?
 
-	for(Toggle& toggle : mToggles)
-	{
-		if (pageFilter && toggle.mPage != pageFilter)
-			continue;
-
-		std::string cmd = toggle.mCheck;
-
-		if (TogglesNoisy == false)
-			cmd += " > /dev/null";
-
-		int ret = system(cmd.c_str());
-		// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
-		// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
-		bool enabled = (ret == 0);
-
-		if (TogglesNoisy)
-			printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
-
-		toggle.mEnabled = enabled;
-
-		mRunCallbacks = false;
-		assert(toggle.mWidget);
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(toggle.mWidget), toggle.mEnabled);
-		mRunCallbacks = true;
-	}
+	// payload will be queued in 'message', then run in Worker_Execute()
 }
 
-void Toggles::toggle_clicked(GtkWidget *widget, gpointer data)
+void Toggle::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	Toggles* toggles = (Toggles*)data;
-	assert(toggles);
-
-	if (!toggles->mRunCallbacks)
-		return;
-
-	for(Toggle& toggle : toggles->mToggles)
-	{
-		if (toggle.mWidget == widget)
-		{
-			bool pressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
-			std::string cmd = pressed ? toggle.mEnable : toggle.mDisable;
-
-			if (TogglesNoisy == false)
-				cmd += " > /dev/null";
-
-			int ret = system(cmd.c_str());
-
-			if (TogglesNoisy)
-				printf("Toggles: click: %s returned %d\n", cmd.c_str(), ret);
-
-			// note: we'll leave the button state in the 'new' state and assume it worked
-			// rather than Refresh()ing now
-
-			return;
-		}
-	}
-
 	assert(false);
+}
+
+void Toggle::Worker_Execute(bool enabled)
+{
+	std::string cmd = enabled ? mEnable : mDisable;
+
+	if (TogglesNoisy == false)
+		cmd += " > /dev/null";
+
+	int ret = system(cmd.c_str());
+
+	if (TogglesNoisy)
+		printf("Toggles: click: %s returned %d\n", cmd.c_str(), ret);
+
+	// note: we'll leave the button state in the 'new' state and assume it worked
+	// rather than Refresh()ing now
+}
+
+//
+//
+//
+
+Toggle* Toggles::CreateDevice(const ConfigFile::Section& section) // bit odd, but aimed to be the same as Source
+{
+	Toggle* toggle = new Toggle;
+	if (toggle->Read(section))
+		return toggle;
+
+	delete toggle;
+	return nullptr;
+}
+
+bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+{
+	DeviceMessage* deviceMessage = (DeviceMessage*)message.get();
+
+	assert(deviceMessage->mEventType == DeviceMessage::Event::EnableClicked);
+	bool pressed = deviceMessage->mEventParam.b;
+
+	Toggle* toggle = (Toggle*)deviceMessage->mDevice;
+	toggle->Worker_Execute(pressed);
+
+	return true; // TODO: return value isn't actually used, either remove it or use it for something (eg. requeue message)
 }

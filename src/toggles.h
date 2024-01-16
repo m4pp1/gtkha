@@ -1,34 +1,31 @@
 #pragma once
 #include "common.h"
+#include "device/device.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Toggle
+struct Toggle : public Device
 {
-	std::string mLabel;
 	std::string mCheck;
 	std::string mEnable;
 	std::string mDisable;
 	std::string mPage;
 
-	bool mEnabled = false;
-	GtkWidget* mWidget = nullptr;
-
 	bool Read(const ConfigFile::Section& section);
+
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
+
+	void Worker_Execute(bool enabled);
 };
 
-class Toggles
+class Toggles : public MessageHandler
 {
 public:
 	Toggles() {}
-	void Init(const ConfigFile& config);
-
-	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter);
-	void Refresh(const char* pageFilter = nullptr);
+	Toggle* CreateDevice(const ConfigFile::Section& section);
 
 private:
-	static void toggle_clicked(GtkWidget *widget, gpointer data);
-
-	std::vector<Toggle> mToggles;
-	bool mRunCallbacks = true;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 };
