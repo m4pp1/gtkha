@@ -139,22 +139,41 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 		}
 	}
 
-	// TODO: hopefully we can abstract this
+	// TODO: hopefully we can abstract this a bit more
 	// code is really only here so we can call UIDevice::Static_AddUninitDevice()
 	for(const ConfigFile::Section& section : gConfig.GetSections())
 	{
+		MessageHandler* handler = nullptr;
+		Device* device = nullptr;
+		Page page = Page::Num;
+		int col = 1; // TODO: resolve from section name or something similar
+
 		if (section.m_name == "toggle")
 		{
 			if (Toggle* toggle = gToggles.CreateDevice(section))
 			{
-				const Page page = GetPageByName(toggle->mPage.c_str());
-				int col = 1; // TODO: resolve from section name or something similar
-
-				CraeteUIDeviceFromDevice(
-					toggle, &gToggles, true,
-					toggle->mIniID, toggle->mIniID, 
-					page, col, badID);
+				handler = &gToggles;
+				page = GetPageByName(toggle->mPage.c_str());
+				device = toggle;
 			}
+		}
+		else if (section.m_name == "button")
+		{
+			if (Button* button = gButtons.CreateDevice(section))
+			{
+				handler = &gButtons;
+				page = GetPageByName(button->mPage.c_str());
+				device = button;
+			}
+		}
+
+		if (device)
+		{
+			assert(handler);
+			CraeteUIDeviceFromDevice(
+				device, handler, true,
+				device->mIniID, device->mIniID, 
+				page, col, badID);
 		}
 	}
 }
@@ -264,7 +283,6 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 
 	// add contents
 	init_uidevices_for_page(vbox, provider, page);
-	gButtons.Attach(window, vbox, provider, groupName);
 
 	if (page == Page::Play)
 		gChooser.Attach(window, vbox, provider, true);
@@ -465,8 +483,6 @@ int main (int argc,char** argv)
 				ListDevices();
 				return 0;
 		}
-
-	gButtons.Init(gConfig);
 
 #ifdef NEW_UI
 	// guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html

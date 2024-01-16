@@ -2,6 +2,10 @@
 
 const bool ButtonsNoisy = false;
 
+//
+//
+//
+
 bool Button::Read(const ConfigFile::Section& section)
 {
 	const char* label = section.GetValue("label");
@@ -10,7 +14,7 @@ bool Button::Read(const ConfigFile::Section& section)
 
 	if (label && click && page)
 	{
-		mLabel = label;
+		mIniID = label;
 		mClick = click;
 		mPage = page;
 
@@ -20,67 +24,64 @@ bool Button::Read(const ConfigFile::Section& section)
 	return false;
 }
 
-void Buttons::Init(const ConfigFile& config)
+void Button::GetUIState(UIState& uiState) const
 {
-	for(const ConfigFile::Section& section : config.GetSections())
-	{
-		if (section.m_name == "button")
-		{
-			Button button;
-			if (button.Read(section))
-			{
-				mButtons.push_back(button);
-			}
-			else
-				; // TODO: something
-		}
-	}
+	Device::GetUIState(uiState);
+
+	uiState.mEnableButtonEnabled = true; // because we're manual tick, something has to enable us
+	uiState.mEnableButtonPressed = false;
+	uiState.mValueSliderEnabled = false;
+	uiState.mValueSliderVisible = false;
+	uiState.mValue = 0;
 }
 
-void Buttons::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter)
+void Button::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	GtkWidget *grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(parent), grid);
-
-	int row = 0;
-	for(Button& button : mButtons)
-	{
-		if (pageFilter)
-			if (button.mPage != pageFilter)
-				continue;
-
-		if (GtkWidget* buttonButton = gtk_button_new_with_label(button.mLabel.c_str()))
-		{
-			g_signal_connect(buttonButton, "clicked", G_CALLBACK(button_clicked), this);
-			gtk_grid_attach(GTK_GRID(grid), buttonButton, 0, row++, 1, 1);
-
-			button.mWidget = buttonButton;
-		}
-	}
+	// pop button out
+	uiState.mEnableButtonPressed = false;
 }
 
-void Buttons::button_clicked(GtkWidget *widget, gpointer data)
+void Button::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	Buttons* buttons = (Buttons*)data;
-	assert(buttons);
-
-	for(Button& button : buttons->mButtons)
-	{
-		if (button.mWidget == widget)
-		{
-			std::string cmd = button.mClick;
-
-			if (ButtonsNoisy == false)
-				cmd += " > /dev/null";
-
-			int ret = system(cmd.c_str());
-
-			if (ButtonsNoisy)
-				printf("Buttons: click: %s returned %d\n", cmd.c_str(), ret);
-
-			return;
-		}
-	}
-
 	assert(false);
+}
+
+void Button::Worker_Execute(bool enabled)
+{
+	std::string cmd = mClick;
+
+	if (ButtonsNoisy == false)
+		cmd += " > /dev/null";
+
+	int ret = system(cmd.c_str());
+
+	if (ButtonsNoisy)
+		printf("Buttons: click: %s returned %d\n", cmd.c_str(), ret);
+}
+
+//
+//
+//
+
+Button* Buttons::CreateDevice(const ConfigFile::Section& section)
+{
+	Button* button = new Button;
+	if (button->Read(section))
+		return button;
+
+	delete button;
+	return nullptr;
+}
+
+bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+{
+	DeviceMessage* deviceMessage = (DeviceMessage*)message.get();
+
+	assert(deviceMessage->mEventType == DeviceMessage::Event::EnableClicked);
+	bool pressed = deviceMessage->mEventParam.b;
+
+	Button* button = (Button*)deviceMessage->mDevice;
+	button->Worker_Execute(pressed);
+
+	return true;
 }

@@ -1,28 +1,29 @@
 #pragma once
 #include "common.h"
+#include "device/device.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Button
+struct Button : public Device
 {
-	std::string mLabel;
 	std::string mClick;
 	std::string mPage;
 
-	GtkWidget* mWidget = nullptr;
-
 	bool Read(const ConfigFile::Section& section);
+
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
+
+	void Worker_Execute(bool enabled);
 };
 
-class Buttons
+class Buttons : public MessageHandler
 {
 public:
 	Buttons() {}
-	void Init(const ConfigFile& config);
+	Button* CreateDevice(const ConfigFile::Section& section);
 
-	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, const char* pageFilter);
 private:
-	static void button_clicked(GtkWidget *widget, gpointer data);
-
-	std::vector<Button> mButtons;
+	bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 };
