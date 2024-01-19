@@ -7,7 +7,6 @@ class Reader;
 
 struct ReaderDevice : Device
 {
-    Page mPage = Page::Num;
 };
 
 // Reader: produces devices from ConfigFile
@@ -19,7 +18,7 @@ public:
     {
     }
 
-    void LoadFromConfig(const ConfigFile& config, std::vector<ReaderDevice*>& outDevices);
+	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
     
 protected:
 	friend class RefreshHandler;

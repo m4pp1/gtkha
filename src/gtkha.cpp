@@ -84,80 +84,40 @@ void ListDevices()
 }
 
 #if !defined(NEW_UI)
-void CraeteUIDeviceFromDevice(
-	Device* device, DeviceFactory* handler, const bool manualTick,
-	const std::string& id, const std::string& label, const Page page, const int col, 
-	int& badID)
-{
-	printf("adding device with id %s (%d)\n", id.c_str(), badID);
-	device->mIDInt = badID++;
-	device->mIniID = id;
-	device->mColumn = col;
-	device->mHandler = handler;
-
-	UIDevice::Static_AddUninitDevice(device, manualTick, label, page);
-}
-
 void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui devices"
 {
+	std::vector<Device*> allDevices;
 	int badID = 100;
 
-	// Source-based uidevices
+	// Source-based devices
 	for(Source* source : gSources)
 	{
 		// assumes LAZY_START
-		const char* sectionName = source->GetName();
-		if (const ConfigFile::Section* section = gConfig.GetSection(sectionName))
-		{
-			for(const ConfigFile::KeyValue& keyValue : section->m_keys)
-			{
-				const char* cKey = keyValue.m_key.c_str();
-				assert(cKey);
-				if (*cKey == '+')
-				{
-					int numChars = strlen(cKey);
-					int col = 0;
-					if (char* colStr = (char*)strrchr(cKey, ':'))
-					{
-						col = atoi(colStr + 1);
-						numChars = (colStr - cKey);
-					}
-
-					std::string id(cKey + 1, numChars - 1);
-					const std::string& label = 
-						keyValue.m_value.size() ?
-						keyValue.m_value :
-						id;
-
-					Device* device = source->CreateDevice();
-					CraeteUIDeviceFromDevice(
-						device, source, false, 
-						id, label, source->GetPage(), col, 
-						badID);
-				}
-			}
-		}
+		source->CreateDevicesFromConfig(gConfig, allDevices);
 	}
 	gRefreshHandler.mSources = &gSources;
 
-	// Reader-based uidevices
+	// Reader-based devices
 	for(Reader* reader : gReaders)
 	{
-		std::vector<ReaderDevice*> devices;
-		reader->LoadFromConfig(gConfig, devices);
-		
-		Page page = Page::Num;
-		int col = 1; // TODO: resolve from section name or something similar
+		std::vector<Device*> devices;
+		reader->CreateDevicesFromConfig(gConfig, devices);
 
-		for(ReaderDevice* device : devices)
+		for(Device* device : devices)
 		{
-			CraeteUIDeviceFromDevice(
-				device, reader, true,
-				device->mIniID, device->mIniID, 
-				device->mPage, col, badID);
-
-			gRefreshHandler.mReaderDevices.push_back(device);
+			allDevices.push_back(device);
+			gRefreshHandler.mReaderDevices.push_back((ReaderDevice*)device);
 		}
+	}
+
+	// Create UIDevices for all Devices
+	for(Device* device : allDevices)
+	{
+		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
+		device->mIDInt = badID++;
+
+		// TODO: most params can be read directly from Device now
+		UIDevice::Static_AddUninitDevice(device, false, device->mPrettyName, device->mPage);
 	}
 }
 #endif

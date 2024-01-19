@@ -20,5 +20,6 @@ const Page GetPageByName(const char* findPageName)
 		if (!strcmp(pageName, findPageName))
 			return (Page)i;
 	}
+	assert(false);
 	return Page::Num;
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "device/page.h"
 #include "common.h"
 #include "worker.h"
 
@@ -32,6 +33,7 @@ struct Device
 
 	std::string mPrettyName;// human readable name from device
 
+	Page mPage = Page::Num;
 	static const int MaxColumns = 2;
 	int mColumn = 0;
 
@@ -50,6 +52,7 @@ struct Device
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
 		mPrettyName = srcDevice.mPrettyName;
+		mPage = srcDevice.mPage;
 		mColumn = srcDevice.mColumn;
 		mValid = true;
 		#endif

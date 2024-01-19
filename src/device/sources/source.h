@@ -13,6 +13,8 @@ class Source : public DeviceFactory
 public:
 	Source(const ConfigFile& config, const char* sectionName);
 
+	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
+
 	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
 	virtual Page GetPage() const = 0;
 
