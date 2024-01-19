@@ -7,8 +7,6 @@ class Reader;
 
 struct ReaderDevice : Device
 {
-	virtual bool Read(const ConfigFile::Section& section) = 0; // possible Read() moves to Reader too
-
     Page mPage = Page::Num;
 };
 
@@ -23,6 +21,9 @@ public:
 
     void LoadFromConfig(const ConfigFile& config, std::vector<ReaderDevice*>& outDevices);
     
+protected:
+	friend class RefreshHandler;
+	virtual bool Read(const ConfigFile::Section& section, ReaderDevice* device) = 0;
     virtual void Worker_UpdateState(ReaderDevice* device) = 0;
 
 private:

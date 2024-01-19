@@ -6,24 +6,6 @@ const bool ButtonsNoisy = false;
 //
 //
 
-bool Button::Read(const ConfigFile::Section& section)
-{
-	const char* label = section.GetValue("label");
-	const char* click = section.GetValue("click");
-	const char* page = section.GetValue("page");
-
-	if (label && click && page)
-	{
-		mIniID = label;
-		mClick = click;
-		mPage = GetPageByName(page);
-
-		return true;
-	}
-
-	return false;
-}
-
 void Button::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
@@ -53,6 +35,27 @@ void Button::ValueChanged(UIState& uiState, DeviceMessage& message)
 Buttons::Buttons()
 	: Reader("button")
 {
+}
+
+bool Buttons::Read(const ConfigFile::Section& section, ReaderDevice* device)
+{
+	const char* label = section.GetValue("label");
+	const char* click = section.GetValue("click");
+	const char* page = section.GetValue("page");
+
+	if (label && click && page)
+	{
+		Button* button = (Button*)device;
+
+		button->mIniID = label;
+		button->mClick = click;
+		button->mPage = GetPageByName(page);
+
+		return true;
+	}
+
+	return false;
+
 }
 
 void Buttons::Worker_UpdateState(ReaderDevice* device)

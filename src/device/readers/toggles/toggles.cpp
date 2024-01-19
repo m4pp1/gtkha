@@ -11,27 +11,6 @@ const bool TogglesNoisy = false;
 //
 //
 
-bool Toggle::Read(const ConfigFile::Section& section)
-{
-	const char* label = section.GetValue("label");
-	const char* check = section.GetValue("check");
-	const char* enable = section.GetValue("enable");
-	const char* disable = section.GetValue("disable");
-	const char* page = section.GetValue("page");
-
-	if (label && check && enable && disable)
-	{
-		mIniID = label;
-		mCheck = check;
-		mEnable = enable;
-		mDisable = disable;
-		mPage = GetPageByName(page);
-		return true;
-	}
-
-	return false;
-}
-
 void Toggle::RefreshFrom(const Device& srcDevice)
 {
 	ReaderDevice::RefreshFrom(srcDevice);
@@ -71,6 +50,31 @@ void Toggle::ValueChanged(UIState& uiState, DeviceMessage& message)
 Toggles::Toggles()
 	: Reader("toggle")
 {
+}
+
+bool Toggles::Read(const ConfigFile::Section& section, ReaderDevice* device)
+{
+	const char* label = section.GetValue("label");
+	const char* check = section.GetValue("check");
+	const char* enable = section.GetValue("enable");
+	const char* disable = section.GetValue("disable");
+	const char* page = section.GetValue("page");
+
+	if (label && check && enable && disable)
+	{
+		Toggle* toggle = (Toggle*)device;
+
+		toggle->mIniID = label;
+		toggle->mCheck = check;
+		toggle->mEnable = enable;
+		toggle->mDisable = disable;
+		toggle->mPage = GetPageByName(page);
+		
+		return true;
+	}
+
+	return false;
+
 }
 
 void Toggles::Worker_UpdateState(ReaderDevice* device)

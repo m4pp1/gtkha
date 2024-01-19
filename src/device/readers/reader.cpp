@@ -8,7 +8,7 @@ void Reader::LoadFromConfig(const ConfigFile& config, std::vector<ReaderDevice*>
 		{
             ReaderDevice* device = (ReaderDevice*)CreateDevice(); // TODO: shonky cast
 
-            if (device->Read(section))
+            if (Read(section, device))
             {
                 device->mHandler = this;
                 assert(device->mPage != Page::Num);
