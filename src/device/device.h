@@ -5,6 +5,7 @@
 #define LAZY_START // all data is populated by refresh, rather than having two populates
 
 struct DeviceMessage;
+class  DeviceFactory;
 
 struct UIState
 {
@@ -32,7 +33,7 @@ struct Device
 	static const int MaxColumns = 2;
 	int mColumn = 0;
 
-	MessageHandler* mHandler = nullptr;
+	DeviceFactory* mHandler = nullptr; // TODO: mOwner
 
 	bool mValid = false;
 
@@ -64,13 +65,13 @@ struct Device
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
 
-class DeviceFactory
+class DeviceFactory : public MessageHandler
 {
 public:
 	DeviceFactory() {}
 
 	// create Device of suitable type with uninitialised data
-	virtual Device* CreateDevice() = 0;
+	virtual Device* CreateDevice() = 0; // TODO: public CreateDevice() which calls internal virtual version and sets device->mHandler
 };
 
 // TODO: storing the Handler in the Message also seems weird

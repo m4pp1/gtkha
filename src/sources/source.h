@@ -8,7 +8,7 @@ class  ConfigFile;
 class  Device;
 
 // Source of Devices
-class Source : public MessageHandler, public DeviceFactory
+class Source : public DeviceFactory
 {
 public:
 	Source(const ConfigFile& config, const char* sectionName);

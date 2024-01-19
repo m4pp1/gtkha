@@ -85,7 +85,7 @@ void ListDevices()
 
 #if !defined(NEW_UI)
 void CraeteUIDeviceFromDevice(
-	Device* device, MessageHandler* handler, const bool manualTick,
+	Device* device, DeviceFactory* handler, const bool manualTick,
 	const std::string& id, const std::string& label, const Page page, const int col, 
 	int& badID)
 {

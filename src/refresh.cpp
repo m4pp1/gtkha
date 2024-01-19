@@ -79,7 +79,9 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 		source->Worker_Populate(workerData, newDevices);
 	for (ReaderDevice* device : mReaderDevices)
 	{
-		ReaderDevice* newDevice = (ReaderDevice*)device->mReader->CreateDevice(); // TODO: really this copy should have happened when we created the message
+		DeviceFactory* factory = device->mHandler;
+		ReaderDevice* newDevice = (ReaderDevice*)factory->CreateDevice(); // TODO: really this copy should have happened when we created the message
+		newDevice->mHandler = factory;
 		newDevice->RefreshFrom(*device); // this changes the meaning of RefreshFrom() into a full Clone()
 		newDevice->Worker_UpdateState();
 		newDevices.push_back(newDevice);
