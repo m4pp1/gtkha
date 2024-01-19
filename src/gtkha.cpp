@@ -31,9 +31,6 @@
 #include "mpd/mpd.h"
 #include "mpd/chooser.h"
 
-//#define NEW_UI
-#define MULTI_PAGE
-
 //#define DEBUG_NARROW_WINDOW
 
 const char* WindowTitle = "Another Home Assistant";
@@ -83,7 +80,6 @@ void ListDevices()
 	return;
 }
 
-#if !defined(NEW_UI)
 void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui devices"
 {
 	std::vector<Device*> allDevices;
@@ -120,20 +116,6 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 		UIDevice::Static_AddUninitDevice(device, false, device->mPrettyName, device->mPage);
 	}
 }
-#endif
-
-//
-//
-//
-
-static void refresh_devices(GtkWidget* widget, gpointer data)
-{
-#if 1
-	gRefreshHandler.Queue();
-#else
-	RefreshEnabledDevices();
-#endif
-}
 
 //
 //
@@ -147,8 +129,6 @@ static gboolean timer_update(gpointer data)
 
 	if (bool applyRefresh = gRefreshHandler.Tick())
 	{
-		// TODO: this really shouldn't be on the main thread
-		//UIDevice::Static_ManualTick(); // lolwut, how have i ended up with this on a low frequency tick anyway :P
 	}
 
 	gMPD.Tick();
@@ -190,14 +170,6 @@ static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, Pa
 	gtk_container_add(GTK_CONTAINER(box), grid);
 
 	UIDevice::Static_CreateUIForPage(grid, provider, page);
-
-	#if 0
-	{
-		GtkWidget* button = gtk_button_new_with_label("refresh");
-		g_signal_connect(button, "clicked", G_CALLBACK(refresh_devices), nullptr);
-		gtk_grid_attach(GTK_GRID(grid), button, 0, row, 1, 1);
-	}
-	#endif
 }
 
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
@@ -249,8 +221,8 @@ static void activate(GtkApplication* app, gpointer user_data)
 	workarea.width -= 400;
 	#endif
 
-	GtkWidget *window = gtk_application_window_new(app);
-	gtk_window_set_title (GTK_WINDOW(window), WindowTitle);
+	GtkWidget* window = gtk_application_window_new(app);
+	gtk_window_set_title(GTK_WINDOW(window), WindowTitle);
 	gtk_window_set_default_size(GTK_WINDOW(window), workarea.width, workarea.height);
 
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(key_pressed), NULL);
@@ -259,7 +231,8 @@ static void activate(GtkApplication* app, gpointer user_data)
 	GtkCssProvider* provider = activate_loadcss();
 
 	// body
-#ifdef MULTI_PAGE // sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html
+
+	// sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html
 	// create outer vertical box
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_container_add(GTK_CONTAINER(window), vbox);
@@ -322,18 +295,11 @@ static void activate(GtkApplication* app, gpointer user_data)
 			static void Walk(int indent, GtkWidget* parent)
 			{
 				const char* name = gtk_widget_get_name(parent);
+				#if 0
 				for(int i = 0; i < indent; ++i)
 					printf(" ");
 				printf("walking %s\n", name);
-				#if 0 // gtk4 :(
-				for(
-					GtkWidget* child = gtk_widget_get_first_child(parent);
-					child;
-					child = gtk_widget_get_next_sibling(child))
-				{
-					Walk(child);
-				}
-				#else
+				#endif
 				if (GTK_IS_CONTAINER(parent))
 				{
 					GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
@@ -348,7 +314,6 @@ static void activate(GtkApplication* app, gpointer user_data)
 				{
 					gtk_widget_set_size_request(parent, 100, 50);
 				}
-				#endif
 			}
 		};
 		Helper::Walk(0, sidebar);
@@ -361,40 +326,6 @@ static void activate(GtkApplication* app, gpointer user_data)
 
 	// add lower mp3 player
 	gMPD.Attach(window, vbox, provider, true);
-#else
-	// container for left and right panels
-	GtkWidget* hSplit = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_container_add(GTK_CONTAINER(window), hSplit);
-	{
-		// left panel
-		GtkWidget* lBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-		{
-			for(int i = 0; i < (int)Page::Num; ++i)
-				activate_sources(lBox, provider, (Page)i);
-		}
-
-		// right panel
-		GtkWidget* rBox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-		{
-			gtk_widget_set_size_request(rBox, 400, -1);
-			gMPD.Attach(window, rBox, provider, false);
-			gToggles.Attach(window, rBox, provider, nullptr);
-			gButtons.Attach(window, rBox, provider, nullptr);
-
-			if (GtkWidget* label = gtk_label_new(nullptr))
-			{
-				gtk_widget_set_halign(label, GTK_ALIGN_END);
-				gtk_box_pack_end(GTK_BOX(rBox), label, false, false, 5);
-
-				gClockLabel = label;
-			}
-		}
-
-		// add two panels to main box
-		gtk_box_pack_start(GTK_BOX(hSplit), lBox, true, true, 5);
-		gtk_box_pack_start(GTK_BOX(hSplit), rBox, false, false, 5);
-	}
-#endif
 
 	// show
 	gtk_widget_show_all(window);
@@ -405,7 +336,8 @@ static void activate(GtkApplication* app, gpointer user_data)
 	printf("end of activate\n");
 }
 
-
+//
+//
 //
 
 int main (int argc,char** argv)
@@ -414,11 +346,7 @@ int main (int argc,char** argv)
 	int status = 0;
 
 	AddSources();
-	#ifdef NEW_UI
-	// do this later
-	#else
 	InitEnabledDevices();
-	#endif
 
 	for(int i = 1; i < argc; ++i)
 		if (!strcmp(argv[i], "-list"))
@@ -426,13 +354,6 @@ int main (int argc,char** argv)
 				ListDevices();
 				return 0;
 		}
-
-#ifdef NEW_UI
-	// guesswork from https://docs.gtk.org/gobject/func.DEFINE_TYPE_EXTENDED.html
-	GType type = example_widget_get_type();
-	g_type_ensure(type);
-	//gtk_widget_class_set_template_from_resource(ExampleWidget, "ui.xml");
-#endif
 
 #if 0
 	//CurlDemo();
@@ -449,11 +370,7 @@ int main (int argc,char** argv)
 
 	GtkApplication *app = gtk_application_new ("org.gtk.example", flags);
 
-	#ifdef NEW_UI
-	g_signal_connect(app, "activate", G_CALLBACK (example_activate), NULL);
-	#else
 	g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
-	#endif
 
 	status = g_application_run (G_APPLICATION (app), argc, argv);
 	printf("g_application_run() returned %d\n", status);
