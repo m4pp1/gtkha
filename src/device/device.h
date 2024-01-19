@@ -21,6 +21,8 @@ struct UIState
 };
 
 // Device instance
+// - goal is that this is purely data, which is manipulated by their Owner
+// - ui virtuals are the exception, possibly they move out later though there is some coupling with the data
 struct Device
 {
 	// unique identifiers, both should be set for commands, Source decides which to use
@@ -65,6 +67,9 @@ struct Device
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
 
+// DeviceFactory is responsible for setup/update of Devices
+// - it shouldn't *keep* pointers to these, but may be passed pointers to do work on them
+// - ie. all Device payload goes here
 class DeviceFactory : public MessageHandler
 {
 public:
@@ -74,6 +79,10 @@ public:
 	virtual Device* CreateDevice() = 0; // TODO: public CreateDevice() which calls internal virtual version and sets device->mHandler
 };
 
+// DeviceMessage
+// - messages are produced by ui interaction with the Device
+// - they are then queued with the Worker, to be later processed on its thread by the Handler (a derived DeviceFactory)
+// - note: this derives Message, ie. Worker shouldn't be using the details here
 // TODO: storing the Handler in the Message also seems weird
 struct DeviceMessage : public Message
 {
