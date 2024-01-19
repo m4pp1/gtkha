@@ -10,7 +10,7 @@ class Device;
 
 struct UIDevice
 {
-	UIDevice(Device* device, bool manualTick, const std::string& friendlyName, Page page) // TODO: manualTick redundant
+	UIDevice(Device* device, const std::string& friendlyName, Page page)
 		: mDevice(device)
 		, mFriendlyName(friendlyName)
 		, mPage(page)
@@ -39,7 +39,7 @@ struct UIDevice
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
-	static void Static_AddUninitDevice(Device* device, bool manualTick, const std::string& label, Page page);
+	static void Static_AddUninitDevice(Device* device, const std::string& label, Page page);
 	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page);
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);

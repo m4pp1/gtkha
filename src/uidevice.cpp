@@ -22,9 +22,9 @@ bool UIDevice::gInCallback;
 // Creation
 //
 
-void UIDevice::Static_AddUninitDevice(Device* device, bool manualTick, const std::string& label, Page page)
+void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, Page page)
 {
-	gEnabledDevices.push_back(UIDevice(device, manualTick, label, page));
+	gEnabledDevices.push_back(UIDevice(device, label, page));
 }
 
 void UIDevice::Static_CleanUp()

@@ -110,7 +110,7 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 		device->mIDInt = badID++;
 
 		// TODO: most params can be read directly from Device now
-		UIDevice::Static_AddUninitDevice(device, false, device->mPrettyName, device->mPage);
+		UIDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
 	}
 }
 
