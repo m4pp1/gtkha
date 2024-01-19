@@ -1,4 +1,4 @@
-#include "sources/source.h"
+#include "device/sources/source.h"
 #include "util/ConfigFile.h"
 
 Source::Source(const ConfigFile& config, const char* sectionName)

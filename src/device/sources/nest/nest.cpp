@@ -1,4 +1,4 @@
-#include "sources/nest.h"
+#include "device/sources/nest/nest.h"
 #include "util/curl.h"
 #include "util/ConfigFile.h"
 #include "util/jsonbuf.h"

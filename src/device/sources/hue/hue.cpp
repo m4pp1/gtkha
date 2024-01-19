@@ -3,7 +3,7 @@
 // - primer: https://tigoe.github.io/hue-control/
 // - console: https://gist.github.com/wido/4e9ea46c628a1c84f049d77c27e37848
 
-#include "sources/hue.h"
+#include "device/sources/hue/hue.h"
 #include "util/ConfigFile.h"
 #include "util/jsonbuf.h"
 #include "util/curl.h"

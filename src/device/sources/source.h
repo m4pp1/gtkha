@@ -1,8 +1,8 @@
 #pragma once
 #include "common.h"
 #include "device/device.h"
+#include "device/page.h"
 #include "worker.h"
-#include "page.h"
 
 class  ConfigFile;
 class  Device;

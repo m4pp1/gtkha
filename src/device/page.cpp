@@ -1,4 +1,4 @@
-#include "page.h"
+#include "device/page.h"
 
 const char* GetPageName(const Page page)
 {

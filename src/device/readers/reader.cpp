@@ -1,4 +1,4 @@
-#include "readers/reader.h"
+#include "device/readers/reader.h"
 
 void Reader::LoadFromConfig(const ConfigFile& config, std::vector<ReaderDevice*>& outDevices)
 {

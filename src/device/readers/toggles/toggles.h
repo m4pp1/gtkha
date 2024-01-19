@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "readers/reader.h"
+#include "device/readers/reader.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 

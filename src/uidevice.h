@@ -1,8 +1,8 @@
 #pragma once
 #include "common.h"
 #include "worker.h"
-#include "page.h"
 #include "device/device.h" // for DeviceMessage::Event enum
+#include "device/page.h"
 #include <gtk/gtk.h>
 
 struct UIState;

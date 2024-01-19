@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "sources/source.h"
+#include "device/sources/source.h"
 #include "device/device.h"
 #include <gtk/gtk.h>
 

@@ -1,9 +1,9 @@
-#include "refresh.h"
+#include "device/refresh.h"
+#include "device/sources/source.h"
+#include "device/readers/reader.h"
+#include "device/device.h"
 #include "uidevice.h" // use gEnabledDevices[] directly, bit weird
 #include "util/jsonbuf.h"
-#include "sources/source.h"
-#include "readers/reader.h"
-#include "device/device.h"
 
 #ifdef MESSAGE_DEBUG
 	#define QUEUE_MESSAGE_DEBUG

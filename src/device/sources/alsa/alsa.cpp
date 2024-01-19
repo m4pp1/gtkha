@@ -26,7 +26,7 @@
 // https://chromium.googlesource.com/chromiumos/third_party/alsa-utils/+/8709ffe841e6f33094f7a547ee86591b29a40cf4/amixer/amixer.c
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
 
-#include "sources/alsa.h"
+#include "device/sources/alsa/alsa.h"
 #include "util/ConfigFile.h"
 #include <alsa/asoundlib.h>
 

@@ -20,16 +20,16 @@
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
 #include "util/jsonbuf.h"
 #include "util/ConfigFile.h"
-#include "sources/hue.h"
-#include "sources/nest.h"
-#include "sources/alsa.h"
-#include "readers/toggles.h"
-#include "readers/buttons.h"
+#include "device/sources/hue/hue.h"
+#include "device/sources/nest/nest.h"
+#include "device/sources/alsa/alsa.h"
+#include "device/readers/toggles/toggles.h"
+#include "device/readers/buttons/buttons.h"
+#include "device/refresh.h"
 #include "uidevice.h"
 #include "worker.h"
 #include "mpd/mpd.h"
 #include "mpd/chooser.h"
-#include "refresh.h"
 
 //#define NEW_UI
 #define MULTI_PAGE
