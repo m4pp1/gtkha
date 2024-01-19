@@ -7,7 +7,7 @@
 class  ConfigFile;
 class  Device;
 
-// Source of Devices
+// Source: produces Devices via Populate
 class Source : public DeviceFactory
 {
 public:

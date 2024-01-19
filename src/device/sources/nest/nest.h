@@ -34,11 +34,6 @@ public:
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual Page GetPage() const override { return Page::Light; }
 
-	/*enum class EventType
-	{
-		SetTarget,
-	};*/
-
 protected:
 	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
 

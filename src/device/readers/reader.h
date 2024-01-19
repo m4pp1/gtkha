@@ -13,7 +13,7 @@ struct ReaderDevice : Device
     Page mPage = Page::Num;
 };
 
-// TODO: since Reader and Source have a common baseclass, we can probably move more behaviour there
+// Reader: produces devices from ConfigFile
 class Reader : public DeviceFactory
 {
 public:
