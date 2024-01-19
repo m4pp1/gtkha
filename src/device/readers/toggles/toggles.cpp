@@ -13,7 +13,7 @@ const bool TogglesNoisy = false;
 
 void Toggle::RefreshFrom(const Device& srcDevice)
 {
-	ReaderDevice::RefreshFrom(srcDevice);
+	Device::RefreshFrom(srcDevice);
 
 	// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
 	const Toggle& srcToggle = (const Toggle&)srcDevice;
@@ -52,7 +52,7 @@ Toggles::Toggles()
 {
 }
 
-bool Toggles::Read(const ConfigFile::Section& section, ReaderDevice* device)
+bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 {
 	const char* label = section.GetValue("label");
 	const char* check = section.GetValue("check");
@@ -77,7 +77,7 @@ bool Toggles::Read(const ConfigFile::Section& section, ReaderDevice* device)
 
 }
 
-void Toggles::Worker_UpdateState(ReaderDevice* device)
+void Toggles::Worker_UpdateState(Device* device)
 {
 	Toggle* toggleDevice = (Toggle*)device;
 	std::string cmd = toggleDevice->mCheck;

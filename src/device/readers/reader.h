@@ -5,10 +5,6 @@
 
 class Reader;
 
-struct ReaderDevice : Device
-{
-};
-
 // Reader: produces devices from ConfigFile
 class Reader : public DeviceFactory
 {
@@ -22,8 +18,8 @@ public:
     
 protected:
 	friend class RefreshHandler;
-	virtual bool Read(const ConfigFile::Section& section, ReaderDevice* device) = 0;
-    virtual void Worker_UpdateState(ReaderDevice* device) = 0;
+	virtual bool Read(const ConfigFile::Section& section, Device* device) = 0;
+    virtual void Worker_UpdateState(Device* device) = 0;
 
 private:
     const char* mSectionName;

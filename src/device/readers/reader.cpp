@@ -6,7 +6,7 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 	{
 		if (section.m_name == mSectionName)
 		{
-            ReaderDevice* device = (ReaderDevice*)CreateDevice(); // TODO: shonky cast
+            Device* device = CreateDevice();
             device->mPage = Page::Num;
             device->mColumn = 1;
 

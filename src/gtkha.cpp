@@ -106,7 +106,7 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 		for(Device* device : devices)
 		{
 			allDevices.push_back(device);
-			gRefreshHandler.mReaderDevices.push_back((ReaderDevice*)device);
+			gRefreshHandler.mReaderDevices.push_back(device);
 		}
 	}
 

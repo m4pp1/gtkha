@@ -4,7 +4,7 @@
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Button : public ReaderDevice
+struct Button : public Device
 {
 	std::string mClick;
 
@@ -21,8 +21,8 @@ public:
 	virtual Device* CreateDevice() override { return new Button; }
 
 protected:
-	virtual bool Read(const ConfigFile::Section& section, ReaderDevice* device) override;
-    virtual void Worker_UpdateState(ReaderDevice* device) override;
+	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+    virtual void Worker_UpdateState(Device* device) override;
 
 private:
 	bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

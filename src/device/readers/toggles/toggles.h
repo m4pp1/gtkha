@@ -4,7 +4,7 @@
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Toggle : public ReaderDevice
+struct Toggle : public Device
 {
 	std::string mCheck;
 	std::string mEnable;
@@ -24,8 +24,8 @@ public:
 	virtual Device* CreateDevice() override { return new Toggle; }
 
 protected:
-	virtual bool Read(const ConfigFile::Section& section, ReaderDevice* device) override;
-    virtual void Worker_UpdateState(ReaderDevice* device) override;
+	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+    virtual void Worker_UpdateState(Device* device) override;
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

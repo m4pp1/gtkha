@@ -37,7 +37,7 @@ Buttons::Buttons()
 {
 }
 
-bool Buttons::Read(const ConfigFile::Section& section, ReaderDevice* device)
+bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 {
 	const char* label = section.GetValue("label");
 	const char* click = section.GetValue("click");
@@ -58,7 +58,7 @@ bool Buttons::Read(const ConfigFile::Section& section, ReaderDevice* device)
 
 }
 
-void Buttons::Worker_UpdateState(ReaderDevice* device)
+void Buttons::Worker_UpdateState(Device* device)
 {
 	// no state to update
 }

@@ -4,7 +4,6 @@
 
 struct Device;
 class  Source;
-struct ReaderDevice;
 
 struct RefreshMessage : Message
 {
@@ -32,7 +31,7 @@ public:
 	std::mutex mDataMutex;
 
 	std::vector<Source*>* mSources = nullptr;
-	std::vector<ReaderDevice*> mReaderDevices;
+	std::vector<Device*> mReaderDevices;
 
 	RefreshHandler();
 
