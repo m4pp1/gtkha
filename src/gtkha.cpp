@@ -23,12 +23,12 @@
 #include "sources/hue.h"
 #include "sources/nest.h"
 #include "sources/alsa.h"
+#include "readers/toggles.h"
+#include "readers/buttons.h"
 #include "uidevice.h"
 #include "worker.h"
 #include "mpd/mpd.h"
 #include "mpd/chooser.h"
-#include "toggles.h"
-#include "buttons.h"
 #include "refresh.h"
 
 //#define NEW_UI
@@ -41,17 +41,16 @@ const char* WindowTitle = "Another Home Assistant";
 ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
+std::vector<Reader*> gReaders;
 MPD gMPD;
 Chooser gChooser(gMPD);
-Toggles gToggles;
-Buttons gButtons;
 GtkWidget* gClockLabel;
 
 //
 //
 //
 
-void AddSources()
+void AddSources() // TODO: AndReaders, or whatever common base we decide on
 {
 	JsonBuf jsonBuf;
 
@@ -59,6 +58,9 @@ void AddSources()
 	gSources.push_back(new NestSource(gConfig));
 	gSources.push_back(new AlsaSource(gConfig));
 	gSources.push_back(new MPDSource(gConfig, gMPD));
+
+	gReaders.push_back(new Toggles);
+	gReaders.push_back(new Buttons);
 
 	gRefreshHandler.mSources = &gSources;
 }
@@ -139,41 +141,21 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 		}
 	}
 
-	// TODO: hopefully we can abstract this a bit more
-	// code is really only here so we can call UIDevice::Static_AddUninitDevice()
-	for(const ConfigFile::Section& section : gConfig.GetSections())
+	// Reader-based uidevices
+	for(Reader* reader : gReaders)
 	{
-		MessageHandler* handler = nullptr;
-		Device* device = nullptr;
+		std::vector<ReaderDevice*> devices;
+		reader->LoadFromConfig(gConfig, devices);
+		
 		Page page = Page::Num;
 		int col = 1; // TODO: resolve from section name or something similar
 
-		if (section.m_name == "toggle")
+		for(ReaderDevice* device : devices)
 		{
-			if (Toggle* toggle = gToggles.CreateDevice(section))
-			{
-				handler = &gToggles;
-				page = GetPageByName(toggle->mPage.c_str());
-				device = toggle;
-			}
-		}
-		else if (section.m_name == "button")
-		{
-			if (Button* button = gButtons.CreateDevice(section))
-			{
-				handler = &gButtons;
-				page = GetPageByName(button->mPage.c_str());
-				device = button;
-			}
-		}
-
-		if (device)
-		{
-			assert(handler);
 			CraeteUIDeviceFromDevice(
-				device, handler, true,
+				device, reader, true,
 				device->mIniID, device->mIniID, 
-				page, col, badID);
+				device->mPage, col, badID);
 		}
 	}
 }

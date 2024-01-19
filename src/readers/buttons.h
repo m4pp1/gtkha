@@ -1,15 +1,15 @@
 #pragma once
 #include "common.h"
-#include "device/device.h"
+#include "readers/reader.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Button : public Device
+struct Button : public ReaderDevice
 {
 	std::string mClick;
-	std::string mPage;
+	//std::string mPage;
 
-	bool Read(const ConfigFile::Section& section);
+	virtual bool Read(const ConfigFile::Section& section) override;
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
@@ -18,11 +18,12 @@ struct Button : public Device
 	void Worker_Execute(bool enabled);
 };
 
-class Buttons : public MessageHandler
+class Buttons : public Reader
 {
 public:
-	Buttons() {}
-	Button* CreateDevice(const ConfigFile::Section& section);
+	Buttons();
+
+	virtual Device* CreateDevice() override { return new Button; }
 
 private:
 	bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

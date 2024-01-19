@@ -64,6 +64,15 @@ struct Device
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
 
+class DeviceFactory
+{
+public:
+	DeviceFactory() {}
+
+	// create Device of suitable type with uninitialised data
+	virtual Device* CreateDevice() = 0;
+};
+
 // TODO: storing the Handler in the Message also seems weird
 struct DeviceMessage : public Message
 {

@@ -16,7 +16,7 @@ bool Button::Read(const ConfigFile::Section& section)
 	{
 		mIniID = label;
 		mClick = click;
-		mPage = page;
+		mPage = GetPageByName(page);
 
 		return true;
 	}
@@ -46,6 +46,7 @@ void Button::ValueChanged(UIState& uiState, DeviceMessage& message)
 	assert(false);
 }
 
+// TODO: payload should move to Buttons
 void Button::Worker_Execute(bool enabled)
 {
 	std::string cmd = mClick;
@@ -63,14 +64,9 @@ void Button::Worker_Execute(bool enabled)
 //
 //
 
-Button* Buttons::CreateDevice(const ConfigFile::Section& section)
+Buttons::Buttons()
+	: Reader("button")
 {
-	Button* button = new Button;
-	if (button->Read(section))
-		return button;
-
-	delete button;
-	return nullptr;
 }
 
 bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)

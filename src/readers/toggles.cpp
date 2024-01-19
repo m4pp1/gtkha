@@ -25,7 +25,7 @@ bool Toggle::Read(const ConfigFile::Section& section)
 		mCheck = check;
 		mEnable = enable;
 		mDisable = disable;
-		mPage = page ? page : ""; // TODO: resolve to Page (and validate) now?
+		mPage = GetPageByName(page);
 		return true;
 	}
 
@@ -94,14 +94,9 @@ void Toggle::Worker_Execute(bool enabled)
 //
 //
 
-Toggle* Toggles::CreateDevice(const ConfigFile::Section& section) // bit odd, but aimed to be the same as Source
+Toggles::Toggles()
+	: Reader("toggle")
 {
-	Toggle* toggle = new Toggle;
-	if (toggle->Read(section))
-		return toggle;
-
-	delete toggle;
-	return nullptr;
 }
 
 bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)

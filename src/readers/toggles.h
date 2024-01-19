@@ -1,17 +1,17 @@
 #pragma once
 #include "common.h"
-#include "device/device.h"
+#include "readers/reader.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Toggle : public Device
+struct Toggle : public ReaderDevice
 {
 	std::string mCheck;
 	std::string mEnable;
 	std::string mDisable;
-	std::string mPage;
+	//std::string mPage;
 
-	bool Read(const ConfigFile::Section& section);
+	virtual bool Read(const ConfigFile::Section& section) override;
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
@@ -20,11 +20,12 @@ struct Toggle : public Device
 	void Worker_Execute(bool enabled);
 };
 
-class Toggles : public MessageHandler
+class Toggles : public Reader
 {
 public:
-	Toggles() {}
-	Toggle* CreateDevice(const ConfigFile::Section& section);
+	Toggles();
+	
+	virtual Device* CreateDevice() override { return new Toggle; }
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
