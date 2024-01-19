@@ -18,9 +18,6 @@ struct Toggle : public ReaderDevice
 
 	// virtuals from ReaderDevice
 	virtual bool Read(const ConfigFile::Section& section) override;
-    virtual void Worker_UpdateState() override;
-
-	void Worker_Execute(bool enabled);
 };
 
 class Toggles : public Reader
@@ -29,6 +26,7 @@ public:
 	Toggles();
 	
 	virtual Device* CreateDevice() override { return new Toggle; }
+    virtual void Worker_UpdateState(ReaderDevice* device) override;
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

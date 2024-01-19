@@ -15,9 +15,6 @@ struct Button : public ReaderDevice
 
 	// virtuals from ReaderDevice
 	virtual bool Read(const ConfigFile::Section& section) override;
-    virtual void Worker_UpdateState() override {} // no state to update
-
-	void Worker_Execute(bool enabled);
 };
 
 class Buttons : public Reader
@@ -26,6 +23,7 @@ public:
 	Buttons();
 
 	virtual Device* CreateDevice() override { return new Button; }
+    virtual void Worker_UpdateState(ReaderDevice* device) override;
 
 private:
 	bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

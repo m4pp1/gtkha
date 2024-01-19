@@ -46,20 +46,6 @@ void Button::ValueChanged(UIState& uiState, DeviceMessage& message)
 	assert(false);
 }
 
-// TODO: payload should move to Buttons
-void Button::Worker_Execute(bool enabled)
-{
-	std::string cmd = mClick;
-
-	if (ButtonsNoisy == false)
-		cmd += " > /dev/null";
-
-	int ret = system(cmd.c_str());
-
-	if (ButtonsNoisy)
-		printf("Buttons: click: %s returned %d\n", cmd.c_str(), ret);
-}
-
 //
 //
 //
@@ -69,15 +55,27 @@ Buttons::Buttons()
 {
 }
 
+void Buttons::Worker_UpdateState(ReaderDevice* device)
+{
+	// no state to update
+}
+
 bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage* deviceMessage = (DeviceMessage*)message.get();
-
 	assert(deviceMessage->mEventType == DeviceMessage::Event::EnableClicked);
 	bool pressed = deviceMessage->mEventParam.b;
-
 	Button* button = (Button*)deviceMessage->mDevice;
-	button->Worker_Execute(pressed);
+
+	std::string cmd = button->mClick;
+
+	if (ButtonsNoisy == false)
+		cmd += " > /dev/null";
+
+	int ret = system(cmd.c_str());
+
+	if (ButtonsNoisy)
+		printf("Buttons: click: %s returned %d\n", cmd.c_str(), ret);
 
 	return true;
 }
