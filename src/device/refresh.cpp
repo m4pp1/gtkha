@@ -32,9 +32,7 @@ MessageHandler* RefreshMessage::GetHandler()
 
 RefreshHandler::RefreshHandler()
 {
-	#ifdef LAZY_START
 	mSecondsSinceRefresh = 1000.0f; // refresh immediately!
-	#endif
 }
 
 void RefreshHandler::Queue()

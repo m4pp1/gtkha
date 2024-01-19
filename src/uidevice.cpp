@@ -63,11 +63,10 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 {
 	assert(mDevice);
-	int deviceID = mDevice->mIDInt; // note for LAZY_START this is 0 :(
+	int deviceID = mDevice->mIDInt;
 
 	UIState uiState;
 	uiState.mText = mFriendlyName;
-	#ifdef LAZY_START
 	// no point calling GetState() as it won't be inited
 	// the min and max won't be correct either, we'll have to fix after
 	// we'll just fill some dummies in for now, ideally we'd have an EnableButtonEnabled
@@ -76,9 +75,6 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col)
 	uiState.mValueSliderEnabled = false;
 	uiState.mValueSliderVisible = true;
 	uiState.mValue = 0;
-	#else
-	mDevice->GetUIState(uiState);
-	#endif
 
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());

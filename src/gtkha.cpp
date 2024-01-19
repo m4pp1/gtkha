@@ -87,10 +87,7 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 
 	// Source-based devices
 	for(Source* source : gSources)
-	{
-		// assumes LAZY_START
 		source->CreateDevicesFromConfig(gConfig, allDevices);
-	}
 	gRefreshHandler.mSources = &gSources;
 
 	// Reader-based devices

@@ -3,8 +3,6 @@
 #include "common.h"
 #include "worker.h"
 
-#define LAZY_START // all data is populated by refresh, rather than having two populates
-
 struct DeviceMessage;
 class  DeviceFactory;
 
@@ -47,7 +45,6 @@ struct Device
 
 	virtual void RefreshFrom(const Device& srcDevice)
 	{
-		#ifdef LAZY_START
 		mIDInt = srcDevice.mIDInt;
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
@@ -55,7 +52,6 @@ struct Device
 		mPage = srcDevice.mPage;
 		mColumn = srcDevice.mColumn;
 		mValid = true;
-		#endif
 
 		mEnabled = srcDevice.mEnabled;
 		mValue = srcDevice.mValue;
