@@ -9,7 +9,6 @@
 //#define MESSAGE_DEBUG
 
 struct Device;
-class  Source;
 struct JsonBuf;
 class  Curl;
 

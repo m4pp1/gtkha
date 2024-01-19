@@ -10,9 +10,8 @@ class Device;
 
 struct UIDevice
 {
-	UIDevice(Device* device, bool manualTick, const std::string& friendlyName, Page page)
+	UIDevice(Device* device, bool manualTick, const std::string& friendlyName, Page page) // TODO: manualTick redundant
 		: mDevice(device)
-		, mManualTick(manualTick)
 		, mFriendlyName(friendlyName)
 		, mPage(page)
 	{
@@ -32,7 +31,6 @@ struct UIDevice
 	Device* mDevice;
 	std::string mFriendlyName;
 	Page mPage;
-	bool mManualTick;
 
 	// TODO: store these as the derived types
 	GtkWidget* mButton = nullptr;
@@ -43,7 +41,6 @@ struct UIDevice
 
 	static void Static_AddUninitDevice(Device* device, bool manualTick, const std::string& label, Page page);
 	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page);
-	static void Static_ManualTick();
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
 	static void Static_CleanUp();

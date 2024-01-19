@@ -61,8 +61,6 @@ void AddSources() // TODO: AndReaders, or whatever common base we decide on
 
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
-
-	gRefreshHandler.mSources = &gSources;
 }
 
 void ListDevices()
@@ -140,6 +138,7 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 			}
 		}
 	}
+	gRefreshHandler.mSources = &gSources;
 
 	// Reader-based uidevices
 	for(Reader* reader : gReaders)
@@ -156,6 +155,8 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 				device, reader, true,
 				device->mIniID, device->mIniID, 
 				device->mPage, col, badID);
+
+			gRefreshHandler.mReaderDevices.push_back(device);
 		}
 	}
 }
@@ -187,7 +188,7 @@ static gboolean timer_update(gpointer data)
 	if (bool applyRefresh = gRefreshHandler.Tick())
 	{
 		// TODO: this really shouldn't be on the main thread
-		UIDevice::Static_ManualTick(); // lolwut, how have i ended up with this on a low frequency tick anyway :P
+		//UIDevice::Static_ManualTick(); // lolwut, how have i ended up with this on a low frequency tick anyway :P
 	}
 
 	gMPD.Tick();

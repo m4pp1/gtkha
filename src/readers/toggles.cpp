@@ -32,11 +32,8 @@ bool Toggle::Read(const ConfigFile::Section& section)
 	return false;
 }
 
-void Toggle::GetUIState(UIState& uiState) const
+void Toggle::Worker_UpdateState()
 {
-	Device::GetUIState(uiState);
-
-	// slow: run the command synchronously
 	std::string cmd = mCheck;
 
 	if (TogglesNoisy == false)
@@ -50,11 +47,13 @@ void Toggle::GetUIState(UIState& uiState) const
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	// not great :(
-	Toggle* nonConstThis = const_cast<Toggle*>(this);
-	nonConstThis->mEnabled = enabled;
+	mEnabled = enabled;
+}
 
-	//
+void Toggle::GetUIState(UIState& uiState) const
+{
+	Device::GetUIState(uiState);
+
 	uiState.mEnableButtonEnabled = true; // because we're manual tick, something has to enable us
 	uiState.mEnableButtonPressed = mEnabled;
 	uiState.mValueSliderEnabled = false;

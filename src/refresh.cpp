@@ -2,6 +2,7 @@
 #include "uidevice.h" // use gEnabledDevices[] directly, bit weird
 #include "util/jsonbuf.h"
 #include "sources/source.h"
+#include "readers/reader.h"
 #include "device/device.h"
 
 #ifdef MESSAGE_DEBUG
@@ -61,6 +62,8 @@ void RefreshHandler::_Queue()
 
 bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
+	const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
+	
 	{
 		std::lock_guard<std::mutex> lock(mDataMutex);
 		assert(mData.mState == State::WaitingForThread);
@@ -74,6 +77,13 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 	std::vector<Device*> newDevices;
 	for(Source* source : *mSources) // TODO: read is outside a mutex lock
 		source->Worker_Populate(workerData, newDevices);
+	for (ReaderDevice* device : mReaderDevices)
+	{
+		ReaderDevice* newDevice = (ReaderDevice*)device->mReader->CreateDevice(); // TODO: really this copy should have happened when we created the message
+		newDevice->RefreshFrom(*device); // this changes the meaning of RefreshFrom() into a full Clone()
+		newDevice->Worker_UpdateState();
+		newDevices.push_back(newDevice);
+	}
 
 	{
 		std::lock_guard<std::mutex> lock(mDataMutex);

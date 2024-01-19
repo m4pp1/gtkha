@@ -3,10 +3,14 @@
 #include "util/ConfigFile.h"
 #include "page.h"
 
+class Reader;
+
 struct ReaderDevice : Device
 {
 	virtual bool Read(const ConfigFile::Section& section) = 0;
+    virtual void Worker_UpdateState() = 0;
 
+    Reader* mReader = nullptr; // TODO: this is the same pointer as the MessageHandler, but we don't have a common base yet
     Page mPage = Page::Num;
 };
 

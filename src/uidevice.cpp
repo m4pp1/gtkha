@@ -291,26 +291,13 @@ void UIDevice::RefreshUIFromDevice()
 }
 
 //
-// devices which don't need to use the worker thread refresh mechanism to update their state
-// as they update fast enough for synchronous to be acceptable (i hope :P)
-//
-
-void UIDevice::Static_ManualTick()
-{
-	for(UIDevice& enabledDevice : gEnabledDevices)
-		if (enabledDevice.mManualTick) 
-			enabledDevice.RefreshUIFromDevice();
-}
-
-//
 // refresh
 //
 
 void UIDevice::Static_RefreshStarted()
 {
 	for(UIDevice& enabledDevice : gEnabledDevices)
-		if (enabledDevice.mManualTick == false)
-			enabledDevice.SetRefreshing(true);
+		enabledDevice.SetRefreshing(true);
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
@@ -331,7 +318,6 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 
 				// tell the source to update the devices state from the new state
 				Device* deviceToUpdate = uiDeviceToUpdate->mDevice;
-				assert(uiDeviceToUpdate->mManualTick == false);
 				deviceToUpdate->RefreshFrom(*newDevice);
 
 				// update the ui from the updated device
@@ -344,6 +330,5 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 	}
 
 	for(UIDevice& enabledDevice : gEnabledDevices)
-		if (enabledDevice.mManualTick == false)
-			enabledDevice.SetRefreshing(false);
+		enabledDevice.SetRefreshing(false);
 }

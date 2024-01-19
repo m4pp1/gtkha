@@ -12,6 +12,16 @@ struct Toggle : public ReaderDevice
 	//std::string mPage;
 
 	virtual bool Read(const ConfigFile::Section& section) override;
+    virtual void Worker_UpdateState() override;
+
+	virtual void RefreshFrom(const Device& srcDevice)
+	{
+		ReaderDevice::RefreshFrom(srcDevice);
+
+		// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
+		const Toggle& srcToggle = (const Toggle&)srcDevice;
+		mCheck = srcToggle.mCheck;
+	}
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;

@@ -10,6 +10,7 @@ struct Button : public ReaderDevice
 	//std::string mPage;
 
 	virtual bool Read(const ConfigFile::Section& section) override;
+    virtual void Worker_UpdateState() override {} // no state to update
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;

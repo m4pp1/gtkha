@@ -10,6 +10,7 @@ void Reader::LoadFromConfig(const ConfigFile& config, std::vector<ReaderDevice*>
 
             if (device->Read(section))
             {
+                device->mReader = this;
                 assert(device->mPage != Page::Num);
                 outDevices.push_back(device);
             }
