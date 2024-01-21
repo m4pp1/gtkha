@@ -21,7 +21,16 @@
 //     - pactl load-module module-loopback source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input # 58
 //     - pactl load-module module-loopback source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2 # 60
 //     - obviously add the latency fixes
-// - you can load/unload these using a [toggle], remember "cmd1 && cmd2" syntax to run multiple
+//     - you can load/unload these using a [toggle], remember "cmd1 && cmd2" syntax to run multiple
+// - streaming audio from windows
+//   - scream windows server: https://github.com/duncanthrax/scream
+//     link includes setup, registry key required to install it and latency clues
+//   - test
+//     - client: ./scream -o alsa -t 100 # low latency, write to alsa
+//   - as service
+//     - https://unix.stackexchange.com/questions/192706/how-could-we-allow-non-root-users-to-control-a-systemd-service
+//     - /etc/systemd/system/scream.service
+//     - use with same commandline as above
 //
 // https://chromium.googlesource.com/chromiumos/third_party/alsa-utils/+/8709ffe841e6f33094f7a547ee86591b29a40cf4/amixer/amixer.c
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
