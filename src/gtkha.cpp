@@ -162,12 +162,12 @@ static GtkCssProvider* activate_loadcss()
 	return provider;
 }
 
-static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page)
+static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
 
-	UIDevice::Static_CreateUIForPage(grid, provider, &page);
+	UIDevice::Static_CreateUIForPage(grid, provider, &page, gutterMode);
 }
 
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
@@ -189,7 +189,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 {
 	const char* pageName = page.mName.c_str();
 	if (*pageName =='_')
-		return;
+		return; // page names starting _ will be handled elsewhere (potentially "gutter")
 
 	printf("add page %s\n", pageName);
 
@@ -198,7 +198,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 	assert(vbox);
 
 	// add contents
-	init_uidevices_for_page(vbox, provider, page);
+	init_uidevices_for_page(vbox, provider, page, false);
 
 	if (page.mName == "Play") // TODO: filthy hardcode
 		gChooser.Attach(window, vbox, provider, true);
@@ -326,31 +326,22 @@ static void activate(GtkApplication* app, gpointer user_data)
 	gtk_box_pack_start(GTK_BOX(vbox), separator, false, false, 0);
 
 	// add lower mp3 player
-#if 1
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		#if 1
 		// mp3 player historically sits in a vbox beneath bottom
 		if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
 		{
 			gMPD.Attach(window, mpd, provider);
 			gtk_box_pack_start(GTK_BOX(bottom), mpd, true, true, 0); // this 'fill's the bulk of the space
 		}
-		#endif
 
-		// TODO: add tools
-		#if 0
-		if (GtkWidget* button = gtk_button_new_with_label("plap"))
-		{
-			gtk_box_pack_start(GTK_BOX(bottom), button, false, false, 0);
-		}
-		#endif
+		// add gutter controls
+		if (const Page* page = Page::Static_Find("_gutter"))
+			init_uidevices_for_page(bottom, provider, *page, true);
 
+		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
 	}
-#else	
-	gMPD.Attach(window, vbox, provider);
-#endif	
 
 	// show
 	gtk_widget_show_all(window);
