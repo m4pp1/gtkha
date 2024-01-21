@@ -89,132 +89,122 @@ void MPD::WriteINI()
 	}
 }
 
-void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages)
+void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
 {
 	mWindow = window;
 
 	//
 	const int SliderWidth = 400; // TODO: should be 'fill'
 	const int spacing = 0;
-	GtkWidget* box;
+	GtkWidget* row;
 	GtkStyleContext* context;
 
-	// track details
-	GtkWidget* frame;
-	if (usePages)
+	// first row: track details text
+	if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
 	{
-		frame = parent;
-	}
-	else
-	{
-		// wrap status in frame
-		frame = gtk_frame_new(nullptr);
-		gtk_container_add(GTK_CONTAINER(parent), frame);
-	}
+		mTimeText = gtk_label_new("");
 
-	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-	gtk_container_add(GTK_CONTAINER(frame), box);
+		mTrackText = gtk_label_new("");
+		//gtk_widget_set_size_request(mTrackText, 300, -1);
+		//gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
+		gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
+		gtk_widget_set_hexpand(mTrackText, false);
 
-	mTimeText = gtk_label_new("");
+		mNegativeTimeText = gtk_label_new("");
 
-	mTrackText = gtk_label_new("");
-	//gtk_widget_set_size_request(mTrackText, 300, -1);
-	//gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
-	gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
-	gtk_widget_set_hexpand(mTrackText, false);
+		gtk_box_pack_start(GTK_BOX(row), mTimeText, false, false, 5);
+		gtk_box_pack_start(GTK_BOX(row), mTrackText, true, true, 5);
+		gtk_box_pack_start(GTK_BOX(row), mNegativeTimeText, false, false, 5);
 
-	mNegativeTimeText = gtk_label_new("");
-
-	gtk_box_pack_start(GTK_BOX(box), mTimeText, false, false, 5);
-	gtk_box_pack_start(GTK_BOX(box), mTrackText, true, true, 5);
-	gtk_box_pack_start(GTK_BOX(box), mNegativeTimeText, false, false, 5);
-
-	// seek
-	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-	gtk_container_add(GTK_CONTAINER(parent), box);
-
-	mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f);
-	gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
-	//gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
-	g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
-	context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
-	gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-	gtk_box_pack_start(GTK_BOX(box), mTrackPos, true, true, 5);
-
-	// controls (TODO: should be centred)
-	if (usePages)
-	{
-		// merge seek and controls onto single line
-	}
-	else
-	{
-	 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-		gtk_container_add(GTK_CONTAINER(parent), box);
+		// add row to 'parent' (which is assumed to be vertical)
+		gtk_container_add(GTK_CONTAINER(parent), row);
 	}
 
-	GtkWidget* toolbar = gtk_toolbar_new();
-	//gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
-	gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
-
-	for(int i = 0; i < (int)Control::Num; i++)
+	// second row: seek & toolbar
+	if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
 	{
-		if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
+		// seek bar
+		if (mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f))
 		{
-			gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
+			gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
+			//gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
+			g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
+			context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
+			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-			#if 0 // stock item size
-			GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
-			assert(icon_widget);
-			#else // embiggen
-			// - https://docs.gtk.org/gtk3/class.IconTheme.html
-			// - https://stackoverflow.com/questions/12521134/gtktoolbutton-with-custom-icon-but-of-stock-icon-size
-			// 	 didn't actually work, but good ideas
-			GError *error = NULL;
-			GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
-			assert(icon_theme);
-			GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
-				icon_theme,
-				gControlIcons[i], // icon name
-				48, // icon size (48)
-				(GtkIconLookupFlags)0,	// flags
-				&error);
-			assert(pixbuf);
-			GtkWidget *tray_icon = gtk_image_new_from_pixbuf(pixbuf);
-			assert(tray_icon);
-			gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(button), tray_icon);
-			#endif
-
-			g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
-			gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(button), -1);
-
-			mControls[i] = button;
+			gtk_box_pack_start(GTK_BOX(row), mTrackPos, true, true, 5);
 		}
-		else
-			printf("failed creating toolbar button %d\n", i);
+
+		// controls (TODO: should be centred)
+		if (GtkWidget* toolbar = gtk_toolbar_new())
+		{
+			//gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
+			gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
+
+			for(int i = 0; i < (int)Control::Num; i++)
+			{
+				if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
+				{
+					gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
+
+					#if 0 // stock item size
+					GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
+					assert(icon_widget);
+					#else // embiggen
+					// - https://docs.gtk.org/gtk3/class.IconTheme.html
+					// - https://stackoverflow.com/questions/12521134/gtktoolbutton-with-custom-icon-but-of-stock-icon-size
+					// 	 didn't actually work, but good ideas
+					GError *error = NULL;
+					GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
+					assert(icon_theme);
+					GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
+						icon_theme,
+						gControlIcons[i], // icon name
+						48, // icon size (48)
+						(GtkIconLookupFlags)0,	// flags
+						&error);
+					assert(pixbuf);
+					GtkWidget *tray_icon = gtk_image_new_from_pixbuf(pixbuf);
+					assert(tray_icon);
+					gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(button), tray_icon);
+					#endif
+
+					g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
+					gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(button), -1);
+
+					mControls[i] = button;
+				}
+				else
+					printf("failed creating toolbar button %d\n", i);
+			}
+
+			gtk_box_pack_start(GTK_BOX(row), toolbar, false, false, 5);
+		}
+
+		// add row to parent
+		gtk_container_add(GTK_CONTAINER(parent), row);
+
+		#ifdef SOURCE_VOLUME
+		// use MPDDevice
+		#else	
+		// volume
+		if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+		{
+			if (mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL))
+			{
+				gtk_widget_set_size_request(mVolume, SliderWidth, 1);
+				g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
+				context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
+				gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+				gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
+			}
+
+			// add row to parent
+			gtk_container_add(GTK_CONTAINER(parent), row);
+		}
+		#endif
 	}
-
-	if (usePages)
-		gtk_box_pack_start(GTK_BOX(box), toolbar, false, false, 5);
-	else
-		gtk_box_pack_start(GTK_BOX(box), toolbar, true, false, 5);
-
-	#ifdef SOURCE_VOLUME
-	// use MPDDevice
-	#else	
-	// volume
-	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing);
-	gtk_container_add(GTK_CONTAINER(parent), box);
-
-	mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL);
-
-	gtk_widget_set_size_request(mVolume, SliderWidth, 1);
-	g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
-	context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
-	gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-	gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
-	#endif
 
 	// force an update so the ui starts populated
 	Tick();

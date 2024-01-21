@@ -188,6 +188,9 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, const Page& page)
 {
 	const char* pageName = page.mName.c_str();
+	if (*pageName =='_')
+		return;
+
 	printf("add page %s\n", pageName);
 
 	// create a container
@@ -323,7 +326,31 @@ static void activate(GtkApplication* app, gpointer user_data)
 	gtk_box_pack_start(GTK_BOX(vbox), separator, false, false, 0);
 
 	// add lower mp3 player
-	gMPD.Attach(window, vbox, provider, true);
+#if 1
+	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
+	{
+		#if 1
+		// mp3 player historically sits in a vbox beneath bottom
+		if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		{
+			gMPD.Attach(window, mpd, provider);
+			gtk_box_pack_start(GTK_BOX(bottom), mpd, true, true, 0); // this 'fill's the bulk of the space
+		}
+		#endif
+
+		// TODO: add tools
+		#if 0
+		if (GtkWidget* button = gtk_button_new_with_label("plap"))
+		{
+			gtk_box_pack_start(GTK_BOX(bottom), button, false, false, 0);
+		}
+		#endif
+
+		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
+	}
+#else	
+	gMPD.Attach(window, vbox, provider);
+#endif	
 
 	// show
 	gtk_widget_show_all(window);
