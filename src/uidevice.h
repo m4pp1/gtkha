@@ -2,15 +2,15 @@
 #include "common.h"
 #include "worker.h"
 #include "device/device.h" // for DeviceMessage::Event enum
-#include "device/page.h"
 #include <gtk/gtk.h>
 
 struct UIState;
-class Device;
+class  Device;
+struct Page;
 
 struct UIDevice
 {
-	UIDevice(Device* device, const std::string& friendlyName, Page page)
+	UIDevice(Device* device, const std::string& friendlyName, const Page* page)
 		: mDevice(device)
 		, mFriendlyName(friendlyName)
 		, mPage(page)
@@ -29,7 +29,7 @@ struct UIDevice
 
 	Device* mDevice;
 	std::string mFriendlyName;
-	Page mPage;
+	const Page* mPage;
 
 	// TODO: store these as the derived types
 	GtkWidget* mButton = nullptr;
@@ -38,8 +38,8 @@ struct UIDevice
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
-	static void Static_AddUninitDevice(Device* device, const std::string& label, Page page);
-	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page);
+	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
+	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page);
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
 	static void Static_CleanUp();

@@ -1,4 +1,5 @@
 #include "device/readers/toggles/toggles.h"
+#include "device/page.h"
 #include <stdlib.h>
 
 //
@@ -68,7 +69,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 		toggle->mCheck = check;
 		toggle->mEnable = enable;
 		toggle->mDisable = disable;
-		toggle->mPage = GetPageByName(page);
+		toggle->mPage = Page::Static_Find(page);
 		
 		return true;
 	}

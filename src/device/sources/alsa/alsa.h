@@ -43,7 +43,6 @@ public:
 
 	virtual Device* CreateDevice() override { return new AlsaDevice; }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
-	virtual Page GetPage() const override { return Page::Audio; }
 
 protected:
 	friend AlsaDevice;

@@ -1,14 +1,15 @@
 #pragma once
 #include "common.h"
 
-enum class Page
+class ConfigFile;
+
+struct Page
 {
-	Light,
-	Audio,
-	Play,
+	std::string mName;
+	// TODO: extend, eg. with icons
 
-	Num
+	static void Static_Init(const ConfigFile& config);
+	static const Page* Static_Find(const char* pageName);
+
+	static std::vector<Page> gPages;
 };
-
-const char* GetPageName(const Page page);
-const Page GetPageByName(const char* findPageName);

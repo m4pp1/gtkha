@@ -22,7 +22,7 @@ bool UIDevice::gInCallback;
 // Creation
 //
 
-void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, Page page)
+void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
 	gEnabledDevices.push_back(UIDevice(device, label, page));
 }
@@ -39,14 +39,14 @@ void UIDevice::Static_CleanUp()
 // GTK setup
 //
 
-void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page page)
+void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page)
 {
 	int row[Device::MaxColumns];
 	memset(row, 0, sizeof(row));
 
 	for(UIDevice& enabledDevice : gEnabledDevices)
 	{
-		Page devicePage = enabledDevice.mPage;
+		const Page* devicePage = enabledDevice.mPage;
 		if (devicePage != page)
 			continue;
 

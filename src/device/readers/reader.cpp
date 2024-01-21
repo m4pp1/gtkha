@@ -7,7 +7,6 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 		if (section.m_name == mSectionName)
 		{
             Device* device = CreateDevice();
-            device->mPage = Page::Num;
             device->mColumn = 1;
 
             if (Read(section, device))
@@ -15,7 +14,7 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
                 device->mHandler = this;
                 device->mPrettyName = device->mIniID;
 
-                assert(device->mPage < Page::Num);
+                assert(device->mPage != nullptr);
                 outDevices.push_back(device);
             }
             else

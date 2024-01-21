@@ -1,4 +1,5 @@
 #include "buttons.h"
+#include "device/page.h"
 
 const bool ButtonsNoisy = false;
 
@@ -49,7 +50,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 		button->mIniID = label;
 		button->mClick = click;
-		button->mPage = GetPageByName(page);
+		button->mPage = Page::Static_Find(page);
 
 		return true;
 	}

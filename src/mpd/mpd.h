@@ -88,7 +88,6 @@ public:
 
 	virtual Device* CreateDevice() override { return new MPDDevice(mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
-	virtual Page GetPage() const override { return Page::Audio; }
 
 protected:
 	virtual bool Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) override;

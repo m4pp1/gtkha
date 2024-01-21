@@ -1,11 +1,11 @@
 #pragma once
 #include "common.h"
 #include "device/device.h"
-#include "device/page.h"
 #include "worker.h"
 
 class  ConfigFile;
 class  Device;
+struct Page;
 
 // Source: produces Devices via Populate
 class Source : public DeviceFactory
@@ -16,7 +16,7 @@ public:
 	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
 
 	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
-	virtual Page GetPage() const = 0;
+	const Page* GetPage() const { return mPage; }
 
 	// synchronously populate list and fill data
 	// Devices will be created using derived types CreateDevice() method
@@ -31,4 +31,5 @@ protected:
 	virtual bool Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) = 0;
 
 	const char* mSectionName;
+	const Page* mPage;
 };

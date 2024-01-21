@@ -1,6 +1,5 @@
 #pragma once
 #include "device/device.h"
-#include "device/page.h"
 #include "util/ConfigFile.h"
 
 class Reader;

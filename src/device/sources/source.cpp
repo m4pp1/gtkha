@@ -1,9 +1,26 @@
 #include "device/sources/source.h"
+#include "device/page.h"
 #include "util/ConfigFile.h"
 
 Source::Source(const ConfigFile& config, const char* sectionName)
 	: mSectionName(sectionName)
+	, mPage(nullptr)
 {
+	// TOOD: 
+	// - we could extend this so device definitions can optionally specify their own "page"
+	//   at which point this would become a default page
+	// - we could make [page] definitions optional, and they auto-register 
+	//   (needs support in Reader and its derived classes too)
+
+	if (const ConfigFile::Section* section = config.GetSection(sectionName))
+		if (const char* pageName = section->GetValue("page"))
+			mPage = Page::Static_Find(pageName);
+
+	if (!mPage)
+	{
+		printf("Source with section name [%s] did not define a registered page\n", sectionName);
+		assert(mPage);
+	}
 }
 
 void Source::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices)

@@ -1,10 +1,10 @@
 #pragma once
-#include "device/page.h"
 #include "common.h"
 #include "worker.h"
 
 struct DeviceMessage;
 class  DeviceFactory;
+struct Page;
 
 struct UIState
 {
@@ -31,7 +31,7 @@ struct Device
 
 	std::string mPrettyName;// human readable name from device
 
-	Page mPage = Page::Num;
+	const Page* mPage = nullptr;
 	static const int MaxColumns = 2;
 	int mColumn = 0;
 

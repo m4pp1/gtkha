@@ -1,25 +1,37 @@
 #include "device/page.h"
+#include "util/ConfigFile.h"
 
-const char* GetPageName(const Page page)
+std::vector<Page> Page::gPages;
+
+void Page::Static_Init(const ConfigFile& config)
 {
-	switch(page)
+	gPages.clear();
+
+	for(const ConfigFile::Section& section : config.GetSections())
 	{
-	case Page::Light: return "Light";
-	case Page::Audio: return "Audio";
-	case Page::Play: return "Play";
+		if (section.m_name == "page")
+		{
+			if (const char* name = section.GetValue("name"))
+			{
+				Page page;
+				page.mName = name;
+				gPages.push_back(page);
+			}
+		}
+		// TODO: else something
 	}
-	assert(false);
-	return nullptr;
 }
 
-const Page GetPageByName(const char* findPageName)
+const Page* Page::Static_Find(const char* pageName)
 {
-	for(int i = 0; i < (int)Page::Num; ++i)
+	int index = 0;
+	for(const Page& page : gPages)
 	{
-		const char* pageName = GetPageName((Page)i);
-		if (!strcmp(pageName, findPageName))
-			return (Page)i;
+		if (page.mName == pageName)
+			return &page;
+
+		index++;
 	}
-	assert(false);
-	return Page::Num;
+
+	return nullptr;
 }

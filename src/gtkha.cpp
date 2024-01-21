@@ -26,6 +26,7 @@
 #include "device/readers/toggles/toggles.h"
 #include "device/readers/buttons/buttons.h"
 #include "device/refresh.h"
+#include "device/page.h"
 #include "uidevice.h"
 #include "worker.h"
 #include "mpd/mpd.h"
@@ -49,7 +50,7 @@ GtkWidget* gClockLabel;
 
 void AddSources() // TODO: AndReaders, or whatever common base we decide on
 {
-	JsonBuf jsonBuf;
+	Page::Static_Init(gConfig);
 
 	gSources.push_back(new HueSource(gConfig));
 	gSources.push_back(new NestSource(gConfig));
@@ -161,12 +162,12 @@ static GtkCssProvider* activate_loadcss()
 	return provider;
 }
 
-static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, Page page)
+static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
 
-	UIDevice::Static_CreateUIForPage(grid, provider, page);
+	UIDevice::Static_CreateUIForPage(grid, provider, &page);
 }
 
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
@@ -184,10 +185,10 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	return false;
 }
 
-static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, Page page)
+static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, const Page& page)
 {
-	const char* groupName = GetPageName(page);
-	printf("add group %d\n", (int)page);
+	const char* pageName = page.mName.c_str();
+	printf("add page %s\n", pageName);
 
 	// create a container
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
@@ -196,11 +197,11 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 	// add contents
 	init_uidevices_for_page(vbox, provider, page);
 
-	if (page == Page::Play)
+	if (page.mName == "Play") // TODO: filthy hardcode
 		gChooser.Attach(window, vbox, provider, true);
 
 	// add vbox to stack
-	gtk_stack_add_titled(GTK_STACK(stack), vbox, groupName, groupName);
+	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
 }
 
 static void activate(GtkApplication* app, gpointer user_data)
@@ -270,9 +271,9 @@ static void activate(GtkApplication* app, gpointer user_data)
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 		gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(sidebar), GTK_STACK(stack));
 
-		for(int i = 0; i < (int)Page::Num; ++i)
+		for(const Page& page : Page::gPages)
 		{
-			activate_page(window, stack, provider, (Page)i);
+			activate_page(window, stack, provider, page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
