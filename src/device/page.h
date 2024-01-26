@@ -6,7 +6,7 @@ class ConfigFile;
 struct Page
 {
 	std::string mName;
-	// TODO: extend, eg. with icons
+	std::string mIcon;
 
 	static void Static_Init(const ConfigFile& config);
 	static const Page* Static_Find(const char* pageName);

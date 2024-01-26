@@ -130,7 +130,7 @@ GtkWidget* sidebar_create(TRowToStackChild& mapping)
 	return sidebar;
 }
 
-void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName)
+void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName, const std::string& iconName)
 {
 	GtkWidget* stack_child = gtk_stack_get_child_by_name(GTK_STACK(stack), pageName);
 
@@ -139,27 +139,17 @@ void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* s
 	gtk_list_box_insert(GTK_LIST_BOX(sidebar), row, -1);
 
 	// add something to the row
-	#if 0
-	// text labels, as before
-	GtkWidget* label = gtk_label_new(pageName);
-	#else
 	// icons: https://www.manpagez.com/html/gtk/gtk-3.12.0/gtk3-Stock-Items.php
 	// or apt install "gtk-3-examples" and run "gtk3-icon-browser"
-
-	const char* icon = "go-home"; 
-	if (!strcmp(pageName,"Light"))
-		icon = "dialog-information";
-	else if (!strcmp(pageName, "Audio"))
-		icon = "audio-headphones";
-	else if (!strcmp(pageName, "Play"))
-		icon = "media-optical";
-
-	GtkWidget* label = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DIALOG);
-	#endif
-	gtk_container_add(GTK_CONTAINER(row), label);
+	GtkWidget* widget;
+	if (iconName.length())
+		widget = gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_DIALOG);
+	else
+		widget = gtk_label_new(pageName);
+	gtk_container_add(GTK_CONTAINER(row), widget);
 
 	// set button size
-	gtk_widget_set_size_request(label, 100, 80);
+	gtk_widget_set_size_request(widget, 100, 80);
 
 	// connect listbox row_selected to our callback, userdata is the child
 	mapping.emplace(GTK_LIST_BOX_ROW(row), stack_child);
@@ -201,7 +191,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sideba
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
 
 	// register with sidebar
-	sidebar_add_row(sidebar, gRowToStackChild, stack, pageName);
+	sidebar_add_row(sidebar, gRowToStackChild, stack, pageName, page.mIcon);
 }
 
 static void activate(GtkApplication* app, gpointer user_data)

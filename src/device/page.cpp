@@ -15,6 +15,10 @@ void Page::Static_Init(const ConfigFile& config)
 			{
 				Page page;
 				page.mName = name;
+
+				if (const char* value = section.GetValue("icon"))
+					page.mIcon = value;
+
 				gPages.push_back(page);
 			}
 		}
