@@ -36,6 +36,7 @@ Worker::~Worker()
 
 void Worker::QueueMessage(Message* newMessage, float delay)
 {
+	assert(gInstance);
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
 	assert(newMessage);

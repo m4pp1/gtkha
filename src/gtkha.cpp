@@ -44,6 +44,9 @@ MPD gMPD;
 Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
 
+gboolean timer_update(gpointer data);
+gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
+
 //
 //
 //
@@ -61,27 +64,7 @@ void AddSources() // TODO: AndReaders, or whatever common base we decide on
 	gReaders.push_back(new Buttons);
 }
 
-void ListDevices()
-{
-	JsonBuf jsonBuf;
-	WorkerData workerData(jsonBuf, gCurl);
-
-	for(Source* source : gSources)
-	{
-		std::vector<Device*> devices;
-		source->Worker_Populate(workerData, devices);
-
-		for(Device* device : devices)
-		{
-			printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-				device->mIDInt, device->mIniID.c_str(), device->mSourceID.c_str(), device->mPrettyName.c_str(), 
-				device->mEnabled, device->mValue);
-		}
-	}
-	return;
-}
-
-void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui devices"
+void CreateDevicesAndUI()
 {
 	std::vector<Device*> allDevices;
 	int badID = 100;
@@ -119,70 +102,12 @@ void InitEnabledDevices() // TODO: "enabled devices" are now referred to as "ui 
 //
 //
 
-static gboolean timer_update(gpointer data)
-{
-	#ifdef MESSAGE_DEBUG
-	printf("timer\n");
-	#endif
-
-	if (bool applyRefresh = gRefreshHandler.Tick())
-	{
-	}
-
-	gMPD.Tick();
-
-	if (gClockLabel)
-	{
-		// alt, exec: date +"%a %d/%m/%Y %H:%M"
-		time_t rawTime;
-		time(&rawTime);
-		struct tm* timeInfo = localtime(&rawTime);
-		char* timeString = asctime(timeInfo);
-
-		// https://docs.gtk.org/Pango/pango_markup.html
-		char fmtTime[256];
-		sprintf(fmtTime, "<big>%s</big>", timeString);
-
-		gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
-	}
-
-	bool continueTimer = true;
-	return continueTimer;
-}
-
-//
-//
-//
-
-static GtkCssProvider* activate_loadcss()
-{
-	const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
-	GtkCssProvider* provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
-	gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
-	return provider;
-}
-
 static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
 
 	UIDevice::Static_CreateUIForPage(grid, provider, &page, gutterMode);
-}
-
-gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
-{
-	//printf("key pressed: %s %x (%d)\n", event->string, event->keyval, event->hardware_keycode);
-
-	switch(event->keyval)
-	{
-	case GDK_KEY_AudioPause:
-	case GDK_KEY_AudioPlay:
-		gMPD.TogglePause();
-		break;
-	}
-
-	return false;
 }
 
 static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, const Page& page)
@@ -229,7 +154,12 @@ static void activate(GtkApplication* app, gpointer user_data)
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(key_pressed), NULL);
 
 	// css
-	GtkCssProvider* provider = activate_loadcss();
+	GtkCssProvider* provider;
+	{
+		const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
+		provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
+		gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
+	}
 
 	// body
 
@@ -356,42 +286,112 @@ static void activate(GtkApplication* app, gpointer user_data)
 //
 //
 
+gboolean timer_update(gpointer data)
+{
+	#ifdef MESSAGE_DEBUG
+	printf("timer\n");
+	#endif
+
+	if (bool applyRefresh = gRefreshHandler.Tick())
+	{
+	}
+
+	gMPD.Tick();
+
+	if (gClockLabel)
+	{
+		// alt, exec: date +"%a %d/%m/%Y %H:%M"
+		time_t rawTime;
+		time(&rawTime);
+		struct tm* timeInfo = localtime(&rawTime);
+		char* timeString = asctime(timeInfo);
+
+		// https://docs.gtk.org/Pango/pango_markup.html
+		char fmtTime[256];
+		sprintf(fmtTime, "<big>%s</big>", timeString);
+
+		gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
+	}
+
+	bool continueTimer = true;
+	return continueTimer;
+}
+
+//
+//
+//
+
+gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
+{
+	//printf("key pressed: %s %x (%d)\n", event->string, event->keyval, event->hardware_keycode);
+
+	switch(event->keyval)
+	{
+	case GDK_KEY_AudioPause:
+	case GDK_KEY_AudioPlay:
+		gMPD.TogglePause();
+		break;
+	}
+
+	return false;
+}
+
+//
+//
+//
+
+void ListDevicesFromPopulate()
+{
+	JsonBuf jsonBuf;
+	WorkerData workerData(jsonBuf, gCurl);
+
+	for(Source* source : gSources)
+	{
+		std::vector<Device*> devices;
+		source->Worker_Populate(workerData, devices);
+
+		for(Device* device : devices)
+		{
+			printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
+				device->mIDInt, device->mIniID.c_str(), device->mSourceID.c_str(), device->mPrettyName.c_str(), 
+				device->mEnabled, device->mValue);
+		}
+	}
+	return;
+}
+
+//
+//
+//
+
 int main (int argc,char** argv)
 {
-	Worker gWorker;
+	Worker gWorker; // exposes several static functions
 	int status = 0;
 
 	AddSources();
-	InitEnabledDevices();
+	CreateDevicesAndUI();
 
 	for(int i = 1; i < argc; ++i)
 		if (!strcmp(argv[i], "-list"))
 		{
-				ListDevices();
-				return 0;
+			ListDevicesFromPopulate();
+			return 0;
 		}
 
-#if 0
-	//CurlDemo();
-	//DecodeLights();
-	//DecodeNests();
-	//TestMPD();
-#else
 	GApplicationFlags flags;
 	#if GLIB_CHECK_VERSION(2, 74, 0)
-		flags = G_APPLICATION_DEFAULT_FLAGS;
+	flags = G_APPLICATION_DEFAULT_FLAGS;
 	#else
-		flags = G_APPLICATION_FLAGS_NONE;
+	flags = G_APPLICATION_FLAGS_NONE;
 	#endif
 
-	GtkApplication *app = gtk_application_new ("org.gtk.example", flags);
+	GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
+	g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
 
-	g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
-
-	status = g_application_run (G_APPLICATION (app), argc, argv);
+	status = g_application_run(G_APPLICATION(app), argc, argv);
 	printf("g_application_run() returned %d\n", status);
-	g_object_unref (app);
-#endif
+	g_object_unref(app);
 
 	UIDevice::Static_CleanUp();
 	return status;
