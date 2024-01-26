@@ -150,9 +150,9 @@ void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* s
 	if (!strcmp(pageName,"Light"))
 		icon = "dialog-information";
 	else if (!strcmp(pageName, "Audio"))
-		icon = "audio-volume-medium";
+		icon = "audio-headphones";
 	else if (!strcmp(pageName, "Play"))
-		icon = GTK_STOCK_CDROM;
+		icon = "media-optical";
 
 	GtkWidget* label = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DIALOG);
 	#endif
