@@ -38,7 +38,7 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 		if (mUpButton = gtk_button_new_from_icon_name("go-up", GTK_ICON_SIZE_DIALOG))
 		{
 			g_signal_connect(mUpButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
-		gtk_container_add(GTK_CONTAINER(hbox), mUpButton);
+			gtk_container_add(GTK_CONTAINER(hbox), mUpButton);
 		}
 
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
@@ -51,7 +51,7 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 		mInCallback = false;
 
 		if (GtkWidget* scroll = gtk_scrolled_window_get_vscrollbar(GTK_SCROLLED_WINDOW(mScroll)))
-				gtk_widget_set_size_request(scroll, 50, -1); 
+			gtk_widget_set_size_request(scroll, 50, -1); 
 
 		gtk_box_pack_start(GTK_BOX(parent), mScroll, true, true, 5);
 	}
@@ -60,8 +60,8 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 	{
 		if (mLoadButton = gtk_button_new_with_label("Load"))
 		{
-				g_signal_connect(mLoadButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
-		gtk_box_pack_start(GTK_BOX(hbox), mLoadButton, true, true, 5);
+			g_signal_connect(mLoadButton, "clicked", G_CALLBACK(StaticButtonPressed), this);
+			gtk_box_pack_start(GTK_BOX(hbox), mLoadButton, true, true, 5);
 		}
 
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
@@ -128,10 +128,10 @@ void Chooser::PopulateListbox(const char* focus)
 {
 	struct Dummy
 	{
-			static void Foo(GtkWidget* widget, gpointer data)
-			{
-					printf("- %p\n", widget);
-			}
+		static void Foo(GtkWidget* widget, gpointer data)
+		{
+			printf("- %p\n", widget);
+		}
 	};
 
 	// remove old listbox
@@ -144,19 +144,19 @@ void Chooser::PopulateListbox(const char* focus)
 	//	 so i'm going with a simple design like that
 	if (mListbox)
 	{
-			mRows.clear();
+		mRows.clear();
 
-			gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
-			mListbox = nullptr;
+		gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
+		mListbox = nullptr;
 	}
 
 	// create listbox
 	if (mListbox = gtk_list_box_new())
 	{
-			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
-			mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
+		g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+		mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
 
-			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
+		gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
 	}
 
 	gtk_widget_set_visible(mListbox, true);
@@ -165,8 +165,8 @@ void Chooser::PopulateListbox(const char* focus)
 	// https://fossies.org/linux/gtk+/examples/listbox-dnd.c
 	if (gChooserDebug)
 	{
-			printf("chooser: foreach after remove\n");
-			gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+		printf("chooser: foreach after remove\n");
+		gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
 	}
 
 	if (gChooserDebug) printf("chooser: add\n");

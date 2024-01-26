@@ -99,8 +99,77 @@ void CreateDevicesAndUI()
 }
 
 //
+// GtkStackSidebar replacement
+// - original is great, but it doesn't support icons and it's fiddly to set the sizes (requires child iteration to find the GtkLabel)
+// - theoretically you can replace it's GtkListBoxRow's child GtkLabels, but in practice the GtkStack keeps backpointers to the widgets afaics
+//   so removing them breaks it
+//
+
+typedef std::map<GtkListBoxRow*, GtkWidget*> TRowToStackChild;
+
+static void sidebar_row_selected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
+{
+	if (TRowToStackChild* rowToStackChild = (TRowToStackChild*)userData)
+	{
+		GtkWidget* stack_child = (*rowToStackChild)[row];
+		GtkWidget* stack = gtk_widget_get_parent(stack_child);
+
+		gtk_stack_set_visible_child(GTK_STACK(stack), stack_child);
+	}
+}
+
+GtkWidget* sidebar_create(TRowToStackChild& mapping)
+{
+	// sidebar normally creates GtkStackSidebar -> GtkScrolledWindow -> GtkViewport -> GtkListBoxRow[] -> GtkLabel
+	// currently i don't need it to scroll, so my code will be simpler
+	// scrolled listbox (and associated listbox code) in chooser.cpp
+	GtkWidget* sidebar = gtk_list_box_new();
+
+	g_signal_connect(sidebar, "row_selected", G_CALLBACK(sidebar_row_selected), &mapping);
+
+	return sidebar;
+}
+
+void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName)
+{
+	GtkWidget* stack_child = gtk_stack_get_child_by_name(GTK_STACK(stack), pageName);
+
+	// add row
+	GtkWidget* row = gtk_list_box_row_new();
+	gtk_list_box_insert(GTK_LIST_BOX(sidebar), row, -1);
+
+	// add something to the row
+	#if 0
+	// text labels, as before
+	GtkWidget* label = gtk_label_new(pageName);
+	#else
+	// icons: https://www.manpagez.com/html/gtk/gtk-3.12.0/gtk3-Stock-Items.php
+	// or apt install "gtk-3-examples" and run "gtk3-icon-browser"
+
+	const char* icon = "go-home"; 
+	if (!strcmp(pageName,"Light"))
+		icon = "dialog-information";
+	else if (!strcmp(pageName, "Audio"))
+		icon = "audio-volume-medium";
+	else if (!strcmp(pageName, "Play"))
+		icon = GTK_STOCK_CDROM;
+
+	GtkWidget* label = gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_DIALOG);
+	#endif
+	gtk_container_add(GTK_CONTAINER(row), label);
+
+	// set button size
+	gtk_widget_set_size_request(label, 100, 80);
+
+	// connect listbox row_selected to our callback, userdata is the child
+	mapping.emplace(GTK_LIST_BOX_ROW(row), stack_child);
+}
+
 //
 //
+//
+
+TRowToStackChild gRowToStackChild;
 
 static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
 {
@@ -110,7 +179,7 @@ static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, co
 	UIDevice::Static_CreateUIForPage(grid, provider, &page, gutterMode);
 }
 
-static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* provider, const Page& page)
+static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
 {
 	const char* pageName = page.mName.c_str();
 	if (*pageName =='_')
@@ -130,62 +199,9 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 
 	// add vbox to stack
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
-}
 
-static void set_sidebar_button_size(GtkWidget* sidebar)
-{
-	#if 0
-	gtk_widget_set_size_request(sidebar, 200, -1);
-	#elif 0 // #bigbutton: feels like something like this should work
-					// see also https://generatepress.com/forums/topic/change-size-of-buttons-in-sidebar/
-	{
-		const char* css = "label { min-width: 200px; min-height: 50px }";
-		//const char* css = "button { min-width: 200px; min-height: 50px }";
-		//const char* css = "button { padding: 5px 10px; }";
-		GtkCssProvider* provider = gtk_css_provider_new();
-		if (gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr))
-		{
-			GtkStyleContext* context = gtk_widget_get_style_context(sidebar);
-			gtk_style_context_add_provider(
-				context, 
-				GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-		}
-		else
-		{
-			printf("failed creating sidebar provider\n");
-			assert(false);
-		}
-	}
-	#else // #bigbutton: this is horrific, but it does work (set sidebar button size; wider and taller)
-	// walk: https://stackoverflow.com/questions/5401327/finding-children-of-a-gtkwidget
-	struct Helper
-	{
-		static void Walk(int indent, GtkWidget* parent)
-		{
-			const char* name = gtk_widget_get_name(parent);
-			#if 0
-			for(int i = 0; i < indent; ++i)
-				printf(" ");
-			printf("walking %s\n", name);
-			#endif
-			if (GTK_IS_CONTAINER(parent))
-			{
-				GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
-				while(children)
-				{
-					Walk(indent + 1, GTK_WIDGET(children->data));
-
-					children = children->next;
-				}
-			}
-			if (!strcmp(name, "GtkLabel"))
-			{
-				gtk_widget_set_size_request(parent, 100, 50);
-			}
-		}
-	};
-	Helper::Walk(0, sidebar);
-	#endif
+	// register with sidebar
+	sidebar_add_row(sidebar, gRowToStackChild, stack, pageName);
 }
 
 static void activate(GtkApplication* app, gpointer user_data)
@@ -223,19 +239,16 @@ static void activate(GtkApplication* app, gpointer user_data)
 
 	// create upper area (page selection and page body)
 	{
-		// page selector (sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html)
-		GtkWidget* sidebar = gtk_stack_sidebar_new();
-		assert(sidebar);
+		GtkWidget* sidebar = sidebar_create(gRowToStackChild);
 
 		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		GtkWidget* stack = gtk_stack_new();
 		assert(stack);
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
-		gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(sidebar), GTK_STACK(stack));
 
 		for(const Page& page : Page::gPages)
 		{
-			activate_page(window, stack, provider, page);
+			activate_page(window, stack, sidebar, provider, page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
@@ -247,8 +260,6 @@ static void activate(GtkApplication* app, gpointer user_data)
 			// add the hbox to the vbox (expanded to max remaining size and filling)
 			gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
 		}
-
-		set_sidebar_button_size(sidebar);
 	}
 
 	// add separator between areas
