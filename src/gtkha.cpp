@@ -132,6 +132,62 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkCssProvider* p
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
 }
 
+static void set_sidebar_button_size(GtkWidget* sidebar)
+{
+	#if 0
+	gtk_widget_set_size_request(sidebar, 200, -1);
+	#elif 0 // #bigbutton: feels like something like this should work
+					// see also https://generatepress.com/forums/topic/change-size-of-buttons-in-sidebar/
+	{
+		const char* css = "label { min-width: 200px; min-height: 50px }";
+		//const char* css = "button { min-width: 200px; min-height: 50px }";
+		//const char* css = "button { padding: 5px 10px; }";
+		GtkCssProvider* provider = gtk_css_provider_new();
+		if (gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr))
+		{
+			GtkStyleContext* context = gtk_widget_get_style_context(sidebar);
+			gtk_style_context_add_provider(
+				context, 
+				GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+		}
+		else
+		{
+			printf("failed creating sidebar provider\n");
+			assert(false);
+		}
+	}
+	#else // #bigbutton: this is horrific, but it does work (set sidebar button size; wider and taller)
+	// walk: https://stackoverflow.com/questions/5401327/finding-children-of-a-gtkwidget
+	struct Helper
+	{
+		static void Walk(int indent, GtkWidget* parent)
+		{
+			const char* name = gtk_widget_get_name(parent);
+			#if 0
+			for(int i = 0; i < indent; ++i)
+				printf(" ");
+			printf("walking %s\n", name);
+			#endif
+			if (GTK_IS_CONTAINER(parent))
+			{
+				GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
+				while(children)
+				{
+					Walk(indent + 1, GTK_WIDGET(children->data));
+
+					children = children->next;
+				}
+			}
+			if (!strcmp(name, "GtkLabel"))
+			{
+				gtk_widget_set_size_request(parent, 100, 50);
+			}
+		}
+	};
+	Helper::Walk(0, sidebar);
+	#endif
+}
+
 static void activate(GtkApplication* app, gpointer user_data)
 {
 	printf("activate\n");
@@ -161,44 +217,17 @@ static void activate(GtkApplication* app, gpointer user_data)
 		gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
 	}
 
-	// body
-
-	// sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html
 	// create outer vertical box
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
 	// create upper area (page selection and page body)
 	{
-		// page selector
+		// page selector (sidebar: https://codebrowser.dev/gtk/gtk/demos/gtk-demo/sidebar.c.html)
 		GtkWidget* sidebar = gtk_stack_sidebar_new();
 		assert(sidebar);
 
-		#if 0
-		gtk_widget_set_size_request(sidebar, 200, -1);
-		#elif 0 // #bigbutton: feels like something like this should work
-						// see also https://generatepress.com/forums/topic/change-size-of-buttons-in-sidebar/
-		{
-			const char* css = "label { min-width: 200px; min-height: 50px }";
-			//const char* css = "button { min-width: 200px; min-height: 50px }";
-			//const char* css = "button { padding: 5px 10px; }";
-			GtkCssProvider* provider = gtk_css_provider_new();
-			if (gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr))
-			{
-				GtkStyleContext* context = gtk_widget_get_style_context(sidebar);
-				gtk_style_context_add_provider(
-					context, 
-					GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-			}
-			else
-			{
-				printf("failed creating sidebar provider\n");
-				assert(false);
-			}
-		}
-		#endif
-
-		// afaics one uber high page which the sidebar scrolls to individual pages of
+		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		GtkWidget* stack = gtk_stack_new();
 		assert(stack);
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
@@ -219,36 +248,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 			gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
 		}
 
-		// walk: https://stackoverflow.com/questions/5401327/finding-children-of-a-gtkwidget
-		#if 1 // #bigbutton: this is horrific, but it does work (set sidebar button size; wider and taller)
-		struct Helper
-		{
-			static void Walk(int indent, GtkWidget* parent)
-			{
-				const char* name = gtk_widget_get_name(parent);
-				#if 0
-				for(int i = 0; i < indent; ++i)
-					printf(" ");
-				printf("walking %s\n", name);
-				#endif
-				if (GTK_IS_CONTAINER(parent))
-				{
-					GList* children = gtk_container_get_children(GTK_CONTAINER(parent));
-					while(children)
-					{
-						Walk(indent + 1, GTK_WIDGET(children->data));
-
-						children = children->next;
-					}
-				}
-				if (!strcmp(name, "GtkLabel"))
-				{
-					gtk_widget_set_size_request(parent, 100, 50);
-				}
-			}
-		};
-		Helper::Walk(0, sidebar);
-		#endif
+		set_sidebar_button_size(sidebar);
 	}
 
 	// add separator between areas
