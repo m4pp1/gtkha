@@ -60,7 +60,10 @@ const gchar* gControlIcons[] =
 	"media-playback-stop",
 	#endif
 	"media-skip-forward",
+	#ifdef NO_EJECT	
+	#else
 	"media-eject",
+	#endif
 };
 
 MPD::MPD()
@@ -396,9 +399,12 @@ void MPD::ControlClicked(Control control)
 			case Control::Forward:
 				ok = mpd_run_next(conn);
 				break;
+			#ifdef NO_EJECT
+			#else
 			case Control::Eject:
 				Browse();
 				break;
+			#endif
 			}
 
 			mInTick = true;
@@ -518,6 +524,8 @@ void MPD::TogglePause()
 	SetPlaying(!IsPlaying());
 }
 
+#ifdef NO_EJECT
+#else
 void MPD::Browse()
 {
 	if (GtkWidget* dialog = gtk_file_chooser_dialog_new(
@@ -546,6 +554,7 @@ void MPD::Browse()
 		gtk_widget_destroy(dialog);
 	}
 }
+#endif
 
 void MPD::PlayDirectory(const char* dirname)
 {

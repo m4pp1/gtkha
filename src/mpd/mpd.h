@@ -5,6 +5,7 @@
 #include <gtk/gtk.h>
 
 #define SIMPLE_PLAY_STATE
+#define NO_EJECT
 
 struct mpd_connection;
 
@@ -41,7 +42,10 @@ private:
 		Stop,
 		#endif
 		Forward,
+		#ifdef NO_EJECT
+		#else
 		Eject,
+		#endif
 
 		Num
 	};
@@ -60,7 +64,10 @@ private:
 	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
 	void Seek(float value);
+	#ifdef NO_EJECT
+	#else
 	void Browse();
+	#endif
 
 	bool mInTick = false;
 
