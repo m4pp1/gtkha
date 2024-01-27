@@ -26,12 +26,11 @@ const float NestRetryDelay = 30.0f;
 
 void NestDevice::GetUIState(UIState& uiState) const
 {
-	//printf("NestDevice::GetState()\n");
 	Device::GetUIState(uiState);
 	
 	UpdateText(uiState);
 
-	uiState.mEnableButtonPressed = mValue > mCurrent;
+	uiState.mEnableButtonPressed = mValid ? mValue > mCurrent : false;
 	uiState.mValueSliderEnabled = true;
 	uiState.mValueSliderVisible = true;
 	uiState.mValue = mValue;
@@ -72,9 +71,12 @@ void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 
 void NestDevice::UpdateText(UIState& uiState) const
 {
-	char text[256];
-	sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
-	uiState.mText = text;
+	if (mValid)
+	{
+		char text[256];
+		sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
+		uiState.mText = text;
+	}
 }
 
 //

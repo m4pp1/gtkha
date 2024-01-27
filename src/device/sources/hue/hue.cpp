@@ -18,9 +18,10 @@ const int MaxBrightness = 254; // from docs
 void HueDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
+
 	uiState.mEnableButtonPressed = mEnabled;
 	uiState.mValueSliderEnabled = mEnabled;
-	uiState.mValueSliderVisible = mHasBrightness;
+	uiState.mValueSliderVisible = mHasBrightness || !mValid;
 	uiState.mValue = mValue;
 }
 

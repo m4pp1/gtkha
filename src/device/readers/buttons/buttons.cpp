@@ -11,7 +11,7 @@ void Button::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonEnabled = true; // because we're manual tick, something has to enable us
+	uiState.mEnableButtonEnabled = true;
 	uiState.mEnableButtonPressed = false;
 	uiState.mValueSliderEnabled = false;
 	uiState.mValueSliderVisible = false;

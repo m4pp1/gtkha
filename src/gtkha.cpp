@@ -276,6 +276,9 @@ static void activate(GtkApplication* app, gpointer user_data)
 	// show
 	gtk_widget_show_all(window);
 
+	// hide ;)
+	UIDevice::Static_PostCreate();
+
 	// add tick
 	g_timeout_add_seconds(1, timer_update, nullptr);
 

@@ -15,7 +15,7 @@ const int SliderHeight = -1;
 //
 //
 
-std::vector<UIDevice> gEnabledDevices;
+std::vector<UIDevice> gEnabledDevices; // TODO: stop using this name :P
 bool UIDevice::gInCallback;
 
 //
@@ -74,21 +74,31 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 	}
 }
 
+void UIDevice::uninit_fill(UIState& uiState)
+{
+	// init defaults
+	uiState.mText = mFriendlyName;
+	uiState.mEnableButtonEnabled = false;
+	uiState.mEnableButtonPressed = false;
+	uiState.mValueSliderEnabled = false;
+	uiState.mValueSliderVisible = true;
+	uiState.mValue = 0;
+
+	// query _some_ state (we're mainly interested in mValueSliderVisible)
+	mDevice->GetUIState(uiState);
+
+	// since !mDevice->mValid
+	uiState.mEnableButtonEnabled = false;
+	uiState.mValueSliderEnabled = false;
+}
+
 void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 {
 	assert(mDevice);
 	int deviceID = mDevice->mIDInt;
 
 	UIState uiState;
-	uiState.mText = mFriendlyName;
-	// no point calling GetState() as it won't be inited
-	// the min and max won't be correct either, we'll have to fix after
-	// we'll just fill some dummies in for now, ideally we'd have an EnableButtonEnabled
-	uiState.mEnableButtonEnabled = false;
-	uiState.mEnableButtonPressed = false;
-	uiState.mValueSliderEnabled = false;
-	uiState.mValueSliderVisible = true;
-	uiState.mValue = 0;
+	uninit_fill(uiState);
 
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
@@ -116,6 +126,23 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 		mSlider = slider;
 	}
 
+	WriteStateToUI(uiState);
+}
+
+//
+// PostCreate: workaround that we can't hide things during CreateU() as gtk will stomp on it by the required gtk_widget_show_all()
+//
+
+void UIDevice::Static_PostCreate()
+{
+	for(UIDevice& enabledDevice : gEnabledDevices)
+		enabledDevice.PostCreate();
+}
+
+void UIDevice::PostCreate()
+{
+	UIState uiState;
+	uninit_fill(uiState);
 	WriteStateToUI(uiState);
 }
 

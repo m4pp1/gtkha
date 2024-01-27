@@ -25,7 +25,7 @@ void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonEnabled = true; // because we're manual tick, something has to enable us
+	uiState.mEnableButtonEnabled = true;
 	uiState.mEnableButtonPressed = mEnabled;
 	uiState.mValueSliderEnabled = false;
 	uiState.mValueSliderVisible = false;
