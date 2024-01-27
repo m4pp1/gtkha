@@ -108,6 +108,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 		mButton = button;
 	}
 
+	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
