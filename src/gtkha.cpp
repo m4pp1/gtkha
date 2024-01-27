@@ -92,7 +92,6 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
-		// TODO: most params can be read directly from Device now
 		UIDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
 	}
 }
