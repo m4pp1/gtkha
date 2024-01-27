@@ -36,7 +36,6 @@
 
 const char* WindowTitle = "Another Home Assistant";
 
-ConfigFile gConfig("gtkha.ini");
 Curl gCurl;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
@@ -51,34 +50,34 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
-void AddSources() // TODO: AndReaders, or whatever common base we decide on
+void AddSources(const ConfigFile& config)
 {
-	Page::Static_Init(gConfig);
+	Page::Static_Init(config);
 
-	gSources.push_back(new HueSource(gConfig));
-	gSources.push_back(new NestSource(gConfig));
-	gSources.push_back(new AlsaSource(gConfig));
-	gSources.push_back(new MPDSource(gConfig, gMPD));
+	gSources.push_back(new HueSource(config));
+	gSources.push_back(new NestSource(config));
+	gSources.push_back(new AlsaSource(config));
+	gSources.push_back(new MPDSource(config, gMPD));
 
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
 }
 
-void CreateDevicesAndUI()
+void CreateDevicesAndUI(const ConfigFile& config)
 {
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
 	// Source-based devices
 	for(Source* source : gSources)
-		source->CreateDevicesFromConfig(gConfig, allDevices);
+		source->CreateDevicesFromConfig(config, allDevices);
 	gRefreshHandler.mSources = &gSources;
 
 	// Reader-based devices
 	for(Reader* reader : gReaders)
 	{
 		std::vector<Device*> devices;
-		reader->CreateDevicesFromConfig(gConfig, devices);
+		reader->CreateDevicesFromConfig(config, devices);
 
 		for(Device* device : devices)
 		{
@@ -367,11 +366,12 @@ void ListDevicesFromPopulate()
 
 int main (int argc,char** argv)
 {
+	ConfigFile config("gtkha.ini");
 	Worker gWorker; // exposes several static functions
 	int status = 0;
 
-	AddSources();
-	CreateDevicesAndUI();
+	AddSources(config);
+	CreateDevicesAndUI(config);
 
 	for(int i = 1; i < argc; ++i)
 		if (!strcmp(argv[i], "-list"))
