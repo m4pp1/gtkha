@@ -108,15 +108,6 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 		mButton = button;
 	}
 
-	if (gutterMode)
-	{
-		// TODO: it should be possible for this to happen without this check as we want the same behaviour outside gutterMode anyway.
-		// it's desirable (at least) for reader derived types (toggles, buttons) to have no slider.
-		// since we setup UIState above, it feels like we should be able to make Device ui state query 
-		// to see if we'll *ever* need a slider
-		// i don't think i've considered this being called on an uninitialised device currently
-	}
-	else
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
