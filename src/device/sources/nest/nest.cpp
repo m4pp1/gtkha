@@ -18,6 +18,8 @@ const float NestSendDelay = 5.0f;
 // when messages fail, requeue the message much later so we don't lose it
 const float NestRetryDelay = 30.0f;
 
+//#define DEBUG_NEST_NO_SET_TEMP
+
 //
 //
 //
@@ -52,6 +54,8 @@ void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	mEnabled = enabled;
 
 	uiState.mValue = target;
+
+	UpdateText(uiState);
 }
 
 void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
@@ -238,7 +242,9 @@ bool NestSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& worker
 
 bool NestSource::Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target)
 {
-//return false;	
+	#ifdef DEBUG_NEST_NO_SET_TEMP	
+	return false;	
+	#else
 	assert(mBearerToken.length());
 
 	// TODO: tbh we could cache these, instead of storing the gBearerToken
@@ -270,4 +276,5 @@ bool NestSource::Worker_SetTarget(WorkerData& workerData, const char* deviceID, 
 			return false;
 
 	return true;
+	#endif
 }
