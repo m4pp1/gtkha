@@ -37,6 +37,8 @@ struct UIDevice
 	GtkWidget* mButton = nullptr;
 	GtkWidget* mSlider = nullptr;
 
+	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
+
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
