@@ -4,10 +4,17 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 {
 	for(const ConfigFile::Section& section : config.GetSections())
 	{
-		if (section.m_name == mSectionName)
+        size_t delimitIndex = section.m_name.find_last_of(':');
+        std::string sectionName = section.m_name.substr(0, delimitIndex);
+
+		if (sectionName == mSectionName)
 		{
             Device* device = CreateDevice();
-            device->mColumn = 1;
+
+            int column = 0;
+            if (delimitIndex != std::string::npos)
+                column = atoi(section.m_name.c_str() + delimitIndex + 1);
+            device->mColumn = column;
 
             if (Read(section, device))
             {
