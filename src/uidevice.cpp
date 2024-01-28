@@ -242,7 +242,7 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, DeviceMessage::Ev
 	// the mIDInt was only unique by hackery in the first place
 	UIDevice* enabledDevice = nullptr;
 	for(UIDevice& uiDevice : gEnabledDevices)
-		if (uiDevice.mButton == widget || uiDevice.mSlider == widget)
+		if (uiDevice.OwnsWidget(widget))
 			enabledDevice = &uiDevice;
 	assert(enabledDevice);
 

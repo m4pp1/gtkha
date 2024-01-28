@@ -9,6 +9,8 @@ pkg_check_modules(PLAP REQUIRED
 	libcurl 
 	alsa 
 	libmpdclient
+	x11
+	xscrnsaver
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 

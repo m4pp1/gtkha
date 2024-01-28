@@ -4,6 +4,7 @@
 // - curl: libcurl4-openssl-dev (since i use openssl)
 // - alsa: libasound2-dev
 // - mpd:	libmpdclient-dev
+// - saver: libxss-dev # contains scrnsaver.h
 // 
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
@@ -31,6 +32,7 @@
 #include "worker.h"
 #include "mpd/mpd.h"
 #include "mpd/chooser.h"
+#include "screensaver.h"
 
 //#define DEBUG_NARROW_WINDOW
 
@@ -92,7 +94,6 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
-		// TODO: most params can be read directly from Device now
 		UIDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
 	}
 }
@@ -369,6 +370,12 @@ void ListDevicesFromPopulate()
 
 int main (int argc,char** argv)
 {
+#if 0
+bool active = ScreenSaver::Static_IsActive();
+printf("active=%d\n");
+return 0;
+#endif
+
 	ConfigFile config("gtkha.ini");
 	Worker gWorker; // exposes several static functions
 	int status = 0;
