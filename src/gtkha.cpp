@@ -370,9 +370,9 @@ void ListDevicesFromPopulate()
 
 int main (int argc,char** argv)
 {
-#if 0
+#if 1
 bool active = ScreenSaver::Static_IsActive();
-printf("active=%d\n");
+printf("active=%d\n", active);
 return 0;
 #endif
 

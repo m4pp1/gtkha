@@ -1,6 +1,7 @@
 #include "screensaver.h"
 #include <X11/Xlib.h>
 #include <X11/extensions/scrnsaver.h>
+#include <X11/extensions/dpms.h>
 
 bool ScreenSaver::Static_IsActive()
 {
@@ -11,6 +12,13 @@ bool ScreenSaver::Static_IsActive()
 
     if (Display* display = XOpenDisplay(0))
     {
+		//
+		int event_base, error_base;
+		if (XScreenSaverQueryExtension(display, &event_base, &error_base))
+			printf("XScreenSaverQueryExtension() success event:%d error:%d\n", event_base, error_base);
+		else
+			printf("XScreenSaverQueryExtension() fail\n");
+
 		// read state
 		bool gotState = false;
         if (XScreenSaverInfo* info = XScreenSaverAllocInfo())
@@ -32,6 +40,10 @@ bool ScreenSaver::Static_IsActive()
 		// https://linux.die.net/man/3/xforcescreensaver
 		int ret = XForceScreenSaver(display, ScreenSaverActive);
 		printf("XForceScreenSaver() returned %d\n", ret);
+
+		// https://stackoverflow.com/questions/60477195/turning-off-monitor-in-c
+		ret = DPMSForceLevel(display, DPMSModeOff);
+		printf("DPMSForceLevel() returned %d\n", ret);
     }
     return false;
 }
