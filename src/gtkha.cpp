@@ -333,7 +333,20 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	{
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
-		gMPD.TogglePause();
+		{
+			// see notes in screensaver.cpp for a billion caveats, 
+			// but this should work on pi and (at least) not cause problems on anything else
+
+			// TODO: if we wanted to move the screensaver dependency to a module to reduce deps
+			// probably we make some plugginable callbacks for pre-post pause
+
+			bool wasInScreenSaver = ScreenSaver::Static_IsActive();
+
+			gMPD.TogglePause();
+
+			if (wasInScreenSaver)
+				ScreenSaver::Static_Activate();
+		}
 		break;
 	}
 
@@ -370,11 +383,11 @@ void ListDevicesFromPopulate()
 
 int main (int argc,char** argv)
 {
-#if 1
-bool active = ScreenSaver::Static_IsActive();
-printf("active=%d\n", active);
-return 0;
-#endif
+	#if 0
+	bool active = ScreenSaver::Static_IsActive();
+	printf("active=%d\n", active);
+	return 0;
+	#endif
 
 	ConfigFile config("gtkha.ini");
 	Worker gWorker; // exposes several static functions
