@@ -44,6 +44,7 @@ std::vector<Reader*> gReaders;
 MPD gMPD;
 Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
+bool gInScreenSaver = false;
 
 gboolean timer_update(gpointer data);
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -259,6 +260,12 @@ static void activate(GtkApplication* app, gpointer user_data)
 	// add lower mp3 player
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
+		const bool gutterFirst = true;
+
+		if (gutterFirst)
+			if (const Page* page = Page::Static_Find("_gutter"))
+				init_uidevices_for_page(bottom, provider, *page, true);
+
 		// mp3 player historically sits in a vbox beneath bottom
 		if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
 		{
@@ -267,8 +274,9 @@ static void activate(GtkApplication* app, gpointer user_data)
 		}
 
 		// add gutter controls
-		if (const Page* page = Page::Static_Find("_gutter"))
-			init_uidevices_for_page(bottom, provider, *page, true);
+		if (!gutterFirst)
+			if (const Page* page = Page::Static_Find("_gutter"))
+				init_uidevices_for_page(bottom, provider, *page, true);
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
@@ -295,6 +303,13 @@ gboolean timer_update(gpointer data)
 	#ifdef MESSAGE_DEBUG
 	printf("timer\n");
 	#endif
+
+	static bool oldInScreenSaver = false;
+	static bool curInScreenSaver = false;
+	unsigned long idleTime;
+	curInScreenSaver = ScreenSaver::Static_IsActive(idleTime);
+	gInScreenSaver = curInScreenSaver || oldInScreenSaver;
+	oldInScreenSaver = curInScreenSaver;
 
 	if (bool applyRefresh = gRefreshHandler.Tick())
 	{
@@ -334,18 +349,20 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
 		{
-			// see notes in screensaver.cpp for a billion caveats, 
-			// but this should work on pi and (at least) not cause problems on anything else
-
-			// TODO: if we wanted to move the screensaver dependency to a module to reduce deps
-			// probably we make some plugginable callbacks for pre-post pause
-
-			bool wasInScreenSaver = ScreenSaver::Static_IsActive();
+			//unsigned long idleTime;
+			//bool bWasBlanked = ScreenSaver::Static_IsActive(idleTime);
 
 			gMPD.TogglePause();
 
-			if (wasInScreenSaver)
-				ScreenSaver::Static_Activate();
+			// if we recently left the screen saver, and pause was toggled
+			// it's likely presssing the key was the cause
+			// so return to screen saver
+			//if (idleTime < 1000)
+			if (gInScreenSaver)
+			{
+				// broken: ScreenSaver::Static_Activate();
+				system("xset dpms force off");
+			}
 		}
 		break;
 	}
@@ -384,8 +401,9 @@ void ListDevicesFromPopulate()
 int main (int argc,char** argv)
 {
 	#if 0
-	bool active = ScreenSaver::Static_IsActive();
-	printf("active=%d\n", active);
+	//bool active = ScreenSaver::Static_IsActive();
+	//printf("active=%d\n", active);
+	ScreenSaver::Static_Activate();
 	return 0;
 	#endif
 

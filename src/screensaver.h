@@ -3,6 +3,6 @@
 
 struct ScreenSaver
 {
-    static bool Static_IsActive();
+	static bool Static_IsActive(unsigned long& idle);
 	static void Static_Activate();
 };

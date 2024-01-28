@@ -30,9 +30,9 @@
 #include <X11/extensions/scrnsaver.h>
 #include <X11/extensions/dpms.h>
 
-//#define DEBUG_SCREEN_SAVER
+#define DEBUG_SCREEN_SAVER
 
-bool ScreenSaver::Static_IsActive()
+bool ScreenSaver::Static_IsActive(unsigned long& idle)
 {
 	bool active = false;
 
@@ -41,8 +41,8 @@ bool ScreenSaver::Static_IsActive()
 	// info.state is a value from saver.h (ScreenSaverOff, ScreenSaverOn, ScreenSaverCycle, ScreenSaverDisabled)
 	// info.kind                          (ScreenSaverBlanked, ScreenSaverInternal, ScreenSaverExternal)
 
-    if (Display* display = XOpenDisplay(0))
-    {
+	if (Display* display = XOpenDisplay(0))
+	{
 		int event_base, error_base;
 		int ret = XScreenSaverQueryExtension(display, &event_base, &error_base);
 
@@ -65,9 +65,11 @@ bool ScreenSaver::Static_IsActive()
 					printf("state: %lu\n", info->state);
 					printf("kind: %lu\n", info->kind);
 					printf("idle time: %lu\n", info->idle); // idle time
+					printf("til_or_since: %lu\n", info->til_or_since);
 					#endif
 
 					active = (info->state != ScreenSaverBlanked);
+					idle = info->idle;
 
 					gotState = true;
 				}
@@ -79,14 +81,16 @@ bool ScreenSaver::Static_IsActive()
 				printf("failed to get screen saver state\n");
 			#endif
 		}
-    }
 
-    return active;
+		XCloseDisplay(display);
+	}
+
+	return active;
 }
 
 void ScreenSaver::Static_Activate()
 {
-    if (Display* display = XOpenDisplay(0))
+	if (Display* display = XOpenDisplay(0))
 	{
 		// https://stackoverflow.com/questions/60477195/turning-off-monitor-in-c
 		int ret = DPMSForceLevel(display, DPMSModeOff);
