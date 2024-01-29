@@ -8,8 +8,9 @@ struct UIState;
 class  Device;
 struct Page;
 
-struct UIDevice
+class UIDevice
 {
+public:
 	UIDevice(Device* device, const std::string& friendlyName, const Page* page)
 		: mDevice(device)
 		, mFriendlyName(friendlyName)
@@ -22,13 +23,20 @@ struct UIDevice
 	}
 
 	void CreateUI(GtkWidget* grid, int row, int col, bool gutterMode);
-	void uninit_fill(UIState& uiState);
 	void PostCreate();
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void SetRefreshing(bool refreshing);
 	void RefreshUIFromDevice();
 
+	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
+	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
+	static void Static_PostCreate();
+	static void Static_RefreshStarted();
+	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+	static void Static_CleanUp();
+
+private:
 	Device* mDevice;
 	std::string mFriendlyName;
 	const Page* mPage;
@@ -38,20 +46,14 @@ struct UIDevice
 	GtkWidget* mSlider = nullptr;
 
 	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
+	void UninitFillUIState(UIState& uiState);
 
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
-	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
-	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
-	static void Static_PostCreate();
-	static void Static_RefreshStarted();
-	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
-	static void Static_CleanUp();
-
-	static void device_toggle(GtkWidget *widget, gpointer data);
-	static void device_setvalue(GtkWidget* widget, gpointer data);
-	static void device_common(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
+	static void DeviceToggle(GtkWidget *widget, gpointer data);
+	static void DeviceSetValue(GtkWidget* widget, gpointer data);
+	static void DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
 
 	static bool gInCallback;
 };

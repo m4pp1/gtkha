@@ -74,7 +74,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 	}
 }
 
-void UIDevice::uninit_fill(UIState& uiState)
+void UIDevice::UninitFillUIState(UIState& uiState)
 {
 	// init defaults
 	uiState.mText = mFriendlyName;
@@ -98,13 +98,13 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 	int deviceID = mDevice->mIDInt;
 
 	UIState uiState;
-	uninit_fill(uiState);
+	UninitFillUIState(uiState);
 
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
-		g_signal_connect(button, "clicked", G_CALLBACK(device_toggle), GINT_TO_POINTER(deviceID));
+		g_signal_connect(button, "clicked", G_CALLBACK(DeviceToggle), GINT_TO_POINTER(deviceID));
 		mButton = button;
 	}
 
@@ -114,7 +114,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
 		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
 		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
-		g_signal_connect(slider, "value-changed", G_CALLBACK(device_setvalue), GINT_TO_POINTER(deviceID));
+		g_signal_connect(slider, "value-changed", G_CALLBACK(DeviceSetValue), GINT_TO_POINTER(deviceID));
 		mSlider = slider;
 	}
 
@@ -134,7 +134,7 @@ void UIDevice::Static_PostCreate()
 void UIDevice::PostCreate()
 {
 	UIState uiState;
-	uninit_fill(uiState);
+	UninitFillUIState(uiState);
 	WriteStateToUI(uiState);
 }
 
@@ -233,7 +233,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // GTK callbacks
 //
 
-void UIDevice::device_common(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
+void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
 {
 	if (gInCallback)
 		return;
@@ -281,12 +281,12 @@ void UIDevice::device_common(GtkWidget *widget, gpointer data, DeviceMessage::Ev
 	Worker::QueueMessage(message);
 }
 
-void UIDevice::device_toggle(GtkWidget *widget, gpointer data)
+void UIDevice::DeviceToggle(GtkWidget *widget, gpointer data)
 {
-	device_common(widget, data, DeviceMessage::Event::EnableClicked);
+	DeviceCommon(widget, data, DeviceMessage::Event::EnableClicked);
 }
 
-void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
+void UIDevice::DeviceSetValue(GtkWidget* widget, gpointer data)
 {
 	if (!gInCallback)
 	{
@@ -294,7 +294,7 @@ void UIDevice::device_setvalue(GtkWidget* widget, gpointer data)
 		printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
 	}
 
-	device_common(widget, data, DeviceMessage::Event::ValueChanged);
+	DeviceCommon(widget, data, DeviceMessage::Event::ValueChanged);
 }
 
 void UIDevice::RefreshUIFromDevice()
