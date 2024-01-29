@@ -260,23 +260,26 @@ static void activate(GtkApplication* app, gpointer user_data)
 	// add lower mp3 player
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		const bool gutterFirst = true;
+		const int gutterPass = 1; // gutter first (useful for debugging screen saver, as is easier to keep onscreen with console window)
 
-		if (gutterFirst)
-			if (const Page* page = Page::Static_Find("_gutter"))
-				init_uidevices_for_page(bottom, provider, *page, true);
-
-		// mp3 player historically sits in a vbox beneath bottom
-		if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		for(int pass = 0; pass < 2; ++pass)
 		{
-			gMPD.Attach(window, mpd, provider);
-			gtk_box_pack_start(GTK_BOX(bottom), mpd, true, true, 0); // this 'fill's the bulk of the space
+			if (pass == gutterPass)
+			{
+				// add gutter controls
+				if (const Page* page = Page::Static_Find("_gutter"))
+					init_uidevices_for_page(bottom, provider, *page, true);
+			}
+			else
+			{
+				// mp3 player historically sits in a vbox beneath bottom
+				if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+				{
+					gMPD.Attach(window, mpd, provider);
+					gtk_box_pack_start(GTK_BOX(bottom), mpd, true, true, 0); // this 'fill's the bulk of the space
+				}
+			}
 		}
-
-		// add gutter controls
-		if (!gutterFirst)
-			if (const Page* page = Page::Static_Find("_gutter"))
-				init_uidevices_for_page(bottom, provider, *page, true);
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
