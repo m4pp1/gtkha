@@ -44,7 +44,6 @@ std::vector<Reader*> gReaders;
 MPD gMPD;
 Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
-bool gInScreenSaver = false;
 
 gboolean timer_update(gpointer data);
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -298,18 +297,39 @@ static void activate(GtkApplication* app, gpointer user_data)
 //
 //
 
+struct LaggedScreenSaver
+{
+	void Tick()
+	{
+		unsigned long idleTime;
+		mCurInScreenSaver = ScreenSaver::Static_IsActive(idleTime);
+
+		mInScreenSaver = mCurInScreenSaver || mOldInScreenSaver;
+
+		mOldInScreenSaver = mCurInScreenSaver;
+	}
+
+	// if we're in the screen saver this tick (second)
+	// or (more usefully for this case) we've left the screen saver within the last tick
+	bool IsInScreenSaver() const 
+	{
+		return mInScreenSaver;
+	}
+
+private:
+	bool mOldInScreenSaver = false;
+	bool mCurInScreenSaver = false;
+
+	bool mInScreenSaver = false;
+} gLaggedScreenSaver;
+
 gboolean timer_update(gpointer data)
 {
 	#ifdef MESSAGE_DEBUG
 	printf("timer\n");
 	#endif
 
-	static bool oldInScreenSaver = false;
-	static bool curInScreenSaver = false;
-	unsigned long idleTime;
-	curInScreenSaver = ScreenSaver::Static_IsActive(idleTime);
-	gInScreenSaver = curInScreenSaver || oldInScreenSaver;
-	oldInScreenSaver = curInScreenSaver;
+	gLaggedScreenSaver.Tick();
 
 	if (bool applyRefresh = gRefreshHandler.Tick())
 	{
@@ -349,19 +369,11 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
 		{
-			//unsigned long idleTime;
-			//bool bWasBlanked = ScreenSaver::Static_IsActive(idleTime);
-
 			gMPD.TogglePause();
 
-			// if we recently left the screen saver, and pause was toggled
-			// it's likely presssing the key was the cause
-			// so return to screen saver
-			//if (idleTime < 1000)
-			if (gInScreenSaver)
+			if (gLaggedScreenSaver.IsInScreenSaver())
 			{
-				// broken: ScreenSaver::Static_Activate();
-				system("xset dpms force off");
+				ScreenSaver::Static_Activate();
 			}
 		}
 		break;

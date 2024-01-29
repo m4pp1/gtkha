@@ -30,7 +30,7 @@
 #include <X11/extensions/scrnsaver.h>
 #include <X11/extensions/dpms.h>
 
-#define DEBUG_SCREEN_SAVER
+//#define DEBUG_SCREEN_SAVER
 
 bool ScreenSaver::Static_IsActive(unsigned long& idle)
 {
@@ -90,6 +90,7 @@ bool ScreenSaver::Static_IsActive(unsigned long& idle)
 
 void ScreenSaver::Static_Activate()
 {
+	#if 0
 	if (Display* display = XOpenDisplay(0))
 	{
 		// https://stackoverflow.com/questions/60477195/turning-off-monitor-in-c
@@ -99,4 +100,7 @@ void ScreenSaver::Static_Activate()
 		printf("DPMSForceLevel() returned %d\n", ret);
 		#endif
 	}
+	#else
+	system("xset dpms force off");
+	#endif
 }
