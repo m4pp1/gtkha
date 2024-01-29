@@ -90,16 +90,19 @@ bool ScreenSaver::Static_IsActive(unsigned long& idle)
 
 void ScreenSaver::Static_Activate()
 {
-	#if 0
+	#if 1
 	if (Display* display = XOpenDisplay(0))
 	{
 		// https://stackoverflow.com/questions/60477195/turning-off-monitor-in-c
 		int ret = DPMSForceLevel(display, DPMSModeOff);
 
 		#ifdef DEBUG_SCREEN_SAVER
-		printf("DPMSForceLevel() returned %d\n", ret);
+		printf("DPMSForceLevel() returned %d\n", ret); // >0 is good
 		#endif
+
+		XCloseDisplay(display); // essential: seems to 'flush'
 	}
+	else printf("XOpenDisplay() failed\n");
 	#else
 	system("xset dpms force off");
 	#endif
