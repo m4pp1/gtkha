@@ -44,6 +44,7 @@ std::vector<Reader*> gReaders;
 MPD gMPD;
 Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
+int gTimerHandle;
 
 gboolean timer_update(gpointer data);
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -288,7 +289,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 	UIDevice::Static_PostCreate();
 
 	// add tick
-	g_timeout_add_seconds(1, timer_update, nullptr);
+	gTimerHandle = g_timeout_add_seconds(1, timer_update, nullptr);
 
 	printf("end of activate\n");
 }
@@ -325,8 +326,15 @@ private:
 
 gboolean timer_update(gpointer data)
 {
+	if (!gTimerHandle)
+	{
+		// ideally, shutdown() would remove the timer established with g_timeout_add_seconds() instead
+		printf("timer event after shutdown\n");
+		return false;
+	}
+
 	#ifdef MESSAGE_DEBUG
-	printf("timer\n");
+	printf("timer %d\n", gTimerHandle);
 	#endif
 
 	gLaggedScreenSaver.Tick();
@@ -354,6 +362,12 @@ gboolean timer_update(gpointer data)
 
 	bool continueTimer = true;
 	return continueTimer;
+}
+
+void shutdown()
+{
+	printf("shutdown\n");
+	gTimerHandle = 0;
 }
 
 //
@@ -442,6 +456,7 @@ int main (int argc,char** argv)
 
 	GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
 	g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
+	g_signal_connect(app, "shutdown", G_CALLBACK(shutdown), NULL);
 
 	status = g_application_run(G_APPLICATION(app), argc, argv);
 	printf("g_application_run() returned %d\n", status);
