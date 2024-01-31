@@ -9,7 +9,7 @@ Chooser::Chooser(MPD& MPD)
 	mHomePath = "/mnt/music"; // TODO: ini
 	mCurrPath = MPD.GetLastFolder();
 	if (!mCurrPath.length())
-			mCurrPath="/";
+		mCurrPath="/";
 }
 
 void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages)
@@ -126,9 +126,9 @@ void Chooser::ButtonPressed(GtkWidget* widget)
 
 void Chooser::PopulateListbox(const char* focus)
 {
-	struct Dummy
+	struct Helper
 	{
-		static void Foo(GtkWidget* widget, gpointer data)
+		static void Log(GtkWidget* widget, gpointer data)
 		{
 			printf("- %p\n", widget);
 		}
@@ -166,7 +166,7 @@ void Chooser::PopulateListbox(const char* focus)
 	if (gChooserDebug)
 	{
 		printf("chooser: foreach after remove\n");
-		gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+		gtk_container_foreach(GTK_CONTAINER(mListbox), Helper::Log, this);
 	}
 
 	if (gChooserDebug) printf("chooser: add\n");
@@ -219,7 +219,7 @@ void Chooser::PopulateListbox(const char* focus)
 	if (gChooserDebug) 
 	{
 		printf("chooser: foreach after add\n");
-		gtk_container_foreach(GTK_CONTAINER(mListbox), Dummy::Foo, this);
+		gtk_container_foreach(GTK_CONTAINER(mListbox), Helper::Log, this);
 	}
 
 	//
