@@ -85,9 +85,9 @@ void Worker::Static_QueueMessage(Message* newMessage, float delay)
 
 			#ifdef MESSAGE_DEBUG
 			printf("Msg %p: After %s\n", oldMsg, oldMsg->Describe().c_str());
-			#endif
 
 			printf("Msg %p: Queue complete (old message updated)\n", newMessage);
+			#endif
 
 			return;
 		}
