@@ -45,7 +45,7 @@ public:
 	virtual std::string Worker_Describe() const override { return "Refresh"; }
 
 	// called once per second
-	bool Tick();
+	bool Tick(const bool loggingEnabled);
 };
 
 extern RefreshHandler gRefreshHandler;

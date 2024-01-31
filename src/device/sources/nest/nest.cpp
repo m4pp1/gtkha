@@ -236,7 +236,7 @@ bool NestSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& worker
 	{
 		printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
 		DeviceMessage* newMessage = new DeviceMessage(message);
-		Worker::QueueMessage(newMessage, NestRetryDelay);
+		Worker::Static_QueueMessage(newMessage, NestRetryDelay);
 	}
 
 	return true; // TODO: fix me

@@ -278,7 +278,7 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 	enabledDevice->WriteStateToUI(uiState);
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
-	Worker::QueueMessage(message);
+	Worker::Static_QueueMessage(message);
 }
 
 void UIDevice::DeviceToggle(GtkWidget *widget, gpointer data)

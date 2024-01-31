@@ -6,6 +6,8 @@
 //
 //
 
+//#define MESSAGE_DEBUG
+
 Worker* Worker::gInstance;
 
 //
@@ -45,7 +47,7 @@ Worker::~Worker()
 	gInstance = nullptr;
 }
 
-void Worker::QueueMessage(Message* newMessage, float delay)
+void Worker::Static_QueueMessage(Message* newMessage, float delay)
 {
 	assert(gInstance);
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
@@ -111,10 +113,19 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 	#endif
 }
 
-bool Worker::HasPendingMessages()
+bool Worker::Static_HasPendingMessages()
 {
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 	return (gInstance->mQueue.size() != 0);
+}
+
+bool Worker::Static_IsLoggingEnabled()
+{
+	#ifdef MESSAGE_DEBUG
+	return true;
+	#else
+	return false;
+	#endif
 }
 
 void Worker::ServiceQueue()

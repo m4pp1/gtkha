@@ -5,10 +5,6 @@
 #include "uidevice.h" // use gEnabledDevices[] directly, bit weird
 #include "util/jsonbuf.h"
 
-#ifdef MESSAGE_DEBUG
-	#define QUEUE_MESSAGE_DEBUG
-#endif
-
 constexpr bool RefreshLogTick = false;
 
 //
@@ -50,7 +46,7 @@ void RefreshHandler::_Queue()
 	mData.mState = State::WaitingForThread;
 
 	Message* message = new RefreshMessage;
-	Worker::QueueMessage(message);
+	Worker::Static_QueueMessage(message);
 
 	UIDevice::Static_RefreshStarted();
 }
@@ -82,14 +78,14 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 		std::lock_guard<std::mutex> lock(mDataMutex);
 		mData.mNewDevices = newDevices;
 		mData.mState = State::ResultsWaiting;
-		mData.mValid = (Worker::HasPendingMessages() == false); // fetch state before anything else processed
+		mData.mValid = (Worker::Static_HasPendingMessages() == false); // fetch state before anything else processed
 	}
 
 	return true;
 }
 
 // called once per second
-bool RefreshHandler::Tick()
+bool RefreshHandler::Tick(const bool loggingEnabled)
 {
 	bool applyRefresh = false;
 
@@ -108,9 +104,8 @@ bool RefreshHandler::Tick()
 		// for now, we'll go for the simple option and ignore the apply, another will be along soon enough
 		bool applyResults = mData.mValid;
 
-		#ifdef QUEUE_MESSAGE_DEBUG
-		printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
-		#endif
+		if (loggingEnabled)
+			printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
 		UIDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
 
@@ -118,9 +113,8 @@ bool RefreshHandler::Tick()
 		mData.mState = State::Idle;
 		mSecondsSinceRefresh = 0;
 
-		#ifdef QUEUE_MESSAGE_DEBUG
-		printf("Msg: Refresh applied\n");
-		#endif
+		if (loggingEnabled)
+			printf("Msg: Refresh applied\n");
 	}
 	else if (mData.mState == State::Idle)
 	{

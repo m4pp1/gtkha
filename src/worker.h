@@ -6,8 +6,6 @@
 #include <memory>
 #include "time.h"
 
-#define MESSAGE_DEBUG
-
 struct Device;
 struct JsonBuf;
 class  Curl;
@@ -50,8 +48,9 @@ public:
 	Worker();
 	~Worker();
 
-	static void QueueMessage(Message* newMessage, float delay = 0.0f);
-	static bool HasPendingMessages();
+	static void Static_QueueMessage(Message* newMessage, float delay = 0.0f);
+	static bool Static_HasPendingMessages();
+	static bool Static_IsLoggingEnabled();
 
 private:
 	void ServiceQueue();

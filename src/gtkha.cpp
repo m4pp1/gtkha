@@ -336,13 +336,14 @@ gboolean timer_update(gpointer data)
 		return false;
 	}
 
-	#ifdef MESSAGE_DEBUG
-	printf("Msg: Timer %d\n", gTimerHandle);
-	#endif
+	const bool loggingEnabled = Worker::Static_IsLoggingEnabled();
+
+	if (loggingEnabled)
+		printf("Msg: Timer %d\n", gTimerHandle);
 
 	gLaggedScreenSaver.Tick();
 
-	if (bool applyRefresh = gRefreshHandler.Tick())
+	if (bool applyRefresh = gRefreshHandler.Tick(loggingEnabled))
 	{
 	}
 
