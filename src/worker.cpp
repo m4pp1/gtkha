@@ -2,14 +2,6 @@
 #include "util/jsonbuf.h"
 #include "util/curl.h"
 
-#ifdef MESSAGE_DEBUG // TODO: DEVICE_MESSAGE_DEBUG
-	#define SOURCE_MESSAGE_DEBUG // assumes all messages are "DeviceMessage"s, which they aren't
-#endif
-
-#ifdef SOURCE_MESSAGE_DEBUG
-#include "sources/source.h"
-#endif
-
 Worker* Worker::gInstance;
 
 Worker::Worker()
@@ -59,16 +51,16 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 			Message* oldMessageData = oldMessage.get();
 
-			#ifdef SOURCE_MESSAGE_DEBUG // TODO: replace with logging virtual methods (somehow)
-			DeviceMessage* oldMsg = (DeviceMessage*)oldMessageData;
-			DeviceMessage* newMsg = (DeviceMessage*)newMessage;
-			printf("%.02f -> %.02f\n", oldMsg->mEventParam.f, newMsg->mEventParam.f);
+			#ifdef MESSAGE_DEBUG
+			Message* oldMsg = (Message*)oldMessageData;
+			Message* newMsg = (Message*)newMessage;
+			printf("%s -> %s\n", oldMsg->Describe().c_str(), newMsg->Describe().c_str());
 			#endif
 
 			memcpy(oldMessageData, newMessage, newMessage->GetSize());
 
-			#ifdef SOURCE_MESSAGE_DEBUG
-			printf("after %.02f\n", oldMst->mEventParam.f);
+			#ifdef MESSAGE_DEBUG
+			printf("after %s\n", oldMsg->Describe().c_str());
 			#endif
 
 			return;

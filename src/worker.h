@@ -6,7 +6,7 @@
 #include <memory>
 #include "time.h"
 
-//#define MESSAGE_DEBUG
+#define MESSAGE_DEBUG
 
 struct Device;
 struct JsonBuf;
@@ -27,6 +27,7 @@ struct Message
 	virtual MessageHandler* GetHandler() = 0;
 	virtual bool ContentsCompatible(const Message& other) const = 0;
 	virtual size_t GetSize() const = 0;
+	virtual std::string Describe() const = 0;
 };
 
 class MessageHandler

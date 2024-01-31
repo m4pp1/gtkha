@@ -105,6 +105,21 @@ struct DeviceMessage : public Message
 		return sizeof(*this);
 	}
 
+	virtual std::string Describe() const override
+	{
+		char a[256];
+		switch(mEventType)
+		{
+		case Event::EnableClicked:
+			sprintf(a, "%s", mEventParam.b ? "true" : "false");
+			break;
+		case Event::ValueChanged:
+			sprintf(a, "%.02f", mEventParam.f);
+			break;
+		}
+		return a;
+	}
+
 	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 

@@ -10,6 +10,7 @@ struct RefreshMessage : Message
 	virtual MessageHandler* GetHandler() override;
 	virtual bool ContentsCompatible(const Message& other) const override { return true; }
 	virtual size_t GetSize() const override { return sizeof(*this); }
+	virtual std::string Describe() const override { return "refresh"; }
 };
 
 class RefreshHandler : public MessageHandler
