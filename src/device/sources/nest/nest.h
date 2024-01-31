@@ -34,11 +34,9 @@ public:
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 	void Worker_RefreshBearerToken(WorkerData& workerData);
-
-	friend NestDevice;
 	bool Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target);
 
 private:

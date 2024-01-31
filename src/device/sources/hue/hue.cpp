@@ -162,23 +162,24 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 }
 
 // we could have the queue callback pass in a 'bool debug' to make the printf()s conditional
-bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) // TODO: surely const message
+bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) // TODO: surely const message
 {
-	HueDevice* hueDevice = (HueDevice*)message.mDevice;
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	HueDevice* hueDevice = (HueDevice*)deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
 
-	switch(message.mEventType)
+	switch(deviceMessage.mEventType)
 	{
 	case DeviceMessage::Event::EnableClicked:
 		switch(hueDevice->mType)
 		{
 		case HueDevice::Type::Group:
-			printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
-			Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
+			printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, deviceMessage.mEventParam.b);
+			Worker_SetGroupEnabled(workerData, deviceID, deviceMessage.mEventParam.b);
 			break;
 		case HueDevice::Type::Light:
-			printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
-			Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
+			printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, deviceMessage.mEventParam.b);
+			Worker_SetLightEnabled(workerData, deviceID, deviceMessage.mEventParam.b);
 			break;
 		}
 		break;
@@ -187,8 +188,8 @@ bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerD
 		switch(hueDevice->mType)
 		{
 		case HueDevice::Type::Light:
-			printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
-			Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
+			printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, deviceMessage.mEventParam.f);
+			Worker_SetLightValue(workerData, deviceID, deviceMessage.mEventParam.f);
 			break;		
 		}
 		break;

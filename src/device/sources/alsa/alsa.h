@@ -45,13 +45,12 @@ public:
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	friend AlsaDevice;
-	virtual bool Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 private:
 	void Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
 	void Worker_AddDevice(
-	const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
-	AlsaDevice::Type type,
-	int& uid, std::vector<Device*>& devices);
+		const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
+		AlsaDevice::Type type,
+		int& uid, std::vector<Device*>& devices);
 };

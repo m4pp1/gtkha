@@ -215,27 +215,28 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 	}
 }
 
-bool NestSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData)
+bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
-	const char* deviceID = message.mDevice->mSourceID.c_str();
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
 	bool ok = true;
 
-	switch(message.mEventType)
+	switch(deviceMessage.mEventType)
 	{
 	case DeviceMessage::Event::EnableClicked:
 		assert(false);
 		break;
 
 	case DeviceMessage::Event::ValueChanged:
-		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, message.mEventParam.f);
-		ok = Worker_SetTarget(workerData, deviceID, message.mEventParam.f);
+		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, deviceMessage.mEventParam.f);
+		ok = Worker_SetTarget(workerData, deviceID, deviceMessage.mEventParam.f);
 		break;
 	}
 
 	if (!ok)
 	{
 		printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
-		DeviceMessage* newMessage = new DeviceMessage(message);
+		DeviceMessage* newMessage = new DeviceMessage(deviceMessage);
 		Worker::Static_QueueMessage(newMessage, NestRetryDelay);
 	}
 

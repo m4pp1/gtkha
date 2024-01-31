@@ -308,9 +308,10 @@ struct MixerHelper
 	snd_mixer_elem_t* mElem = nullptr;
 };
 
-bool AlsaSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData)
+bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
-	AlsaDevice* alsaDevice = (AlsaDevice*)message.mDevice;
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	AlsaDevice* alsaDevice = (AlsaDevice*)deviceMessage.mDevice;
 
 	int deviceID = alsaDevice->mIDInt;
 	const char* cardID = alsaDevice->mCardID.c_str();
@@ -319,11 +320,11 @@ bool AlsaSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& worker
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{
-		switch(message.mEventType)
+		switch(deviceMessage.mEventType)
 		{
 		case DeviceMessage::Event::EnableClicked:
 			{
-				bool enabled = message.mEventParam.b;
+				bool enabled = deviceMessage.mEventParam.b;
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
 				switch(alsaDevice->mType)
 				{
@@ -339,7 +340,7 @@ bool AlsaSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& worker
 
 		case DeviceMessage::Event::ValueChanged:
 			{
-				float value = alsaDevice->UnitToVolume(message.mEventParam.f);
+				float value = alsaDevice->UnitToVolume(deviceMessage.mEventParam.f);
 
 				//printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
 				switch(alsaDevice->mType)

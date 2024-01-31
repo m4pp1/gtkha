@@ -663,7 +663,7 @@ void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& de
 #endif
 }
 
-bool MPDSource::Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) 
+bool MPDSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	// note: EnabledClicked/ValueChanged() will still cause this to be called
 	// but since we needed to update the ui from the result, payload is there instead

@@ -66,10 +66,10 @@ void Buttons::Worker_UpdateState(Device* device)
 
 bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
-	DeviceMessage* deviceMessage = (DeviceMessage*)message.get();
-	assert(deviceMessage->mEventType == DeviceMessage::Event::EnableClicked);
-	bool pressed = deviceMessage->mEventParam.b;
-	Button* button = (Button*)deviceMessage->mDevice;
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	assert(deviceMessage.mEventType == DeviceMessage::Event::EnableClicked);
+	bool pressed = deviceMessage.mEventParam.b;
+	Button* button = (Button*)deviceMessage.mDevice;
 
 	std::string cmd = button->mClick;
 

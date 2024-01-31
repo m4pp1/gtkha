@@ -58,11 +58,3 @@ void Source::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 		}
 	}
 }
-
-// TODO: this is a slightly pointless intermediary
-bool Source::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
-{
-	Message* messageRef = message.get();
-	DeviceMessage& sourceMessage = (DeviceMessage&)*messageRef;
-	return Worker_QueueCallback(sourceMessage, workerData);
-}
