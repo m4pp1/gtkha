@@ -63,7 +63,7 @@ void Source::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 bool Source::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	#ifdef MESSAGE_DEBUG		
-	printf("in Source::HandleMessage()\n");
+	printf("Msg: Source::HandleMessage()\n");
 	#endif
 
 	Message* messageRef = message.get();

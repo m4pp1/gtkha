@@ -337,7 +337,7 @@ gboolean timer_update(gpointer data)
 	}
 
 	#ifdef MESSAGE_DEBUG
-	printf("timer %d\n", gTimerHandle);
+	printf("Msg: Timer %d\n", gTimerHandle);
 	#endif
 
 	gLaggedScreenSaver.Tick();

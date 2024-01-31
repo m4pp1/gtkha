@@ -17,12 +17,7 @@ struct WorkerData;
 
 struct Message
 {
-	virtual ~Message()
-	{
-		#ifdef MESSAGE_DEBUG
-		printf("destructing message %p\n", this);
-		#endif
-	}
+	virtual ~Message();
 
 	virtual MessageHandler* GetHandler() = 0;
 	virtual bool ContentsCompatible(const Message& other) const = 0;

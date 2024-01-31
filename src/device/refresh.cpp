@@ -49,11 +49,13 @@ void RefreshHandler::_Queue()
 	assert(mData.mState == State::Idle);
 	mData.mState = State::WaitingForThread;
 
+	Message* message = new RefreshMessage;
+
 	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("refresh: queued\n");
+	printf("Msg %p: Refresh queued\n", message);
 	#endif
 
-	Worker::QueueMessage(new RefreshMessage);
+	Worker::QueueMessage(message);
 
 	UIDevice::Static_RefreshStarted();
 }
@@ -69,7 +71,7 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 	}
 
 	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("refresh: started\n");
+	printf("Msg %p: Refresh started\n", message.get());
 	#endif
 
 	std::vector<Device*> newDevices;
@@ -93,7 +95,7 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 	}
 
 	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("refresh: finished\n");
+	printf("Msg %p: Refresh finished\n", message.get());
 	#endif
 
 	return true;
@@ -107,7 +109,7 @@ bool RefreshHandler::Tick()
 	std::lock_guard<std::mutex> lock(mDataMutex);
 
 	if (RefreshLogTick)
-		printf("refresh: Tick() state=%d\n", mData.mState);
+		printf("Msg: Refresh Tick() state=%d\n", mData.mState);
 
 	if (mData.mState == State::ResultsWaiting)
 	{
@@ -120,7 +122,7 @@ bool RefreshHandler::Tick()
 		bool applyResults = mData.mValid;
 
 		#ifdef QUEUE_MESSAGE_DEBUG
-		printf("refresh: %s\n", applyResults ? "applying" : "skip apply - messages pending");
+		printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 		#endif
 
 		UIDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
@@ -130,7 +132,7 @@ bool RefreshHandler::Tick()
 		mSecondsSinceRefresh = 0;
 
 		#ifdef QUEUE_MESSAGE_DEBUG
-		printf("refresh: applied\n");
+		printf("Msg: Refresh applied\n");
 		#endif
 	}
 	else if (mData.mState == State::Idle)

@@ -2,7 +2,26 @@
 #include "util/jsonbuf.h"
 #include "util/curl.h"
 
+//
+//
+//
+
 Worker* Worker::gInstance;
+
+//
+//
+//
+
+Message::~Message()
+{
+	#ifdef MESSAGE_DEBUG
+	printf("Msg %p: Destructing\n", this);
+	#endif
+}
+
+//
+//
+//
 
 Worker::Worker()
 	: mQuit(false)
@@ -33,7 +52,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 	assert(newMessage);
 	#ifdef MESSAGE_DEBUG
-	printf("QueueMesage(message %p with handler %p)\n", newMessage, newMessage->GetHandler());
+	printf("Msg %p: QueueMesage() with handler %p\n", newMessage, newMessage->GetHandler());
 	#endif
 
 	// replace previous event if possible
@@ -46,7 +65,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 		{
 			// update the *data*
 			#ifdef MESSAGE_DEBUG
-			printf("updating old message %p\n", oldMessage.get());
+			printf("Msg %p: Updating old message\n", oldMessage.get());
 			#endif
 
 			Message* oldMessageData = oldMessage.get();
@@ -54,14 +73,16 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 			#ifdef MESSAGE_DEBUG
 			Message* oldMsg = (Message*)oldMessageData;
 			Message* newMsg = (Message*)newMessage;
-			printf("%s -> %s\n", oldMsg->Describe().c_str(), newMsg->Describe().c_str());
+			printf("Msg %p: Change %s -> %s\n", oldMsg, oldMsg->Describe().c_str(), newMsg->Describe().c_str());
 			#endif
 
 			memcpy(oldMessageData, newMessage, newMessage->GetSize());
 
 			#ifdef MESSAGE_DEBUG
-			printf("after %s\n", oldMsg->Describe().c_str());
+			printf("Msg %p: After %s\n", oldMsg, oldMsg->Describe().c_str());
 			#endif
+
+			printf("Msg %p: Queue complete (old message updated)\n", newMessage);
 
 			return;
 		}
@@ -74,7 +95,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 	time_t sendTime = mktime(&next);
 
 	#ifdef MESSAGE_DEBUG
-	printf("queueing new message %p for %.02f seconds (at %lu)\n", newMessage, delay, sendTime);
+	printf("Msg %p: Queueing new message for %.02f seconds later, or next tick (at %lu)\n", newMessage, delay, sendTime);
 	#endif
 
 	QueuedMessage item;
@@ -83,7 +104,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 	gInstance->mQueue.push_back(item);
 
 	#ifdef MESSAGE_DEBUG
-	printf("queue complete\n");
+	printf("Msg %p: Queue complete (added)\n", newMessage);
 	#endif
 }
 
@@ -120,7 +141,7 @@ void Worker::ServiceQueue()
 			if (mQueue.size())
 			{
 				#ifdef MESSAGE_DEBUG
-				printf("extracting message\n");
+				printf("Msg: Extracting\n");
 				#endif
 
 				std::vector<QueuedMessage>::iterator iter = mQueue.begin();
@@ -136,7 +157,7 @@ void Worker::ServiceQueue()
 				{
 					// quirk: we block the whole queue until the send time
 					#ifdef MESSAGE_DEBUG
-					printf("waiting before send now=%lu send=%lu\n", now, iter->mSendTime);
+					printf("Msg: Waiting before send now=%lu send=%lu\n", now, iter->mSendTime);
 					#endif
 				}
 			}
@@ -145,19 +166,17 @@ void Worker::ServiceQueue()
 		// do something
 		if (handle)
 		{
+			MessageHandler* handler = message->GetHandler();
+
 			#ifdef MESSAGE_DEBUG
-			printf("handling message %p\n", message.get());
+			printf("Msg %p: Handling with handler %p\n", message.get(), handler);
 			#endif
 
-			MessageHandler* handler = message->GetHandler();
-			#ifdef MESSAGE_DEBUG
-			printf("with handler %p\n", handler);
-			#endif
 			assert(handler);
 			handler->Worker_HandleMessage(message, workerData);
 
 			#ifdef MESSAGE_DEBUG
-			printf("message handled\n");
+			printf("Msg %p: Handled\n", message.get());
 			#endif
 		}
 	}

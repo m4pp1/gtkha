@@ -164,7 +164,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
 	#ifdef MESSAGE_DEBUG
-	printf("HueSource::QueueCallback()\n");
+	printf("Msg: HueSource::QueueCallback()\n");
 	#endif
 	HueDevice* hueDevice = (HueDevice*)message.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
@@ -176,13 +176,13 @@ bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerD
 		{
 		case HueDevice::Type::Group:
 			//#ifdef MESSAGE_DEBUG
-			printf("HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
+			printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, message.mEventParam.b);
 			//#endif
 			Worker_SetGroupEnabled(workerData, deviceID, message.mEventParam.b);
 			break;
 		case HueDevice::Type::Light:
 			//#ifdef MESSAGE_DEBUG
-			printf("HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
+			printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, message.mEventParam.b);
 			//#endif
 			Worker_SetLightEnabled(workerData, deviceID, message.mEventParam.b);
 			break;
@@ -194,7 +194,7 @@ bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerD
 		{
 		case HueDevice::Type::Light:
 			//#ifdef MESSAGE_DEBUG
-			printf("HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
+			printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, message.mEventParam.f);
 			//#endif
 			Worker_SetLightValue(workerData, deviceID, message.mEventParam.f);
 			break;		
