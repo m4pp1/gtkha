@@ -15,7 +15,7 @@ const int SliderHeight = -1;
 //
 //
 
-std::vector<UIDevice> gEnabledDevices; // TODO: stop using this name :P
+std::vector<UIDevice> UIDevice::gUIDevices;
 bool UIDevice::gInCallback;
 
 //
@@ -24,15 +24,15 @@ bool UIDevice::gInCallback;
 
 void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
-	gEnabledDevices.push_back(UIDevice(device, label, page));
+	gUIDevices.push_back(UIDevice(device, label, page));
 }
 
 void UIDevice::Static_CleanUp()
 {
-	for(UIDevice& enabledDevice : gEnabledDevices)
-		delete enabledDevice.mDevice;
+	for(UIDevice& uiDevice : gUIDevices)
+		delete uiDevice.mDevice;
 
-	gEnabledDevices.clear();
+	gUIDevices.clear();
 }
 
 //
@@ -45,13 +45,13 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 	memset(row, 0, sizeof(row));
 
 	int gutterColumn = 0;
-	for(UIDevice& enabledDevice : gEnabledDevices)
+	for(UIDevice& uiDevice : gUIDevices)
 	{
-		const Page* devicePage = enabledDevice.mPage;
+		const Page* devicePage = uiDevice.mPage;
 		if (devicePage != page)
 			continue;
 
-		int colIdx = enabledDevice.mDevice->mColumn;
+		int colIdx = uiDevice.mDevice->mColumn;
 		int rowIdx = row[colIdx];
 		if (gutterMode)
 		{
@@ -59,7 +59,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 			rowIdx = 0;
 		}
 
-		enabledDevice.CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
+		uiDevice.CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
 
 		if (gutterMode)
 			gutterColumn++;
@@ -126,8 +126,8 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 
 void UIDevice::Static_PostCreate()
 {
-	for(UIDevice& enabledDevice : gEnabledDevices)
-		enabledDevice.PostCreate();
+	for(UIDevice& uiDevice : gUIDevices)
+		uiDevice.PostCreate();
 }
 
 void UIDevice::PostCreate()
@@ -239,13 +239,13 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 
 	// explicitly checking pointers is weird, but
 	// the mIDInt was only unique by hackery in the first place
-	UIDevice* enabledDevice = nullptr;
-	for(UIDevice& uiDevice : gEnabledDevices)
+	UIDevice* uiDeviceToUpdate = nullptr;
+	for(UIDevice& uiDevice : gUIDevices)
 		if (uiDevice.OwnsWidget(widget))
-			enabledDevice = &uiDevice;
-	assert(enabledDevice);
+			uiDeviceToUpdate = &uiDevice;
+	assert(uiDeviceToUpdate);
 
-	Device* device = enabledDevice->mDevice;
+	Device* device = uiDeviceToUpdate->mDevice;
 	MessageHandler* handler = device->mHandler;
 
 	// prepare genenric message
@@ -256,8 +256,8 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 
 	// read widget states
 	UIState uiState;
-	uiState.mText = enabledDevice->mFriendlyName;
-	enabledDevice->ReadStateFromUI(uiState);
+	uiState.mText = uiDeviceToUpdate->mFriendlyName;
+	uiDeviceToUpdate->ReadStateFromUI(uiState);
 
 	// update device state
 	switch(event)
@@ -274,7 +274,7 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 	}
 
 	// update widget states
-	enabledDevice->WriteStateToUI(uiState);
+	uiDeviceToUpdate->WriteStateToUI(uiState);
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
 	Worker::Static_QueueMessage(message);
@@ -313,8 +313,8 @@ void UIDevice::RefreshUIFromDevice()
 
 void UIDevice::Static_RefreshStarted()
 {
-	for(UIDevice& enabledDevice : gEnabledDevices)
-		enabledDevice.SetRefreshing(true);
+	for(UIDevice& uiDevice : gUIDevices)
+		uiDevice.SetRefreshing(true);
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
@@ -325,7 +325,7 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		{
 			// if this is a known device
 			UIDevice* uiDeviceToUpdate = nullptr;
-			for(UIDevice& uiDevice : gEnabledDevices)
+			for(UIDevice& uiDevice : gUIDevices)
 				if (newDevice->mIniID == uiDevice.mDevice->mIniID)
 					uiDeviceToUpdate = &uiDevice;
 
@@ -346,6 +346,6 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		delete newDevice;
 	}
 
-	for(UIDevice& enabledDevice : gEnabledDevices)
-		enabledDevice.SetRefreshing(false);
+	for(UIDevice& uiDevice : gUIDevices)
+		uiDevice.SetRefreshing(false);
 }

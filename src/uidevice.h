@@ -56,4 +56,5 @@ private:
 	static void DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
 
 	static bool gInCallback;
+	static std::vector<UIDevice> gUIDevices;
 };

@@ -2,7 +2,7 @@
 #include "device/sources/source.h"
 #include "device/readers/reader.h"
 #include "device/device.h"
-#include "uidevice.h" // use gEnabledDevices[] directly, bit weird
+#include "uidevice.h"
 #include "util/jsonbuf.h"
 
 constexpr bool RefreshLogTick = false;
