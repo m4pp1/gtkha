@@ -15,7 +15,7 @@ const int SliderHeight = -1;
 //
 //
 
-std::vector<UIDevice> UIDevice::gUIDevices;
+std::vector<UIDevice*> UIDevice::gUIDevices;
 bool UIDevice::gInCallback;
 
 //
@@ -24,14 +24,11 @@ bool UIDevice::gInCallback;
 
 void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
-	gUIDevices.push_back(UIDevice(device, label, page));
+	gUIDevices.push_back(new UIDevice(device, label, page));
 }
 
 void UIDevice::Static_CleanUp()
 {
-	for(UIDevice& uiDevice : gUIDevices)
-		delete uiDevice.mDevice;
-
 	gUIDevices.clear();
 }
 
@@ -45,13 +42,13 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 	memset(row, 0, sizeof(row));
 
 	int gutterColumn = 0;
-	for(UIDevice& uiDevice : gUIDevices)
+	for(UIDevice* uiDevice : gUIDevices)
 	{
-		const Page* devicePage = uiDevice.mPage;
+		const Page* devicePage = uiDevice->mPage;
 		if (devicePage != page)
 			continue;
 
-		int colIdx = uiDevice.mDevice->mColumn;
+		int colIdx = uiDevice->mDevice->mColumn;
 		int rowIdx = row[colIdx];
 		if (gutterMode)
 		{
@@ -59,7 +56,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 			rowIdx = 0;
 		}
 
-		uiDevice.CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
+		uiDevice->CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
 
 		if (gutterMode)
 			gutterColumn++;
@@ -126,8 +123,8 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 
 void UIDevice::Static_PostCreate()
 {
-	for(UIDevice& uiDevice : gUIDevices)
-		uiDevice.PostCreate();
+	for(UIDevice* uiDevice : gUIDevices)
+		uiDevice->PostCreate();
 }
 
 void UIDevice::PostCreate()
@@ -240,9 +237,9 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 	// explicitly checking pointers is weird, but
 	// the mIDInt was only unique by hackery in the first place
 	UIDevice* uiDeviceToUpdate = nullptr;
-	for(UIDevice& uiDevice : gUIDevices)
-		if (uiDevice.OwnsWidget(widget))
-			uiDeviceToUpdate = &uiDevice;
+	for(UIDevice* uiDevice : gUIDevices)
+		if (uiDevice->OwnsWidget(widget))
+			uiDeviceToUpdate = uiDevice;
 	assert(uiDeviceToUpdate);
 
 	Device* device = uiDeviceToUpdate->mDevice;
@@ -313,8 +310,8 @@ void UIDevice::RefreshUIFromDevice()
 
 void UIDevice::Static_RefreshStarted()
 {
-	for(UIDevice& uiDevice : gUIDevices)
-		uiDevice.SetRefreshing(true);
+	for(UIDevice* uiDevice : gUIDevices)
+		uiDevice->SetRefreshing(true);
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
@@ -325,9 +322,9 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		{
 			// if this is a known device
 			UIDevice* uiDeviceToUpdate = nullptr;
-			for(UIDevice& uiDevice : gUIDevices)
-				if (newDevice->mIniID == uiDevice.mDevice->mIniID)
-					uiDeviceToUpdate = &uiDevice;
+			for(UIDevice* uiDevice : gUIDevices)
+				if (newDevice->mIniID == uiDevice->mDevice->mIniID)
+					uiDeviceToUpdate = uiDevice;
 
 			if (uiDeviceToUpdate)
 			{
@@ -346,6 +343,6 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 		delete newDevice;
 	}
 
-	for(UIDevice& uiDevice : gUIDevices)
-		uiDevice.SetRefreshing(false);
+	for(UIDevice* uiDevice : gUIDevices)
+		uiDevice->SetRefreshing(false);
 }

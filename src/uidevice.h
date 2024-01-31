@@ -19,7 +19,7 @@ public:
 	}
 	~UIDevice()
 	{
-		//delete mDevice; << can't do this here due to copy ctor use during add
+		delete mDevice;
 	}
 
 	void CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode);
@@ -56,5 +56,5 @@ private:
 	static void DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
 
 	static bool gInCallback;
-	static std::vector<UIDevice> gUIDevices;
+	static std::vector<UIDevice*> gUIDevices;
 };
