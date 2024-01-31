@@ -42,6 +42,7 @@ public:
 	float mSecondsSinceRefresh = 0;
 
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return "Refresh"; }
 
 	// called once per second
 	bool Tick();

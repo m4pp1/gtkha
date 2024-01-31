@@ -29,6 +29,7 @@ class MessageHandler
 {
 public:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) = 0;
+	virtual std::string Worker_Describe() const = 0;
 };
 
 struct WorkerData

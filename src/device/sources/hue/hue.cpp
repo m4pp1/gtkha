@@ -163,9 +163,6 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 
 bool HueSource::Worker_QueueCallback(DeviceMessage& message, WorkerData& workerData) // TODO: surely const message
 {
-	#ifdef MESSAGE_DEBUG
-	printf("Msg: HueSource::QueueCallback()\n");
-	#endif
 	HueDevice* hueDevice = (HueDevice*)message.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
 

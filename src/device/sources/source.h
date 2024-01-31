@@ -26,6 +26,7 @@ protected:
 	friend class Worker;
 
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return mSectionName; }
 
 	// callback fired on worker thread
 	virtual bool Worker_QueueCallback(struct DeviceMessage& message, WorkerData& workerData) = 0;

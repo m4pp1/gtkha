@@ -52,7 +52,10 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 
 	assert(newMessage);
 	#ifdef MESSAGE_DEBUG
-	printf("Msg %p: QueueMesage() with handler %p\n", newMessage, newMessage->GetHandler());
+	{
+		MessageHandler* handler = newMessage->GetHandler();
+		printf("Msg %p: QueueMesage() with handler %p (%s)\n", newMessage, handler, handler ? handler->Worker_Describe().c_str() : "null");
+	}
 	#endif
 
 	// replace previous event if possible
@@ -61,7 +64,7 @@ void Worker::QueueMessage(Message* newMessage, float delay)
 		std::shared_ptr<Message>& oldMessage = item.mMsg;
 
 		if (oldMessage->GetHandler() == newMessage->GetHandler() &&
-				oldMessage->ContentsCompatible(*newMessage))
+			oldMessage->ContentsCompatible(*newMessage))
 		{
 			// update the *data*
 			#ifdef MESSAGE_DEBUG
@@ -169,7 +172,7 @@ void Worker::ServiceQueue()
 			MessageHandler* handler = message->GetHandler();
 
 			#ifdef MESSAGE_DEBUG
-			printf("Msg %p: Handling with handler %p\n", message.get(), handler);
+			printf("Msg %p: Handling with handler %p (%s)\n", message.get(), handler, handler ? handler->Worker_Describe().c_str() : "null");
 			#endif
 
 			assert(handler);

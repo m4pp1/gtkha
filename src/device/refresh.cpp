@@ -50,11 +50,6 @@ void RefreshHandler::_Queue()
 	mData.mState = State::WaitingForThread;
 
 	Message* message = new RefreshMessage;
-
-	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("Msg %p: Refresh queued\n", message);
-	#endif
-
 	Worker::QueueMessage(message);
 
 	UIDevice::Static_RefreshStarted();
@@ -69,10 +64,6 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 		assert(mData.mState == State::WaitingForThread);
 		mData.mState = State::BuildingResults;
 	}
-
-	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("Msg %p: Refresh started\n", message.get());
-	#endif
 
 	std::vector<Device*> newDevices;
 	for(Source* source : *mSources) // TODO: read is outside a mutex lock
@@ -93,10 +84,6 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 		mData.mState = State::ResultsWaiting;
 		mData.mValid = (Worker::HasPendingMessages() == false); // fetch state before anything else processed
 	}
-
-	#ifdef QUEUE_MESSAGE_DEBUG
-	printf("Msg %p: Refresh finished\n", message.get());
-	#endif
 
 	return true;
 }
