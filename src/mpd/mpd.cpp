@@ -653,7 +653,7 @@ MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
 void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 #ifdef SOURCE_VOLUME
-	MPDDevice* device = new MPDDevice(mMPD); // TODO: should use CreateDevice()?
+	MPDDevice* device = new MPDDevice(mMPD);
 
 	//device->mIDInt = 6060842;
 	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
