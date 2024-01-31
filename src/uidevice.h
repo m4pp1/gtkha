@@ -22,7 +22,7 @@ public:
 		//delete mDevice; << can't do this here due to copy ctor use during add
 	}
 
-	void CreateUI(GtkWidget* grid, int row, int col, bool gutterMode);
+	void CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode);
 	void PostCreate();
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);

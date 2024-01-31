@@ -59,13 +59,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 			rowIdx = 0;
 		}
 
-		enabledDevice.CreateUI(grid, rowIdx, colIdx, gutterMode);
-
-		if (enabledDevice.mSlider) // TODO: tbh this code should be in CreateUI()
-		{
-			GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(enabledDevice.mSlider));
-			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-		}
+		enabledDevice.CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
 
 		if (gutterMode)
 			gutterColumn++;
@@ -92,7 +86,7 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 	uiState.mValueSliderEnabled = false;
 }
 
-void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
+void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode)
 {
 	assert(mDevice);
 	int deviceID = mDevice->mIDInt;
@@ -103,6 +97,7 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
+		
 		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
 		g_signal_connect(button, "clicked", G_CALLBACK(DeviceToggle), GINT_TO_POINTER(deviceID));
 		mButton = button;
@@ -113,6 +108,10 @@ void UIDevice::CreateUI(GtkWidget* grid, int row, int col, bool gutterMode)
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
 		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
+
+		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
+			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
 		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
 		g_signal_connect(slider, "value-changed", G_CALLBACK(DeviceSetValue), GINT_TO_POINTER(deviceID));
 		mSlider = slider;
