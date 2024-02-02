@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "control.h"
 #include "worker.h"
 
 struct DeviceMessage;
@@ -8,15 +9,8 @@ struct Page;
 
 struct UIState
 {
-	bool mEnableButtonEnabled;
-	bool mEnableButtonPressed;
-
-	bool mValueSliderEnabled;
-	bool mValueSliderVisible;
-	float mValue;
-	// only valid for UI_GetState
-	std::string mText;
-	float mMin = 0, mMax = 1, mStep = 0.1f; 
+	UIButton mButton;
+	UISlider mSlider;
 };
 
 // Device instance
@@ -39,7 +33,7 @@ struct Device
 
 	bool mValid = false;
 
-	// TODO: abstract into DeviceFields
+	// TODO: abstract into DeviceFields (and somehow connect to UIState)
 	bool mEnabled;
 	float mValue;
 
@@ -61,7 +55,7 @@ struct Device
 	// - current ui state is passed in
 	// - you update device state
 	// - then change anything in ui state which needs updating
-	virtual void GetUIState(UIState& uiState) const { uiState.mEnableButtonEnabled = mValid; }
+	virtual void GetUIState(UIState& uiState) const { uiState.mButton.mEnabled = mValid; }
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };

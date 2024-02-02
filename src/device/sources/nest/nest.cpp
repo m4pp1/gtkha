@@ -30,19 +30,19 @@ void NestDevice::GetUIState(UIState& uiState) const
 	
 	UpdateText(uiState);
 
-	uiState.mEnableButtonPressed = mValid ? mValue > mCurrent : false;
-	uiState.mValueSliderEnabled = true;
-	uiState.mValueSliderVisible = true;
-	uiState.mValue = mValue;
+	uiState.mButton.mPressed = mValid ? mValue > mCurrent : false;
 
-	uiState.mMin = TempMin;
-	uiState.mMax = TempMax;
-	uiState.mStep = TempStep;
+	uiState.mSlider.mEnabled = true;
+	uiState.mSlider.mVisible = true;
+	uiState.mSlider.mValue = mValue;
+	uiState.mSlider.mMin = TempMin;
+	uiState.mSlider.mMax = TempMax;
+	uiState.mSlider.mStep = TempStep;
 }
 
 void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	bool enabled = uiState.mEnableButtonPressed;
+	bool enabled = uiState.mButton.mPressed;
 
 	float target = enabled ? TempMax : TempMin;
 
@@ -52,7 +52,7 @@ void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 
 	mEnabled = enabled;
 
-	uiState.mValue = target;
+	uiState.mSlider.mValue = target;
 
 	UpdateText(uiState);
 }
@@ -61,12 +61,12 @@ void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	//printf("NestDevice::ValueChanged()\n");
 
-	float value = uiState.mValue;
+	float value = uiState.mSlider.mValue;
 
 	UpdateText(uiState);
 
 	mValue = value;
-	uiState.mEnableButtonPressed = mValue > mCurrent;
+	uiState.mButton.mPressed = mValue > mCurrent;
 }
 
 void NestDevice::UpdateText(UIState& uiState) const
@@ -74,8 +74,8 @@ void NestDevice::UpdateText(UIState& uiState) const
 	if (mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", uiState.mText.c_str(), (int)mCurrent);
-		uiState.mText = text;
+		sprintf(text, "%s (%d)", uiState.mButton.mLabel.c_str(), (int)mCurrent);
+		uiState.mButton.mLabel = text;
 	}
 }
 

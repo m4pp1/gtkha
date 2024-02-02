@@ -68,19 +68,19 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 void UIDevice::UninitFillUIState(UIState& uiState)
 {
 	// init defaults
-	uiState.mText = mFriendlyName;
-	uiState.mEnableButtonEnabled = false;
-	uiState.mEnableButtonPressed = false;
-	uiState.mValueSliderEnabled = false;
-	uiState.mValueSliderVisible = true;
-	uiState.mValue = 0;
+	uiState.mButton.mLabel = mFriendlyName;
+	uiState.mButton.mEnabled = false;
+	uiState.mButton.mPressed = false;
+	uiState.mSlider.mEnabled = false;
+	uiState.mSlider.mVisible = true;
+	uiState.mSlider.mValue = 0;
 
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
 	mDevice->GetUIState(uiState);
 
 	// since !mDevice->mValid
-	uiState.mEnableButtonEnabled = false;
-	uiState.mValueSliderEnabled = false;
+	uiState.mButton.mEnabled = false;
+	uiState.mSlider.mEnabled = false;
 }
 
 void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode)
@@ -92,7 +92,7 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 	UninitFillUIState(uiState);
 
 	{
-		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mText.c_str());
+		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mButton.mLabel.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
 		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
@@ -102,7 +102,7 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 
 	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it
 	{
-		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mSlider.mMin, uiState.mSlider.mMax, uiState.mSlider.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
 		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
 
@@ -142,22 +142,22 @@ void UIDevice::ReadStateFromUI(UIState& uiState)
 {
 	if (mButton)
 	{
-		uiState.mEnableButtonEnabled = gtk_widget_get_sensitive(mButton);
-		uiState.mEnableButtonPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
+		uiState.mButton.mEnabled = gtk_widget_get_sensitive(mButton);
+		uiState.mButton.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
 	}
 
 	if (mSlider)
 	{
-		uiState.mValueSliderEnabled = gtk_widget_get_sensitive(mSlider);
-		uiState.mValueSliderVisible = gtk_widget_get_visible(mSlider);
-		uiState.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
+		uiState.mSlider.mEnabled = gtk_widget_get_sensitive(mSlider);
+		uiState.mSlider.mVisible = gtk_widget_get_visible(mSlider);
+		uiState.mSlider.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
 
 		// since WriteStateToUI() is now using gtk_set_range, 
 		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-		uiState.mMin = gtk_adjustment_get_lower(adjustment);
-		uiState.mMax = gtk_adjustment_get_upper(adjustment);
-		uiState.mStep = gtk_adjustment_get_step_increment(adjustment);
+		uiState.mSlider.mMin = gtk_adjustment_get_lower(adjustment);
+		uiState.mSlider.mMax = gtk_adjustment_get_upper(adjustment);
+		uiState.mSlider.mStep = gtk_adjustment_get_step_increment(adjustment);
 	}
 }
 
@@ -201,25 +201,25 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 
 	if (mButton)
 	{
-		gtk_widget_set_sensitive(mButton, uiState.mEnableButtonEnabled);
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mEnableButtonPressed);
-		gtk_button_set_label(GTK_BUTTON(mButton), uiState.mText.c_str());
+		gtk_widget_set_sensitive(mButton, uiState.mButton.mEnabled);
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mButton.mPressed);
+		gtk_button_set_label(GTK_BUTTON(mButton), uiState.mButton.mLabel.c_str());
 	}
 
 	if (mSlider)
 	{
-		gtk_widget_set_sensitive(mSlider, uiState.mValueSliderEnabled);
-		gtk_widget_set_visible(mSlider, uiState.mValueSliderVisible);
+		gtk_widget_set_sensitive(mSlider, uiState.mSlider.mEnabled);
+		gtk_widget_set_visible(mSlider, uiState.mSlider.mVisible);
 		#if 1
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-		gtk_adjustment_set_lower(adjustment, uiState.mMin);
-		gtk_adjustment_set_upper(adjustment, uiState.mMax);
-		gtk_adjustment_set_step_increment(adjustment, uiState.mStep); // isn't working
+		gtk_adjustment_set_lower(adjustment, uiState.mSlider.mMin);
+		gtk_adjustment_set_upper(adjustment, uiState.mSlider.mMax);
+		gtk_adjustment_set_step_increment(adjustment, uiState.mSlider.mStep); // isn't working
 		#else
 		// TODO: step
 		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
 		#endif
-		gtk_range_set_value(GTK_RANGE(mSlider), uiState.mValue);
+		gtk_range_set_value(GTK_RANGE(mSlider), uiState.mSlider.mValue);
 	}
 
 	gInCallback = false;
@@ -253,19 +253,19 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 
 	// read widget states
 	UIState uiState;
-	uiState.mText = uiDeviceToUpdate->mFriendlyName;
+	uiState.mButton.mLabel = uiDeviceToUpdate->mFriendlyName;
 	uiDeviceToUpdate->ReadStateFromUI(uiState);
 
 	// update device state
 	switch(event)
 	{
 	case DeviceMessage::Event::EnableClicked:
-		message->mEventParam.b = uiState.mEnableButtonPressed;
+		message->mEventParam.b = uiState.mButton.mPressed;
 		device->EnabledClicked(uiState, *message);
 		break;
 
 	case DeviceMessage::Event::ValueChanged:
-		message->mEventParam.f = uiState.mValue;
+		message->mEventParam.f = uiState.mSlider.mValue;
 		device->ValueChanged(uiState, *message);
 		break;
 	}
@@ -297,7 +297,7 @@ void UIDevice::RefreshUIFromDevice()
 {
 	// re-fetch the ui state
 	UIState uiState;
-	uiState.mText = mFriendlyName;
+	uiState.mButton.mLabel = mFriendlyName;
 	mDevice->GetUIState(uiState);
 
 	// apply it

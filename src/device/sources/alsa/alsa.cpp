@@ -49,20 +49,20 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonPressed = mEnabled;
-	uiState.mValueSliderEnabled = true;
-	uiState.mValueSliderVisible = true;
-	uiState.mValue = mValue;
+	uiState.mButton.mPressed = mEnabled;
+	uiState.mSlider.mEnabled = true;
+	uiState.mSlider.mVisible = true;
+	uiState.mSlider.mValue = mValue;
 }
 
 void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	mEnabled = uiState.mEnableButtonPressed;
+	mEnabled = uiState.mButton.mPressed;
 }
 
 void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	mValue = uiState.mValue;
+	mValue = uiState.mSlider.mValue;
 }
 
 //

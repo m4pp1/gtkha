@@ -622,22 +622,22 @@ void MPDDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonPressed = mMPD.IsPlaying();
-	uiState.mValue = mMPD.GetVolume();
-	uiState.mValueSliderEnabled = true;
-	uiState.mValueSliderVisible = true;
+	uiState.mButton.mPressed = mMPD.IsPlaying();
+	uiState.mSlider.mValue = mMPD.GetVolume();
+	uiState.mSlider.mEnabled = true;
+	uiState.mSlider.mVisible = true;
 	//uiState.mMax = MaxVolume;
 }
 
 void MPDDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	mMPD.SetPlaying(uiState.mEnableButtonPressed);
-	uiState.mEnableButtonPressed = mMPD.IsPlaying();
+	mMPD.SetPlaying(uiState.mButton.mPressed);
+	uiState.mButton.mPressed = mMPD.IsPlaying();
 }
 
 void MPDDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	mMPD.SetVolume(uiState.mValue);
+	mMPD.SetVolume(uiState.mSlider.mValue);
 }
 
 //

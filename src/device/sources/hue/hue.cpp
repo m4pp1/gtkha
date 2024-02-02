@@ -19,22 +19,22 @@ void HueDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonPressed = mEnabled;
-	uiState.mValueSliderEnabled = mEnabled;
-	uiState.mValueSliderVisible = mHasBrightness || !mValid;
-	uiState.mValue = mValue;
+	uiState.mButton.mPressed = mEnabled;
+	uiState.mSlider.mEnabled = mEnabled;
+	uiState.mSlider.mVisible = mHasBrightness || !mValid;
+	uiState.mSlider.mValue = mValue;
 }
 
 void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	uiState.mValueSliderEnabled = uiState.mEnableButtonPressed;
+	uiState.mSlider.mEnabled = uiState.mButton.mPressed;
 	
-	mEnabled = uiState.mEnableButtonPressed;
+	mEnabled = uiState.mButton.mPressed;
 }
 
 void HueDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	mValue = uiState.mValue;
+	mValue = uiState.mSlider.mValue;
 }
 
 //

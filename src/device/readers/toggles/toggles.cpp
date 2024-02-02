@@ -25,16 +25,17 @@ void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mEnableButtonEnabled = true;
-	uiState.mEnableButtonPressed = mEnabled;
-	uiState.mValueSliderEnabled = false;
-	uiState.mValueSliderVisible = false;
-	uiState.mValue = 0;
+	uiState.mButton.mEnabled = true; // TODO: See Button::GetUIState()
+	uiState.mButton.mPressed = mEnabled;
+
+	uiState.mSlider.mEnabled = false;
+	uiState.mSlider.mVisible = false;
+	uiState.mSlider.mValue = 0;
 }
 
 void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	mEnabled = uiState.mEnableButtonPressed; // should this be default behaviour?
+	mEnabled = uiState.mButton.mPressed; // TODO: should this be default behaviour?
 
 	// payload will be queued in 'message', then run in Worker_Execute()
 }
