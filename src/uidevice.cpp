@@ -80,7 +80,9 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 
 	// since !mDevice->mValid
 	uiState.mButton.mEnabled = false;
+	uiState.mButton.mPressed = false;
 	uiState.mSlider.mEnabled = false;
+	uiState.mSlider.mValue = 0;
 }
 
 void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode)
