@@ -61,7 +61,7 @@ private:
 	static std::vector<UIDevice*> gUIDevices;
 
 protected:
-	friend class GtkUIButton;
+	friend class GtkUIControl;
 	friend class GtkUISlider;
 	static void Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event);
 	static bool gInCallback;

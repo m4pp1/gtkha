@@ -44,6 +44,7 @@ public:
 		: mID(uiState.mID)
 	{
 	}
+
 	virtual void Read(UIControl& control)
 	{
 		control.mVisible = gtk_widget_get_visible(mWidget);
@@ -54,9 +55,16 @@ public:
 		gtk_widget_set_visible(mWidget, control.mVisible);
 		gtk_widget_set_sensitive(mWidget, control.mEnabled);
 	}
+
 	GtkWidget* GetWidget() { return mWidget; }
 	int GetID() const { return mID; }
+
 protected:
+	static void Static_SendMessage(GtkWidget* widget, DeviceMessage::Event event)
+	{
+		UIDevice::Static_DeviceCommon(widget, event);
+	}
+
 	GtkWidget* mWidget;
 	int mID;
 };
@@ -94,7 +102,7 @@ public:
 	}
 	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
 	{
-		UIDevice::Static_DeviceCommon(widget, DeviceMessage::Event::EnableClicked);
+		Static_SendMessage(widget, DeviceMessage::Event::EnableClicked);
 	}
 };
 
@@ -160,7 +168,7 @@ public:
 			printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, UIDevice::gInCallback);
 		}
 
-		UIDevice::Static_DeviceCommon(widget, DeviceMessage::Event::ValueChanged);
+		Static_SendMessage(widget, DeviceMessage::Event::ValueChanged);
 	}
 };
 
