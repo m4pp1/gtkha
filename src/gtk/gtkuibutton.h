@@ -4,13 +4,13 @@
 class GtkUIButton : public GtkUIControl
 {
 public:
-	GtkUIButton(GtkWidget* grid, int row, int col, int deviceID, const UIButton& uiState)
-		: GtkUIControl(uiState)
+	GtkUIButton(const GtkGlobals& globals, int row, int col, int deviceID, const UIButton& uiState)
+		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mLabel.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
-		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
+		gtk_grid_attach(GTK_GRID(globals.mGrid), button, col * Device::MaxColumns + 0, row, 1, 1);
 		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(deviceID));
 		
 		mWidget = button;

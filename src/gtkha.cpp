@@ -33,6 +33,7 @@
 #include "mpd/mpd.h"
 #include "mpd/chooser.h"
 #include "screensaver.h"
+#include "gtk/gtkuicontrol.h" // for GtkGlobals
 
 //#define DEBUG_NARROW_WINDOW
 
@@ -167,7 +168,11 @@ static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, co
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
 
-	UIDevice::Static_CreateUIForPage(grid, provider, &page, gutterMode);
+	GtkGlobals globals;
+	globals.mGrid = grid;
+	globals.mProvider = provider;
+
+	UIDevice::Static_CreateUIForPage(globals, &page, gutterMode);
 }
 
 static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)

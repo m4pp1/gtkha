@@ -33,7 +33,7 @@ void UIDevice::Static_Init()
 	GtkUIControl::gCallback = Static_DeviceCommon;
 }
 
-void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode)
+void UIDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode)
 {
 	int row[Device::MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
@@ -53,7 +53,7 @@ void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider,
 			rowIdx = 0;
 		}
 
-		uiDevice->CreateUI(grid, provider, rowIdx, colIdx, gutterMode);
+		uiDevice->CreateUI(globals, rowIdx, colIdx, gutterMode);
 
 		if (gutterMode)
 			gutterColumn++;
@@ -82,7 +82,7 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 	uiState.mSlider.mValue = 0;
 }
 
-void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode)
+void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
 {
 	assert(mDevice);
 	int deviceID = mDevice->mIDInt;
@@ -93,12 +93,12 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 	assert(mControls.size() == 0);
 
 	{
-		mControls.push_back(new GtkUIButton(grid, row, col, deviceID, uiState.mButton));
+		mControls.push_back(new GtkUIButton(globals, row, col, deviceID, uiState.mButton));
 	}
 
 	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 	{
-		mControls.push_back(new GtkUISlider(grid, row, col, deviceID, uiState.mSlider, provider));
+		mControls.push_back(new GtkUISlider(globals, row, col, deviceID, uiState.mSlider));
 	}
 
 	WriteStateToUI(uiState);

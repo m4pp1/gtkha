@@ -3,6 +3,12 @@
 #include "device/device.h"
 #include <gtk/gtk.h>
 
+struct GtkGlobals
+{
+	GtkWidget* mGrid;
+	GtkCssProvider* mProvider;
+};
+
 class GtkUIControl
 {
 public:
@@ -17,7 +23,7 @@ public:
     typedef void (*TCallback)(GtkWidget* widget, DeviceMessage::Event event);
     static TCallback gCallback;
 
-	GtkUIControl(const UIControl& uiState)
+	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
 		: mID(uiState.mID)
 	{
 	}

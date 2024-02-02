@@ -4,17 +4,17 @@
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(GtkWidget* grid, int row, int col, int deviceID, const UISlider& uiState, GtkCssProvider* provider)
-		: GtkUIControl(uiState)
+	GtkUISlider(const GtkGlobals& globals, int row, int col, int deviceID, const UISlider& uiState)
+		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
 		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
 
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
-			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
+		gtk_grid_attach(GTK_GRID(globals.mGrid), slider, col * Device::MaxColumns + 1, row, 1, 1);
 		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(deviceID));
 		
 		mWidget = slider;

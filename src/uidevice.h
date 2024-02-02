@@ -2,19 +2,21 @@
 #include "common.h"
 #include "worker.h"
 #include "device/device.h" // for DeviceMessage::Event enum
-#include <gtk/gtk.h>
+
+typedef struct _GtkWidget GtkWidget;
 
 struct UIState;
 class  Device;
 struct Page;
 class  GtkUIControl;
+struct GtkGlobals;
 
 class UIDevice
 {
 public:
 	static void Static_Init();
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
-	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
+	static void Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode);
 	static void Static_PostCreate();
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
@@ -35,7 +37,7 @@ protected:
 		delete mDevice;
 	}
 
-	void CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode);
+	void CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode);
 	void PostCreate();
 
 private:
