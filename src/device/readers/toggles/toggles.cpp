@@ -16,7 +16,7 @@ void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mPressed = mEnabled;
+	uiState.mButton.mPressed = GetBoolProperty(EPropID::Enabled);
 
 	uiState.mSlider.mEnabled = false;
 	uiState.mSlider.mVisible = false;
@@ -25,7 +25,7 @@ void Toggle::GetUIState(UIState& uiState) const
 
 void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	mEnabled = uiState.mButton.mPressed; // TODO: should this be default behaviour?
+	SetBoolProperty(EPropID::Enabled, uiState.mButton.mPressed); // TODO: should this be default behaviour?
 
 	// payload will be queued in 'message', then run in Worker_Execute()
 }
@@ -85,7 +85,7 @@ void Toggles::Worker_UpdateState(Device* device)
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	toggleDevice->mEnabled = enabled;
+	toggleDevice->SetBoolProperty(Device::EPropID::Enabled, enabled);
 }
 
 bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)

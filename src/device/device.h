@@ -6,37 +6,61 @@
 struct DeviceMessage;
 class  DeviceFactory;
 struct Page;
+struct UIState;
 
-// representation of state for use in Device methods
-// these tend to be created on the stack, rather than being owned by a Device (which might be preferable)
-struct UIState
+// Device has a number of DeviceProperty
+// possibly we could separate the {name,type} from {value}
+// since these are the same for every Device from a Source
+class DeviceProperty
 {
-	// since we're just storing some concrete UIControl-derived types here
-	// rather than trying to manage them in an abstract array,
-	// we need some way to reolve the data later; add UIControl::mID and set them here
-	enum class ControlID
+public:
+	enum class EType { Bool, Float, Num };
+
+	DeviceProperty() : mType(EType::Num) {}
+	DeviceProperty(const char* name, const EType type)
+		: mName(name)
+		, mType(type)
 	{
-		Button,
-		Slider,
-	};
-	UIState()
-	{
-		mButton.mID = (int)ControlID::Button;
-		mSlider.mID = (int)ControlID::Slider;
 	}
 
-	UIButton mButton;
-	UISlider mSlider;
+	EType GetType() const { return mType; }
+
+	void CopyDataFrom(const DeviceProperty& other)
+	{
+		assert(mType == other.mType);
+		mData = other.mData;
+	}
+
+	void SetBool(bool enabled) { assert(mType==EType::Bool); mData.mEnabled = enabled; }
+	bool GetBool() const { assert(mType==EType::Bool); return mData.mEnabled; }
+
+	void SetFloat(float value) { assert(mType==EType::Float); mData.mValue = value; }
+	float GetFloat() const { assert(mType==EType::Float); return mData.mValue; }
+
+private:
+	const char* mName;
+	EType mType;
+	union
+	{
+		bool mEnabled;
+		float mValue;
+	} mData;
 };
+
+typedef std::vector<DeviceProperty> TDeviceProperties;
 
 // Device instance
 // - goal is that this is purely data, which is manipulated by their Owner
 // - ui virtuals are the exception, possibly they move out later though there is some coupling with the data
 struct Device
 {
+	//
+	// constant data, set at startup
+	//
+
 	// unique identifiers, both should be set for commands, Source decides which to use
-	int mIDInt;				 		// legacy ui idenfifier (TODO: deprecate)
-	std::string mIniID;			// identifier used in ini file, populate matches against this
+	int mIDInt;				// legacy ui idenfifier (TODO: deprecate)
+	std::string mIniID;		// identifier used in ini file, populate matches against this
 	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 
 	std::string mPrettyName;// human readable name from device
@@ -47,11 +71,36 @@ struct Device
 
 	DeviceFactory* mHandler = nullptr; // TODO: mOwner
 
+	//
+	// dynamic data
+	//
+
+	TDeviceProperties mProperties;
+
+	enum class EPropID
+	{
+		Enabled,
+		Value,
+		Num,
+	};
 	bool mValid = false;
 
-	// TODO: abstract into DeviceFields (and somehow connect to UIState)
-	bool mEnabled;
-	float mValue;
+	Device()
+	{
+		mProperties.resize((int)EPropID::Num);
+		mProperties[(int)EPropID::Enabled] = DeviceProperty("enabled", DeviceProperty::EType::Bool);
+		mProperties[(int)EPropID::Value] = DeviceProperty("value", DeviceProperty::EType::Float);
+	}
+
+	void SetBoolProperty(EPropID propID, bool value) { mProperties[(int)propID].SetBool(value); }
+	bool GetBoolProperty(EPropID propID) const { return mProperties[(int)propID].GetBool(); }
+
+	void SetFloatProperty(EPropID propID, float value) { mProperties[(int)propID].SetFloat(value); }
+	float GetFloatProperty(EPropID propID) const { return mProperties[(int)propID].GetFloat(); }
+
+	//
+	// refresh mechanism
+	//
 
 	virtual void RefreshFrom(const Device& srcDevice)
 	{
@@ -63,15 +112,19 @@ struct Device
 		mColumn = srcDevice.mColumn;
 		mValid = true;
 
-		mEnabled = srcDevice.mEnabled;
-		mValue = srcDevice.mValue;
+		for(size_t i = 0; i < mProperties.size(); ++i)
+			mProperties[i].CopyDataFrom(srcDevice.mProperties[i]);
 	}
+
+	//
 	// synchronous fetch/update ui state
 	// for updates
 	// - current ui state is passed in
 	// - you update device state
 	// - then change anything in ui state which needs updating
-	virtual void GetUIState(UIState& uiState) const { uiState.mButton.mVisible = true; uiState.mButton.mEnabled = mValid; }
+	//
+	
+	virtual void GetUIState(UIState& uiState) const;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
@@ -133,11 +186,63 @@ struct DeviceMessage : public Message
 	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 
-	// conceptually private
+	// conceptually private << probably store DeviceProperty here instead
 	enum class Event
 	{
 		EnableClicked,
 		ValueChanged,
 	} mEventType;
 	union { bool b; int i; float f; } mEventParam;
+};
+
+// representation of state for use in Device methods
+// these tend to be created on the stack, rather than being owned by a Device (which might be preferable)
+struct UIState
+{
+	#if 0
+	UIState(const TDeviceProperties& properties)
+	{
+		for(const DeviceProperty& property : properties)
+			mControls.push_back(CreateControlForProperty(property));
+	}
+
+	~UIState()
+	{
+		for(UIControl* control : mControls)
+			delete control;
+	}
+
+	UIControl* CreateControlForProperty(const DeviceProperty& property)
+	{
+		switch(property.GetType())
+		{
+		case DeviceProperty::EType::Bool:
+			return new UIButton;
+		case DeviceProperty::EType::Float:
+			return new UISlider;
+		}
+		assert(false);
+		return nullptr;
+	}
+
+	// since we have a hierarchy of UIControl classes, we need to use pointers
+	std::vector<UIControl*> mControls;
+	#else
+	// since we're just storing some concrete UIControl-derived types here
+	// rather than trying to manage them in an abstract array,
+	// we need some way to reolve the data later; add UIControl::mID and set them here
+	enum class ControlID
+	{
+		Button,
+		Slider,
+	};
+	UIState()
+	{
+		mButton.mID = (int)ControlID::Button;
+		mSlider.mID = (int)ControlID::Slider;
+	}
+
+	UIButton mButton;
+	UISlider mSlider;
+	#endif
 };

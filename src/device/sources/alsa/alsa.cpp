@@ -49,20 +49,20 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mPressed = mEnabled;
+	uiState.mButton.mPressed = GetBoolProperty(EPropID::Enabled);
 	uiState.mSlider.mEnabled = true;
 	uiState.mSlider.mVisible = true;
-	uiState.mSlider.mValue = mValue;
+	uiState.mSlider.mValue = GetFloatProperty(EPropID::Value);
 }
 
 void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	mEnabled = uiState.mButton.mPressed;
+	SetBoolProperty(EPropID::Enabled, uiState.mButton.mPressed);
 }
 
 void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	mValue = uiState.mSlider.mValue;
+	SetFloatProperty(EPropID::Value, uiState.mSlider.mValue);
 }
 
 //
@@ -259,11 +259,11 @@ void AlsaSource::Worker_AddDevice(
 	device->mElemName = sname;
 	device->mType = type;
 
-	device->mEnabled = (psw != 0);
+	device->SetBoolProperty(Device::EPropID::Enabled, (psw != 0));
 	device->mMin = minVol;
 	device->mMax = maxVol;
 	device->mRange = maxVol - minVol;
-	device->mValue = device->VolumeToUnit(curVol);
+	device->SetFloatProperty(Device::EPropID::Value, device->VolumeToUnit(curVol));
 
 	devices.push_back(device);
 }

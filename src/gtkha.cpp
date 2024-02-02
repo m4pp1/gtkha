@@ -423,7 +423,8 @@ void ListDevicesFromPopulate()
 		{
 			printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
 				device->mIDInt, device->mIniID.c_str(), device->mSourceID.c_str(), device->mPrettyName.c_str(), 
-				device->mEnabled, device->mValue);
+				device->GetBoolProperty(Device::EPropID::Enabled),
+				device->GetFloatProperty(Device::EPropID::Value));
 		}
 	}
 	return;

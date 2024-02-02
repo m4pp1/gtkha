@@ -30,11 +30,13 @@ void NestDevice::GetUIState(UIState& uiState) const
 	
 	UpdateText(uiState);
 
-	uiState.mButton.mPressed = mValid ? mValue > mCurrent : false;
+	float value = GetFloatProperty(EPropID::Value);
+
+	uiState.mButton.mPressed = mValid ? value > mCurrent : false;
 
 	uiState.mSlider.mEnabled = true;
 	uiState.mSlider.mVisible = true;
-	uiState.mSlider.mValue = mValue;
+	uiState.mSlider.mValue = value;
 	uiState.mSlider.mMin = TempMin;
 	uiState.mSlider.mMax = TempMax;
 	uiState.mSlider.mStep = TempStep;
@@ -50,7 +52,7 @@ void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	message.mEventType = DeviceMessage::Event::ValueChanged;
 	message.mEventParam.f = target;
 
-	mEnabled = enabled;
+	SetBoolProperty(EPropID::Enabled, enabled);
 
 	uiState.mSlider.mValue = target;
 
@@ -65,8 +67,8 @@ void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 
 	UpdateText(uiState);
 
-	mValue = value;
-	uiState.mButton.mPressed = mValue > mCurrent;
+	SetFloatProperty(EPropID::Value, value);
+	uiState.mButton.mPressed = value > mCurrent;
 }
 
 void NestDevice::UpdateText(UIState& uiState) const
@@ -204,7 +206,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mHandler = this;
 
 							device->mCurrent = currTempFloat;
-							device->mValue = targetTempFloat;
+							device->SetFloatProperty(Device::EPropID::Value, targetTempFloat);
 
 							devices.push_back(device);
 						}
