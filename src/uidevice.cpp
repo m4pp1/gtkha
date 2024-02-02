@@ -140,60 +140,87 @@ void UIDevice::PostCreate()
 // UIState <-> GTK
 //
 
+void Control_Read(GtkWidget* widget, UIControl& control)
+{
+	control.mVisible = gtk_widget_get_visible(widget);
+	control.mEnabled = gtk_widget_get_sensitive(widget);
+}
+
+void Control_Write(GtkWidget* widget, const UIControl& control)
+{
+	gtk_widget_set_visible(widget, control.mVisible);
+	gtk_widget_set_sensitive(widget, control.mEnabled);
+}
+
+//
+
+void Button_Read(GtkWidget* widget, UIButton& control)
+{
+	Control_Read(widget, control);
+
+	control.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
+}
+
+void Button_Write(GtkWidget* widget, const UIButton& control)
+{
+	Control_Write(widget, control);
+	
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), control.mPressed);
+	gtk_button_set_label(GTK_BUTTON(widget), control.mLabel.c_str());
+}
+
+//
+
+void Slider_Read(GtkWidget* widget, UISlider& control)
+{
+	Control_Read(widget, control);
+
+	control.mValue = gtk_range_get_value(GTK_RANGE(widget));
+
+	// since WriteStateToUI() is now using gtk_set_range, 
+	// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
+	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(widget));
+	control.mMin = gtk_adjustment_get_lower(adjustment);
+	control.mMax = gtk_adjustment_get_upper(adjustment);
+	control.mStep = gtk_adjustment_get_step_increment(adjustment);
+}
+
+void Slider_Write(GtkWidget* widget, const UISlider& control)
+{
+	Control_Write(widget, control);
+
+	gtk_range_set_value(GTK_RANGE(widget), control.mValue);
+
+	#if 1
+	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(widget));
+	gtk_adjustment_set_lower(adjustment, control.mMin);
+	gtk_adjustment_set_upper(adjustment, control.mMax);
+	gtk_adjustment_set_step_increment(adjustment, control.mStep); // isn't working
+	#else
+	// TODO: step
+	gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
+	#endif
+}
+
+//
+
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
-	if (mButton)
-	{
-		uiState.mButton.mEnabled = gtk_widget_get_sensitive(mButton);
-		uiState.mButton.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mButton));
-	}
-
-	if (mSlider)
-	{
-		uiState.mSlider.mEnabled = gtk_widget_get_sensitive(mSlider);
-		uiState.mSlider.mVisible = gtk_widget_get_visible(mSlider);
-		uiState.mSlider.mValue = gtk_range_get_value(GTK_RANGE(mSlider));
-
-		// since WriteStateToUI() is now using gtk_set_range, 
-		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
-		GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-		uiState.mSlider.mMin = gtk_adjustment_get_lower(adjustment);
-		uiState.mSlider.mMax = gtk_adjustment_get_upper(adjustment);
-		uiState.mSlider.mStep = gtk_adjustment_get_step_increment(adjustment);
-	}
+	if (mButton) Button_Read(mButton, uiState.mButton);
+	if (mSlider) Slider_Read(mSlider, uiState.mSlider);
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 {
-	if (Refresh_SetChangedAndCheckCanApply(isRefresh) == false)
-		return;
-
-	gInCallback = true;
-
-	if (mButton)
+	if (Refresh_SetChangedAndCheckCanApply(isRefresh))
 	{
-		gtk_widget_set_sensitive(mButton, uiState.mButton.mEnabled);
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mButton), uiState.mButton.mPressed);
-		gtk_button_set_label(GTK_BUTTON(mButton), uiState.mButton.mLabel.c_str());
-	}
+		gInCallback = true;
 
-	if (mSlider)
-	{
-		gtk_widget_set_sensitive(mSlider, uiState.mSlider.mEnabled);
-		gtk_widget_set_visible(mSlider, uiState.mSlider.mVisible);
-		#if 1
-		GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(mSlider));
-		gtk_adjustment_set_lower(adjustment, uiState.mSlider.mMin);
-		gtk_adjustment_set_upper(adjustment, uiState.mSlider.mMax);
-		gtk_adjustment_set_step_increment(adjustment, uiState.mSlider.mStep); // isn't working
-		#else
-		// TODO: step
-		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
-		#endif
-		gtk_range_set_value(GTK_RANGE(mSlider), uiState.mSlider.mValue);
-	}
+		if (mButton) Button_Write(mButton, uiState.mButton);
+		if (mSlider) Slider_Write(mSlider, uiState.mSlider);
 
-	gInCallback = false;
+		gInCallback = false;
+	}
 }
 
 //

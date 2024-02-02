@@ -55,7 +55,7 @@ struct Device
 	// - current ui state is passed in
 	// - you update device state
 	// - then change anything in ui state which needs updating
-	virtual void GetUIState(UIState& uiState) const { uiState.mButton.mEnabled = mValid; }
+	virtual void GetUIState(UIState& uiState) const { uiState.mButton.mVisible = true; uiState.mButton.mEnabled = mValid; }
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
