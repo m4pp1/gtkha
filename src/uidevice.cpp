@@ -227,17 +227,6 @@ bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
 	return false;
 }
 
-void UIDevice::RefreshUIFromDevice()
-{
-	// re-fetch the ui state
-	UIState uiState;
-	uiState.mButton.mLabel = mFriendlyName;
-	mDevice->GetUIState(uiState);
-
-	// apply it
-	WriteStateToUI(uiState, true);
-}
-
 //
 // fiddly refresh logic
 //
@@ -302,4 +291,15 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 
 	for(UIDevice* uiDevice : gUIDevices)
 		uiDevice->mRefreshing = false;
+}
+
+void UIDevice::RefreshUIFromDevice()
+{
+	// re-fetch the ui state from the device
+	UIState uiState;
+	uiState.mButton.mLabel = mFriendlyName;
+	mDevice->GetUIState(uiState);
+
+	// apply it to the gtk ui
+	WriteStateToUI(uiState, true);
 }
