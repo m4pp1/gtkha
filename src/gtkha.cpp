@@ -441,6 +441,7 @@ int main (int argc,char** argv)
 	Worker gWorker; // exposes several static functions
 	int status = 0;
 
+	UIDevice::Static_Init();
 	AddSources(config);
 	CreateDevicesAndUI(config);
 

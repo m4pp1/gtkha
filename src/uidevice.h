@@ -12,6 +12,7 @@ class  GtkUIControl;
 class UIDevice
 {
 public:
+	static void Static_Init();
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
 	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
 	static void Static_PostCreate();
@@ -62,7 +63,6 @@ private:
 
 protected:
 	friend class GtkUIControl;
-	friend class GtkUISlider;
 	static void Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event);
 	static bool gInCallback;
 };

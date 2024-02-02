@@ -1,15 +1,7 @@
 #include "uidevice.h"
 #include "device/sources/source.h"
-
-//
-//
-//
-
-const int ButtonWidth = 100;
-const int ButtonHeight = 80;
-
-const int SliderWidth = 200;
-const int SliderHeight = -1;
+#include "gtk/gtkuibutton.h"
+#include "gtk/gtkuislider.h"
 
 //
 //
@@ -33,148 +25,13 @@ void UIDevice::Static_CleanUp()
 }
 
 //
-// GTK control abstractions
-// - currently these are created on the fly, but we could keep pointers to these, rather than their GtkWidgets
-//
-
-class GtkUIControl
-{
-public:
-	GtkUIControl(const UIControl& uiState)
-		: mID(uiState.mID)
-	{
-	}
-
-	virtual void Read(UIControl& control)
-	{
-		control.mVisible = gtk_widget_get_visible(mWidget);
-		control.mEnabled = gtk_widget_get_sensitive(mWidget);
-	}
-	virtual void Write(const UIControl& control)
-	{
-		gtk_widget_set_visible(mWidget, control.mVisible);
-		gtk_widget_set_sensitive(mWidget, control.mEnabled);
-	}
-
-	GtkWidget* GetWidget() { return mWidget; }
-	int GetID() const { return mID; }
-
-protected:
-	static void Static_SendMessage(GtkWidget* widget, DeviceMessage::Event event)
-	{
-		UIDevice::Static_DeviceCommon(widget, event);
-	}
-
-	GtkWidget* mWidget;
-	int mID;
-};
-
-class GtkUIButton : public GtkUIControl
-{
-public:
-	GtkUIButton(GtkWidget* grid, int row, int col, int deviceID, const UIButton& uiState)
-		: GtkUIControl(uiState)
-	{
-		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mLabel.c_str());
-		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
-		
-		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
-		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(deviceID));
-		
-		mWidget = button;
-	}
-	virtual void Read(UIControl& control) override
-	{
-		UIButton& button = ToButton(control);
-
-		GtkUIControl::Read(button);
-
-		button.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
-	}
-	virtual void Write(const UIControl& control) override
-	{
-		const UIButton& button = ToButton(control);
-
-		GtkUIControl::Write(button);
-
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed);
-		gtk_button_set_label(GTK_BUTTON(mWidget), button.mLabel.c_str());
-	}
-	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
-	{
-		Static_SendMessage(widget, DeviceMessage::Event::EnableClicked);
-	}
-};
-
-class GtkUISlider : public GtkUIControl
-{
-public:
-	GtkUISlider(GtkWidget* grid, int row, int col, int deviceID, const UISlider& uiState, GtkCssProvider* provider)
-		: GtkUIControl(uiState)
-	{
-		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
-		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
-		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
-
-		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
-			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
-		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(deviceID));
-		
-		mWidget = slider;
-	}
-
-	virtual void Read(UIControl& control) override
-	{
-		UISlider& slider = ToSlider(control);
-
-		GtkUIControl::Read(slider);
-		GtkRange* range = GTK_RANGE(mWidget);
-
-		slider.mValue = gtk_range_get_value(range);
-
-		// since WriteStateToUI() is now using gtk_set_range, 
-		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
-		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		slider.mMin = gtk_adjustment_get_lower(adjustment);
-		slider.mMax = gtk_adjustment_get_upper(adjustment);
-		slider.mStep = gtk_adjustment_get_step_increment(adjustment);
-	}
-	virtual void Write(const UIControl& control) override
-	{
-		const UISlider& slider = ToSlider(control);
-
-		GtkUIControl::Write(slider);
-		GtkRange* range = GTK_RANGE(mWidget);
-
-		gtk_range_set_value(range, slider.mValue);
-
-		#if 1
-		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		gtk_adjustment_set_lower(adjustment, slider.mMin);
-		gtk_adjustment_set_upper(adjustment, slider.mMax);
-		gtk_adjustment_set_step_increment(adjustment, slider.mStep); // isn't working
-		#else
-		// TODO: step
-		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
-		#endif
-	}
-	static void Static_DeviceSetValue(GtkWidget* widget, gpointer data)
-	{
-		if (!UIDevice::gInCallback)
-		{
-			float value = gtk_range_get_value(GTK_RANGE(widget));
-			printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, UIDevice::gInCallback);
-		}
-
-		Static_SendMessage(widget, DeviceMessage::Event::ValueChanged);
-	}
-};
-
-//
 // Setup
 //
+
+void UIDevice::Static_Init()
+{
+	GtkUIControl::gCallback = Static_DeviceCommon;
+}
 
 void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode)
 {

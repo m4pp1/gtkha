@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "control.h"
+#include "device/control.h"
 #include "worker.h"
 
 struct DeviceMessage;
