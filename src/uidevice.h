@@ -7,6 +7,8 @@
 struct UIState;
 class  Device;
 struct Page;
+class  GtkUIButton;
+class  GtkUISlider;
 
 class UIDevice
 {
@@ -41,16 +43,17 @@ private:
 	std::string mFriendlyName;
 	const Page* mPage;
 
-	// TODO: store these as the derived types
-	GtkWidget* mButton = nullptr;
-	GtkWidget* mSlider = nullptr;
+	// TODO: possibly store these in some kind of array. CreateUI() and OwnsWidget() should be all that need these now
+	// we currently also need to use the specific types (rather than GtkUIControl) so we can get the correctly resolved derived state inside its methods
+	GtkUIButton* mButton = nullptr;
+	GtkUISlider* mSlider = nullptr;
 
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void RefreshUIFromDevice();
 
 	bool ProcessEvent(GtkWidget* widget, DeviceMessage::Event event);
-	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
+	bool OwnsWidget(GtkWidget* widget) const;
 	void UninitFillUIState(UIState& uiState);
 
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);

@@ -39,8 +39,8 @@ void UIDevice::Static_CleanUp()
 
 class GtkUIControl
 {
-public:
-	GtkUIControl(GtkWidget* widget) : mWidget(widget) {}
+protected:
+	// not public for now, preventing accidentally calling the baseclass
 	void Read(UIControl& control)
 	{
 		control.mVisible = gtk_widget_get_visible(mWidget);
@@ -51,6 +51,8 @@ public:
 		gtk_widget_set_visible(mWidget, control.mVisible);
 		gtk_widget_set_sensitive(mWidget, control.mEnabled);
 	}
+public:
+	GtkWidget* GetWidget() { return mWidget; }
 protected:
 	GtkWidget* mWidget;
 };
@@ -58,9 +60,7 @@ protected:
 class GtkUIButton : public GtkUIControl
 {
 public:
-	GtkUIButton(GtkWidget* widget) : GtkUIControl(widget) {}
-
-	static GtkWidget* Static_Create(GtkWidget* grid, int row, int col, int deviceID, const UIButton& uiState)
+	GtkUIButton(GtkWidget* grid, int row, int col, int deviceID, const UIButton& uiState)
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mLabel.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
@@ -68,7 +68,7 @@ public:
 		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
 		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(deviceID));
 		
-		return button;		
+		mWidget = button;
 	}
 	void Read(UIButton& control)
 	{
@@ -92,9 +92,7 @@ public:
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(GtkWidget* widget) : GtkUIControl(widget) {}
-
-	static GtkWidget* Static_Create(GtkWidget* grid, int row, int col, int deviceID, const UISlider& uiState, GtkCssProvider* provider)
+	GtkUISlider(GtkWidget* grid, int row, int col, int deviceID, const UISlider& uiState, GtkCssProvider* provider)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
@@ -106,7 +104,7 @@ public:
 		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
 		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(deviceID));
 		
-		return slider;
+		mWidget = slider;
 	}
 
 	void Read(UISlider& control)
@@ -214,12 +212,12 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 	UninitFillUIState(uiState);
 
 	{
-		mButton = GtkUIButton::Static_Create(grid, row, col, deviceID, uiState.mButton);
+		mButton = new GtkUIButton(grid, row, col, deviceID, uiState.mButton);
 	}
 
 	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 	{
-		mSlider = GtkUISlider::Static_Create(grid, row, col, deviceID, uiState.mSlider, provider);
+		mSlider = new GtkUISlider(grid, row, col, deviceID, uiState.mSlider, provider);
 	}
 
 	WriteStateToUI(uiState);
@@ -249,8 +247,8 @@ void UIDevice::PostCreate()
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
 	// TODO: ideally handling 'null's wouldn't be in here #nullslider
-	if (mButton) { GtkUIButton gtk(mButton); gtk.Read(uiState.mButton); }
-	if (mSlider) { GtkUISlider gtk(mSlider); gtk.Read(uiState.mSlider); }
+	if (mButton) { mButton->Read(uiState.mButton); }
+	if (mSlider) { mSlider->Read(uiState.mSlider); }
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -259,8 +257,8 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		if (mButton) { GtkUIButton gtk(mButton); gtk.Write(uiState.mButton); }
-		if (mSlider) { GtkUISlider gtk(mSlider); gtk.Write(uiState.mSlider); }
+		if (mButton) { mButton->Write(uiState.mButton); }
+		if (mSlider) { mSlider->Write(uiState.mSlider); }
 
 		gInCallback = false;
 	}
@@ -280,6 +278,13 @@ void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event
 			return;
 
 	assert(false); // failed to find a device to process event
+}
+
+bool UIDevice::OwnsWidget(GtkWidget* widget) const
+{
+	return 
+		mButton->GetWidget() == widget ||
+		mSlider->GetWidget() == widget;
 }
 
 bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
