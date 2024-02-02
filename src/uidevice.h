@@ -26,7 +26,6 @@ public:
 	void PostCreate();
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
-	void SetRefreshing(bool refreshing);
 	void RefreshUIFromDevice();
 
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
@@ -47,6 +46,8 @@ private:
 
 	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
 	void UninitFillUIState(UIState& uiState);
+
+	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);
 
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;

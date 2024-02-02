@@ -161,41 +161,10 @@ void UIDevice::ReadStateFromUI(UIState& uiState)
 	}
 }
 
-void UIDevice::SetRefreshing(bool refreshing)
-{
-	mRefreshing = refreshing;
-}
-
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 {
-	#if 0
-	printf("WriteStateToUI(%d", mDevice->mIDInt);
-	if (
-		mDevice->mIDInt == 103 ||			// int assigned during startup
-		mDevice->mIDInt == -107424449) // hash of device name
-	{
-		printf(" %.02f .. %.02f step %.02f", uiState.mMin, uiState.mMax, uiState.mStep);
-	}
-	printf(")\n");
-	#endif
-
-	if (!isRefresh)
-	{
-		// if this message isn't from the refresh system (it's from the ui)
-		// and refresh in progress, mark to ignore the refresh data when it comes in
-		if (mRefreshing)
-			mChangedSinceRefresh = true;
-	}
-	else
-	{
-		// else if it is a refresh, and it's stale data
-		if (mChangedSinceRefresh)
-		{
-			// clear the flag and abort
-			mChangedSinceRefresh = false;
-			return;
-		}
-	}
+	if (Refresh_SetChangedAndCheckCanApply(isRefresh) == false)
+		return;
 
 	gInCallback = true;
 
@@ -305,13 +274,36 @@ void UIDevice::RefreshUIFromDevice()
 }
 
 //
-// refresh
+// fiddly refresh logic
 //
 
 void UIDevice::Static_RefreshStarted()
 {
 	for(UIDevice* uiDevice : gUIDevices)
-		uiDevice->SetRefreshing(true);
+		uiDevice->mRefreshing = true;
+}
+
+bool UIDevice::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
+{
+	if (!isRefresh)
+	{
+		// if this message isn't from the refresh system (it's from the ui)
+		// and refresh in progress, mark to ignore the refresh data when it comes in
+		if (mRefreshing)
+			mChangedSinceRefresh = true;
+	}
+	else // else (it is a refresh)
+	{
+		// and we're receiving stale data
+		if (mChangedSinceRefresh)
+		{
+			// clear the flag and abort
+			mChangedSinceRefresh = false;
+			return false;
+		}
+	}
+
+	return true;
 }
 
 void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
@@ -344,5 +336,5 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 	}
 
 	for(UIDevice* uiDevice : gUIDevices)
-		uiDevice->SetRefreshing(false);
+		uiDevice->mRefreshing = false;
 }
