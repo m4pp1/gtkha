@@ -140,74 +140,84 @@ void UIDevice::PostCreate()
 // UIState <-> GTK
 //
 
-void Control_Read(GtkWidget* widget, UIControl& control)
+class GtkUIControl
 {
-	control.mVisible = gtk_widget_get_visible(widget);
-	control.mEnabled = gtk_widget_get_sensitive(widget);
-}
+public:
+	GtkUIControl(GtkWidget* widget) : mWidget(widget) {}
+	void Read(UIControl& control)
+	{
+		control.mVisible = gtk_widget_get_visible(mWidget);
+		control.mEnabled = gtk_widget_get_sensitive(mWidget);
+	}
+	void Write(const UIControl& control)
+	{
+		gtk_widget_set_visible(mWidget, control.mVisible);
+		gtk_widget_set_sensitive(mWidget, control.mEnabled);
+	}
+protected:
+	GtkWidget* mWidget;
+};
 
-void Control_Write(GtkWidget* widget, const UIControl& control)
+class GtkUIButton : public GtkUIControl
 {
-	gtk_widget_set_visible(widget, control.mVisible);
-	gtk_widget_set_sensitive(widget, control.mEnabled);
-}
+public:
+	GtkUIButton(GtkWidget* widget) : GtkUIControl(widget) {}
+	void Read(UIButton& control)
+	{
+		GtkUIControl::Read(control);
+		
+		control.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
+	}
+	void Write(const UIButton& control)
+	{
+		GtkUIControl::Write(control);
+		
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), control.mPressed);
+		gtk_button_set_label(GTK_BUTTON(mWidget), control.mLabel.c_str());
+	}
+};
 
-//
-
-void Button_Read(GtkWidget* widget, UIButton& control)
+class GtkUISlider : public GtkUIControl
 {
-	Control_Read(widget, control);
+public:
+	GtkUISlider(GtkWidget* widget) : GtkUIControl(widget) {}
+	void Read(UISlider& control)
+	{
+		GtkUIControl::Read(control);
+		GtkRange* range = GTK_RANGE(mWidget);
 
-	control.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
-}
+		control.mValue = gtk_range_get_value(range);
 
-void Button_Write(GtkWidget* widget, const UIButton& control)
-{
-	Control_Write(widget, control);
-	
-	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), control.mPressed);
-	gtk_button_set_label(GTK_BUTTON(widget), control.mLabel.c_str());
-}
+		// since WriteStateToUI() is now using gtk_set_range, 
+		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
+		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
+		control.mMin = gtk_adjustment_get_lower(adjustment);
+		control.mMax = gtk_adjustment_get_upper(adjustment);
+		control.mStep = gtk_adjustment_get_step_increment(adjustment);
+	}
+	void Write(const UISlider& control)
+	{
+		GtkUIControl::Write(control);
+		GtkRange* range = GTK_RANGE(mWidget);
 
-//
+		gtk_range_set_value(range, control.mValue);
 
-void Slider_Read(GtkWidget* widget, UISlider& control)
-{
-	Control_Read(widget, control);
-
-	control.mValue = gtk_range_get_value(GTK_RANGE(widget));
-
-	// since WriteStateToUI() is now using gtk_set_range, 
-	// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
-	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(widget));
-	control.mMin = gtk_adjustment_get_lower(adjustment);
-	control.mMax = gtk_adjustment_get_upper(adjustment);
-	control.mStep = gtk_adjustment_get_step_increment(adjustment);
-}
-
-void Slider_Write(GtkWidget* widget, const UISlider& control)
-{
-	Control_Write(widget, control);
-
-	gtk_range_set_value(GTK_RANGE(widget), control.mValue);
-
-	#if 1
-	GtkAdjustment* adjustment = gtk_range_get_adjustment(GTK_RANGE(widget));
-	gtk_adjustment_set_lower(adjustment, control.mMin);
-	gtk_adjustment_set_upper(adjustment, control.mMax);
-	gtk_adjustment_set_step_increment(adjustment, control.mStep); // isn't working
-	#else
-	// TODO: step
-	gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
-	#endif
-}
-
-//
+		#if 1
+		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
+		gtk_adjustment_set_lower(adjustment, control.mMin);
+		gtk_adjustment_set_upper(adjustment, control.mMax);
+		gtk_adjustment_set_step_increment(adjustment, control.mStep); // isn't working
+		#else
+		// TODO: step
+		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
+		#endif
+	}
+};
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
-	if (mButton) Button_Read(mButton, uiState.mButton);
-	if (mSlider) Slider_Read(mSlider, uiState.mSlider);
+	if (mButton) { GtkUIButton gtk(mButton); gtk.Read(uiState.mButton); }
+	if (mSlider) { GtkUISlider gtk(mSlider); gtk.Read(uiState.mSlider); }
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -216,8 +226,8 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		if (mButton) Button_Write(mButton, uiState.mButton);
-		if (mSlider) Slider_Write(mSlider, uiState.mSlider);
+		if (mButton) { GtkUIButton gtk(mButton); gtk.Write(uiState.mButton); }
+		if (mSlider) { GtkUISlider gtk(mSlider); gtk.Write(uiState.mSlider); }
 
 		gInCallback = false;
 	}
