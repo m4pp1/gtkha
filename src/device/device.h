@@ -7,8 +7,24 @@ struct DeviceMessage;
 class  DeviceFactory;
 struct Page;
 
+// representation of state for use in Device methods
+// these tend to be created on the stack, rather than being owned by a Device (which might be preferable)
 struct UIState
 {
+	// since we're just storing some concrete UIControl-derived types here
+	// rather than trying to manage them in an abstract array,
+	// we need some way to reolve the data later; add UIControl::mID and set them here
+	enum class ControlID
+	{
+		Button,
+		Slider,
+	};
+	UIState()
+	{
+		mButton.mID = (int)ControlID::Button;
+		mSlider.mID = (int)ControlID::Slider;
+	}
+
 	UIButton mButton;
 	UISlider mSlider;
 };

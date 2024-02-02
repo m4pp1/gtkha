@@ -13,8 +13,9 @@ enum class EControlType
 
 struct UIControl
 {
-    UIControl(EControlType type) : mType(type) {}
+    UIControl(EControlType type) : mType(type), mID(-1) {}
     EControlType mType;
+    int mID;
 
     bool mVisible;
     bool mEnabled;

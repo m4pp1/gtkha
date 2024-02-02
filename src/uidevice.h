@@ -42,9 +42,8 @@ private:
 	std::string mFriendlyName;
 	const Page* mPage;
 
-	// TODO: possibly store these in some kind of array. CreateUI() and OwnsWidget() should be all that need these now
-	GtkUIControl* mButton = nullptr;
-	GtkUIControl* mSlider = nullptr;
+	std::vector<GtkUIControl*> mControls;
+	GtkUIControl* FindControlWithID(int id);
 
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);

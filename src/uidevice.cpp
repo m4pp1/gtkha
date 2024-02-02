@@ -40,6 +40,10 @@ void UIDevice::Static_CleanUp()
 class GtkUIControl
 {
 public:
+	GtkUIControl(const UIControl& uiState)
+		: mID(uiState.mID)
+	{
+	}
 	virtual void Read(UIControl& control)
 	{
 		control.mVisible = gtk_widget_get_visible(mWidget);
@@ -51,14 +55,17 @@ public:
 		gtk_widget_set_sensitive(mWidget, control.mEnabled);
 	}
 	GtkWidget* GetWidget() { return mWidget; }
+	int GetID() const { return mID; }
 protected:
 	GtkWidget* mWidget;
+	int mID;
 };
 
 class GtkUIButton : public GtkUIControl
 {
 public:
 	GtkUIButton(GtkWidget* grid, int row, int col, int deviceID, const UIButton& uiState)
+		: GtkUIControl(uiState)
 	{
 		GtkWidget* button = gtk_toggle_button_new_with_label(uiState.mLabel.c_str());
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
@@ -95,6 +102,7 @@ class GtkUISlider : public GtkUIControl
 {
 public:
 	GtkUISlider(GtkWidget* grid, int row, int col, int deviceID, const UISlider& uiState, GtkCssProvider* provider)
+		: GtkUIControl(uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
@@ -217,13 +225,15 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 	UIState uiState;
 	UninitFillUIState(uiState);
 
+	assert(mControls.size() == 0);
+
 	{
-		mButton = new GtkUIButton(grid, row, col, deviceID, uiState.mButton);
+		mControls.push_back(new GtkUIButton(grid, row, col, deviceID, uiState.mButton));
 	}
 
 	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 	{
-		mSlider = new GtkUISlider(grid, row, col, deviceID, uiState.mSlider, provider);
+		mControls.push_back(new GtkUISlider(grid, row, col, deviceID, uiState.mSlider, provider));
 	}
 
 	WriteStateToUI(uiState);
@@ -250,11 +260,22 @@ void UIDevice::PostCreate()
 // (abstract) UIState <-> GTK: called internally in several places
 //
 
+GtkUIControl* UIDevice::FindControlWithID(int id)
+{
+	for(GtkUIControl* control : mControls)
+		if (control->GetID() == id)
+			return control;
+
+	return nullptr;
+}
+
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
-	// TODO: ideally handling 'null's wouldn't be in here #nullslider
-	if (mButton) { mButton->Read(uiState.mButton); }
-	if (mSlider) { mSlider->Read(uiState.mSlider); }
+	// if we create all controls (see #nullslider) then we can use each mID as an index into mControls[]
+	if (GtkUIControl* button = FindControlWithID(uiState.mButton.mID))
+		button->Read(uiState.mButton);
+	if (GtkUIControl* slider = FindControlWithID(uiState.mSlider.mID))
+		slider->Read(uiState.mSlider);
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -263,8 +284,10 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		if (mButton) { mButton->Write(uiState.mButton); }
-		if (mSlider) { mSlider->Write(uiState.mSlider); }
+		if (GtkUIControl* button = FindControlWithID(uiState.mButton.mID))
+			button->Write(uiState.mButton);
+		if (GtkUIControl* slider = FindControlWithID(uiState.mSlider.mID))
+			slider->Write(uiState.mSlider);
 
 		gInCallback = false;
 	}
@@ -288,9 +311,11 @@ void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event
 
 bool UIDevice::OwnsWidget(GtkWidget* widget) const
 {
-	return 
-		mButton->GetWidget() == widget ||
-		mSlider->GetWidget() == widget;
+	for(GtkUIControl* control : mControls)
+		if (control->GetWidget() == widget)
+			return true;
+
+	return false;
 }
 
 bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
