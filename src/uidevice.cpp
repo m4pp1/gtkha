@@ -65,7 +65,7 @@ public:
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
 		gtk_grid_attach(GTK_GRID(grid), button, col * Device::MaxColumns + 0, row, 1, 1);
-		g_signal_connect(button, "clicked", G_CALLBACK(UIDevice::DeviceToggle), GINT_TO_POINTER(deviceID));
+		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(deviceID));
 		
 		return button;		
 	}
@@ -81,6 +81,10 @@ public:
 		
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), control.mPressed);
 		gtk_button_set_label(GTK_BUTTON(mWidget), control.mLabel.c_str());
+	}
+	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
+	{
+		UIDevice::Static_DeviceCommon(widget, data, DeviceMessage::Event::EnableClicked);
 	}
 };
 
@@ -99,7 +103,7 @@ public:
 			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
 		gtk_grid_attach(GTK_GRID(grid), slider, col * Device::MaxColumns + 1, row, 1, 1);
-		g_signal_connect(slider, "value-changed", G_CALLBACK(UIDevice::DeviceSetValue), GINT_TO_POINTER(deviceID));
+		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(deviceID));
 		
 		return slider;
 	}
@@ -134,6 +138,16 @@ public:
 		// TODO: step
 		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);
 		#endif
+	}
+	static void Static_DeviceSetValue(GtkWidget* widget, gpointer data)
+	{
+		if (!UIDevice::gInCallback)
+		{
+			float value = gtk_range_get_value(GTK_RANGE(widget));
+			printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, UIDevice::gInCallback);
+		}
+
+		UIDevice::Static_DeviceCommon(widget, data, DeviceMessage::Event::ValueChanged);
 	}
 };
 
@@ -255,7 +269,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // GTK callbacks
 //
 
-void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
+void UIDevice::Static_DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
 {
 	if (gInCallback)
 		return;
@@ -301,22 +315,6 @@ void UIDevice::DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Eve
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
 	Worker::Static_QueueMessage(message);
-}
-
-void UIDevice::DeviceToggle(GtkWidget *widget, gpointer data)
-{
-	DeviceCommon(widget, data, DeviceMessage::Event::EnableClicked);
-}
-
-void UIDevice::DeviceSetValue(GtkWidget* widget, gpointer data)
-{
-	if (!gInCallback)
-	{
-		float value = gtk_range_get_value(GTK_RANGE(widget));
-		printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, gInCallback);
-	}
-
-	DeviceCommon(widget, data, DeviceMessage::Event::ValueChanged);
 }
 
 void UIDevice::RefreshUIFromDevice()

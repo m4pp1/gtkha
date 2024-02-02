@@ -52,15 +52,11 @@ private:
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
-	static void DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
-
-	static bool gInCallback;
 	static std::vector<UIDevice*> gUIDevices;
 
 protected:
-	// TODO: move methods into respective GtkUI classes once they persist?
 	friend class GtkUIButton;
 	friend class GtkUISlider;
-	static void DeviceToggle(GtkWidget *widget, gpointer data);
-	static void DeviceSetValue(GtkWidget* widget, gpointer data);
+	static void Static_DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
+	static bool gInCallback;
 };
