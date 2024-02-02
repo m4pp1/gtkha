@@ -34,6 +34,7 @@ void UIDevice::Static_CleanUp()
 
 //
 // GTK control abstractions
+// - currently these are created on the fly, but we could keep pointers to these, rather than their GtkWidgets
 //
 
 class GtkUIControl
@@ -152,7 +153,7 @@ public:
 };
 
 //
-// GTK setup
+// Setup
 //
 
 void UIDevice::Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode)
@@ -225,7 +226,7 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 }
 
 //
-// PostCreate: workaround that we can't hide things during CreateU() as gtk will stomp on it by the required gtk_widget_show_all()
+// PostCreate: workaround that we can't hide things during CreateUI() as gtk will stomp on it by the required gtk_widget_show_all()
 //
 
 void UIDevice::Static_PostCreate()
@@ -242,7 +243,7 @@ void UIDevice::PostCreate()
 }
 
 //
-// UIState <-> GTK
+// (abstract) UIState <-> GTK: called internally in several places
 //
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
@@ -266,7 +267,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 }
 
 //
-// GTK callbacks
+// Relay events from Gtk to a UIDevice
 //
 
 void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event)
@@ -294,12 +295,12 @@ bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
 		message->mDevice = device;
 		message->mEventType = event;
 
-		// read widget states
+		// read Gtk state into abstract UIState
 		UIState uiState;
 		uiState.mButton.mLabel = mFriendlyName;
 		ReadStateFromUI(uiState);
 
-		// update device state
+		// pass UIState to Device to update its internal state and abstract UIState
 		switch(event)
 		{
 		case DeviceMessage::Event::EnableClicked:
@@ -313,7 +314,7 @@ bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
 			break;
 		}
 
-		// update widget states
+		// write updated UIState back to Gtk
 		WriteStateToUI(uiState);
 
 		// queue message, will ultimately call Source::Worker_HandleMessage()

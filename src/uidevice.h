@@ -11,6 +11,17 @@ struct Page;
 class UIDevice
 {
 public:
+	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
+	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
+	static void Static_PostCreate();
+	static void Static_RefreshStarted();
+	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+	static void Static_CleanUp();
+
+protected:
+	// these can be private, but are just the methods called by static functions,
+	// separating from methods called interally
+
 	UIDevice(Device* device, const std::string& friendlyName, const Page* page)
 		: mDevice(device)
 		, mFriendlyName(friendlyName)
@@ -24,16 +35,6 @@ public:
 
 	void CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int col, bool gutterMode);
 	void PostCreate();
-	void ReadStateFromUI(UIState& uiState);
-	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
-	void RefreshUIFromDevice();
-
-	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
-	static void Static_CreateUIForPage(GtkWidget* grid, GtkCssProvider* provider, const Page* page, bool gutterMode);
-	static void Static_PostCreate();
-	static void Static_RefreshStarted();
-	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
-	static void Static_CleanUp();
 
 private:
 	Device* mDevice;
@@ -43,6 +44,10 @@ private:
 	// TODO: store these as the derived types
 	GtkWidget* mButton = nullptr;
 	GtkWidget* mSlider = nullptr;
+
+	void ReadStateFromUI(UIState& uiState);
+	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
+	void RefreshUIFromDevice();
 
 	bool ProcessEvent(GtkWidget* widget, DeviceMessage::Event event);
 	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
