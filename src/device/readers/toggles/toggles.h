@@ -10,7 +10,14 @@ struct Toggle : public Device
 	std::string mEnable;
 	std::string mDisable;
 
-	virtual void RefreshFrom(const Device& srcDevice);
+	virtual void RefreshFrom(const Device& srcDevice) override
+	{
+		Device::RefreshFrom(srcDevice);
+
+		// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
+		const Toggle& srcToggle = (const Toggle&)srcDevice;
+		mCheck = srcToggle.mCheck;
+	}
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;

@@ -12,15 +12,6 @@ const bool TogglesNoisy = false;
 //
 //
 
-void Toggle::RefreshFrom(const Device& srcDevice)
-{
-	Device::RefreshFrom(srcDevice);
-
-	// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
-	const Toggle& srcToggle = (const Toggle&)srcDevice;
-	mCheck = srcToggle.mCheck;
-}
-
 void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
