@@ -102,7 +102,7 @@ void UIDevice::CreateUI(GtkWidget* grid, GtkCssProvider* provider, int row, int 
 		mButton = button;
 	}
 
-	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it
+	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mSlider.mMin, uiState.mSlider.mMax, uiState.mSlider.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
@@ -165,7 +165,7 @@ public:
 	void Read(UIButton& control)
 	{
 		GtkUIControl::Read(control);
-		
+
 		control.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
 	}
 	void Write(const UIButton& control)
@@ -216,6 +216,7 @@ public:
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
+	// TODO: ideally handling 'null's wouldn't be in here #nullslider
 	if (mButton) { GtkUIButton gtk(mButton); gtk.Read(uiState.mButton); }
 	if (mSlider) { GtkUISlider gtk(mSlider); gtk.Read(uiState.mSlider); }
 }
