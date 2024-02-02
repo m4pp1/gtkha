@@ -39,19 +39,17 @@ void UIDevice::Static_CleanUp()
 
 class GtkUIControl
 {
-protected:
-	// not public for now, preventing accidentally calling the baseclass
-	void Read(UIControl& control)
+public:
+	virtual void Read(UIControl& control)
 	{
 		control.mVisible = gtk_widget_get_visible(mWidget);
 		control.mEnabled = gtk_widget_get_sensitive(mWidget);
 	}
-	void Write(const UIControl& control)
+	virtual void Write(const UIControl& control)
 	{
 		gtk_widget_set_visible(mWidget, control.mVisible);
 		gtk_widget_set_sensitive(mWidget, control.mEnabled);
 	}
-public:
 	GtkWidget* GetWidget() { return mWidget; }
 protected:
 	GtkWidget* mWidget;
@@ -70,18 +68,22 @@ public:
 		
 		mWidget = button;
 	}
-	void Read(UIButton& control)
+	virtual void Read(UIControl& control) override
 	{
-		GtkUIControl::Read(control);
+		UIButton& button = ToButton(control);
 
-		control.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
+		GtkUIControl::Read(button);
+
+		button.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
 	}
-	void Write(const UIButton& control)
+	virtual void Write(const UIControl& control) override
 	{
-		GtkUIControl::Write(control);
-		
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), control.mPressed);
-		gtk_button_set_label(GTK_BUTTON(mWidget), control.mLabel.c_str());
+		const UIButton& button = ToButton(control);
+
+		GtkUIControl::Write(button);
+
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed);
+		gtk_button_set_label(GTK_BUTTON(mWidget), button.mLabel.c_str());
 	}
 	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
 	{
@@ -107,32 +109,36 @@ public:
 		mWidget = slider;
 	}
 
-	void Read(UISlider& control)
+	virtual void Read(UIControl& control) override
 	{
-		GtkUIControl::Read(control);
+		UISlider& slider = ToSlider(control);
+
+		GtkUIControl::Read(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
-		control.mValue = gtk_range_get_value(range);
+		slider.mValue = gtk_range_get_value(range);
 
 		// since WriteStateToUI() is now using gtk_set_range, 
 		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		control.mMin = gtk_adjustment_get_lower(adjustment);
-		control.mMax = gtk_adjustment_get_upper(adjustment);
-		control.mStep = gtk_adjustment_get_step_increment(adjustment);
+		slider.mMin = gtk_adjustment_get_lower(adjustment);
+		slider.mMax = gtk_adjustment_get_upper(adjustment);
+		slider.mStep = gtk_adjustment_get_step_increment(adjustment);
 	}
-	void Write(const UISlider& control)
+	virtual void Write(const UIControl& control) override
 	{
-		GtkUIControl::Write(control);
+		const UISlider& slider = ToSlider(control);
+
+		GtkUIControl::Write(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
-		gtk_range_set_value(range, control.mValue);
+		gtk_range_set_value(range, slider.mValue);
 
 		#if 1
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		gtk_adjustment_set_lower(adjustment, control.mMin);
-		gtk_adjustment_set_upper(adjustment, control.mMax);
-		gtk_adjustment_set_step_increment(adjustment, control.mStep); // isn't working
+		gtk_adjustment_set_lower(adjustment, slider.mMin);
+		gtk_adjustment_set_upper(adjustment, slider.mMax);
+		gtk_adjustment_set_step_increment(adjustment, slider.mStep); // isn't working
 		#else
 		// TODO: step
 		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);

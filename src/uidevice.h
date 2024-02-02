@@ -7,8 +7,7 @@
 struct UIState;
 class  Device;
 struct Page;
-class  GtkUIButton;
-class  GtkUISlider;
+class  GtkUIControl;
 
 class UIDevice
 {
@@ -44,9 +43,8 @@ private:
 	const Page* mPage;
 
 	// TODO: possibly store these in some kind of array. CreateUI() and OwnsWidget() should be all that need these now
-	// we currently also need to use the specific types (rather than GtkUIControl) so we can get the correctly resolved derived state inside its methods
-	GtkUIButton* mButton = nullptr;
-	GtkUISlider* mSlider = nullptr;
+	GtkUIControl* mButton = nullptr;
+	GtkUIControl* mSlider = nullptr;
 
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
