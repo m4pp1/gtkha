@@ -44,6 +44,7 @@ private:
 	GtkWidget* mButton = nullptr;
 	GtkWidget* mSlider = nullptr;
 
+	bool ProcessEvent(GtkWidget* widget, DeviceMessage::Event event);
 	bool OwnsWidget(GtkWidget* widget) const { return widget == mButton || widget == mSlider; }
 	void UninitFillUIState(UIState& uiState);
 
@@ -57,6 +58,6 @@ private:
 protected:
 	friend class GtkUIButton;
 	friend class GtkUISlider;
-	static void Static_DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event);
+	static void Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event);
 	static bool gInCallback;
 };

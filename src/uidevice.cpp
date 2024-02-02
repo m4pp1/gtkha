@@ -84,7 +84,7 @@ public:
 	}
 	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
 	{
-		UIDevice::Static_DeviceCommon(widget, data, DeviceMessage::Event::EnableClicked);
+		UIDevice::Static_DeviceCommon(widget, DeviceMessage::Event::EnableClicked);
 	}
 };
 
@@ -147,7 +147,7 @@ public:
 			printf("device_setvalue(%d) %.02f (%d)\n", (intptr_t)data, value, UIDevice::gInCallback);
 		}
 
-		UIDevice::Static_DeviceCommon(widget, data, DeviceMessage::Event::ValueChanged);
+		UIDevice::Static_DeviceCommon(widget, DeviceMessage::Event::ValueChanged);
 	}
 };
 
@@ -269,52 +269,60 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // GTK callbacks
 //
 
-void UIDevice::Static_DeviceCommon(GtkWidget *widget, gpointer data, DeviceMessage::Event event)
+void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event)
 {
 	if (gInCallback)
 		return;
 
-	// explicitly checking pointers is weird, but
-	// the mIDInt was only unique by hackery in the first place
-	UIDevice* uiDeviceToUpdate = nullptr;
 	for(UIDevice* uiDevice : gUIDevices)
-		if (uiDevice->OwnsWidget(widget))
-			uiDeviceToUpdate = uiDevice;
-	assert(uiDeviceToUpdate);
+		if (uiDevice->ProcessEvent(widget, event))
+			return;
 
-	Device* device = uiDeviceToUpdate->mDevice;
-	MessageHandler* handler = device->mHandler;
+	assert(false); // failed to find a device to process event
+}
 
-	// prepare genenric message
-	DeviceMessage* message = new DeviceMessage;
-	message->mHandler = handler;
-	message->mDevice = device;
-	message->mEventType = event;
-
-	// read widget states
-	UIState uiState;
-	uiState.mButton.mLabel = uiDeviceToUpdate->mFriendlyName;
-	uiDeviceToUpdate->ReadStateFromUI(uiState);
-
-	// update device state
-	switch(event)
+bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
+{
+	if (OwnsWidget(widget))
 	{
-	case DeviceMessage::Event::EnableClicked:
-		message->mEventParam.b = uiState.mButton.mPressed;
-		device->EnabledClicked(uiState, *message);
-		break;
+		Device* device = mDevice;
+		MessageHandler* handler = device->mHandler;
 
-	case DeviceMessage::Event::ValueChanged:
-		message->mEventParam.f = uiState.mSlider.mValue;
-		device->ValueChanged(uiState, *message);
-		break;
+		// prepare genenric message
+		DeviceMessage* message = new DeviceMessage;
+		message->mHandler = handler;
+		message->mDevice = device;
+		message->mEventType = event;
+
+		// read widget states
+		UIState uiState;
+		uiState.mButton.mLabel = mFriendlyName;
+		ReadStateFromUI(uiState);
+
+		// update device state
+		switch(event)
+		{
+		case DeviceMessage::Event::EnableClicked:
+			message->mEventParam.b = uiState.mButton.mPressed;
+			device->EnabledClicked(uiState, *message);
+			break;
+
+		case DeviceMessage::Event::ValueChanged:
+			message->mEventParam.f = uiState.mSlider.mValue;
+			device->ValueChanged(uiState, *message);
+			break;
+		}
+
+		// update widget states
+		WriteStateToUI(uiState);
+
+		// queue message, will ultimately call Source::Worker_HandleMessage()
+		Worker::Static_QueueMessage(message);
+
+		return true;
 	}
 
-	// update widget states
-	uiDeviceToUpdate->WriteStateToUI(uiState);
-
-	// queue message, will ultimately call Source::Worker_HandleMessage()
-	Worker::Static_QueueMessage(message);
+	return false;
 }
 
 void UIDevice::RefreshUIFromDevice()
