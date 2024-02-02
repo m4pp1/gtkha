@@ -11,7 +11,6 @@ void Button::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mEnabled = true; // TODO: i think this should either come from Valid, or reuse baseclass code
 	uiState.mButton.mPressed = false;
 	
 	uiState.mSlider.mEnabled = false;

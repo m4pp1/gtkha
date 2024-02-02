@@ -25,7 +25,6 @@ void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mEnabled = true; // TODO: See Button::GetUIState()
 	uiState.mButton.mPressed = mEnabled;
 
 	uiState.mSlider.mEnabled = false;
