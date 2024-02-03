@@ -117,23 +117,22 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 
 	// Create native controls
 	assert(mNativeControls.size() == 0);
-	int id = 0;
-	for(const UIControl* uiControl : mUIState.mControls)
+	for(size_t id = 0; id < mUIState.mControls.size(); ++id) // we don't currently use 'id', but surely need it in callbacks
 	{
+		const UIControl* uiControl = mUIState.mControls[id];
 		GtkUIControl* nativeControl = nullptr;
-		Device::EPropID propID = (Device::EPropID)id++;
 
 		switch(uiControl->mType)
 		{
 		case EControlType::Button:
-			nativeControl = new GtkUIButton(globals, row, col, deviceID, mUIState.GetButton(propID));
+			nativeControl = new GtkUIButton(globals, row, col, deviceID, ToButton(*uiControl));
 			break;
 
 		case EControlType::Slider:
 			if (gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 				continue;
 
-			nativeControl = new GtkUISlider(globals, row, col, deviceID, mUIState.GetSlider(propID));
+			nativeControl = new GtkUISlider(globals, row, col, deviceID, ToSlider(*uiControl));
 			break;
 		}
 
