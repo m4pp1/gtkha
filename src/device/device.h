@@ -77,26 +77,11 @@ struct Device
 
 	TDeviceProperties mProperties;
 
-	enum class EPropID
-	{
-		Enabled,
-		Value,
-		Num,
-	};
 	bool mValid = false;
 
 	Device()
 	{
-		mProperties.resize((int)EPropID::Num);
-		mProperties[(int)EPropID::Enabled] = DeviceProperty("enabled", DeviceProperty::EType::Bool);
-		mProperties[(int)EPropID::Value] = DeviceProperty("value", DeviceProperty::EType::Float);
 	}
-
-	void SetBoolProperty(EPropID propID, bool value) { mProperties[(int)propID].SetBool(value); }
-	bool GetBoolProperty(EPropID propID) const { return mProperties[(int)propID].GetBool(); }
-
-	void SetFloatProperty(EPropID propID, float value) { mProperties[(int)propID].SetFloat(value); }
-	float GetFloatProperty(EPropID propID) const { return mProperties[(int)propID].GetFloat(); }
 
 	//
 	// refresh mechanism
@@ -128,7 +113,7 @@ struct Device
 	// - then change anything in ui state which needs updating
 	//
 	
-	virtual void GetUIState(UIState& uiState) const;
+	virtual void GetUIState(UIState& uiState) const = 0;
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
 };
@@ -232,8 +217,8 @@ struct UIState
 		return nullptr;
 	}
 
-	// UIControl accessors for Device methods (hence they use Device::EPropID indexes)
-	const UIControl& GetControl(Device::EPropID propID) const
+	// UIControl accessors for Device methods (deprecate?)
+	const UIControl& GetControl(int propID) const
 	{
 		assert((int)propID < mControls.size());
 		UIControl* control = mControls[(int)propID];
@@ -241,21 +226,21 @@ struct UIState
 		return *control;
 	}
 
-	const UIButton& GetButton(Device::EPropID propID) const
+	const UIButton& GetButton(int propID) const
 	{
 		const UIControl& control = GetControl(propID);
 		assert(control.mType == EControlType::Button);
 		return (const UIButton&)control;
 	}
-	UIButton& GetButton(Device::EPropID propID) { return (UIButton&) ((const UIState*)this)->GetButton(propID); }
+	UIButton& GetButton(int propID) { return (UIButton&) ((const UIState*)this)->GetButton(propID); }
 
-	const UISlider& GetSlider(Device::EPropID propID) const
+	const UISlider& GetSlider(int propID) const
 	{
 		const UIControl& control = GetControl(propID);
 		assert(control.mType == EControlType::Slider);
 		return (const UISlider&)control;
 	}
-	UISlider& GetSlider(Device::EPropID propID) { return (UISlider&) ((const UIState*)this)->GetSlider(propID); }
+	UISlider& GetSlider(int propID) { return (UISlider&) ((const UIState*)this)->GetSlider(propID); }
 
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;

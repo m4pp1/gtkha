@@ -620,13 +620,18 @@ void MPD::PlayDirectory(const char* dirname)
 
 void MPDDevice::GetUIState(UIState& uiState) const
 {
-	Device::GetUIState(uiState);
+	BasicDevice::GetUIState(uiState);
 
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read properties (unusually: from MPD, not properties, which will be stale. TODO: needs fixing?)
+	bool pressed = mMPD.IsPlaying();
+	float value = mMPD.GetVolume();
 
-	uiButton.mPressed = mMPD.IsPlaying();
-	uiSlider.mValue = mMPD.GetVolume();
+	// update ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
+
+	uiButton.mPressed = pressed;
+	uiSlider.mValue = value;
 	uiSlider.mEnabled = true;
 	uiSlider.mVisible = true;
 	//uiState.mMax = MaxVolume;
@@ -634,17 +639,29 @@ void MPDDevice::GetUIState(UIState& uiState) const
 
 void MPDDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+	// read ui
+	bool pressed = GetUIEnabledButton(uiState).mPressed;
 
-	mMPD.SetPlaying(uiButton.mPressed);
-	uiButton.mPressed = mMPD.IsPlaying();
+	// unusual: apply payload here directly
+	mMPD.SetPlaying(pressed);
+
+	// update other ui elements
+	GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
+
+	// update device property
+	SetBoolProperty(EPropID::Enabled, pressed);
 }
 
 void MPDDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read ui
+	float value = GetUIValueSlider(uiState).mValue;
 
-	mMPD.SetVolume(uiSlider.mValue);
+	// unusual: apply payload here directly
+	mMPD.SetVolume(value);
+
+	// update device property
+	SetFloatProperty(EPropID::Value, value);
 }
 
 //

@@ -1,9 +1,9 @@
 #pragma once
 #include "device/sources/source.h"
-#include "device/device.h"
+#include "device/basicdevice.h"
 #include "util/curl.h"
 
-struct HueDevice : Device
+struct HueDevice : BasicDevice
 {
 	enum class Type
 	{

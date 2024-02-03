@@ -1,11 +1,11 @@
 #pragma once
 #include "device/sources/source.h"
-#include "device/device.h"
+#include "device/basicdevice.h"
 
 class ConfigFile;
 class Curl;
 
-struct NestDevice : Device
+struct NestDevice : BasicDevice
 {
 	// mValue will be 'target'
 	float mCurrent;
@@ -22,7 +22,7 @@ struct NestDevice : Device
 	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
 	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
 
-	void UpdateText(UIState& uiState) const;
+	void UpdateText(UIButton& uiButton) const;
 };
 
 class NestSource : public Source

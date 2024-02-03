@@ -17,35 +17,41 @@ const int MaxBrightness = 254; // from docs
 
 void HueDevice::GetUIState(UIState& uiState) const
 {
-	Device::GetUIState(uiState);
+	BasicDevice::GetUIState(uiState);
 
+	// read properties
 	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
+	float value = GetFloatProperty(EPropID::Value);
 
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// update ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
 
 	uiButton.mPressed = deviceEnabled;
 	uiSlider.mEnabled = deviceEnabled;
 	uiSlider.mVisible = mHasBrightness || !mValid;
-	uiSlider.mValue = GetFloatProperty(EPropID::Value);
+	uiSlider.mValue = value;
 }
 
 void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read ui
+	bool pressed = GetUIEnabledButton(uiState).mPressed;
 
-	uiSlider.mEnabled = uiButton.mPressed;
+	// update other ui elements
+	GetUIValueSlider(uiState).mEnabled = pressed;
 
-	SetBoolProperty(EPropID::Enabled, uiButton.mPressed);
+	// update device property
+	SetBoolProperty(EPropID::Enabled, pressed);
 }
 
 void HueDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read ui
+	float value = GetUIValueSlider(uiState).mValue;
 
-	SetFloatProperty(EPropID::Value, uiSlider.mValue);
+	// update device property
+	SetFloatProperty(EPropID::Value, value);
 }
 
 //
@@ -105,12 +111,12 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 				device->mHandler = this;
 
-				device->SetBoolProperty(Device::EPropID::Enabled, isLightOn);
+				device->SetBoolProperty(BasicDevice::EPropID::Enabled, isLightOn);
 				device->mHasBrightness = (bri != nullptr);
 				if (bri)
-					device->SetFloatProperty(Device::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
+					device->SetFloatProperty(BasicDevice::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
 				else
-					device->SetFloatProperty(Device::EPropID::Value, isLightOn ? 1.0f : 0.0f);
+					device->SetFloatProperty(BasicDevice::EPropID::Value, isLightOn ? 1.0f : 0.0f);
 
 				device->mType = !strcmp(lightType, "Room") ? HueDevice::Type::Room : HueDevice::Type::Group;
 
@@ -148,12 +154,12 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 				device->mHandler = this;
 
-				device->SetBoolProperty(Device::EPropID::Enabled, isLightOn);
+				device->SetBoolProperty(BasicDevice::EPropID::Enabled, isLightOn);
 				device->mHasBrightness = (bri != nullptr);
 				if (bri)
-					device->SetFloatProperty(Device::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
+					device->SetFloatProperty(BasicDevice::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
 				else
-					device->SetFloatProperty(Device::EPropID::Value, isLightOn ? 1.0f : 0.0f);
+					device->SetFloatProperty(BasicDevice::EPropID::Value, isLightOn ? 1.0f : 0.0f);
 
 				device->mType = HueDevice::Type::Light;
 

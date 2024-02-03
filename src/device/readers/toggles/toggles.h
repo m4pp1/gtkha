@@ -1,10 +1,11 @@
 #pragma once
 #include "common.h"
 #include "device/readers/reader.h"
+#include "device/basicdevice.h"
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct ToggleDevice : public Device
+struct ToggleDevice : public BasicDevice
 {
 	std::string mCheck;
 	std::string mEnable;

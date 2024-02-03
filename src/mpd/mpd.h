@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "device/sources/source.h"
-#include "device/device.h"
+#include "device/basicdevice.h"
 #include <gtk/gtk.h>
 
 #define SIMPLE_PLAY_STATE
@@ -74,7 +74,7 @@ private:
 	std::string mLastFolder;
 };
 
-struct MPDDevice : Device
+struct MPDDevice : BasicDevice
 {
 	MPDDevice(MPD& mpd)
 		: mMPD(mpd)

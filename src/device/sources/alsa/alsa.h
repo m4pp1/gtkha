@@ -1,10 +1,10 @@
 #pragma once
 #include "device/sources/source.h"
-#include "device/device.h"
+#include "device/basicdevice.h"
 
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
-struct AlsaDevice : Device
+struct AlsaDevice : BasicDevice
 {
 	float mMin, mMax, mRange;
 	std::string mCardID;

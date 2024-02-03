@@ -47,29 +47,38 @@ const bool MixerDebug = false;
 
 void AlsaDevice::GetUIState(UIState& uiState) const
 {
-	Device::GetUIState(uiState);
+	BasicDevice::GetUIState(uiState);
 
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read properties
+	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
+	float value = GetFloatProperty(EPropID::Value);
 
-	uiButton.mPressed = GetBoolProperty(EPropID::Enabled);
+	// update ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
+
+	uiButton.mPressed = deviceEnabled;
 	uiSlider.mEnabled = true;
 	uiSlider.mVisible = true;
-	uiSlider.mValue = GetFloatProperty(EPropID::Value);
+	uiSlider.mValue = value;
 }
 
 void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+	// read ui
+	bool pressed = GetUIEnabledButton(uiState).mPressed;
 
-	SetBoolProperty(EPropID::Enabled, uiButton.mPressed);
+	// update device property
+	SetBoolProperty(EPropID::Enabled, pressed);
 }
 
 void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read ui
+	float value = GetUIValueSlider(uiState).mValue;
 
-	SetFloatProperty(EPropID::Value, uiSlider.mValue);
+	// update device property
+	SetFloatProperty(EPropID::Value, value);
 }
 
 //
@@ -266,11 +275,11 @@ void AlsaSource::Worker_AddDevice(
 	device->mElemName = sname;
 	device->mType = type;
 
-	device->SetBoolProperty(Device::EPropID::Enabled, (psw != 0));
+	device->SetBoolProperty(BasicDevice::EPropID::Enabled, (psw != 0));
 	device->mMin = minVol;
 	device->mMax = maxVol;
 	device->mRange = maxVol - minVol;
-	device->SetFloatProperty(Device::EPropID::Value, device->VolumeToUnit(curVol));
+	device->SetFloatProperty(BasicDevice::EPropID::Value, device->VolumeToUnit(curVol));
 
 	devices.push_back(device);
 }

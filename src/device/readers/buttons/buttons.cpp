@@ -9,10 +9,13 @@ const bool ButtonsNoisy = false;
 
 void ButtonDevice::GetUIState(UIState& uiState) const
 {
-	Device::GetUIState(uiState);
+	BasicDevice::GetUIState(uiState);
 
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	// read properties
+
+	// update ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
 
 	uiButton.mPressed = false;
 	
@@ -23,10 +26,11 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 
 void ButtonDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+	// read ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
 
-	// pop button out
-	uiButton.mPressed = false;
+	// update other ui elements
+	uiButton.mPressed = false; // pop button out
 }
 
 void ButtonDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
