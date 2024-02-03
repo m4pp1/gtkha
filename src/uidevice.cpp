@@ -110,14 +110,13 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
 {
 	assert(mDevice);
-	//int deviceID = mDevice->mIDInt; // TODO: barely any uses of this any more
 
 	// Get initial UIState
 	UninitFillUIState(mUIState);
 
 	// Create native controls
 	assert(mNativeControls.size() == 0);
-	for(size_t id = 0; id < mUIState.mControls.size(); ++id) // we don't currently use 'id', but surely need it in callbacks
+	for(size_t id = 0; id < mUIState.mControls.size(); ++id)
 	{
 		const UIControl* uiControl = mUIState.mControls[id];
 		GtkUIControl* nativeControl = nullptr;
