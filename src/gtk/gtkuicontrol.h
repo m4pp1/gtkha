@@ -24,7 +24,6 @@ public:
     static TCallback gCallback;
 
 	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
-		: mID(uiState.mID)
 	{
 	}
 
@@ -40,7 +39,6 @@ public:
 	}
 
 	GtkWidget* GetWidget() { return mWidget; }
-	int GetID() const { return mID; }
 
 protected:
 	static void Static_SendMessage(GtkWidget* widget, int data, DeviceMessage::Event event)
@@ -50,5 +48,4 @@ protected:
 	}
 
 	GtkWidget* mWidget;
-	int mID;
 };

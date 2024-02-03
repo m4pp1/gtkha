@@ -209,7 +209,6 @@ struct UIState
 		for(const DeviceProperty& property : properties)
 		{
 			UIControl* control = CreateControlForProperty(property);
-			control->mID = id++; // TODO: temp?
 			mControls.push_back(control);
 		}
 	}
