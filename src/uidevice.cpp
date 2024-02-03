@@ -84,13 +84,10 @@ void UIDevice::UninitFillUIState(UIState& uiState)
     UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
     UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
 
-	// init defaults
-	uiButton.mLabel = mFriendlyName;
-	uiButton.mEnabled = false;
-	uiButton.mPressed = false;
-	uiSlider.mEnabled = false;
-	uiSlider.mVisible = true;
-	uiSlider.mValue = 0;
+	// init defaults should be redundant; currently UIControl derived types init their members
+	// but tbh
+	// - nothing in UIState should *read* the UIState
+	// - everything in UIState should be initialized by the call (we could confirm this)
 
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
 	mDevice->GetUIState(uiState);
@@ -350,8 +347,6 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 void UIDevice::RefreshUIFromDevice()
 {
 	// re-fetch the ui state from the device
-	UIButton& uiButton = mUIState.GetButton(Device::EPropID::Enabled);
-	uiButton.mLabel = mFriendlyName;
 	mDevice->GetUIState(mUIState);
 
 	// apply it to the gtk ui

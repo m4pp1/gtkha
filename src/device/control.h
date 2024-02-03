@@ -17,15 +17,15 @@ struct UIControl
     EControlType mType;
     int mID;
 
-    bool mVisible;
-    bool mEnabled;
+    bool mVisible = true;
+    bool mEnabled = true; // interactive
 };
 
 struct UIButton : UIControl
 {
     UIButton() : UIControl(EControlType::Button) {}
 
-    bool mPressed;
+    bool mPressed = false;
     std::string mLabel;
 };
 
@@ -33,7 +33,7 @@ struct UISlider : UIControl
 {
     UISlider() : UIControl(EControlType::Slider) {}
 
-    float mValue;
+    float mValue = 0;
 
 	// only valid for UI_GetState
 	float mMin = 0;
