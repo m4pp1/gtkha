@@ -95,11 +95,22 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
 	mDevice->GetUIState(uiState);
 
-	// since !mDevice->mValid
-	uiButton.mEnabled = false;
-	uiButton.mPressed = false;
-	uiSlider.mEnabled = false;
-	uiSlider.mValue = 0;
+	// clear bulk of state, since !mDevice->mValid
+	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
+	for(UIControl* control : mUIState.mControls)
+	{
+		control->mEnabled = false;
+
+		switch(control->mType)
+		{
+		case EControlType::Button:
+			ToButton(*control).mPressed = false;
+			break;
+		case EControlType::Slider:
+			ToSlider(*control).mValue = 0;
+			break;
+		}
+	}
 }
 
 void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
