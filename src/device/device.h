@@ -107,7 +107,11 @@ struct Device
 		mIDInt = srcDevice.mIDInt;
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
+		#if 0 
+		// always retain the original mPrettyName, changing it just confuses matters
+		// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
 		mPrettyName = srcDevice.mPrettyName;
+		#endif
 		mPage = srcDevice.mPage;
 		mColumn = srcDevice.mColumn;
 		mValid = true;
