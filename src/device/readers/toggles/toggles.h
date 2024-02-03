@@ -4,7 +4,7 @@
 #include "util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct Toggle : public Device
+struct ToggleDevice : public Device
 {
 	std::string mCheck;
 	std::string mEnable;
@@ -15,7 +15,7 @@ struct Toggle : public Device
 		Device::RefreshFrom(srcDevice);
 
 		// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
-		const Toggle& srcToggle = (const Toggle&)srcDevice;
+		const ToggleDevice& srcToggle = (const ToggleDevice&)srcDevice;
 		mCheck = srcToggle.mCheck;
 	}
 	virtual void GetUIState(UIState& uiState) const override;
@@ -28,7 +28,7 @@ class Toggles : public Reader
 public:
 	Toggles();
 	
-	virtual Device* CreateDevice() override { return new Toggle; }
+	virtual Device* CreateDevice() override { return new ToggleDevice; }
 
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;

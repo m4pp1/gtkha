@@ -7,7 +7,7 @@ const bool ButtonsNoisy = false;
 //
 //
 
-void Button::GetUIState(UIState& uiState) const
+void ButtonDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
@@ -21,7 +21,7 @@ void Button::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void Button::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void ButtonDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
     UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
 
@@ -29,7 +29,7 @@ void Button::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	uiButton.mPressed = false;
 }
 
-void Button::ValueChanged(UIState& uiState, DeviceMessage& message)
+void ButtonDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	assert(false);
 }
@@ -51,11 +51,11 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && click && page)
 	{
-		Button* button = (Button*)device;
+		ButtonDevice* buttonDevice = (ButtonDevice*)device;
 
-		button->mIniID = label;
-		button->mClick = click;
-		button->mPage = Page::Static_Find(page);
+		buttonDevice->mIniID = label;
+		buttonDevice->mClick = click;
+		buttonDevice->mPage = Page::Static_Find(page);
 
 		return true;
 	}
@@ -74,9 +74,9 @@ bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	assert(deviceMessage.mEventType == DeviceMessage::Event::EnableClicked);
 	bool pressed = deviceMessage.mEventParam.b;
-	Button* button = (Button*)deviceMessage.mDevice;
+	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
 
-	std::string cmd = button->mClick;
+	std::string cmd = buttonDevice->mClick;
 
 	if (ButtonsNoisy == false)
 		cmd += " > /dev/null";

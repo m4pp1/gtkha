@@ -12,7 +12,7 @@ const bool TogglesNoisy = false;
 //
 //
 
-void Toggle::GetUIState(UIState& uiState) const
+void ToggleDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
@@ -26,7 +26,7 @@ void Toggle::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void ToggleDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
     UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
 
@@ -35,7 +35,7 @@ void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	// payload will be queued in 'message', then run in Worker_Execute()
 }
 
-void Toggle::ValueChanged(UIState& uiState, DeviceMessage& message)
+void ToggleDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
 	assert(false);
 }
@@ -59,13 +59,13 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && check && enable && disable)
 	{
-		Toggle* toggle = (Toggle*)device;
+		ToggleDevice* toggleDevice = (ToggleDevice*)device;
 
-		toggle->mIniID = label;
-		toggle->mCheck = check;
-		toggle->mEnable = enable;
-		toggle->mDisable = disable;
-		toggle->mPage = Page::Static_Find(page);
+		toggleDevice->mIniID = label;
+		toggleDevice->mCheck = check;
+		toggleDevice->mEnable = enable;
+		toggleDevice->mDisable = disable;
+		toggleDevice->mPage = Page::Static_Find(page);
 		
 		return true;
 	}
@@ -76,7 +76,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 
 void Toggles::Worker_UpdateState(Device* device)
 {
-	Toggle* toggleDevice = (Toggle*)device;
+	ToggleDevice* toggleDevice = (ToggleDevice*)device;
 	std::string cmd = toggleDevice->mCheck;
 
 	if (TogglesNoisy == false)
@@ -98,9 +98,9 @@ bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	assert(deviceMessage.mEventType == DeviceMessage::Event::EnableClicked);
 	bool pressed = deviceMessage.mEventParam.b;
-	Toggle* toggle = (Toggle*)deviceMessage.mDevice;
+	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
 
-	std::string cmd = pressed ? toggle->mEnable : toggle->mDisable;
+	std::string cmd = pressed ? toggleDevice->mEnable : toggleDevice->mDisable;
 
 	if (TogglesNoisy == false)
 		cmd += " > /dev/null";
