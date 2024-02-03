@@ -27,24 +27,29 @@ const float NestRetryDelay = 30.0f;
 void NestDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
-	
 	UpdateText(uiState);
 
-	float value = GetFloatProperty(EPropID::Value);
+	float deviceValue = GetFloatProperty(EPropID::Value);
 
-	uiState.mButton.mPressed = mValid ? value > mCurrent : false;
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
 
-	uiState.mSlider.mEnabled = true;
-	uiState.mSlider.mVisible = true;
-	uiState.mSlider.mValue = value;
-	uiState.mSlider.mMin = TempMin;
-	uiState.mSlider.mMax = TempMax;
-	uiState.mSlider.mStep = TempStep;
+	uiButton.mPressed = mValid ? deviceValue > mCurrent : false;
+
+	uiSlider.mEnabled = true;
+	uiSlider.mVisible = true;
+	uiSlider.mValue = deviceValue;
+	uiSlider.mMin = TempMin;
+	uiSlider.mMax = TempMax;
+	uiSlider.mStep = TempStep;
 }
 
 void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	bool enabled = uiState.mButton.mPressed;
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	bool enabled = uiButton.mPressed;
 
 	float target = enabled ? TempMax : TempMin;
 
@@ -54,30 +59,35 @@ void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 
 	SetBoolProperty(EPropID::Enabled, enabled);
 
-	uiState.mSlider.mValue = target;
+	uiSlider.mValue = target;
 
 	UpdateText(uiState);
 }
 
 void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
 	//printf("NestDevice::ValueChanged()\n");
 
-	float value = uiState.mSlider.mValue;
+	float value = uiSlider.mValue;
 
 	UpdateText(uiState);
 
 	SetFloatProperty(EPropID::Value, value);
-	uiState.mButton.mPressed = value > mCurrent;
+	uiButton.mPressed = value > mCurrent;
 }
 
 void NestDevice::UpdateText(UIState& uiState) const
 {
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+
 	if (mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", uiState.mButton.mLabel.c_str(), (int)mCurrent);
-		uiState.mButton.mLabel = text;
+		sprintf(text, "%s (%d)", uiButton.mLabel.c_str(), (int)mCurrent);
+		uiButton.mLabel = text;
 	}
 }
 

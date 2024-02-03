@@ -19,9 +19,26 @@ void UIDevice::Static_AddUninitDevice(Device* device, const std::string& label, 
 	gUIDevices.push_back(new UIDevice(device, label, page));
 }
 
+UIDevice::UIDevice(Device* device, const std::string& friendlyName, const Page* page)
+	: mDevice(device)
+	, mFriendlyName(friendlyName)
+	, mPage(page)
+	, mUIState(device->mProperties)
+{
+}
+
+//
+//
+//
+
 void UIDevice::Static_CleanUp()
 {
 	gUIDevices.clear();
+}
+
+UIDevice::~UIDevice()
+{
+	delete mDevice;
 }
 
 //
@@ -64,22 +81,25 @@ void UIDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* pag
 
 void UIDevice::UninitFillUIState(UIState& uiState)
 {
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
 	// init defaults
-	uiState.mButton.mLabel = mFriendlyName;
-	uiState.mButton.mEnabled = false;
-	uiState.mButton.mPressed = false;
-	uiState.mSlider.mEnabled = false;
-	uiState.mSlider.mVisible = true;
-	uiState.mSlider.mValue = 0;
+	uiButton.mLabel = mFriendlyName;
+	uiButton.mEnabled = false;
+	uiButton.mPressed = false;
+	uiSlider.mEnabled = false;
+	uiSlider.mVisible = true;
+	uiSlider.mValue = 0;
 
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
 	mDevice->GetUIState(uiState);
 
 	// since !mDevice->mValid
-	uiState.mButton.mEnabled = false;
-	uiState.mButton.mPressed = false;
-	uiState.mSlider.mEnabled = false;
-	uiState.mSlider.mValue = 0;
+	uiButton.mEnabled = false;
+	uiButton.mPressed = false;
+	uiSlider.mEnabled = false;
+	uiSlider.mValue = 0;
 }
 
 void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
@@ -87,21 +107,37 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 	assert(mDevice);
 	int deviceID = mDevice->mIDInt;
 
-	UIState uiState;
-	UninitFillUIState(uiState);
+	// Get initial UIState
+	UninitFillUIState(mUIState);
 
-	assert(mControls.size() == 0);
-
+	// Create native controls
+	assert(mNativeControls.size() == 0);
+	int id = 0;
+	for(const UIControl* uiControl : mUIState.mControls)
 	{
-		mControls.push_back(new GtkUIButton(globals, row, col, deviceID, uiState.mButton));
+		GtkUIControl* nativeControl = nullptr;
+		Device::EPropID propID = (Device::EPropID)id++;
+
+		switch(uiControl->mType)
+		{
+		case EControlType::Button:
+			nativeControl = new GtkUIButton(globals, row, col, deviceID, mUIState.GetButton(propID));
+			break;
+
+		case EControlType::Slider:
+			if (gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
+				continue;
+
+			nativeControl = new GtkUISlider(globals, row, col, deviceID, mUIState.GetSlider(propID));
+			break;
+		}
+
+		assert(nativeControl);
+		mNativeControls.push_back(nativeControl);
 	}
 
-	if (!gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
-	{
-		mControls.push_back(new GtkUISlider(globals, row, col, deviceID, uiState.mSlider));
-	}
-
-	WriteStateToUI(uiState);
+	// Write UIState to native controls
+	WriteStateToUI(mUIState);
 }
 
 //
@@ -116,9 +152,8 @@ void UIDevice::Static_PostCreate()
 
 void UIDevice::PostCreate()
 {
-	UIState uiState;
-	UninitFillUIState(uiState);
-	WriteStateToUI(uiState);
+	// no point updating the state, just re-apply it
+	WriteStateToUI(mUIState);
 }
 
 //
@@ -127,7 +162,7 @@ void UIDevice::PostCreate()
 
 GtkUIControl* UIDevice::FindControlWithID(int id)
 {
-	for(GtkUIControl* control : mControls)
+	for(GtkUIControl* control : mNativeControls)
 		if (control->GetID() == id)
 			return control;
 
@@ -136,11 +171,14 @@ GtkUIControl* UIDevice::FindControlWithID(int id)
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
 	// if we create all controls (see #nullslider) then we can use each mID as an index into mControls[]
-	if (GtkUIControl* button = FindControlWithID(uiState.mButton.mID))
-		button->Read(uiState.mButton);
-	if (GtkUIControl* slider = FindControlWithID(uiState.mSlider.mID))
-		slider->Read(uiState.mSlider);
+	if (GtkUIControl* button = FindControlWithID(uiButton.mID))
+		button->Read(uiButton);
+	if (GtkUIControl* slider = FindControlWithID(uiSlider.mID))
+		slider->Read(uiSlider);
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -149,10 +187,13 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		if (GtkUIControl* button = FindControlWithID(uiState.mButton.mID))
-			button->Write(uiState.mButton);
-		if (GtkUIControl* slider = FindControlWithID(uiState.mSlider.mID))
-			slider->Write(uiState.mSlider);
+		const UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+		const UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+		if (GtkUIControl* button = FindControlWithID(uiButton.mID))
+			button->Write(uiButton);
+		if (GtkUIControl* slider = FindControlWithID(uiSlider.mID))
+			slider->Write(uiSlider);
 
 		gInCallback = false;
 	}
@@ -176,7 +217,7 @@ void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event
 
 bool UIDevice::OwnsWidget(GtkWidget* widget) const
 {
-	for(GtkUIControl* control : mControls)
+	for(GtkUIControl* control : mNativeControls)
 		if (control->GetWidget() == widget)
 			return true;
 
@@ -197,26 +238,28 @@ bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
 		message->mEventType = event;
 
 		// read Gtk state into abstract UIState
-		UIState uiState;
-		uiState.mButton.mLabel = mFriendlyName;
-		ReadStateFromUI(uiState);
+		UIButton& uiButton = mUIState.GetButton(Device::EPropID::Enabled);
+		UISlider& uiSlider = mUIState.GetSlider(Device::EPropID::Value);
+
+		uiButton.mLabel = mFriendlyName;
+		ReadStateFromUI(mUIState);
 
 		// pass UIState to Device to update its internal state and abstract UIState
 		switch(event)
 		{
 		case DeviceMessage::Event::EnableClicked:
-			message->mEventParam.b = uiState.mButton.mPressed;
-			device->EnabledClicked(uiState, *message);
+			message->mEventParam.b = uiButton.mPressed;
+			device->EnabledClicked(mUIState, *message);
 			break;
 
 		case DeviceMessage::Event::ValueChanged:
-			message->mEventParam.f = uiState.mSlider.mValue;
-			device->ValueChanged(uiState, *message);
+			message->mEventParam.f = uiSlider.mValue;
+			device->ValueChanged(mUIState, *message);
 			break;
 		}
 
 		// write updated UIState back to Gtk
-		WriteStateToUI(uiState);
+		WriteStateToUI(mUIState);
 
 		// queue message, will ultimately call Source::Worker_HandleMessage()
 		Worker::Static_QueueMessage(message);
@@ -296,10 +339,10 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 void UIDevice::RefreshUIFromDevice()
 {
 	// re-fetch the ui state from the device
-	UIState uiState;
-	uiState.mButton.mLabel = mFriendlyName;
-	mDevice->GetUIState(uiState);
+	UIButton& uiButton = mUIState.GetButton(Device::EPropID::Enabled);
+	uiButton.mLabel = mFriendlyName;
+	mDevice->GetUIState(mUIState);
 
 	// apply it to the gtk ui
-	WriteStateToUI(uiState, true);
+	WriteStateToUI(mUIState, true);
 }

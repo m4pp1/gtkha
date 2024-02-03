@@ -195,15 +195,19 @@ struct DeviceMessage : public Message
 	union { bool b; int i; float f; } mEventParam;
 };
 
-// representation of state for use in Device methods
-// these tend to be created on the stack, rather than being owned by a Device (which might be preferable)
+// UIState contains UIControl of each DeviceProperty of a Device (ie. parallel arrays).
+// it is owned by a UIDevice, which calls methods on it to interact with the Device
 struct UIState
 {
-	#if 0
 	UIState(const TDeviceProperties& properties)
 	{
+		int id = 0;
 		for(const DeviceProperty& property : properties)
-			mControls.push_back(CreateControlForProperty(property));
+		{
+			UIControl* control = CreateControlForProperty(property);
+			control->mID = id++; // TODO: temp?
+			mControls.push_back(control);
+		}
 	}
 
 	~UIState()
@@ -225,24 +229,31 @@ struct UIState
 		return nullptr;
 	}
 
-	// since we have a hierarchy of UIControl classes, we need to use pointers
-	std::vector<UIControl*> mControls;
-	#else
-	// since we're just storing some concrete UIControl-derived types here
-	// rather than trying to manage them in an abstract array,
-	// we need some way to reolve the data later; add UIControl::mID and set them here
-	enum class ControlID
+	// UIControl accessors for Device methods (hence they use Device::EPropID indexes)
+	const UIControl& GetControl(Device::EPropID propID) const
 	{
-		Button,
-		Slider,
-	};
-	UIState()
-	{
-		mButton.mID = (int)ControlID::Button;
-		mSlider.mID = (int)ControlID::Slider;
+		assert((int)propID < mControls.size());
+		UIControl* control = mControls[(int)propID];
+		assert(control);
+		return *control;
 	}
 
-	UIButton mButton;
-	UISlider mSlider;
-	#endif
+	const UIButton& GetButton(Device::EPropID propID) const
+	{
+		const UIControl& control = GetControl(propID);
+		assert(control.mType == EControlType::Button);
+		return (const UIButton&)control;
+	}
+	UIButton& GetButton(Device::EPropID propID) { return (UIButton&) ((const UIState*)this)->GetButton(propID); }
+
+	const UISlider& GetSlider(Device::EPropID propID) const
+	{
+		const UIControl& control = GetControl(propID);
+		assert(control.mType == EControlType::Slider);
+		return (const UISlider&)control;
+	}
+	UISlider& GetSlider(Device::EPropID propID) { return (UISlider&) ((const UIState*)this)->GetSlider(propID); }
+
+	// since we have a hierarchy of UIControl classes, we need to use pointers
+	std::vector<UIControl*> mControls;
 };

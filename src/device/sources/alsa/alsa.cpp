@@ -49,20 +49,27 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mPressed = GetBoolProperty(EPropID::Enabled);
-	uiState.mSlider.mEnabled = true;
-	uiState.mSlider.mVisible = true;
-	uiState.mSlider.mValue = GetFloatProperty(EPropID::Value);
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	uiButton.mPressed = GetBoolProperty(EPropID::Enabled);
+	uiSlider.mEnabled = true;
+	uiSlider.mVisible = true;
+	uiSlider.mValue = GetFloatProperty(EPropID::Value);
 }
 
 void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	SetBoolProperty(EPropID::Enabled, uiState.mButton.mPressed);
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+
+	SetBoolProperty(EPropID::Enabled, uiButton.mPressed);
 }
 
 void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	SetFloatProperty(EPropID::Value, uiState.mSlider.mValue);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	SetFloatProperty(EPropID::Value, uiSlider.mValue);
 }
 
 //

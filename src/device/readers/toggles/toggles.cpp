@@ -16,16 +16,21 @@ void Toggle::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mPressed = GetBoolProperty(EPropID::Enabled);
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
 
-	uiState.mSlider.mEnabled = false;
-	uiState.mSlider.mVisible = false;
-	uiState.mSlider.mValue = 0;
+	uiButton.mPressed = GetBoolProperty(EPropID::Enabled);
+
+	uiSlider.mEnabled = false;
+	uiSlider.mVisible = false;
+	uiSlider.mValue = 0;
 }
 
 void Toggle::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	SetBoolProperty(EPropID::Enabled, uiState.mButton.mPressed); // TODO: should this be default behaviour?
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+
+	SetBoolProperty(EPropID::Enabled, uiButton.mPressed); // TODO: should this be default behaviour?
 
 	// payload will be queued in 'message', then run in Worker_Execute()
 }

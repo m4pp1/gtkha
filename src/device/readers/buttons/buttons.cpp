@@ -11,17 +11,22 @@ void Button::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	uiState.mButton.mPressed = false;
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	uiButton.mPressed = false;
 	
-	uiState.mSlider.mEnabled = false;
-	uiState.mSlider.mVisible = false;
-	uiState.mSlider.mValue = 0;
+	uiSlider.mEnabled = false;
+	uiSlider.mVisible = false;
+	uiSlider.mValue = 0;
 }
 
 void Button::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+
 	// pop button out
-	uiState.mButton.mPressed = false;
+	uiButton.mPressed = false;
 }
 
 void Button::ValueChanged(UIState& uiState, DeviceMessage& message)

@@ -19,24 +19,33 @@ void HueDevice::GetUIState(UIState& uiState) const
 {
 	Device::GetUIState(uiState);
 
-	bool enabled = GetBoolProperty(EPropID::Enabled);
+	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
 
-	uiState.mButton.mPressed = enabled;
-	uiState.mSlider.mEnabled = enabled;
-	uiState.mSlider.mVisible = mHasBrightness || !mValid;
-	uiState.mSlider.mValue = GetFloatProperty(EPropID::Value);
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	uiButton.mPressed = deviceEnabled;
+	uiSlider.mEnabled = deviceEnabled;
+	uiSlider.mVisible = mHasBrightness || !mValid;
+	uiSlider.mValue = GetFloatProperty(EPropID::Value);
 }
 
 void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 {
-	uiState.mSlider.mEnabled = uiState.mButton.mPressed;
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
 
-	SetBoolProperty(EPropID::Enabled, uiState.mButton.mPressed);
+	uiSlider.mEnabled = uiButton.mPressed;
+
+	SetBoolProperty(EPropID::Enabled, uiButton.mPressed);
 }
 
 void HueDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
 {
-	SetFloatProperty(EPropID::Value, uiState.mSlider.mValue);
+    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
+    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+
+	SetFloatProperty(EPropID::Value, uiSlider.mValue);
 }
 
 //

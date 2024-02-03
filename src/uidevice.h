@@ -26,16 +26,8 @@ protected:
 	// these can be private, but are just the methods called by static functions,
 	// separating from methods called interally
 
-	UIDevice(Device* device, const std::string& friendlyName, const Page* page)
-		: mDevice(device)
-		, mFriendlyName(friendlyName)
-		, mPage(page)
-	{
-	}
-	~UIDevice()
-	{
-		delete mDevice;
-	}
+	UIDevice(Device* device, const std::string& friendlyName, const Page* page);
+	~UIDevice();
 
 	void CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode);
 	void PostCreate();
@@ -44,8 +36,9 @@ private:
 	Device* mDevice;
 	std::string mFriendlyName;
 	const Page* mPage;
+	UIState mUIState;
 
-	std::vector<GtkUIControl*> mControls;
+	std::vector<GtkUIControl*> mNativeControls;
 	GtkUIControl* FindControlWithID(int id);
 
 	void ReadStateFromUI(UIState& uiState);

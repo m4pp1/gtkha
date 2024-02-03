@@ -2,6 +2,8 @@
 
 void Device::GetUIState(UIState& uiState) const 
 {
-    uiState.mButton.mVisible = true;
-    uiState.mButton.mEnabled = mValid;
+    UIButton& button = uiState.GetButton(Device::EPropID::Enabled);
+
+    button.mVisible = true;
+    button.mEnabled = mValid;
 }
