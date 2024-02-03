@@ -39,7 +39,6 @@ private:
 	UIState mUIState;
 
 	std::vector<GtkUIControl*> mNativeControls;
-	GtkUIControl* FindControlWithID(int id);
 
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);

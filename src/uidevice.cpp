@@ -165,15 +165,6 @@ void UIDevice::PostCreate()
 // (abstract) UIState <-> GTK: called internally in several places
 //
 
-GtkUIControl* UIDevice::FindControlWithID(int id)
-{
-	for(GtkUIControl* control : mNativeControls)
-		if (control->GetID() == id)
-			return control;
-
-	return nullptr;
-}
-
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
 	for(size_t id = 0; id < mNativeControls.size(); ++id)
