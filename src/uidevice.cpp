@@ -176,14 +176,13 @@ GtkUIControl* UIDevice::FindControlWithID(int id)
 
 void UIDevice::ReadStateFromUI(UIState& uiState)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+	for(size_t id = 0; id < mNativeControls.size(); ++id)
+	{
+		UIControl* control = uiState.mControls[id];
+		const GtkUIControl* nativeControl = mNativeControls[id];
 
-	// if we create all controls (see #nullslider) then we can use each mID as an index into mControls[]
-	if (GtkUIControl* button = FindControlWithID(uiButton.mID))
-		button->Read(uiButton);
-	if (GtkUIControl* slider = FindControlWithID(uiSlider.mID))
-		slider->Read(uiSlider);
+		nativeControl->Read(*control);
+	}
 }
 
 void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -192,13 +191,13 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		const UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-		const UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
+		for(size_t id = 0; id < mNativeControls.size(); ++id)
+		{
+			const UIControl* control = uiState.mControls[id];
+			GtkUIControl* nativeControl = mNativeControls[id];
 
-		if (GtkUIControl* button = FindControlWithID(uiButton.mID))
-			button->Write(uiButton);
-		if (GtkUIControl* slider = FindControlWithID(uiSlider.mID))
-			slider->Write(uiSlider);
+			nativeControl->Write(*control);
+		}
 
 		gInCallback = false;
 	}

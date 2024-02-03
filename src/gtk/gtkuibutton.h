@@ -16,7 +16,7 @@ public:
 		mWidget = button;
 	}
 
-	virtual void Read(UIControl& control) override
+	virtual void Read(UIControl& control) const override
 	{
 		UIButton& button = ToButton(control);
 

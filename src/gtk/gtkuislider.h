@@ -20,7 +20,7 @@ public:
 		mWidget = slider;
 	}
 
-	virtual void Read(UIControl& control) override
+	virtual void Read(UIControl& control) const override
 	{
 		UISlider& slider = ToSlider(control);
 
