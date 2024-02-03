@@ -81,9 +81,6 @@ void UIDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* pag
 
 void UIDevice::UninitFillUIState(UIState& uiState)
 {
-    UIButton& uiButton = uiState.GetButton(Device::EPropID::Enabled);
-    UISlider& uiSlider = uiState.GetSlider(Device::EPropID::Value);
-
 	// init defaults should be redundant; currently UIControl derived types init their members
 	// but tbh
 	// - nothing in UIState should *read* the UIState
