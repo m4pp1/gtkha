@@ -20,7 +20,7 @@ public:
     const int SliderHeight = -1;
 
     //
-    typedef void (*TCallback)(GtkWidget* widget, DeviceMessage::Event event);
+    typedef void (*TCallback)(GtkWidget* widget, int propertyID, DeviceMessage::Event event);
     static TCallback gCallback;
 
 	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
@@ -43,10 +43,10 @@ public:
 	int GetID() const { return mID; }
 
 protected:
-	static void Static_SendMessage(GtkWidget* widget, DeviceMessage::Event event)
+	static void Static_SendMessage(GtkWidget* widget, int data, DeviceMessage::Event event)
 	{
         assert(gCallback);
-        gCallback(widget, event);
+        gCallback(widget, data, event);
 	}
 
 	GtkWidget* mWidget;

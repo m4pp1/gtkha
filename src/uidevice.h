@@ -44,7 +44,7 @@ private:
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void RefreshUIFromDevice();
 
-	bool ProcessEvent(GtkWidget* widget, DeviceMessage::Event event);
+	void ProcessEvent(int propertyID, DeviceMessage::Event event);
 	bool OwnsWidget(GtkWidget* widget) const;
 	void UninitFillUIState(UIState& uiState);
 
@@ -57,6 +57,6 @@ private:
 
 protected:
 	friend class GtkUIControl;
-	static void Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event);
+	static void Static_DeviceCommon(GtkWidget *widget, int propertyID, DeviceMessage::Event event);
 	static bool gInCallback;
 };

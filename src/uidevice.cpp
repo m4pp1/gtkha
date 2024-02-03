@@ -110,7 +110,7 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
 {
 	assert(mDevice);
-	int deviceID = mDevice->mIDInt;
+	//int deviceID = mDevice->mIDInt; // TODO: barely any uses of this any more
 
 	// Get initial UIState
 	UninitFillUIState(mUIState);
@@ -125,14 +125,14 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 		switch(uiControl->mType)
 		{
 		case EControlType::Button:
-			nativeControl = new GtkUIButton(globals, row, col, deviceID, ToButton(*uiControl));
+			nativeControl = new GtkUIButton(globals, row, col, id, ToButton(*uiControl));
 			break;
 
 		case EControlType::Slider:
 			if (gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
 				continue;
 
-			nativeControl = new GtkUISlider(globals, row, col, deviceID, ToSlider(*uiControl));
+			nativeControl = new GtkUISlider(globals, row, col, id, ToSlider(*uiControl));
 			break;
 		}
 
@@ -197,14 +197,17 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // Relay events from Gtk to a UIDevice
 //
 
-void UIDevice::Static_DeviceCommon(GtkWidget *widget, DeviceMessage::Event event)
+void UIDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID, DeviceMessage::Event event)
 {
 	if (gInCallback)
 		return;
 
 	for(UIDevice* uiDevice : gUIDevices)
-		if (uiDevice->ProcessEvent(widget, event))
+		if (uiDevice->OwnsWidget(widget))
+		{
+			uiDevice->ProcessEvent(propertyID, event);
 			return;
+		}
 
 	assert(false); // failed to find a device to process event
 }
@@ -218,50 +221,46 @@ bool UIDevice::OwnsWidget(GtkWidget* widget) const
 	return false;
 }
 
-bool UIDevice::ProcessEvent(GtkWidget* widget, DeviceMessage::Event event)
+void UIDevice::ProcessEvent(int propertyID, DeviceMessage::Event event)
 {
-	if (OwnsWidget(widget))
+	Device* device = mDevice;
+	MessageHandler* handler = device->mHandler;
+
+	// prepare genenric message
+	DeviceMessage* message = new DeviceMessage;
+	message->mHandler = handler;
+	message->mDevice = device;
+	message->mEventType = event;
+
+	// read Gtk state into abstract UIState
+	ReadStateFromUI(mUIState);
+
+	// pass UIState to Device 'property changed' callback to update its internal state and abstract UIState
+	const UIControl& uiControl = *mUIState.mControls[propertyID];
+	switch(event)
 	{
-		Device* device = mDevice;
-		MessageHandler* handler = device->mHandler;
-
-		// prepare genenric message
-		DeviceMessage* message = new DeviceMessage;
-		message->mHandler = handler;
-		message->mDevice = device;
-		message->mEventType = event;
-
-		// read Gtk state into abstract UIState
-		UIButton& uiButton = mUIState.GetButton(Device::EPropID::Enabled);
-		UISlider& uiSlider = mUIState.GetSlider(Device::EPropID::Value);
-
-		uiButton.mLabel = mFriendlyName;
-		ReadStateFromUI(mUIState);
-
-		// pass UIState to Device to update its internal state and abstract UIState
-		switch(event)
+	case DeviceMessage::Event::EnableClicked:
 		{
-		case DeviceMessage::Event::EnableClicked:
+			const UIButton& uiButton = ToButton(uiControl);
 			message->mEventParam.b = uiButton.mPressed;
-			device->EnabledClicked(mUIState, *message);
-			break;
+			device->EnabledClicked(mUIState, *message); // TODO: we should probably pass the 'propertyID' in
+		}
+		break;
 
-		case DeviceMessage::Event::ValueChanged:
+	case DeviceMessage::Event::ValueChanged:
+		{
+			const UISlider& uiSlider = ToSlider(uiControl);
 			message->mEventParam.f = uiSlider.mValue;
 			device->ValueChanged(mUIState, *message);
-			break;
 		}
-
-		// write updated UIState back to Gtk
-		WriteStateToUI(mUIState);
-
-		// queue message, will ultimately call Source::Worker_HandleMessage()
-		Worker::Static_QueueMessage(message);
-
-		return true;
+		break;
 	}
 
-	return false;
+	// write updated UIState back to Gtk
+	WriteStateToUI(mUIState);
+
+	// queue message, will ultimately call Source::Worker_HandleMessage()
+	Worker::Static_QueueMessage(message);
 }
 
 //
