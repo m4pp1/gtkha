@@ -3,7 +3,7 @@
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDevice.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 #include <gtk/gtk.h>
 
 struct ButtonDevice : public BasicDevice

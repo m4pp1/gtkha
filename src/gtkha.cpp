@@ -19,9 +19,9 @@
 #include "common.h"
 #include <gtk/gtk.h>
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
-#include "util/jsonbuf.h"
-#include "util/ConfigFile.h"
-#include "util/ScreenSaver.h"
+#include "Util/JsonBuf.h"
+#include "Util/ConfigFile.h"
+#include "Util/ScreenSaver.h"
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"

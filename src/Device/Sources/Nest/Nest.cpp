@@ -1,10 +1,10 @@
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/DeviceMessage.h"
 #include "Device/UIState.h"
-#include "util/curl.h"
-#include "util/ConfigFile.h"
-#include "util/jsonbuf.h"
-#include "util/crc32.h"
+#include "Util/Curl.h"
+#include "Util/ConfigFile.h"
+#include "Util/JsonBuf.h"
+#include "Util/CRC32.h"
 #include "Worker.h"
 
 static const char* Server = "https://smartdevicemanagement.googleapis.com";

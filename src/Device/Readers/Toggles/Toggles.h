@@ -2,7 +2,7 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/BasicDevice.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 #include <gtk/gtk.h>
 
 struct ToggleDevice : public BasicDevice

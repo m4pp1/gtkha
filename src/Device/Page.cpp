@@ -1,5 +1,5 @@
 #include "Device/Page.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 
 std::vector<Page> Page::gPages;
 

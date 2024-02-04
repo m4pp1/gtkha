@@ -25,7 +25,7 @@
 //         "DPMSForceLevel(display, DPMSModeOff);" fails with "Xlib:  extension "DPMS" missing on display ":0"" and returns 0
 // - my chromebook doesn't report dpms either, so i'm assuming that would be as virtualbox
 
-#include "util/ScreenSaver.h"
+#include "Util/ScreenSaver.h"
 #include <X11/Xlib.h>
 #include <X11/extensions/scrnsaver.h>
 #include <X11/extensions/dpms.h>

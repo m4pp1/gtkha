@@ -1,7 +1,7 @@
 #pragma once
 #include "Device/Sources/Source.h"
 #include "Device/BasicDevice.h"
-#include "util/curl.h"
+#include "Util/Curl.h"
 
 struct HueDevice : BasicDevice
 {

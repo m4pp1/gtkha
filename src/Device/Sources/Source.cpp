@@ -1,7 +1,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/Device.h"
 #include "Device/Page.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 
 Source::Source(const ConfigFile& config, const char* sectionName)
 	: mSectionName(sectionName)

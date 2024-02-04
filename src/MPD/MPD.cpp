@@ -32,7 +32,7 @@
 // 
 
 #include "MPD/MPD.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>
 #include <mpd/response.h>

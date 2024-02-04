@@ -38,7 +38,7 @@
 #include "Device/Sources/Alsa/Alsa.h"
 #include "Device/DeviceMessage.h"
 #include "Device/UIState.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 #include <alsa/asoundlib.h>
 
 const bool MixerDebug = false;

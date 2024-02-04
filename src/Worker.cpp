@@ -1,6 +1,6 @@
 #include "Worker.h"
-#include "util/jsonbuf.h"
-#include "util/curl.h"
+#include "Util/JsonBuf.h"
+#include "Util/Curl.h"
 
 //
 //

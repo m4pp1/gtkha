@@ -1,7 +1,7 @@
 #pragma once
 #include "Device/Device.h"
 #include "Device/DeviceFactory.h"
-#include "util/ConfigFile.h"
+#include "Util/ConfigFile.h"
 
 class Reader;
 
