@@ -364,12 +364,12 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 				switch(alsaDevice->mType)
 				{
 				case AlsaDevice::Type::Playback:
-				snd_mixer_selem_set_playback_volume_all(help.mElem, (long)value);
-				break;
+					snd_mixer_selem_set_playback_volume_all(help.mElem, (long)value);
+					break;
 				case AlsaDevice::Type::Capture:
-				snd_mixer_selem_set_capture_volume_all(help.mElem, (long)value);
-				break;
-					}
+					snd_mixer_selem_set_capture_volume_all(help.mElem, (long)value);
+					break;
+				}
 			}
 			break;
 		}
