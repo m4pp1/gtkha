@@ -46,7 +46,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 	uiSlider.mStep = TempStep;
 }
 
-void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void NestDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
@@ -66,7 +66,7 @@ void NestDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	message.mEventParam.f = target;
 }
 
-void NestDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void NestDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
     UIButton& uiButton = GetUIEnabledButton(uiState);

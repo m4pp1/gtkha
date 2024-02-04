@@ -63,22 +63,22 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = value;
 }
 
-void AlsaDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void AlsaDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
-	bool pressed = GetUIEnabledButton(uiState).mPressed;
+	bool pressed = uiState.GetButton(propID).mPressed;
 
 	// update device property
-	SetBoolProperty(EPropID::Enabled, pressed);
+	mProperties[propID].SetBool(pressed);
 }
 
-void AlsaDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void AlsaDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
-	float value = GetUIValueSlider(uiState).mValue;
+	float value = uiState.GetSlider(propID).mValue;
 
 	// update device property
-	SetFloatProperty(EPropID::Value, value);
+	mProperties[propID].SetFloat(value);
 }
 
 //

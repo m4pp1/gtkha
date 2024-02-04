@@ -24,7 +24,7 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void ButtonDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void ButtonDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
@@ -33,7 +33,7 @@ void ButtonDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	uiButton.mPressed = false; // pop button out
 }
 
-void ButtonDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void ButtonDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	assert(false);
 }

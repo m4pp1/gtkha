@@ -242,7 +242,7 @@ void UIDevice::ProcessEvent(int propertyID, DeviceMessage::Event event)
 		{
 			const UIButton& uiButton = ToButton(uiControl);
 			message->mEventParam.b = uiButton.mPressed;
-			device->EnabledClicked(mUIState, *message); // TODO: we should probably pass the 'propertyID' in
+			device->EnabledClicked(propertyID, mUIState, *message);
 		}
 		break;
 
@@ -250,7 +250,7 @@ void UIDevice::ProcessEvent(int propertyID, DeviceMessage::Event event)
 		{
 			const UISlider& uiSlider = ToSlider(uiControl);
 			message->mEventParam.f = uiSlider.mValue;
-			device->ValueChanged(mUIState, *message);
+			device->ValueChanged(propertyID, mUIState, *message);
 		}
 		break;
 	}

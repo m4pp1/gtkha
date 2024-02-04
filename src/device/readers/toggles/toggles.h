@@ -20,8 +20,8 @@ struct ToggleDevice : public BasicDevice
 		mCheck = srcToggle.mCheck;
 	}
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) override;
-	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) override;
+	virtual void EnabledClicked(int propID, UIState& uiState, DeviceMessage& message) override;
+	virtual void ValueChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
 
 class Toggles : public Reader

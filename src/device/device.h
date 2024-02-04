@@ -114,8 +114,8 @@ struct Device
 	//
 	
 	virtual void GetUIState(UIState& uiState) const = 0;
-	virtual void EnabledClicked(UIState& uiState, DeviceMessage& message) = 0;
-	virtual void ValueChanged(UIState& uiState, DeviceMessage& message) = 0;
+	virtual void EnabledClicked(int propID, UIState& uiState, DeviceMessage& message) = 0;
+	virtual void ValueChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
 };
 
 // DeviceFactory is responsible for setup/update of Devices

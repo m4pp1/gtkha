@@ -30,7 +30,7 @@ void ToggleDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void ToggleDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void ToggleDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
 	bool pressed = GetUIEnabledButton(uiState).mPressed;
@@ -41,7 +41,7 @@ void ToggleDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	// payload will be queued in 'message', then run in Worker_Execute()
 }
 
-void ToggleDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void ToggleDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	assert(false);
 }

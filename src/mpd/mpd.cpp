@@ -637,7 +637,7 @@ void MPDDevice::GetUIState(UIState& uiState) const
 	//uiState.mMax = MaxVolume;
 }
 
-void MPDDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void MPDDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
 	bool pressed = GetUIEnabledButton(uiState).mPressed;
@@ -652,7 +652,7 @@ void MPDDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	SetBoolProperty(EPropID::Enabled, pressed);
 }
 
-void MPDDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void MPDDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
 	float value = GetUIValueSlider(uiState).mValue;

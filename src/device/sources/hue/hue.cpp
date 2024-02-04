@@ -33,7 +33,7 @@ void HueDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = value;
 }
 
-void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
+void HueDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
 	bool pressed = GetUIEnabledButton(uiState).mPressed;
@@ -45,7 +45,7 @@ void HueDevice::EnabledClicked(UIState& uiState, DeviceMessage& message)
 	SetBoolProperty(EPropID::Enabled, pressed);
 }
 
-void HueDevice::ValueChanged(UIState& uiState, DeviceMessage& message)
+void HueDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
 	float value = GetUIValueSlider(uiState).mValue;
