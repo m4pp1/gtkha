@@ -4,6 +4,8 @@
 // - console: https://gist.github.com/wido/4e9ea46c628a1c84f049d77c27e37848
 
 #include "device/sources/hue/hue.h"
+#include "device/DeviceMessage.h"
+#include "device/UIState.h"
 #include "util/ConfigFile.h"
 #include "util/jsonbuf.h"
 #include "util/curl.h"

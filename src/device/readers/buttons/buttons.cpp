@@ -1,4 +1,5 @@
 #include "buttons.h"
+#include "device/DeviceMessage.h"
 #include "device/page.h"
 
 const bool ButtonsNoisy = false;

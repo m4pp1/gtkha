@@ -1,7 +1,7 @@
 #include "device/refresh.h"
 #include "device/sources/source.h"
 #include "device/readers/reader.h"
-#include "device/device.h"
+#include "device/Device.h"
 #include "uidevice.h"
 #include "util/jsonbuf.h"
 

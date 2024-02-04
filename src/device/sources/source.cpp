@@ -1,4 +1,5 @@
 #include "device/sources/source.h"
+#include "device/Device.h"
 #include "device/page.h"
 #include "util/ConfigFile.h"
 

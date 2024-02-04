@@ -36,6 +36,8 @@
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
 
 #include "device/sources/alsa/alsa.h"
+#include "device/DeviceMessage.h"
+#include "device/UIState.h"
 #include "util/ConfigFile.h"
 #include <alsa/asoundlib.h>
 

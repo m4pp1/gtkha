@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "device/device.h"
+#include "device/DeviceFactory.h"
 #include "worker.h"
 
 class  ConfigFile;

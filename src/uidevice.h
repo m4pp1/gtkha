@@ -1,7 +1,8 @@
 #pragma once
 #include "common.h"
 #include "worker.h"
-#include "device/device.h" // for DeviceMessage::Event enum
+#include "device/DeviceMessage.h"
+#include "device/UIState.h"
 
 typedef struct _GtkWidget GtkWidget;
 

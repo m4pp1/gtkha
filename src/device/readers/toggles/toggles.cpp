@@ -1,4 +1,5 @@
 #include "device/readers/toggles/toggles.h"
+#include "device/DeviceMessage.h"
 #include "device/page.h"
 #include <stdlib.h>
 

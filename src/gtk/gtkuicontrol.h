@@ -1,6 +1,8 @@
 #pragma once
 #include "common.h"
-#include "device/device.h"
+#include "device/Device.h"
+#include "device/DeviceMessage.h"
+#include "device/UIControl.h"
 #include <gtk/gtk.h>
 
 struct GtkGlobals
