@@ -156,18 +156,18 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 			{
 				//printf("open ok\n");
 
-			if ((err = snd_mixer_attach(mhandle, cardID)) < 0)
-				failFunc = "snd_mixer_attach";
-			else
-			{
-				if ((err = snd_mixer_selem_register(mhandle, nullptr, nullptr)) < 0)
-					failFunc = "snd_mixer_selem_register";
+				if ((err = snd_mixer_attach(mhandle, cardID)) < 0)
+					failFunc = "snd_mixer_attach";
 				else
 				{
-					// load
-					if ((err = snd_mixer_load(mhandle)) < 0)
-						failFunc = "snd_mixer_load";
+					if ((err = snd_mixer_selem_register(mhandle, nullptr, nullptr)) < 0)
+						failFunc = "snd_mixer_selem_register";
 					else
+					{
+						// load
+						if ((err = snd_mixer_load(mhandle)) < 0)
+							failFunc = "snd_mixer_load";
+						else
 						{
 							//printf("load ok\n");
 
@@ -188,10 +188,10 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 									bool hasVolume = snd_mixer_selem_has_playback_volume(elem);
 									bool hasSwitch = snd_mixer_selem_has_playback_switch(elem);
 									if (MixerDebug)
-									printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+										printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-									Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
 									}
 								}
 
@@ -199,10 +199,10 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 									bool hasVolume = snd_mixer_selem_has_capture_volume(elem);
 									bool hasSwitch = snd_mixer_selem_has_capture_switch(elem);
 									if (MixerDebug)
-									printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
+										printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-									Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
 									}
 								}
 							}
@@ -210,7 +210,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 							snd_mixer_free(mhandle); // snd_mixer_load()
 						}
 
-					// snd_mixer_register()
+						// snd_mixer_register()
 					}
 
 					snd_mixer_detach(mhandle, cardID); // snd_mixer_attach()
