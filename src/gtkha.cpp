@@ -21,19 +21,19 @@
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
 #include "util/jsonbuf.h"
 #include "util/ConfigFile.h"
-#include "device/sources/hue/hue.h"
-#include "device/sources/nest/nest.h"
-#include "device/sources/alsa/alsa.h"
-#include "device/readers/toggles/toggles.h"
-#include "device/readers/buttons/buttons.h"
-#include "device/refresh.h"
-#include "device/page.h"
-#include "uidevice.h"
-#include "worker.h"
-#include "mpd/mpd.h"
-#include "mpd/chooser.h"
-#include "screensaver.h"
-#include "gtk/gtkuicontrol.h" // for GtkGlobals
+#include "util/ScreenSaver.h"
+#include "Device/Sources/Hue/Hue.h"
+#include "Device/Sources/Nest/Nest.h"
+#include "Device/Sources/Alsa/Alsa.h"
+#include "Device/Readers/Toggles/Toggles.h"
+#include "Device/Readers/Buttons/Buttons.h"
+#include "Device/Refresh.h"
+#include "Device/Page.h"
+#include "UIDevice.h"
+#include "Worker.h"
+#include "MPD/MPD.h"
+#include "MPD/Chooser.h"
+#include "GTK/GTKUIControl.h" // for GtkGlobals
 
 //#define DEBUG_NARROW_WINDOW
 

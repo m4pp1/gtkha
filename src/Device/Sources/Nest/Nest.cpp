@@ -1,0 +1,297 @@
+#include "Device/Sources/Nest/Nest.h"
+#include "Device/DeviceMessage.h"
+#include "Device/UIState.h"
+#include "util/curl.h"
+#include "util/ConfigFile.h"
+#include "util/jsonbuf.h"
+#include "util/crc32.h"
+#include "Worker.h"
+
+static const char* Server = "https://smartdevicemanagement.googleapis.com";
+static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices"; // TODO:
+static const char* ExpectedContentType = "application/json";
+
+const float TempMin = 9.0f;
+const float TempMax = 22.0f; // should be in the .ini
+const float TempStep = 1.0f;
+
+// delay sends to reduce the chance of being rate limited
+const float NestSendDelay = 5.0f;
+// when messages fail, requeue the message much later so we don't lose it
+const float NestRetryDelay = 30.0f;
+
+//#define DEBUG_NEST_NO_SET_TEMP
+
+//
+//
+//
+
+void NestDevice::GetUIState(UIState& uiState) const
+{
+	BasicDevice::GetUIState(uiState);
+
+	// read properties
+	float deviceValue = GetFloatProperty(EPropID::Value);
+
+	// update ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
+
+	uiButton.mPressed = mValid ? deviceValue > mCurrent : false;
+	UpdateText(uiButton);
+
+	uiSlider.mEnabled = true;
+	uiSlider.mVisible = true;
+	uiSlider.mValue = deviceValue;
+	uiSlider.mMin = TempMin;
+	uiSlider.mMax = TempMax;
+	uiSlider.mStep = TempStep;
+}
+
+void NestDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
+{
+	// read ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+	bool enabled = uiButton.mPressed;
+
+	// update other ui elements
+	float target = enabled ? TempMax : TempMin;
+
+    GetUIValueSlider(uiState).mValue = target;
+	UpdateText(uiButton);
+
+	// update device property
+	SetBoolProperty(EPropID::Enabled, enabled);
+
+	// curio: we change the event type
+	message.mEventType = DeviceMessage::Event::ValueChanged;
+	message.mEventParam.f = target;
+}
+
+void NestDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
+{
+	// read ui
+    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UISlider& uiSlider = GetUIValueSlider(uiState);
+	float value = uiSlider.mValue;
+
+	// update other ui elements
+	uiButton.mPressed = value > mCurrent;
+	UpdateText(uiButton);
+
+	// update device property
+	SetFloatProperty(EPropID::Value, value);
+}
+
+void NestDevice::UpdateText(UIButton& uiButton) const
+{
+	if (mValid)
+	{
+		char text[256];
+		sprintf(text, "%s (%d)", mPrettyName.c_str(), (int)mCurrent);
+		uiButton.mLabel = text;
+	}
+}
+
+//
+//
+//
+
+NestSource::NestSource(const ConfigFile& config)
+	: Source(config, "nest")
+{
+	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
+	{
+		mClientID = section->GetValue("ClientID");
+		mClientSecret = section->GetValue("ClientSecret");
+		mRefreshToken = section->GetValue("RefreshToken");
+
+		if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
+		{
+			// yay
+		}
+		else
+			printf("config section missing values\n"); // TODO: better
+	}
+	else
+		printf("failed to read [nest] from config\n");
+}
+
+void NestSource::Worker_RefreshBearerToken(WorkerData& workerData)
+{
+	char url[512];
+	sprintf(url, "https://www.googleapis.com/oauth2/v4/token?client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token",
+		mClientID.c_str(),
+		mClientSecret.c_str(),
+		mRefreshToken.c_str());
+
+	std::string response = workerData.mCurl.Put(url, nullptr, "", false);
+	//printf("response: %s\n", response.c_str());
+
+	if (const json_t* json = workerData.mJsonBuf.create(response))
+	{
+		if (const char* access_token = json_getPropertyValue(json, "access_token"))
+		{
+			printf("NestSource: token=%s\n", access_token);
+			mBearerToken = access_token;
+		}
+	}
+}
+
+void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
+{
+	if (mBearerToken.length() == 0)
+	{
+		printf("NestSource: refreshing bearer token\n");
+
+		Worker_RefreshBearerToken(workerData);
+
+		if (mBearerToken.length() == 0)
+		{
+			printf("NestSource::Populate() skipped, failed to get bearer token\n");
+			return;
+		}
+	}
+
+	Curl::Headers headers;
+	headers.Add("Content-Type: application/json");
+	char headerText[512];
+	sprintf(headerText, "Authorization: Bearer %s", mBearerToken.c_str());
+	headers.Add(headerText);
+
+	char url[512];
+	sprintf(url, "%s/%s", Server, Path);
+
+	std::string response = workerData.mCurl.Get(url, &headers, true);
+	std::string unmangledResponse = response;
+	//printf("NestSource: populate response %s\n", response.c_str());
+
+	if (const json_t* json = workerData.mJsonBuf.create(response))
+	{
+		if (const json_t* error = json_getProperty(json, "error"))
+		{
+			const char* code = json_getPropertyValue(error, "code");
+
+			printf("NestSource: error (%s)\n", unmangledResponse.c_str()); // json methods corrupt buffer
+			if (!strcmp(code, "401"))
+			{
+				printf("NestSource: reset mBearerToken\n");
+				mBearerToken.clear();
+			}
+		}
+		else if (const json_t* deviceList = json_getChild(json))
+		{
+			if (deviceList->type == JSON_ARRAY)
+			{
+				for (const json_t* device = json_getChild(deviceList); device; device = json_getSibling(device))
+				{
+					const char* deviceID = nullptr;
+					const char* humanName = nullptr;
+					float currTempFloat = 0, targetTempFloat = 0;
+
+					if (deviceID = json_getPropertyValue(device, "name"))
+					{
+						if (const json_t* deviceTraits = json_getProperty(device, "traits"))
+						{
+							if (const json_t* currTempProperty = json_getProperty(deviceTraits, "sdm.devices.traits.Temperature"))
+								if (const json_t* ambient = json_getProperty(currTempProperty, "ambientTemperatureCelsius"))
+									currTempFloat = (float)json_getReal(ambient);
+							if (const json_t* targetTempProperty = json_getProperty(deviceTraits, "sdm.devices.traits.ThermostatTemperatureSetpoint"))
+								if (const json_t* heat = json_getProperty(targetTempProperty, "heatCelsius"))
+									targetTempFloat = (float)json_getReal(heat);
+						}
+
+						if (const json_t* parentRelations = json_getProperty(device, "parentRelations"))
+							if (parentRelations->type == JSON_ARRAY)
+								for (const json_t* relation = json_getChild(parentRelations); relation; relation = json_getSibling(relation))
+									if (const char* parentName = json_getPropertyValue(relation, "displayName"))
+										humanName = parentName;
+
+						if (currTempFloat && targetTempFloat && humanName)
+						{
+							NestDevice* device = new NestDevice;
+
+							//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
+							device->mIniID = humanName;
+							device->mSourceID = deviceID;
+							device->mPrettyName = humanName;
+							device->mHandler = this;
+
+							device->mCurrent = currTempFloat;
+							device->SetFloatProperty(BasicDevice::EPropID::Value, targetTempFloat);
+
+							devices.push_back(device);
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+{
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
+	bool ok = true;
+
+	switch(deviceMessage.mEventType)
+	{
+	case DeviceMessage::Event::EnableClicked:
+		assert(false);
+		break;
+
+	case DeviceMessage::Event::ValueChanged:
+		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, deviceMessage.mEventParam.f);
+		ok = Worker_SetTarget(workerData, deviceID, deviceMessage.mEventParam.f);
+		break;
+	}
+
+	if (!ok)
+	{
+		printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
+		DeviceMessage* newMessage = new DeviceMessage(deviceMessage);
+		Worker::Static_QueueMessage(newMessage, NestRetryDelay);
+	}
+
+	return true; // TODO: fix me
+}
+
+bool NestSource::Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target)
+{
+	#ifdef DEBUG_NEST_NO_SET_TEMP	
+	return false;	
+	#else
+	assert(mBearerToken.length());
+
+	// TODO: tbh we could cache these, instead of storing the gBearerToken
+	Curl::Headers headers;
+	headers.Add("Content-Type: application/json");
+	char headerText[512];
+	sprintf(headerText, "Authorization: Bearer %s", mBearerToken.c_str());
+	headers.Add(headerText);
+
+	// https://developers.google.com/nest/device-access/traits/device/thermostat-temperature-setpoint
+	char url[4096];
+	sprintf(url, "%s/v1/%s:executeCommand", Server, deviceID);
+	char json[4096];
+	sprintf(json, 
+		"{\n"
+			"\"command\" : \"sdm.devices.commands.ThermostatTemperatureSetpoint.SetHeat\",\n"
+			"\"params\" : {\n"
+				"\"heatCelsius\" : %f\n"
+			"}\n"
+		"}",
+		target);
+
+	printf("NestSource: sending %s to %s\n", json, url);
+	std::string response = workerData.mCurl.Put(url, &headers, json, false);
+	printf("NestSource: response: %s\n", response.c_str());
+
+	if (const json_t* json = workerData.mJsonBuf.create(response))
+		if (const json_t* error = json_getProperty(json, "error"))
+			return false;
+
+	return true;
+	#endif
+}
