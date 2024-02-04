@@ -420,15 +420,7 @@ void ListDevicesFromPopulate()
 		source->Worker_Populate(workerData, devices);
 
 		for(Device* device : devices)
-		{
-			// TODO: not great, assumes Device is BasicDevice
-			BasicDevice* basicDevice = (BasicDevice*)device;
-
-			printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-				device->mIDInt, device->mIniID.c_str(), device->mSourceID.c_str(), device->mPrettyName.c_str(), 
-				basicDevice->GetBoolProperty(BasicDevice::EPropID::Enabled),
-				basicDevice->GetFloatProperty(BasicDevice::EPropID::Value));
-		}
+			device->LogDescription();
 	}
 	return;
 }

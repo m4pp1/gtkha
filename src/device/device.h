@@ -113,6 +113,7 @@ struct Device
 	// - then change anything in ui state which needs updating
 	//
 	
+	virtual void LogDescription() const {}
 	virtual void GetUIState(UIState& uiState) const = 0;
 	virtual void EnabledClicked(int propID, UIState& uiState, DeviceMessage& message) = 0;
 	virtual void ValueChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;

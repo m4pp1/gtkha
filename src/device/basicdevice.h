@@ -18,7 +18,7 @@ struct BasicDevice : Device
 		mProperties[(int)EPropID::Value] = DeviceProperty("value", DeviceProperty::EType::Float);
 	}
 
-    virtual void GetUIState(UIState& uiState) const
+    virtual void GetUIState(UIState& uiState) const override
     {
         UIButton& button = uiState.GetButton((int)BasicDevice::EPropID::Enabled);
 
@@ -29,6 +29,14 @@ struct BasicDevice : Device
         // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
         // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
         button.mLabel = mPrettyName;
+    }
+
+	virtual void LogDescription() const override
+    {
+        printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
+            mIDInt, mIniID.c_str(), mSourceID.c_str(), mPrettyName.c_str(), 
+            GetBoolProperty(BasicDevice::EPropID::Enabled),
+            GetFloatProperty(BasicDevice::EPropID::Value));
     }
 
     // not sure how much these are helping, or if there's benefit moving them up to Device
