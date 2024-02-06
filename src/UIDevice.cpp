@@ -23,7 +23,7 @@ UIDevice::UIDevice(Device* device, const std::string& friendlyName, const Page* 
 	: mDevice(device)
 	, mFriendlyName(friendlyName)
 	, mPage(page)
-	, mUIState(device->mProperties)
+	, mUIState(device->mPropertyDefs)
 {
 }
 

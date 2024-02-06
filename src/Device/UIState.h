@@ -7,12 +7,11 @@
 // it is owned by a UIDevice, which calls methods on it to interact with the Device
 struct UIState
 {
-	UIState(const TDeviceProperties& properties)
+	UIState(const TDevicePropertyDefArray& defs)
 	{
-		int id = 0;
-		for(const DeviceProperty& property : properties)
+		for(const DevicePropertyDef& def : defs)
 		{
-			UIControl* control = CreateControlForProperty(property);
+			UIControl* control = CreateControlForProperty(def);
 			mControls.push_back(control);
 		}
 	}
@@ -23,13 +22,13 @@ struct UIState
 			delete control;
 	}
 
-	UIControl* CreateControlForProperty(const DeviceProperty& property)
+	UIControl* CreateControlForProperty(const DevicePropertyDef& def)
 	{
-		switch(property.GetType())
+		switch(def.GetType())
 		{
-		case DeviceProperty::EType::Bool:
+		case DevicePropertyDef::EType::Bool:
 			return new UIButton;
-		case DeviceProperty::EType::Float:
+		case DevicePropertyDef::EType::Float:
 			return new UISlider;
 		}
 		assert(false);

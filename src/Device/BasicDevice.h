@@ -11,12 +11,13 @@ struct BasicDevice : Device
 		Num,
 	};
 
+    static TDevicePropertyDefArray gDefs;
+    static void Static_InitGlobalDefs();
+
 	BasicDevice()
-        : Device()
+        : Device(gDefs)
 	{
-		mProperties.resize((int)EPropID::Num);
-		mProperties[(int)EPropID::Enabled] = DeviceProperty("enabled", DeviceProperty::EType::Bool);
-		mProperties[(int)EPropID::Value] = DeviceProperty("value", DeviceProperty::EType::Float);
+        assert(gDefs.size()); // check Static_InitGlobalDefs() called
 	}
 
     virtual void GetUIState(UIState& uiState) const override
@@ -41,11 +42,11 @@ struct BasicDevice : Device
     }
 
     // not sure how much these are helping, or if there's benefit moving them up to Device
-	void SetBoolProperty(EPropID propID, bool value) { mProperties[(int)propID].SetBool(value); }
-	bool GetBoolProperty(EPropID propID) const { return mProperties[(int)propID].GetBool(); }
+	void SetBoolProperty(EPropID propID, bool value) { mPropertyData[(int)propID].SetBool(value); }
+	bool GetBoolProperty(EPropID propID) const { return mPropertyData[(int)propID].GetBool(); }
 
-	void SetFloatProperty(EPropID propID, float value) { mProperties[(int)propID].SetFloat(value); }
-	float GetFloatProperty(EPropID propID) const { return mProperties[(int)propID].GetFloat(); }
+	void SetFloatProperty(EPropID propID, float value) { mPropertyData[(int)propID].SetFloat(value); }
+	float GetFloatProperty(EPropID propID) const { return mPropertyData[(int)propID].GetFloat(); }
 
     // conceptually 'protected:' methods
     UIButton& GetUIEnabledButton(UIState& uiState) const

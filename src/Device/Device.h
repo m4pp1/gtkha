@@ -34,12 +34,19 @@ struct Device
 	// dynamic data
 	//
 
-	TDeviceProperties mProperties;
+	const TDevicePropertyDefArray& mPropertyDefs;
+	TDevicePropertyDataArray mPropertyData;
 
 	bool mValid = false;
 
-	Device()
+	Device(const TDevicePropertyDefArray& defs)
+		: mPropertyDefs(defs)
 	{
+		for(const DevicePropertyDef& def : defs)
+		{
+			DevicePropertyData data(&def);
+			mPropertyData.push_back(data);
+		}
 	}
 
 	//
@@ -60,8 +67,8 @@ struct Device
 		mColumn = srcDevice.mColumn;
 		mValid = true;
 
-		for(size_t i = 0; i < mProperties.size(); ++i)
-			mProperties[i].CopyDataFrom(srcDevice.mProperties[i]);
+		for(size_t i = 0; i < mPropertyData.size(); ++i)
+			mPropertyData[i].CopyDataFrom(srcDevice.mPropertyData[i]);
 	}
 
 	//

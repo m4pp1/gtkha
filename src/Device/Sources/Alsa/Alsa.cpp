@@ -71,7 +71,7 @@ void AlsaDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& mes
 	bool pressed = uiState.GetButton(propID).mPressed;
 
 	// update device property
-	mProperties[propID].SetBool(pressed);
+	mPropertyData[propID].SetBool(pressed);
 }
 
 void AlsaDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -80,7 +80,7 @@ void AlsaDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& messa
 	float value = uiState.GetSlider(propID).mValue;
 
 	// update device property
-	mProperties[propID].SetFloat(value);
+	mPropertyData[propID].SetFloat(value);
 }
 
 //

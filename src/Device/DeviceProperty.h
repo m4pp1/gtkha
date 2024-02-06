@@ -1,16 +1,14 @@
 #pragma once
 #include "common.h"
 
-// Device has a number of DeviceProperty
-// possibly we could separate the {name,type} from {value}
-// since these are the same for every Device from a Source
-class DeviceProperty
+// Source will define DevicePropertyDef[], to reduce duplication
+class DevicePropertyDef
 {
 public:
 	enum class EType { Bool, Float, Num };
 
-	DeviceProperty() : mType(EType::Num) {}
-	DeviceProperty(const char* name, const EType type)
+	DevicePropertyDef() : mType(EType::Num) {}
+	DevicePropertyDef(const char* name, const EType type)
 		: mName(name)
 		, mType(type)
 	{
@@ -18,21 +16,38 @@ public:
 
 	EType GetType() const { return mType; }
 
-	void CopyDataFrom(const DeviceProperty& other)
-	{
-		assert(mType == other.mType);
-		mData = other.mData;
-	}
-
-	void SetBool(bool enabled) { assert(mType==EType::Bool); mData.mEnabled = enabled; }
-	bool GetBool() const { assert(mType==EType::Bool); return mData.mEnabled; }
-
-	void SetFloat(float value) { assert(mType==EType::Float); mData.mValue = value; }
-	float GetFloat() const { assert(mType==EType::Float); return mData.mValue; }
-
 private:
 	const char* mName;
 	EType mType;
+};
+typedef std::vector<DevicePropertyDef> TDevicePropertyDefArray;
+
+// Device instances will contain DevicePropertyData[], the specific Data for the Def
+// (hopefully ultimately we can avoid having to keep the Def pointer in the Data)
+class DevicePropertyData
+{
+public:
+	DevicePropertyData(const DevicePropertyDef* def)
+		: mDef(def)
+	{
+	}
+
+	void CopyDataFrom(const DevicePropertyData& other)
+	{
+		assert(GetType() == other.GetType());
+		mData = other.mData;
+	}
+
+	void SetBool(bool enabled) { assert(GetType()==DevicePropertyDef::EType::Bool); mData.mEnabled = enabled; }
+	bool GetBool() const { assert(GetType()==DevicePropertyDef::EType::Bool); return mData.mEnabled; }
+
+	void SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mValue = value; }
+	float GetFloat() const { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mValue; }
+
+private:
+	const DevicePropertyDef* mDef;
+	DevicePropertyDef::EType GetType() const { return mDef->GetType(); }
+
 	union
 	{
 		bool mEnabled;
@@ -40,4 +55,4 @@ private:
 	} mData;
 };
 
-typedef std::vector<DeviceProperty> TDeviceProperties;
+typedef std::vector<DevicePropertyData> TDevicePropertyDataArray;

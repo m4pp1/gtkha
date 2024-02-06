@@ -56,6 +56,7 @@ gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 void AddSources(const ConfigFile& config)
 {
+	BasicDevice::Static_InitGlobalDefs();
 	Page::Static_Init(config);
 
 	gSources.push_back(new HueSource(config));
