@@ -37,6 +37,6 @@ public:
 private:
 	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
 	{
-		Static_SendMessage(widget, GPOINTER_TO_INT(data), DeviceMessage::Event::EnableClicked);
+		Static_SendMessage(widget, GPOINTER_TO_INT(data));
 	}
 };

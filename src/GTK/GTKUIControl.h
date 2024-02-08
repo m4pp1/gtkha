@@ -1,7 +1,6 @@
 #pragma once
 #include "common.h"
 #include "Device/Device.h"
-#include "Device/DeviceMessage.h"
 #include "Device/UIControl.h"
 #include <gtk/gtk.h>
 
@@ -22,7 +21,7 @@ public:
     const int SliderHeight = -1;
 
     //
-    typedef void (*TCallback)(GtkWidget* widget, int propertyID, DeviceMessage::Event event);
+    typedef void (*TCallback)(GtkWidget* widget, int propertyID);
     static TCallback gCallback;
 
 	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
@@ -43,10 +42,10 @@ public:
 	GtkWidget* GetWidget() { return mWidget; }
 
 protected:
-	static void Static_SendMessage(GtkWidget* widget, int data, DeviceMessage::Event event)
+	static void Static_SendMessage(GtkWidget* widget, int data)
 	{
         assert(gCallback);
-        gCallback(widget, data, event);
+        gCallback(widget, data);
 	}
 
 	GtkWidget* mWidget;

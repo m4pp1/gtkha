@@ -14,6 +14,7 @@ public:
 	{
 	}
 
+	const char* GetName() const { return mName; }
 	EType GetType() const { return mType; }
 
 private:

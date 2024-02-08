@@ -334,15 +334,17 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 	int deviceID = alsaDevice->mIDInt;
 	const char* cardID = alsaDevice->mCardID.c_str();
 	const char* elemName = alsaDevice->mElemName.c_str();
+	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
 
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{
-		switch(deviceMessage.mEventType)
+		switch(propID)
 		{
-		case DeviceMessage::Event::EnableClicked:
+		case BasicDevice::EPropID::Enabled:
 			{
-				bool enabled = deviceMessage.mEventParam.b;
+				bool enabled = alsaDevice->GetBoolProperty(propID);
+				
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
 				switch(alsaDevice->mType)
 				{
@@ -356,11 +358,11 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 			}
 			break;
 
-		case DeviceMessage::Event::ValueChanged:
+		case BasicDevice::EPropID::Value:
 			{
-				float value = alsaDevice->UnitToVolume(deviceMessage.mEventParam.f);
+				float value = alsaDevice->UnitToVolume(alsaDevice->GetFloatProperty(propID));
 
-				//printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
+				printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
 				switch(alsaDevice->mType)
 				{
 				case AlsaDevice::Type::Playback:

@@ -6,7 +6,7 @@
 //
 //
 
-//#define MESSAGE_DEBUG
+#define MESSAGE_DEBUG
 
 Worker* Worker::gInstance;
 

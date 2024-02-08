@@ -1,5 +1,6 @@
 #include "UIDevice.h"
 #include "Device/Sources/Source.h"
+#include "Device/DeviceMessage.h"
 #include "GTK/GTKUIButton.h"
 #include "GTK/GTKUISlider.h"
 
@@ -196,7 +197,7 @@ void UIDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // Relay events from Gtk to a UIDevice
 //
 
-void UIDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID, DeviceMessage::Event event)
+void UIDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID)
 {
 	if (gInCallback)
 		return;
@@ -204,7 +205,7 @@ void UIDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID, DeviceMess
 	for(UIDevice* uiDevice : gUIDevices)
 		if (uiDevice->OwnsWidget(widget))
 		{
-			uiDevice->ProcessEvent(propertyID, event);
+			uiDevice->ProcessEvent(propertyID);
 			return;
 		}
 
@@ -220,7 +221,7 @@ bool UIDevice::OwnsWidget(GtkWidget* widget) const
 	return false;
 }
 
-void UIDevice::ProcessEvent(int propertyID, DeviceMessage::Event event)
+void UIDevice::ProcessEvent(int propertyID)
 {
 	Device* device = mDevice;
 	MessageHandler* handler = device->mHandler;
@@ -229,29 +230,22 @@ void UIDevice::ProcessEvent(int propertyID, DeviceMessage::Event event)
 	DeviceMessage* message = new DeviceMessage;
 	message->mHandler = handler;
 	message->mDevice = device;
-	message->mEventType = event;
+	message->mChangedPropID = propertyID;
 
 	// read Gtk state into abstract UIState
 	ReadStateFromUI(mUIState);
 
-	// pass UIState to Device 'property changed' callback to update its internal state and abstract UIState
-	const UIControl& uiControl = *mUIState.mControls[propertyID];
-	switch(event)
+	// determine the type of property which has been changed (to determine which Device method to call)
+	// that method must then update the property
+	const DevicePropertyDef& changedPropertyDef = device->mPropertyDefs[propertyID];
+	switch(changedPropertyDef.GetType())
 	{
-	case DeviceMessage::Event::EnableClicked:
-		{
-			const UIButton& uiButton = ToButton(uiControl);
-			message->mEventParam.b = uiButton.mPressed;
-			device->EnabledClicked(propertyID, mUIState, *message);
-		}
+	case DevicePropertyDef::EType::Bool:
+		device->EnabledClicked(propertyID, mUIState, *message);
 		break;
 
-	case DeviceMessage::Event::ValueChanged:
-		{
-			const UISlider& uiSlider = ToSlider(uiControl);
-			message->mEventParam.f = uiSlider.mValue;
-			device->ValueChanged(propertyID, mUIState, *message);
-		}
+	case DevicePropertyDef::EType::Float:
+		device->ValueChanged(propertyID, mUIState, *message);
 		break;
 	}
 

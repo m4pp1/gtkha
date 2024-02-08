@@ -1,7 +1,6 @@
 #pragma once
 #include "common.h"
 #include "Worker.h"
-#include "Device/DeviceMessage.h"
 #include "Device/UIState.h"
 
 typedef struct _GtkWidget GtkWidget;
@@ -45,7 +44,7 @@ private:
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void RefreshUIFromDevice();
 
-	void ProcessEvent(int propertyID, DeviceMessage::Event event);
+	void ProcessEvent(int propertyID);
 	bool OwnsWidget(GtkWidget* widget) const;
 	void UninitFillUIState(UIState& uiState);
 
@@ -58,6 +57,6 @@ private:
 
 protected:
 	friend class GtkUIControl;
-	static void Static_DeviceCommon(GtkWidget *widget, int propertyID, DeviceMessage::Event event);
+	static void Static_DeviceCommon(GtkWidget *widget, int propertyID);
 	static bool gInCallback;
 };

@@ -186,30 +186,39 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	HueDevice* hueDevice = (HueDevice*)deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
+	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
 
-	switch(deviceMessage.mEventType)
+	switch(propID)
 	{
-	case DeviceMessage::Event::EnableClicked:
-		switch(hueDevice->mType)
+	case BasicDevice::EPropID::Enabled:
 		{
-		case HueDevice::Type::Group:
-			printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, deviceMessage.mEventParam.b);
-			Worker_SetGroupEnabled(workerData, deviceID, deviceMessage.mEventParam.b);
-			break;
-		case HueDevice::Type::Light:
-			printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, deviceMessage.mEventParam.b);
-			Worker_SetLightEnabled(workerData, deviceID, deviceMessage.mEventParam.b);
-			break;
+			bool enabled = hueDevice->GetBoolProperty(propID);
+
+			switch(hueDevice->mType)
+			{
+			case HueDevice::Type::Group:
+				printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, enabled);
+				Worker_SetGroupEnabled(workerData, deviceID, enabled);
+				break;
+			case HueDevice::Type::Light:
+				printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, enabled);
+				Worker_SetLightEnabled(workerData, deviceID, enabled);
+				break;
+			}
 		}
 		break;
 
-	case DeviceMessage::Event::ValueChanged:
-		switch(hueDevice->mType)
+	case BasicDevice::EPropID::Value:
 		{
-		case HueDevice::Type::Light:
-			printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, deviceMessage.mEventParam.f);
-			Worker_SetLightValue(workerData, deviceID, deviceMessage.mEventParam.f);
-			break;		
+			float value = hueDevice->GetFloatProperty(propID);
+
+			switch(hueDevice->mType)
+			{
+			case HueDevice::Type::Light:
+				printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, value);
+				Worker_SetLightValue(workerData, deviceID, value);
+				break;		
+			}
 		}
 		break;
 	}

@@ -21,7 +21,7 @@ struct DeviceMessage : public Message
 		return
 			mHandler == otherDeviceMessage.mHandler &&
 			mDevice == otherDeviceMessage.mDevice &&
-			mEventType == otherDeviceMessage.mEventType;
+			mChangedPropID == otherDeviceMessage.mChangedPropID;
 	}
 
 	virtual size_t GetSize() const override
@@ -29,29 +29,11 @@ struct DeviceMessage : public Message
 		return sizeof(*this);
 	}
 
-	virtual std::string Describe() const override
-	{
-		char a[256];
-		switch(mEventType)
-		{
-		case Event::EnableClicked:
-			sprintf(a, "%s", mEventParam.b ? "true" : "false");
-			break;
-		case Event::ValueChanged:
-			sprintf(a, "%.02f", mEventParam.f);
-			break;
-		}
-		return a;
-	}
+	virtual std::string Describe() const override;
 
 	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 
-	// conceptually private << probably store DeviceProperty here instead
-	enum class Event
-	{
-		EnableClicked,
-		ValueChanged,
-	} mEventType;
-	union { bool b; int i; float f; } mEventParam;
+	// conceptually private
+	int mChangedPropID = -1;
 };

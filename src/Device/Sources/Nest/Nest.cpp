@@ -62,10 +62,10 @@ void NestDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& mes
 
 	// update device property
 	SetBoolProperty(EPropID::Enabled, enabled);
+	SetFloatProperty(EPropID::Value, target);
 
 	// curio: we change the event type
-	message.mEventType = DeviceMessage::Event::ValueChanged;
-	message.mEventParam.f = target;
+	message.mChangedPropID = (int)EPropID::Value;
 }
 
 void NestDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -74,12 +74,14 @@ void NestDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& messa
     UIButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 	float value = uiSlider.mValue;
+	bool enabled = (value > mCurrent);
 
 	// update other ui elements
-	uiButton.mPressed = value > mCurrent;
+	uiButton.mPressed = enabled;
 	UpdateText(uiButton);
 
 	// update device property
+	SetBoolProperty(EPropID::Enabled, enabled);
 	SetFloatProperty(EPropID::Value, value);
 }
 
@@ -232,18 +234,21 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	NestDevice* nestDevice = (NestDevice*)deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
+	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
 	bool ok = true;
 
-	switch(deviceMessage.mEventType)
+	switch(propID)
 	{
-	case DeviceMessage::Event::EnableClicked:
+	case BasicDevice::EPropID::Enabled:
 		assert(false);
 		break;
 
-	case DeviceMessage::Event::ValueChanged:
-		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, deviceMessage.mEventParam.f);
-		ok = Worker_SetTarget(workerData, deviceID, deviceMessage.mEventParam.f);
+	case BasicDevice::EPropID::Value:
+		float value = nestDevice->GetFloatProperty(propID);
+		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
+		ok = Worker_SetTarget(workerData, deviceID, value);
 		break;
 	}
 

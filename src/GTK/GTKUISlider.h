@@ -59,6 +59,6 @@ public:
 private:
 	static void Static_DeviceSetValue(GtkWidget* widget, gpointer data)
 	{
-		Static_SendMessage(widget, GPOINTER_TO_INT(data), DeviceMessage::Event::ValueChanged);
+		Static_SendMessage(widget, GPOINTER_TO_INT(data));
 	}
 };
