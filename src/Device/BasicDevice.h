@@ -11,6 +11,13 @@ struct BasicDevice : Device
 		Num,
 	};
 
+    enum class EControlID
+    {
+        Button,
+        Slider,
+        Num
+    };
+
     static TDevicePropertyDefArray gDefs;
     static void Static_InitGlobalDefs();
 
@@ -19,6 +26,13 @@ struct BasicDevice : Device
 	{
         assert(gDefs.size()); // check Static_InitGlobalDefs() called
 	}
+
+	virtual void CreateUIControls(UIState& uiState) override
+    {
+        uiState.mControls.resize((int)EControlID::Num);
+        uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
+        uiState.mControls[(int)EControlID::Slider] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Value]);
+    }
 
     virtual void GetUIState(UIState& uiState) const override
     {
@@ -51,12 +65,12 @@ struct BasicDevice : Device
     // conceptually 'protected:' methods
     UIButton& GetUIEnabledButton(UIState& uiState) const
     {
-        UIControl* control = uiState.mControls[(int)EPropID::Enabled];
+        UIControl* control = uiState.mControls[(int)EControlID::Button];
         return ToButton(*control);
     }
     UISlider& GetUIValueSlider(UIState& uiState) const
     {
-        UIControl* control = uiState.mControls[(int)EPropID::Value];
+        UIControl* control = uiState.mControls[(int)EControlID::Slider];
         return ToSlider(*control);
     }
 };

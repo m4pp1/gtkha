@@ -9,11 +9,13 @@ struct UIState
 {
 	UIState(const TDevicePropertyDefArray& defs)
 	{
+		#if 0 // enforced 1:1 mapping of defs to properties to controls isn't sensible
 		for(const DevicePropertyDef& def : defs)
 		{
 			UIControl* control = CreateControlForProperty(def);
 			mControls.push_back(control);
 		}
+		#endif
 	}
 
 	~UIState()

@@ -112,6 +112,9 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 {
 	assert(mDevice);
 
+	// Create abstract controls
+	mDevice->CreateUIControls(mUIState);
+
 	// Get initial UIState
 	UninitFillUIState(mUIState);
 
