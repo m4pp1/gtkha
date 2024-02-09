@@ -6,32 +6,20 @@ typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
 struct AlsaDevice : BasicDevice
 {
-	float mMin, mMax, mRange;
-	std::string mCardID;
-	std::string mElemName;
+	static constexpr int Prop_Min      = (int)EPropID::Num + 0;
+	static constexpr int Prop_Max      = (int)EPropID::Num + 1;
+	static constexpr int Prop_CardID   = (int)EPropID::Num + 2;
+	static constexpr int Prop_ElemName = (int)EPropID::Num + 3;
+	static constexpr int Prop_Type     = (int)EPropID::Num + 4;
+	static constexpr int Prop_Num      = (int)EPropID::Num + 5;
+
 	enum class Type
 	{
 		Playback,
 		Capture,
-	} mType;
-
-	float UnitToVolume(const float unit) const   { return (unit * mRange) + mMin; }
-	float VolumeToUnit(const float volume) const { return (volume - mMin) / mRange; }
+	};
 
 	AlsaDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
-	virtual void RefreshFrom(const Device& srcDevice) override
-	{
-		Device::RefreshFrom(srcDevice);
-
-		const AlsaDevice& srcAlsaDevice = (const AlsaDevice&)srcDevice;
-		mMin = srcAlsaDevice.mMin;
-		mMax = srcAlsaDevice.mMax;
-		mRange = srcAlsaDevice.mRange;
-		mCardID = srcAlsaDevice.mCardID;
-		mElemName = srcAlsaDevice.mElemName;
-		mType = srcAlsaDevice.mType;
-	}
-
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
@@ -41,7 +29,7 @@ class AlsaSource : public Source
 public:
 	AlsaSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new AlsaDevice(this, BasicDevice::gDefs); }
+	virtual Device* CreateDevice() override { return new AlsaDevice(this, mDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
@@ -53,4 +41,10 @@ private:
 		const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
 		AlsaDevice::Type type,
 		int& uid, std::vector<Device*>& devices);
+
+	float UnitToVolume(const float unit,   float min, float max) const { float range = max - min; return (unit * range) + min;   }
+	float VolumeToUnit(const float volume, float min, float max) const { float range = max - min; return (volume - min) / range; }
+
+private:
+	TDevicePropertyDefArray mDefs;
 };
