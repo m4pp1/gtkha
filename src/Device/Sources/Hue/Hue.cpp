@@ -117,7 +117,7 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 
 				bool isLightOn = (!strcmp(anyOn, "true"));
 
-				HueDevice* device = new HueDevice;
+				HueDevice* device = (HueDevice*)CreateDevice();
 				//device->mIDInt = 256 + atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
@@ -160,7 +160,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 
 				bool isLightOn = (!strcmp(isOn, "true"));
 
-				HueDevice* device = new HueDevice;
+				HueDevice* device = (HueDevice*)CreateDevice();
 				//device->mIDInt = atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;

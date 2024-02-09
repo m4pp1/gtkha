@@ -247,7 +247,7 @@ void AlsaSource::Worker_AddDevice(
 	AlsaDevice::Type type,
 	int& uid, std::vector<Device*>& devices)
 {
-	AlsaDevice* device = new AlsaDevice;
+	AlsaDevice* device = (AlsaDevice*)CreateDevice();
 
 	// we fetch as mono, as we aren't interested in dealing with separate channels
 	const char* typeName = nullptr;

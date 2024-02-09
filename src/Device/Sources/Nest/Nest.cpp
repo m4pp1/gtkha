@@ -31,18 +31,19 @@ void NestDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	float deviceValue = Property(EPropID::Value).GetFloat();
+	const float current = mPropertyData[Prop_Current].GetFloat();
+	float target = Property(EPropID::Value).GetFloat();
 
 	// update ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 
-	uiButton.mPressed = mValid ? deviceValue > mCurrent : false;
-	UpdateText(uiButton);
+	uiButton.mPressed = mValid ? (target > current) : false;
+	UpdateText(uiButton, current);
 
 	uiSlider.mEnabled = true;
 	uiSlider.mVisible = true;
-	uiSlider.mValue = deviceValue;
+	uiSlider.mValue = target;
 	uiSlider.mMin = TempMin;
 	uiSlider.mMax = TempMax;
 	uiSlider.mStep = TempStep;
@@ -50,6 +51,8 @@ void NestDevice::GetUIState(UIState& uiState) const
 
 void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
+	const float current = mPropertyData[Prop_Current].GetFloat();
+
 	// read ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
@@ -66,7 +69,7 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 
 			// update other ui elements
 			uiSlider.mValue = target;
-			UpdateText(uiButton);
+			UpdateText(uiButton, current);
 
 			// curio: we change the event type
 			message.mChangedPropID = (int)EPropID::Value;
@@ -77,11 +80,11 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 		{
 			// read ui
 			target = uiSlider.mValue;
-			enabled = (target > mCurrent);
+			enabled = (target > current);
 
 			// update other ui elements
 			uiButton.mPressed = enabled;
-			UpdateText(uiButton);
+			UpdateText(uiButton, current);
 		}
 		break;
 	}
@@ -91,12 +94,12 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	Property(EPropID::Value).SetFloat(target);
 }
 
-void NestDevice::UpdateText(UIButton& uiButton) const
+void NestDevice::UpdateText(UIButton& uiButton, float current) const
 {
 	if (mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", mPrettyName.c_str(), (int)mCurrent);
+		sprintf(text, "%s (%d)", mPrettyName.c_str(), (int)current);
 		uiButton.mLabel = text;
 	}
 }
@@ -107,7 +110,11 @@ void NestDevice::UpdateText(UIButton& uiButton) const
 
 NestSource::NestSource(const ConfigFile& config)
 	: Source(config, "nest")
+	, mDefs(BasicDevice::gDefs)
 {
+	mDefs.resize(NestDevice::Prop_Num);
+	mDefs[NestDevice::Prop_Current] = DevicePropertyDef("current", DevicePropertyDef::EType::Float);
+
 	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
 	{
 		mClientID = section->GetValue("ClientID");
@@ -217,7 +224,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 
 						if (currTempFloat && targetTempFloat && humanName)
 						{
-							NestDevice* device = new NestDevice;
+							NestDevice* device = (NestDevice*)CreateDevice();
 
 							//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
 							device->mIniID = humanName;
@@ -225,7 +232,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mPrettyName = humanName;
 							device->mHandler = this;
 
-							device->mCurrent = currTempFloat;
+							device->mPropertyData[NestDevice::Prop_Current].SetFloat(currTempFloat);
 							device->Property(BasicDevice::EPropID::Value).SetFloat(targetTempFloat);
 
 							devices.push_back(device);

@@ -21,10 +21,10 @@ struct BasicDevice : Device
     static TDevicePropertyDefArray gDefs;
     static void Static_InitGlobalDefs();
 
-	BasicDevice()
-        : Device(gDefs)
+	BasicDevice(const TDevicePropertyDefArray& defs)
+        : Device(defs)
 	{
-        assert(gDefs.size()); // check Static_InitGlobalDefs() called
+        assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 	}
 
 	virtual void CreateUIControls(UIState& uiState) override

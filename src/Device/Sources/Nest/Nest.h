@@ -5,23 +5,18 @@
 class ConfigFile;
 class Curl;
 
+// EPropID::Value will be target  temp
+// Prop_Current   will be current temp (conceptually constant)
 struct NestDevice : BasicDevice
 {
-	// mValue will be 'target'
-	float mCurrent;
+	static constexpr int Prop_Current = (int)EPropID::Num;
+	static constexpr int Prop_Num = (int)Prop_Current + 1;
 
-	virtual void RefreshFrom(const Device& srcDevice) override
-	{
-		Device::RefreshFrom(srcDevice);
-
-		const NestDevice& srcNestDevice = (const NestDevice&)srcDevice;
-		mCurrent = srcNestDevice.mCurrent;
-	}
-
+	NestDevice(const TDevicePropertyDefArray& defs) : BasicDevice(defs) {}
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 
-	void UpdateText(UIButton& uiButton) const;
+	void UpdateText(UIButton& uiButton, float current) const;
 };
 
 class NestSource : public Source
@@ -29,7 +24,7 @@ class NestSource : public Source
 public:
 	NestSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new NestDevice; }
+	virtual Device* CreateDevice() override { return new NestDevice(mDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
@@ -39,6 +34,8 @@ protected:
 	bool Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target);
 
 private:
+	TDevicePropertyDefArray mDefs;
+
 	std::string mClientID;
 	std::string mClientSecret;
 	std::string mRefreshToken;
