@@ -24,6 +24,7 @@ void HueDevice::GetUIState(UIState& uiState) const
 	// read properties
 	bool deviceEnabled = Property(EPropID::Enabled).GetBool();
 	float value = Property(EPropID::Value).GetFloat();
+	bool hasBrightness = mPropertyData[Prop_HasBrightness].GetBool();
 
 	// update ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
@@ -31,7 +32,7 @@ void HueDevice::GetUIState(UIState& uiState) const
 
 	uiButton.mPressed = deviceEnabled;
 	uiSlider.mEnabled = deviceEnabled;
-	uiSlider.mVisible = mHasBrightness || !mValid;
+	uiSlider.mVisible = hasBrightness || !mValid;
 	uiSlider.mValue = value;
 }
 
@@ -73,7 +74,12 @@ void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 
 HueSource::HueSource(const ConfigFile& config)
 	: Source(config, "hue")
+	, mDefs(BasicDevice::gDefs)
 {
+	mDefs.resize(HueDevice::Prop_Num);
+	mDefs[HueDevice::Prop_Type]          = DevicePropertyDef("lightType",     DevicePropertyDef::EType::Enum);
+	mDefs[HueDevice::Prop_HasBrightness] = DevicePropertyDef("hasBrightness", DevicePropertyDef::EType::Bool);
+
 	mHeaders.Add("Content-Type: application/json");
 
 	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
@@ -124,13 +130,13 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 
 				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
-				device->mHasBrightness = (bri != nullptr);
+				device->mPropertyData[HueDevice::Prop_HasBrightness].SetBool(bri != nullptr);
 				if (bri)
 					device->Property(BasicDevice::EPropID::Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
 				else
 					device->Property(BasicDevice::EPropID::Value).SetFloat(isLightOn ? 1.0f : 0.0f);
 
-				device->mType = !strcmp(lightType, "Room") ? HueDevice::Type::Room : HueDevice::Type::Group;
+				device->mPropertyData[HueDevice::Prop_Type].SetEnum<HueDevice::EType>(!strcmp(lightType, "Room") ? HueDevice::EType::Room : HueDevice::EType::Group);
 
 				devices.push_back(device);
 			}
@@ -166,13 +172,13 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 
 				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
-				device->mHasBrightness = (bri != nullptr);
+				device->mPropertyData[HueDevice::Prop_HasBrightness].SetBool(bri != nullptr);
 				if (bri)
 					device->Property(BasicDevice::EPropID::Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
 				else
 					device->Property(BasicDevice::EPropID::Value).SetFloat(isLightOn ? 1.0f : 0.0f);
 
-				device->mType = HueDevice::Type::Light;
+				device->mPropertyData[HueDevice::Prop_Type].SetEnum<HueDevice::EType>(HueDevice::EType::Light);
 
 				#if 0 // send test message
 				DeviceMessage* dummy = new DeviceMessage;
@@ -196,6 +202,7 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 	HueDevice* hueDevice = (HueDevice*)deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
 	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
+	HueDevice::EType type = hueDevice->mPropertyData[HueDevice::Prop_Type].GetEnum<HueDevice::EType>(); 
 
 	switch(propID)
 	{
@@ -203,13 +210,13 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 		{
 			bool enabled = hueDevice->Property(propID).GetBool();
 
-			switch(hueDevice->mType)
+			switch(type)
 			{
-			case HueDevice::Type::Group:
+			case HueDevice::EType::Group:
 				printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, enabled);
 				Worker_SetGroupEnabled(workerData, deviceID, enabled);
 				break;
-			case HueDevice::Type::Light:
+			case HueDevice::EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, enabled);
 				Worker_SetLightEnabled(workerData, deviceID, enabled);
 				break;
@@ -221,9 +228,9 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 		{
 			float value = hueDevice->Property(propID).GetFloat();
 
-			switch(hueDevice->mType)
+			switch(type)
 			{
-			case HueDevice::Type::Light:
+			case HueDevice::EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, value);
 				Worker_SetLightValue(workerData, deviceID, value);
 				break;		

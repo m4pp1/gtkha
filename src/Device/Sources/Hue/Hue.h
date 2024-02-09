@@ -5,7 +5,11 @@
 
 struct HueDevice : BasicDevice
 {
-	enum class Type
+	static constexpr int Prop_Type = (int)EPropID::Num;
+	static constexpr int Prop_HasBrightness = (int)Prop_Type + 1;
+	static constexpr int Prop_Num = (int)Prop_HasBrightness + 1;
+
+	enum class EType
 	{
 		// use 'light' api
 		Light,
@@ -16,18 +20,7 @@ struct HueDevice : BasicDevice
 		Num
 	};
 
-	Type mType;
-	bool mHasBrightness;
-
 	HueDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
-	virtual void RefreshFrom(const Device& srcDevice) override
-	{
-		Device::RefreshFrom(srcDevice);
-		const HueDevice& hueDevice = (const HueDevice&)srcDevice;
-
-		mType = hueDevice.mType;
-		mHasBrightness = hueDevice.mHasBrightness;
-	}
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
@@ -38,15 +31,8 @@ class HueSource : public Source
 public:
 	HueSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new HueDevice(this, BasicDevice::gDefs); }
+	virtual Device* CreateDevice() override { return new HueDevice(this, mDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
-
-	/*enum class EventType
-	{
-		SetGroupEnabled,
-		SetLightEnabled,
-		SetLightValue,
-	};*/
 
 protected:
 	void Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
@@ -59,6 +45,8 @@ protected:
 
 
 private:
+	TDevicePropertyDefArray mDefs;
+
 	std::string mHub;
 	std::string mKey;
 	Curl::Headers mHeaders;
