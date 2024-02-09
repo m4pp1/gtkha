@@ -1,6 +1,7 @@
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
+#include "Device/UIState.h"
 
 const bool ButtonsNoisy = false;
 
@@ -8,42 +9,35 @@ const bool ButtonsNoisy = false;
 //
 //
 
+void ButtonDevice::CreateUIControls(UIState& uiState)
+{
+	uiState.mControls.resize((int)EControlID::Num);
+	uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
+}
+
 void ButtonDevice::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
+	UIButton& uiButton = uiState.GetButton((int)EControlID::Button);
 
 	// read properties
 
 	// update ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
-
+	uiButton.mVisible = true;
+	uiButton.mEnabled = mValid;
 	uiButton.mPressed = false;
-	
-	uiSlider.mEnabled = false;
-	uiSlider.mVisible = false;
-	uiSlider.mValue = 0;
+    uiButton.mLabel = mPrettyName;
 }
 
 void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	switch((EPropID)propID)
-	{
-	case EPropID::Enabled:
-		{
-			// read ui
+	assert((EPropID)propID == EPropID::Enabled);
 
-			// update other ui elements
-			uiState.GetButton(propID).mPressed = false; // pop button out
+	// read ui
 
-			// update device property
-		}
-		break;
+	// update other ui elements
+	uiState.GetButton(propID).mPressed = false; // pop button out
 
-	case EPropID::Value:
-		assert(false);
-		break;
-	}
+	// update device property
 }
 
 //
@@ -53,6 +47,8 @@ void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 Buttons::Buttons()
 	: Reader("button")
 {
+    mDefs.resize((int)ButtonDevice::EPropID::Num);
+    mDefs[(int)ButtonDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)
@@ -85,8 +81,8 @@ bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
-	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
-	assert(propID == BasicDevice::EPropID::Enabled);
+	const ButtonDevice::EPropID propID = (ButtonDevice::EPropID)deviceMessage.mChangedPropID;
+	assert(propID == ButtonDevice::EPropID::Enabled);
 
 	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
 
