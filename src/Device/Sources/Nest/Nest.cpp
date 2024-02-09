@@ -20,7 +20,7 @@ const float NestSendDelay = 5.0f;
 // when messages fail, requeue the message much later so we don't lose it
 const float NestRetryDelay = 30.0f;
 
-#define DEBUG_NEST_NO_SET_TEMP
+//#define DEBUG_NEST_NO_SET_TEMP
 
 //
 //
