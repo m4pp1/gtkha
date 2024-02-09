@@ -104,8 +104,8 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 
 AlsaSource::AlsaSource(const ConfigFile& config)
 	: Source(config, "alsa")
-	, mDefs(BasicDevice::gDefs)
 {
+	mDefs = BasicDevice::gDefs;
 	mDefs.resize(AlsaDevice::Prop_Num);
 	mDefs[AlsaDevice::Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
 	mDefs[AlsaDevice::Prop_Max]      = DevicePropertyDef("max",      DevicePropertyDef::EType::Float);

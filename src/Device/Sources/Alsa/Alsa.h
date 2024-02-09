@@ -44,7 +44,4 @@ private:
 
 	float UnitToVolume(const float unit,   float min, float max) const { float range = max - min; return (unit * range) + min;   }
 	float VolumeToUnit(const float volume, float min, float max) const { float range = max - min; return (volume - min) / range; }
-
-private:
-	TDevicePropertyDefArray mDefs;
 };

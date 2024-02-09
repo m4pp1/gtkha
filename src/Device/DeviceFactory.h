@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "Device/DeviceProperty.h"
 #include "Worker.h"
 
 class  Device;
@@ -14,4 +15,7 @@ public:
 
 	// create Device of suitable type with uninitialised data
 	virtual Device* CreateDevice() = 0; // TODO: public CreateDevice() which calls internal virtual version and sets device->mHandler
+
+protected:
+	TDevicePropertyDefArray mDefs;
 };

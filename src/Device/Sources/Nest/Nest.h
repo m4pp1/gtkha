@@ -34,8 +34,6 @@ protected:
 	bool Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target);
 
 private:
-	TDevicePropertyDefArray mDefs;
-
 	std::string mClientID;
 	std::string mClientSecret;
 	std::string mRefreshToken;

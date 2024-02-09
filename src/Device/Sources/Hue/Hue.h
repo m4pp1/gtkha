@@ -45,8 +45,6 @@ protected:
 
 
 private:
-	TDevicePropertyDefArray mDefs;
-
 	std::string mHub;
 	std::string mKey;
 	Curl::Headers mHeaders;

@@ -110,8 +110,8 @@ void NestDevice::UpdateText(UIButton& uiButton, float current) const
 
 NestSource::NestSource(const ConfigFile& config)
 	: Source(config, "nest")
-	, mDefs(BasicDevice::gDefs)
 {
+	mDefs = BasicDevice::gDefs;
 	mDefs.resize(NestDevice::Prop_Num);
 	mDefs[NestDevice::Prop_Current] = DevicePropertyDef("current", DevicePropertyDef::EType::Float);
 

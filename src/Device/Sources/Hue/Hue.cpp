@@ -74,8 +74,8 @@ void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 
 HueSource::HueSource(const ConfigFile& config)
 	: Source(config, "hue")
-	, mDefs(BasicDevice::gDefs)
 {
+	mDefs = BasicDevice::gDefs;
 	mDefs.resize(HueDevice::Prop_Num);
 	mDefs[HueDevice::Prop_Type]          = DevicePropertyDef("lightType",     DevicePropertyDef::EType::Enum);
 	mDefs[HueDevice::Prop_HasBrightness] = DevicePropertyDef("hasBrightness", DevicePropertyDef::EType::Bool);
