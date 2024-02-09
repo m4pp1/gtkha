@@ -1,6 +1,7 @@
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
+#include "Device/UIState.h"
 #include <stdlib.h>
 
 //
@@ -13,44 +14,36 @@ const bool TogglesNoisy = false;
 //
 //
 
+void ToggleDevice::CreateUIControls(UIState& uiState)
+{
+	uiState.mControls.resize((int)EControlID::Num);
+	uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
+}
+
 void ToggleDevice::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
-
 	// read properties
-	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
+	bool deviceEnabled = mPropertyData[(int)EPropID::Enabled].GetBool();
 
 	// update ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
-
+	UIButton& uiButton = uiState.GetButton((int)EControlID::Button);
+	uiButton.mVisible = true;
+	uiButton.mEnabled = mValid;
 	uiButton.mPressed = deviceEnabled;
-
-	uiSlider.mEnabled = false;
-	uiSlider.mVisible = false;
-	uiSlider.mValue = 0;
+    uiButton.mLabel = mPrettyName;
 }
 
 void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	switch((EPropID)propID)
-	{
-	case EPropID::Enabled:
-		{
-			// read ui
-			bool pressed = uiState.GetButton(propID).mPressed;
+	assert((EPropID)propID == EPropID::Enabled);
 
-			// update other ui elements
+	// read ui
+	bool pressed = uiState.GetButton(propID).mPressed;
 
-			// update device property
-			mPropertyData[propID].SetBool(pressed);
-		}
-		break;
+	// update other ui elements
 
-	case EPropID::Value:
-		assert(false);
-		break;
-	}
+	// update device property
+	mPropertyData[propID].SetBool(pressed);
 }
 
 //
@@ -60,6 +53,8 @@ void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 Toggles::Toggles()
 	: Reader("toggle")
 {
+    mDefs.resize((int)ToggleDevice::EPropID::Num);
+    mDefs[(int)ToggleDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)
@@ -103,18 +98,18 @@ void Toggles::Worker_UpdateState(Device* device)
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	toggleDevice->SetBoolProperty(BasicDevice::EPropID::Enabled, enabled);
+	toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enabled].SetBool(enabled);
 }
 
 bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
-	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
-	assert(propID == BasicDevice::EPropID::Enabled);
+	const ToggleDevice::EPropID propID = (ToggleDevice::EPropID)deviceMessage.mChangedPropID;
+	assert(propID == ToggleDevice::EPropID::Enabled);
 
 	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
-	bool pressed = toggleDevice->GetBoolProperty(propID);
+	bool pressed = toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enabled].GetBool();
 
 	std::string cmd = pressed ? toggleDevice->mEnable : toggleDevice->mDisable;
 

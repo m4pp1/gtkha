@@ -17,11 +17,10 @@ void ButtonDevice::CreateUIControls(UIState& uiState)
 
 void ButtonDevice::GetUIState(UIState& uiState) const
 {
-	UIButton& uiButton = uiState.GetButton((int)EControlID::Button);
-
 	// read properties
 
 	// update ui
+	UIButton& uiButton = uiState.GetButton((int)EControlID::Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
 	uiButton.mPressed = false;
