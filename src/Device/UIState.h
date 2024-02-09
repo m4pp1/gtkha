@@ -38,7 +38,7 @@ struct UIState
 	}
 
 	// UIControl accessors for Device methods (deprecate?)
-	const UIControl& GetControl(int propID) const
+	const UIControl& Control(int propID) const
 	{
 		assert((int)propID < mControls.size());
 		UIControl* control = mControls[(int)propID];
@@ -46,21 +46,21 @@ struct UIState
 		return *control;
 	}
 
-	const UIButton& GetButton(int propID) const
+	const UIButton& Button(int propID) const
 	{
-		const UIControl& control = GetControl(propID);
+		const UIControl& control = Control(propID);
 		assert(control.mType == EControlType::Button);
 		return (const UIButton&)control;
 	}
-	UIButton& GetButton(int propID) { return (UIButton&) ((const UIState*)this)->GetButton(propID); }
+	UIButton& Button(int propID) { return (UIButton&) ((const UIState*)this)->Button(propID); }
 
-	const UISlider& GetSlider(int propID) const
+	const UISlider& Slider(int propID) const
 	{
-		const UIControl& control = GetControl(propID);
+		const UIControl& control = Control(propID);
 		assert(control.mType == EControlType::Slider);
 		return (const UISlider&)control;
 	}
-	UISlider& GetSlider(int propID) { return (UISlider&) ((const UIState*)this)->GetSlider(propID); }
+	UISlider& Slider(int propID) { return (UISlider&) ((const UIState*)this)->Slider(propID); }
 
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;

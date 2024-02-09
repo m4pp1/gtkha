@@ -20,7 +20,7 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 	// read properties
 
 	// update ui
-	UIButton& uiButton = uiState.GetButton((int)EControlID::Button);
+	UIButton& uiButton = uiState.Button((int)EControlID::Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
 	uiButton.mPressed = false;
@@ -34,7 +34,7 @@ void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 	// read ui
 
 	// update other ui elements
-	uiState.GetButton(propID).mPressed = false; // pop button out
+	uiState.Button(propID).mPressed = false; // pop button out
 
 	// update device property
 }

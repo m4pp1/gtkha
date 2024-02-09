@@ -36,7 +36,7 @@ struct BasicDevice : Device
 
     virtual void GetUIState(UIState& uiState) const override
     {
-        UIButton& uiButton = uiState.GetButton((int)BasicDevice::EControlID::Button);
+        UIButton& uiButton = uiState.Button((int)BasicDevice::EControlID::Button);
 
         uiButton.mVisible = true;
         uiButton.mEnabled = mValid;

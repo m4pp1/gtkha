@@ -646,7 +646,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 	case EPropID::Enabled:
 		{
 			// read ui
-			bool pressed = uiState.GetButton(propID).mPressed;
+			bool pressed = uiState.Button(propID).mPressed;
 
 			// unusual: apply payload here directly
 			mMPD.SetPlaying(pressed);
@@ -662,7 +662,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 	case EPropID::Value:
 		{
 			// read ui
-			float value = uiState.GetSlider(propID).mValue;
+			float value = uiState.Slider(propID).mValue;
 
 			// unusual: apply payload here directly
 			mMPD.SetVolume(value);

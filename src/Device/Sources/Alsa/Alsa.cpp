@@ -75,7 +75,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	case EPropID::Enabled:
 		{
 			// read ui
-			bool pressed = uiState.GetButton(propID).mPressed;
+			bool pressed = uiState.Button(propID).mPressed;
 
 			// update other ui elements
 
@@ -87,7 +87,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	case EPropID::Value:
 		{
 			// read ui
-			float value = uiState.GetSlider(propID).mValue;
+			float value = uiState.Slider(propID).mValue;
 
 			// update other ui elements
 
