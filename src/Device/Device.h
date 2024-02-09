@@ -87,7 +87,6 @@ struct Device
 
 	//
 	// helper functions (useful in derived Device and DeviceFactory classes)
-	// BasicDevice's enum impementation seem to hide these, requiring a Device:: qualifier to call them, or just use mPropertyData[] directly
 	//
 
 	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }

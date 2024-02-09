@@ -639,11 +639,9 @@ void MPDDevice::GetUIState(UIState& uiState) const
 
 void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	EPropID basicPropID = (EPropID)propID;
-
-	switch(basicPropID)
+	switch(propID)
 	{
-	case EPropID::Enabled:
+	case Prop_Enabled:
 		{
 			// read ui
 			bool pressed = uiState.ToggleButton(propID).mPressed;
@@ -655,11 +653,11 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 			GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
 
 			// update device property
-			Property(basicPropID).SetBool(pressed);
+			Property(propID).SetBool(pressed);
 		}
 		break;
 
-	case EPropID::Value:
+	case Prop_Value:
 		{
 			// read ui
 			float value = uiState.Slider(propID).mValue;
@@ -670,7 +668,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 			// update other ui elements
 
 			// update device property
-			Property(basicPropID).SetFloat(value);
+			Property(propID).SetFloat(value);
 		}
 		break;
 	}

@@ -52,8 +52,8 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	bool deviceEnabled = Property(EPropID::Enabled).GetBool();
-	float value = Property(EPropID::Value).GetFloat();
+	bool deviceEnabled = Property(Prop_Enabled).GetBool();
+	float value        = Property(Prop_Value).GetFloat();
 
 	// update ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
@@ -68,11 +68,9 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 // generic implementation
 void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	EPropID basicPropID = (EPropID)propID;
-
-	switch(basicPropID)
+	switch(propID)
 	{
-	case EPropID::Enabled:
+	case Prop_Enabled:
 		{
 			// read ui
 			bool pressed = uiState.ToggleButton(propID).mPressed;
@@ -80,11 +78,11 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 			// update other ui elements
 
 			// update device property
-			Property(basicPropID).SetBool(pressed);
+			Property(propID).SetBool(pressed);
 		}
 		break;
 
-	case EPropID::Value:
+	case Prop_Value:
 		{
 			// read ui
 			float value = uiState.Slider(propID).mValue;
@@ -92,7 +90,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 			// update other ui elements
 
 			// update device property
-			Property(basicPropID).SetFloat(value);
+			Property(propID).SetFloat(value);
 		}
 		break;
 	}
@@ -106,12 +104,12 @@ AlsaSource::AlsaSource(const ConfigFile& config)
 	: Source(config, "alsa")
 {
 	mDefs = BasicDevice::gDefs;
-	mDefs.resize(AlsaDevice::Prop_Num);
-	mDefs[AlsaDevice::Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
-	mDefs[AlsaDevice::Prop_Max]      = DevicePropertyDef("max",      DevicePropertyDef::EType::Float);
-	mDefs[AlsaDevice::Prop_CardID]   = DevicePropertyDef("cardID",   DevicePropertyDef::EType::String);
-	mDefs[AlsaDevice::Prop_ElemName] = DevicePropertyDef("elemName", DevicePropertyDef::EType::String);
-	mDefs[AlsaDevice::Prop_Type]     = DevicePropertyDef("type",     DevicePropertyDef::EType::Enum);
+	mDefs.resize(Prop_Num);
+	mDefs[Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
+	mDefs[Prop_Max]      = DevicePropertyDef("max",      DevicePropertyDef::EType::Float);
+	mDefs[Prop_CardID]   = DevicePropertyDef("cardID",   DevicePropertyDef::EType::String);
+	mDefs[Prop_ElemName] = DevicePropertyDef("elemName", DevicePropertyDef::EType::String);
+	mDefs[Prop_Type]     = DevicePropertyDef("type",     DevicePropertyDef::EType::Enum);
 
 	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
 	{
@@ -214,7 +212,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 										printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Playback, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, EType::Playback, uid, devices);
 									}
 								}
 
@@ -225,7 +223,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 										printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::Type::Capture, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, EType::Capture, uid, devices);
 									}
 								}
 							}
@@ -252,7 +250,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 
 void AlsaSource::Worker_AddDevice(
 	const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
-	AlsaDevice::Type type,
+	EType type,
 	int& uid, std::vector<Device*>& devices)
 {
 	AlsaDevice* device = (AlsaDevice*)CreateDevice();
@@ -264,13 +262,13 @@ void AlsaSource::Worker_AddDevice(
 
 	switch(type)
 	{
-	case AlsaDevice::Type::Playback:
+	case EType::Playback:
 		typeName = "playback";
 		snd_mixer_selem_get_playback_volume_range(elem, &minVol, &maxVol);
 		snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
 		snd_mixer_selem_get_playback_switch(elem, SND_MIXER_SCHN_MONO, &psw);
 		break;
-	case AlsaDevice::Type::Capture:
+	case EType::Capture:
 		typeName = "capture";
 		snd_mixer_selem_get_capture_volume_range(elem, &minVol, &maxVol);
 		snd_mixer_selem_get_capture_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
@@ -295,14 +293,14 @@ void AlsaSource::Worker_AddDevice(
 
 	device->mPrettyName = fmtName;
 
-	device->mPropertyData[AlsaDevice::Prop_CardID].SetString(cardID);
-	device->mPropertyData[AlsaDevice::Prop_ElemName].SetString(sname);
-	device->mPropertyData[AlsaDevice::Prop_Type].SetEnum<AlsaDevice::Type>(type);
+	device->Property(Prop_CardID).SetString(cardID);
+	device->Property(Prop_ElemName).SetString(sname);
+	device->Property(Prop_Type).SetEnum<EType>(type);
 
-	device->Property(BasicDevice::EPropID::Enabled).SetBool(psw != 0);
-	device->mPropertyData[AlsaDevice::Prop_Min].SetFloat(minVol);
-	device->mPropertyData[AlsaDevice::Prop_Max].SetFloat(maxVol);
-	device->Property(BasicDevice::EPropID::Value).SetFloat(VolumeToUnit(curVol, minVol, maxVol));
+	device->Property(BasicDevice::Prop_Enabled).SetBool(psw != 0);
+	device->Property(Prop_Min).SetFloat(minVol);
+	device->Property(Prop_Max).SetFloat(maxVol);
+	device->Property(BasicDevice::Prop_Value).SetFloat(VolumeToUnit(curVol, minVol, maxVol));
 
 	devices.push_back(device);
 }
@@ -353,47 +351,47 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 	AlsaDevice* alsaDevice = (AlsaDevice*)deviceMessage.mDevice;
 
 	int deviceID = alsaDevice->mIDInt;
-	const char* cardID          = alsaDevice->mPropertyData[AlsaDevice::Prop_CardID].GetString();
-	const char* elemName        = alsaDevice->mPropertyData[AlsaDevice::Prop_ElemName].GetString();
-	const AlsaDevice::Type type = alsaDevice->mPropertyData[AlsaDevice::Prop_Type].GetEnum<AlsaDevice::Type>();
-	const BasicDevice::EPropID propID = (BasicDevice::EPropID)deviceMessage.mChangedPropID;
+	const char* cardID          = alsaDevice->Property(Prop_CardID).GetString();
+	const char* elemName        = alsaDevice->Property(Prop_ElemName).GetString();
+	const EType type            = alsaDevice->Property(Prop_Type).GetEnum<EType>();
+	const int propID = deviceMessage.mChangedPropID;
 
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{
 		switch(propID)
 		{
-		case BasicDevice::EPropID::Enabled:
+		case BasicDevice::Prop_Enabled:
 			{
 				bool enabled = alsaDevice->Property(propID).GetBool();
 				
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
 				switch(type)
 				{
-				case AlsaDevice::Type::Playback:
+				case EType::Playback:
 					snd_mixer_selem_set_playback_switch_all(help.mElem, enabled ? 1 : 0);
 					break;
-				case AlsaDevice::Type::Capture:
+				case EType::Capture:
 					snd_mixer_selem_set_capture_switch_all(help.mElem, enabled ? 1 : 0);
 					break;
 				}
 			}
 			break;
 
-		case BasicDevice::EPropID::Value:
+		case BasicDevice::Prop_Value:
 			{
-				float min = alsaDevice->mPropertyData[AlsaDevice::Prop_Min].GetFloat();
-				float max = alsaDevice->mPropertyData[AlsaDevice::Prop_Max].GetFloat();
+				float min = alsaDevice->Property(Prop_Min).GetFloat();
+				float max = alsaDevice->Property(Prop_Max).GetFloat();
 				float value = alsaDevice->Property(propID).GetFloat();
 				long longValue = (long)UnitToVolume(value, min, max);
 
 				printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
 				switch(type)
 				{
-				case AlsaDevice::Type::Playback:
+				case EType::Playback:
 					snd_mixer_selem_set_playback_volume_all(help.mElem, longValue);
 					break;
-				case AlsaDevice::Type::Capture:
+				case EType::Capture:
 					snd_mixer_selem_set_capture_volume_all(help.mElem, longValue);
 					break;
 				}

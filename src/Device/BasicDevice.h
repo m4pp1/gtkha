@@ -4,19 +4,14 @@
 
 struct BasicDevice : Device
 {
-	enum class EPropID
-	{
-		Enabled,
-		Value,
-		Num,
-	};
+    // i think these should move to something like a DeviceFactory, but for now, we'll just stop them being an enum, as it's annoying to deal with
+    static constexpr int Prop_Enabled = 0;
+    static constexpr int Prop_Value   = 1;
+    static constexpr int Prop_Num     = 2;
 
-    enum class EControlID
-    {
-        Button,
-        Slider,
-        Num
-    };
+    static constexpr int Ctrl_Button = 0;
+    static constexpr int Ctrl_Slider = 1;
+    static constexpr int Ctrl_Num    = 2;
 
     static TDevicePropertyDefArray gDefs;
     static void Static_InitGlobalDefs();
@@ -29,14 +24,14 @@ struct BasicDevice : Device
 
 	virtual void CreateUIControls(UIState& uiState) override
     {
-        uiState.mControls.resize((int)EControlID::Num);
-        uiState.mControls[(int)EControlID::Button] = new UIToggleButton;
-        uiState.mControls[(int)EControlID::Slider] = new UISlider;
+        uiState.mControls.resize(Ctrl_Num);
+        uiState.mControls[Ctrl_Button] = new UIToggleButton;
+        uiState.mControls[Ctrl_Slider] = new UISlider;
     }
 
     virtual void GetUIState(UIState& uiState) const override
     {
-        UIButton& uiButton = uiState.Button((int)BasicDevice::EControlID::Button);
+        UIButton& uiButton = uiState.Button(Ctrl_Button);
 
         uiButton.mVisible = true;
         uiButton.mEnabled = mValid;
@@ -51,23 +46,19 @@ struct BasicDevice : Device
     {
         printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
             mIDInt, mIniID.c_str(), mSourceID.c_str(), mPrettyName.c_str(), 
-            Property(EPropID::Enabled).GetBool(),
-            Property(EPropID::Value).GetFloat());
+            Property(Prop_Enabled).GetBool(),
+            Property(Prop_Value).GetFloat());
     }
-
-    // helpers to convert enum to int
-	const DevicePropertyData& Property(EPropID propID) const { return Device::Property((int)propID); }
-	DevicePropertyData& Property(EPropID propID) { return Device::Property((int)propID); }
 
     // conceptually 'protected:' methods
     UIToggleButton& GetUIEnabledButton(UIState& uiState) const
     {
-        UIControl* control = uiState.mControls[(int)EControlID::Button];
+        UIControl* control = uiState.mControls[Ctrl_Button];
         return ToToggleButton(*control);
     }
     UISlider& GetUIValueSlider(UIState& uiState) const
     {
-        UIControl* control = uiState.mControls[(int)EControlID::Slider];
+        UIControl* control = uiState.mControls[Ctrl_Slider];
         return ToSlider(*control);
     }
 };

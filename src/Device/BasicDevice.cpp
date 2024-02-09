@@ -4,7 +4,7 @@ TDevicePropertyDefArray BasicDevice::gDefs;
 
 void BasicDevice::Static_InitGlobalDefs()
 {
-    gDefs.resize((int)EPropID::Num);
-    gDefs[(int)EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
-    gDefs[(int)EPropID::Value]   = DevicePropertyDef("value",   DevicePropertyDef::EType::Float);
+    gDefs.resize(Prop_Num);
+    gDefs[Prop_Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
+    gDefs[Prop_Value]   = DevicePropertyDef("value",   DevicePropertyDef::EType::Float);
 }

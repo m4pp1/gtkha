@@ -5,9 +5,18 @@
 
 struct HueDevice : BasicDevice
 {
-	static constexpr int Prop_Type          = (int)EPropID::Num + 0;
-	static constexpr int Prop_HasBrightness = (int)EPropID::Num + 1;
-	static constexpr int Prop_Num           = (int)EPropID::Num + 2;
+	HueDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
+
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class HueSource : public Source
+{
+public:
+	static constexpr int Prop_Type          = BasicDevice::Prop_Num + 0;
+	static constexpr int Prop_HasBrightness = BasicDevice::Prop_Num + 1;
+	static constexpr int Prop_Num           = BasicDevice::Prop_Num + 2;
 
 	enum class EType
 	{
@@ -20,15 +29,6 @@ struct HueDevice : BasicDevice
 		Num
 	};
 
-	HueDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
-
-	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
-};
-
-class HueSource : public Source
-{
-public:
 	HueSource(const ConfigFile& config);
 
 	virtual Device* CreateDevice() override { return new HueDevice(this, mDefs); }
