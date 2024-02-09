@@ -26,7 +26,7 @@ void HueDevice::GetUIState(UIState& uiState) const
 	float value = Property(EPropID::Value).GetFloat();
 
 	// update ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 
 	uiButton.mPressed = deviceEnabled;

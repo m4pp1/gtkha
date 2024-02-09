@@ -627,7 +627,7 @@ void MPDDevice::GetUIState(UIState& uiState) const
 	float value = mMPD.GetVolume();
 
 	// update ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
+    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 
 	uiButton.mPressed = pressed;
@@ -646,7 +646,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 	case EPropID::Enabled:
 		{
 			// read ui
-			bool pressed = uiState.Button(propID).mPressed;
+			bool pressed = uiState.ToggleButton(propID).mPressed;
 
 			// unusual: apply payload here directly
 			mMPD.SetPlaying(pressed);

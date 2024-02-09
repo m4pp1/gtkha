@@ -30,8 +30,8 @@ struct BasicDevice : Device
 	virtual void CreateUIControls(UIState& uiState) override
     {
         uiState.mControls.resize((int)EControlID::Num);
-        uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
-        uiState.mControls[(int)EControlID::Slider] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Value]);
+        uiState.mControls[(int)EControlID::Button] = new UIToggleButton;
+        uiState.mControls[(int)EControlID::Slider] = new UISlider;
     }
 
     virtual void GetUIState(UIState& uiState) const override
@@ -60,10 +60,10 @@ struct BasicDevice : Device
 	DevicePropertyData& Property(EPropID propID) { return Device::Property((int)propID); }
 
     // conceptually 'protected:' methods
-    UIButton& GetUIEnabledButton(UIState& uiState) const
+    UIToggleButton& GetUIEnabledButton(UIState& uiState) const
     {
         UIControl* control = uiState.mControls[(int)EControlID::Button];
-        return ToButton(*control);
+        return ToToggleButton(*control);
     }
     UISlider& GetUIValueSlider(UIState& uiState) const
     {

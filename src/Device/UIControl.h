@@ -7,6 +7,7 @@
 
 enum class EControlType
 {
+    ToggleButton,
     Button,
     Slider,
 };
@@ -24,8 +25,14 @@ struct UIButton : UIControl
 {
     UIButton() : UIControl(EControlType::Button) {}
 
-    bool mPressed = false;
     std::string mLabel;
+};
+
+struct UIToggleButton : UIButton
+{
+    UIToggleButton() : UIButton() { mType = EControlType::ToggleButton; }
+
+    bool mPressed = false;
 };
 
 struct UISlider : UIControl
@@ -44,8 +51,14 @@ struct UISlider : UIControl
 // note they aren't members, which avoids some of the const shenanigans
 inline UIButton& ToButton(const UIControl& control)
 {
-    assert(control.mType == EControlType::Button);
+    assert(control.mType == EControlType::Button || control.mType == EControlType::ToggleButton);
     return (UIButton&)control;
+}
+
+inline UIToggleButton& ToToggleButton(const UIControl& control)
+{
+    assert(control.mType == EControlType::ToggleButton);
+    return (UIToggleButton&)control;
 }
 
 inline UISlider& ToSlider(const UIControl& control)

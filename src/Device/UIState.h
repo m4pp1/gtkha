@@ -9,32 +9,12 @@ struct UIState
 {
 	UIState(const TDevicePropertyDefArray& defs)
 	{
-		#if 0 // enforced 1:1 mapping of defs to properties to controls isn't sensible
-		for(const DevicePropertyDef& def : defs)
-		{
-			UIControl* control = CreateControlForProperty(def);
-			mControls.push_back(control);
-		}
-		#endif
 	}
 
 	~UIState()
 	{
 		for(UIControl* control : mControls)
 			delete control;
-	}
-
-	UIControl* CreateControlForProperty(const DevicePropertyDef& def)
-	{
-		switch(def.GetType())
-		{
-		case DevicePropertyDef::EType::Bool:
-			return new UIButton;
-		case DevicePropertyDef::EType::Float:
-			return new UISlider;
-		}
-		assert(false);
-		return nullptr;
 	}
 
 	// UIControl accessors for Device methods (deprecate?)
@@ -46,20 +26,13 @@ struct UIState
 		return *control;
 	}
 
-	const UIButton& Button(int propID) const
-	{
-		const UIControl& control = Control(propID);
-		assert(control.mType == EControlType::Button);
-		return (const UIButton&)control;
-	}
+	const UIToggleButton& ToggleButton(int propID) const { return ToToggleButton(Control(propID)); }
+	UIToggleButton& ToggleButton(int propID) { return (UIToggleButton&) ((const UIState*)this)->ToggleButton(propID); }
+
+	const UIButton& Button(int propID) const { return ToButton(Control(propID)); }
 	UIButton& Button(int propID) { return (UIButton&) ((const UIState*)this)->Button(propID); }
 
-	const UISlider& Slider(int propID) const
-	{
-		const UIControl& control = Control(propID);
-		assert(control.mType == EControlType::Slider);
-		return (const UISlider&)control;
-	}
+	const UISlider& Slider(int propID) const { return ToSlider(Control(propID)); }
 	UISlider& Slider(int propID) { return (UISlider&) ((const UIState*)this)->Slider(propID); }
 
 	// since we have a hierarchy of UIControl classes, we need to use pointers

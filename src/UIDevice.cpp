@@ -98,8 +98,8 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 
 		switch(control->mType)
 		{
-		case EControlType::Button:
-			ToButton(*control).mPressed = false;
+		case EControlType::ToggleButton:
+			ToToggleButton(*control).mPressed = false;
 			break;
 		case EControlType::Slider:
 			ToSlider(*control).mValue = 0;
@@ -127,6 +127,10 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 
 		switch(uiControl->mType)
 		{
+		case EControlType::ToggleButton:
+			nativeControl = new GtkUIToggleButton(globals, row, col, id, ToButton(*uiControl));
+			break;
+
 		case EControlType::Button:
 			nativeControl = new GtkUIButton(globals, row, col, id, ToButton(*uiControl));
 			break;

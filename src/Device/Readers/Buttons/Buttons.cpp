@@ -12,7 +12,7 @@ const bool ButtonsNoisy = false;
 void ButtonDevice::CreateUIControls(UIState& uiState)
 {
 	uiState.mControls.resize((int)EControlID::Num);
-	uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
+	uiState.mControls[(int)EControlID::Button] = new UIButton;
 }
 
 void ButtonDevice::GetUIState(UIState& uiState) const
@@ -23,7 +23,6 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 	UIButton& uiButton = uiState.Button((int)EControlID::Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
-	uiButton.mPressed = false;
     uiButton.mLabel = mPrettyName;
 }
 
@@ -34,7 +33,6 @@ void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 	// read ui
 
 	// update other ui elements
-	uiState.Button(propID).mPressed = false; // pop button out
 
 	// update device property
 }

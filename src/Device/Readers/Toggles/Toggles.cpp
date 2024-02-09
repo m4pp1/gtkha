@@ -17,7 +17,7 @@ const bool TogglesNoisy = false;
 void ToggleDevice::CreateUIControls(UIState& uiState)
 {
 	uiState.mControls.resize((int)EControlID::Num);
-	uiState.mControls[(int)EControlID::Button] = uiState.CreateControlForProperty(mPropertyDefs[(int)EPropID::Enabled]);
+	uiState.mControls[(int)EControlID::Button] = new UIToggleButton;
 }
 
 void ToggleDevice::GetUIState(UIState& uiState) const
@@ -26,7 +26,7 @@ void ToggleDevice::GetUIState(UIState& uiState) const
 	bool deviceEnabled = mPropertyData[(int)EPropID::Enabled].GetBool();
 
 	// update ui
-	UIButton& uiButton = uiState.Button((int)EControlID::Button);
+	UIToggleButton& uiButton = uiState.ToggleButton((int)EControlID::Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
 	uiButton.mPressed = deviceEnabled;
@@ -38,7 +38,7 @@ void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 	assert((EPropID)propID == EPropID::Enabled);
 
 	// read ui
-	bool pressed = uiState.Button(propID).mPressed;
+	bool pressed = uiState.ToggleButton(propID).mPressed;
 
 	// update other ui elements
 
