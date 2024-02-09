@@ -5,7 +5,7 @@
 class DevicePropertyDef
 {
 public:
-	enum class EType { Bool, Float, Num };
+	enum class EType { Bool, Float, String, Num };
 
 	DevicePropertyDef() : mType(EType::Num) {}
 	DevicePropertyDef(const char* name, const EType type)
@@ -31,12 +31,32 @@ public:
 	DevicePropertyData(const DevicePropertyDef* def)
 		: mDef(def)
 	{
+		if (GetType() == DevicePropertyDef::EType::String)
+			strcpy(AllocString(), "");
+	}
+
+	DevicePropertyData(const DevicePropertyData& Other)
+		: mDef(Other.mDef)
+	{
+		if (GetType() == DevicePropertyDef::EType::String)
+			strcpy(AllocString(), Other.mData.mString);
+		else
+			mData = Other.mData;
+	}
+
+	~DevicePropertyData()
+	{
+		if (GetType() == DevicePropertyDef::EType::String)
+			delete[] mData.mString;
 	}
 
 	void CopyDataFrom(const DevicePropertyData& other)
 	{
 		assert(GetType() == other.GetType());
-		mData = other.mData;
+		if (GetType() == DevicePropertyDef::EType::String)
+			strcpy(mData.mString, other.mData.mString);
+		else
+			mData = other.mData;
 	}
 
 	void SetBool(bool enabled) { assert(GetType()==DevicePropertyDef::EType::Bool); mData.mEnabled = enabled; }
@@ -45,14 +65,40 @@ public:
 	void SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mValue = value; }
 	float GetFloat() const { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mValue; }
 
+	void SetString(const char* string)
+	{
+		assert(GetType()==DevicePropertyDef::EType::String);
+
+		size_t len = strlen(string);
+		if (len < FixedStringLength)
+			strcpy(mData.mString, string);
+		else
+		{
+			assert(false); // TODO: error
+			len = std::min(len, FixedStringLength - 1);
+			strncpy(mData.mString, string, len);
+			mData.mString[len] = 0;
+		}
+	}
+	const char* GetString() const { assert(GetType()==DevicePropertyDef::EType::String); return mData.mString; }
+
 private:
+	char* AllocString()
+	{
+		mData.mString = new char[FixedStringLength];
+		return mData.mString;
+	}
+
 	const DevicePropertyDef* mDef;
 	DevicePropertyDef::EType GetType() const { return mDef->GetType(); }
+
+	static const size_t FixedStringLength = 512;
 
 	union
 	{
 		bool mEnabled;
 		float mValue;
+		char* mString;
 	} mData;
 };
 

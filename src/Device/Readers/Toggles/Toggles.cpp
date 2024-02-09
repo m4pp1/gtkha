@@ -55,6 +55,7 @@ Toggles::Toggles()
 {
     mDefs.resize((int)ToggleDevice::EPropID::Num);
     mDefs[(int)ToggleDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
+    mDefs[(int)ToggleDevice::EPropID::Check] = DevicePropertyDef("check", DevicePropertyDef::EType::String);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)
@@ -69,8 +70,10 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 	{
 		ToggleDevice* toggleDevice = (ToggleDevice*)device;
 
+		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
+
 		toggleDevice->mIniID = label;
-		toggleDevice->mCheck = check;
+		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Check].SetString(check);
 		toggleDevice->mEnable = enable;
 		toggleDevice->mDisable = disable;
 		toggleDevice->mPage = Page::Static_Find(page);
@@ -85,7 +88,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 void Toggles::Worker_UpdateState(Device* device)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)device;
-	std::string cmd = toggleDevice->mCheck;
+	std::string cmd = toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Check].GetString();
 
 	if (TogglesNoisy == false)
 		cmd += " > /dev/null";

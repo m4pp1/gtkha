@@ -10,6 +10,7 @@ struct ToggleDevice : public Device
 	enum class EPropID
 	{
 		Enabled,
+		Check,
 		Num
 	};
 
@@ -19,20 +20,11 @@ struct ToggleDevice : public Device
         Num
     };
 
-	std::string mCheck;
 	std::string mEnable;
 	std::string mDisable;
 
 	ToggleDevice(const TDevicePropertyDefArray& defs) : Device(defs) {}
 
-	virtual void RefreshFrom(const Device& srcDevice) override
-	{
-		Device::RefreshFrom(srcDevice);
-
-		// since we clone this during Refresh, we need to copy mCheck so Worker_Execute() can use it
-		const ToggleDevice& srcToggle = (const ToggleDevice&)srcDevice;
-		mCheck = srcToggle.mCheck;
-	}
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;

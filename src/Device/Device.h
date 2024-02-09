@@ -44,7 +44,7 @@ struct Device
 	{
 		for(const DevicePropertyDef& def : defs)
 		{
-			DevicePropertyData data(&def);
+			DevicePropertyData data(&def); // ideally we wouldn't have a temporary here
 			mPropertyData.push_back(data);
 		}
 	}
