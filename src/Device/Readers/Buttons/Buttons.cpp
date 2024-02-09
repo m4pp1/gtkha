@@ -11,8 +11,8 @@ const bool ButtonsNoisy = false;
 
 void ButtonDevice::CreateUIControls(UIState& uiState)
 {
-	uiState.mControls.resize((int)EControlID::Num);
-	uiState.mControls[(int)EControlID::Button] = new UIButton;
+	uiState.mControls.resize(Buttons::Ctrl_Num);
+	uiState.mControls[Buttons::Ctrl_Button] = new UIButton;
 }
 
 void ButtonDevice::GetUIState(UIState& uiState) const
@@ -20,7 +20,7 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 	// read properties
 
 	// update ui
-	UIButton& uiButton = uiState.Button((int)EControlID::Button);
+	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
     uiButton.mLabel = mPrettyName;
@@ -28,7 +28,7 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 
 void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	assert((EPropID)propID == EPropID::Enabled);
+	assert(propID == Buttons::Prop_Enabled);
 
 	// read ui
 
@@ -44,9 +44,9 @@ void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 Buttons::Buttons()
 	: Reader("button")
 {
-    mDefs.resize((int)ButtonDevice::EPropID::Num);
-    mDefs[(int)ButtonDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
-    mDefs[(int)ButtonDevice::EPropID::Click  ] = DevicePropertyDef("click",   DevicePropertyDef::EType::String);
+    mDefs.resize(Prop_Num);
+    mDefs[Prop_Enabled ] = DevicePropertyDef("enabled",  DevicePropertyDef::EType::Bool);
+    mDefs[Prop_ClickCmd] = DevicePropertyDef("clickCmd", DevicePropertyDef::EType::String);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)
@@ -60,7 +60,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 		ButtonDevice* buttonDevice = (ButtonDevice*)device;
 
 		buttonDevice->mIniID = label;
-		buttonDevice->mPropertyData[(int)ButtonDevice::EPropID::Click].SetString(click);
+		buttonDevice->mPropertyData[Prop_ClickCmd].SetString(click);
 		buttonDevice->mPage = Page::Static_Find(page);
 
 		return true;
@@ -79,12 +79,11 @@ bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
-	const ButtonDevice::EPropID propID = (ButtonDevice::EPropID)deviceMessage.mChangedPropID;
-	assert(propID == ButtonDevice::EPropID::Enabled);
+	assert(deviceMessage.mChangedPropID == Prop_Enabled);
 
 	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
 
-	std::string cmd = buttonDevice->mPropertyData[(int)ButtonDevice::EPropID::Click].GetString();
+	std::string cmd = buttonDevice->mPropertyData[Prop_ClickCmd].GetString();
 
 	if (ButtonsNoisy == false)
 		cmd += " > /dev/null";

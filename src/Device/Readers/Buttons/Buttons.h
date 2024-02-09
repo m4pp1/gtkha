@@ -8,19 +8,6 @@
 
 struct ButtonDevice : public Device
 {
-	enum class EPropID
-	{
-		Enabled,
-		Click,
-		Num
-	};
-
-    enum class EControlID
-    {
-        Button,
-        Num
-    };
-
 	ButtonDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 
 	virtual void CreateUIControls(UIState& uiState) override;
@@ -31,6 +18,13 @@ struct ButtonDevice : public Device
 class Buttons : public Reader
 {
 public:
+	static constexpr int Prop_Enabled  = 0;
+	static constexpr int Prop_ClickCmd = 1;
+	static constexpr int Prop_Num      = 2;
+
+	static constexpr int Ctrl_Button   = 0;
+	static constexpr int Ctrl_Num      = 1;
+
 	Buttons();
 
 	virtual Device* CreateDevice() override { return new ButtonDevice(this, mDefs); }

@@ -7,21 +7,6 @@
 
 struct ToggleDevice : public Device
 {
-	enum class EPropID
-	{
-		Enabled,
-		Check,
-		Enable,
-		Disable,
-		Num
-	};
-
-    enum class EControlID
-    {
-        Button,
-        Num
-    };
-
 	ToggleDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 
 	virtual void CreateUIControls(UIState& uiState) override;
@@ -32,6 +17,15 @@ struct ToggleDevice : public Device
 class Toggles : public Reader
 {
 public:
+	static constexpr int Prop_Enabled    = 0;
+	static constexpr int Prop_CheckCmd   = 1;
+	static constexpr int Prop_EnableCmd  = 2;
+	static constexpr int Prop_DisableCmd = 3;
+	static constexpr int Prop_Num        = 4;
+
+	static constexpr int Ctrl_Button  = 0;
+	static constexpr int Ctrl_Num     = 1;
+
 	Toggles();
 	
 	virtual Device* CreateDevice() override { return new ToggleDevice(this, mDefs); }

@@ -16,17 +16,17 @@ const bool TogglesNoisy = false;
 
 void ToggleDevice::CreateUIControls(UIState& uiState)
 {
-	uiState.mControls.resize((int)EControlID::Num);
-	uiState.mControls[(int)EControlID::Button] = new UIToggleButton;
+	uiState.mControls.resize(Toggles::Ctrl_Num);
+	uiState.mControls[Toggles::Ctrl_Button] = new UIToggleButton;
 }
 
 void ToggleDevice::GetUIState(UIState& uiState) const
 {
 	// read properties
-	bool deviceEnabled = mPropertyData[(int)EPropID::Enabled].GetBool();
+	bool deviceEnabled = Property(Toggles::Prop_Enabled).GetBool();
 
 	// update ui
-	UIToggleButton& uiButton = uiState.ToggleButton((int)EControlID::Button);
+	UIToggleButton& uiButton = uiState.ToggleButton(Toggles::Ctrl_Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mValid;
 	uiButton.mPressed = deviceEnabled;
@@ -35,7 +35,7 @@ void ToggleDevice::GetUIState(UIState& uiState) const
 
 void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	assert((EPropID)propID == EPropID::Enabled);
+	assert(propID == Toggles::Prop_Enabled);
 
 	// read ui
 	bool pressed = uiState.ToggleButton(propID).mPressed;
@@ -53,11 +53,11 @@ void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 Toggles::Toggles()
 	: Reader("toggle")
 {
-    mDefs.resize((int)ToggleDevice::EPropID::Num);
-    mDefs[(int)ToggleDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
-    mDefs[(int)ToggleDevice::EPropID::Check]   = DevicePropertyDef("check",   DevicePropertyDef::EType::String);
-    mDefs[(int)ToggleDevice::EPropID::Enable]  = DevicePropertyDef("enable",  DevicePropertyDef::EType::String);
-    mDefs[(int)ToggleDevice::EPropID::Disable] = DevicePropertyDef("disable", DevicePropertyDef::EType::String);
+    mDefs.resize(Prop_Num);
+    mDefs[Prop_Enabled]    = DevicePropertyDef("enabled",    DevicePropertyDef::EType::Bool);
+    mDefs[Prop_CheckCmd]   = DevicePropertyDef("checkCmd",   DevicePropertyDef::EType::String);
+    mDefs[Prop_EnableCmd]  = DevicePropertyDef("enableCmd",  DevicePropertyDef::EType::String);
+    mDefs[Prop_DisableCmd] = DevicePropertyDef("disableCmd", DevicePropertyDef::EType::String);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)
@@ -75,9 +75,9 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
 
 		toggleDevice->mIniID = label;
-		toggleDevice->Property((int)ToggleDevice::EPropID::Check).SetString(check);
-		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enable].SetString(enable);
-		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Disable].SetString(disable);
+		toggleDevice->Property(Prop_CheckCmd  ).SetString(check);
+		toggleDevice->Property(Prop_EnableCmd ).SetString(enable);
+		toggleDevice->Property(Prop_DisableCmd).SetString(disable);
 		toggleDevice->mPage = Page::Static_Find(page);
 		
 		return true;
@@ -90,7 +90,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 void Toggles::Worker_UpdateState(Device* device)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)device;
-	std::string cmd = toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Check].GetString();
+	std::string cmd = toggleDevice->mPropertyData[Prop_CheckCmd].GetString();
 
 	if (TogglesNoisy == false)
 		cmd += " > /dev/null";
@@ -103,21 +103,21 @@ void Toggles::Worker_UpdateState(Device* device)
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	toggleDevice->Property((int)ToggleDevice::EPropID::Enabled).SetBool(enabled);
+	toggleDevice->Property(Prop_Enabled).SetBool(enabled);
 }
 
 bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
-	const ToggleDevice::EPropID propID = (ToggleDevice::EPropID)deviceMessage.mChangedPropID;
-	assert(propID == ToggleDevice::EPropID::Enabled);
+	int propID = deviceMessage.mChangedPropID;
+	assert(propID == Prop_Enabled);
 
 	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
-	bool pressed = toggleDevice->Property((int)ToggleDevice::EPropID::Enabled).GetBool();
+	bool pressed = toggleDevice->Property(propID).GetBool();
 
-	ToggleDevice::EPropID cmdProp = pressed ? ToggleDevice::EPropID::Enable : ToggleDevice::EPropID::Disable;
-	std::string cmd = toggleDevice->mPropertyData[(int)cmdProp].GetString();
+	int cmdProp = pressed ? Prop_EnableCmd : Prop_DisableCmd;
+	std::string cmd = toggleDevice->mPropertyData[cmdProp].GetString();
 
 	if (TogglesNoisy == false)
 		cmd += " > /dev/null";
