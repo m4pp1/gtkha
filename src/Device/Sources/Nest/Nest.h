@@ -9,8 +9,8 @@ class Curl;
 // Prop_Current   will be current temp (conceptually constant)
 struct NestDevice : BasicDevice
 {
-	static constexpr int Prop_Current = (int)EPropID::Num;
-	static constexpr int Prop_Num = (int)Prop_Current + 1;
+	static constexpr int Prop_Current = (int)EPropID::Num + 0;
+	static constexpr int Prop_Num     = (int)EPropID::Num + 1;
 
 	NestDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
 	virtual void GetUIState(UIState& uiState) const override;

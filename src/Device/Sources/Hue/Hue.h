@@ -5,9 +5,9 @@
 
 struct HueDevice : BasicDevice
 {
-	static constexpr int Prop_Type = (int)EPropID::Num;
-	static constexpr int Prop_HasBrightness = (int)Prop_Type + 1;
-	static constexpr int Prop_Num = (int)Prop_HasBrightness + 1;
+	static constexpr int Prop_Type          = (int)EPropID::Num + 0;
+	static constexpr int Prop_HasBrightness = (int)EPropID::Num + 1;
+	static constexpr int Prop_Num           = (int)EPropID::Num + 2;
 
 	enum class EType
 	{
