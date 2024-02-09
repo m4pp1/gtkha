@@ -641,7 +641,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 {
 	switch(propID)
 	{
-	case Prop_Enabled:
+	case BasicDeviceFactory::Prop_Enabled:
 		{
 			// read ui
 			bool pressed = uiState.ToggleButton(propID).mPressed;
@@ -657,7 +657,7 @@ void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 		}
 		break;
 
-	case Prop_Value:
+	case BasicDeviceFactory::Prop_Value:
 		{
 			// read ui
 			float value = uiState.Slider(propID).mValue;

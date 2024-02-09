@@ -32,7 +32,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 
 	// read properties
 	const float current = Property(NestSource::Prop_Current).GetFloat();
-	const float target  = Property(Prop_Value).GetFloat();
+	const float target  = Property(BasicDeviceFactory::Prop_Value).GetFloat();
 
 	// update ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
@@ -61,7 +61,7 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 
 	switch(propID)
 	{
-	case Prop_Enabled:
+	case BasicDeviceFactory::Prop_Enabled:
 		{
 			// read ui
 			enabled = uiButton.mPressed;
@@ -72,11 +72,11 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 			UpdateText(uiButton, current);
 
 			// curio: we change the event type
-			message.mChangedPropID = Prop_Value;
+			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
 		}
 		break;
 
-	case Prop_Value:
+	case BasicDeviceFactory::Prop_Value:
 		{
 			// read ui
 			target = uiSlider.mValue;
@@ -90,8 +90,8 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	}
 
 	// update device property
-	Property(Prop_Enabled).SetBool(enabled);
-	Property(Prop_Value).SetFloat(target);
+	Property(BasicDeviceFactory::Prop_Enabled).SetBool(enabled);
+	Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
 }
 
 void NestDevice::UpdateText(UIButton& uiButton, float current) const
@@ -111,7 +111,6 @@ void NestDevice::UpdateText(UIButton& uiButton, float current) const
 NestSource::NestSource(const ConfigFile& config)
 	: Source(config, "nest")
 {
-	mDefs = BasicDevice::gDefs;
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Current] = DevicePropertyDef("current", DevicePropertyDef::EType::Float);
 
@@ -232,7 +231,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mPrettyName = humanName;
 
 							device->Property(Prop_Current).SetFloat(currTempFloat);
-							device->Property(BasicDevice::Prop_Value).SetFloat(targetTempFloat);
+							device->Property(Prop_Value).SetFloat(targetTempFloat);
 
 							devices.push_back(device);
 						}
@@ -253,11 +252,11 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 
 	switch(propID)
 	{
-	case BasicDevice::Prop_Enabled:
+	case Prop_Enabled:
 		assert(false);
 		break;
 
-	case BasicDevice::Prop_Value:
+	case Prop_Value:
 		float value = nestDevice->Property(propID).GetFloat();
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
 		ok = Worker_SetTarget(workerData, deviceID, value);

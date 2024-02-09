@@ -19,8 +19,8 @@ struct NestDevice : BasicDevice
 class NestSource : public Source
 {
 public:
-	static constexpr int Prop_Current = BasicDevice::Prop_Num + 0;
-	static constexpr int Prop_Num     = BasicDevice::Prop_Num + 1;
+	static constexpr int Prop_Current = BasicProp_Num + 0;
+	static constexpr int Prop_Num     = BasicProp_Num + 1;
 
 	NestSource(const ConfigFile& config);
 

@@ -4,7 +4,8 @@
 #include "Util/ConfigFile.h"
 
 Source::Source(const ConfigFile& config, const char* sectionName)
-	: mSectionName(sectionName)
+	: BasicDeviceFactory()
+	, mSectionName(sectionName)
 	, mPage(nullptr)
 {
 	// TOOD: 

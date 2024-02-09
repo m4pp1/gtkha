@@ -14,12 +14,12 @@ struct AlsaDevice : BasicDevice
 class AlsaSource : public Source
 {
 public:
-	static constexpr int Prop_Min      = BasicDevice::Prop_Num + 0;
-	static constexpr int Prop_Max      = BasicDevice::Prop_Num + 1;
-	static constexpr int Prop_CardID   = BasicDevice::Prop_Num + 2;
-	static constexpr int Prop_ElemName = BasicDevice::Prop_Num + 3;
-	static constexpr int Prop_Type     = BasicDevice::Prop_Num + 4;
-	static constexpr int Prop_Num      = BasicDevice::Prop_Num + 5;
+	static constexpr int Prop_Min      = BasicProp_Num + 0;
+	static constexpr int Prop_Max      = BasicProp_Num + 1;
+	static constexpr int Prop_CardID   = BasicProp_Num + 2;
+	static constexpr int Prop_ElemName = BasicProp_Num + 3;
+	static constexpr int Prop_Type     = BasicProp_Num + 4;
+	static constexpr int Prop_Num      = BasicProp_Num + 5;
 
 	enum class EType
 	{

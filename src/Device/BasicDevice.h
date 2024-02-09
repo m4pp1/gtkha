@@ -1,20 +1,14 @@
 #pragma once
 #include "Device/Device.h"
 #include "Device/UIState.h"
+#include "Device/BasicDeviceFactory.h" // Prop_Enabled etc
 
 struct BasicDevice : Device
 {
     // i think these should move to something like a DeviceFactory, but for now, we'll just stop them being an enum, as it's annoying to deal with
-    static constexpr int Prop_Enabled = 0;
-    static constexpr int Prop_Value   = 1;
-    static constexpr int Prop_Num     = 2;
-
     static constexpr int Ctrl_Button = 0;
     static constexpr int Ctrl_Slider = 1;
     static constexpr int Ctrl_Num    = 2;
-
-    static TDevicePropertyDefArray gDefs;
-    static void Static_InitGlobalDefs();
 
 	BasicDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs)
         : Device(owner, defs)
@@ -46,8 +40,8 @@ struct BasicDevice : Device
     {
         printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
             mIDInt, mIniID.c_str(), mSourceID.c_str(), mPrettyName.c_str(), 
-            Property(Prop_Enabled).GetBool(),
-            Property(Prop_Value).GetFloat());
+            Property(BasicDeviceFactory::Prop_Enabled).GetBool(),
+            Property(BasicDeviceFactory::Prop_Value).GetFloat());
     }
 
     // conceptually 'protected:' methods

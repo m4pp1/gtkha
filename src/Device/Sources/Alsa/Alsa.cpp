@@ -52,8 +52,8 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	bool deviceEnabled = Property(Prop_Enabled).GetBool();
-	float value        = Property(Prop_Value).GetFloat();
+	bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
+	float value        = Property(BasicDeviceFactory::Prop_Value).GetFloat();
 
 	// update ui
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
@@ -70,7 +70,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 {
 	switch(propID)
 	{
-	case Prop_Enabled:
+	case BasicDeviceFactory::Prop_Enabled:
 		{
 			// read ui
 			bool pressed = uiState.ToggleButton(propID).mPressed;
@@ -82,7 +82,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 		}
 		break;
 
-	case Prop_Value:
+	case BasicDeviceFactory::Prop_Value:
 		{
 			// read ui
 			float value = uiState.Slider(propID).mValue;
@@ -103,7 +103,6 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 AlsaSource::AlsaSource(const ConfigFile& config)
 	: Source(config, "alsa")
 {
-	mDefs = BasicDevice::gDefs;
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
 	mDefs[Prop_Max]      = DevicePropertyDef("max",      DevicePropertyDef::EType::Float);
@@ -297,10 +296,10 @@ void AlsaSource::Worker_AddDevice(
 	device->Property(Prop_ElemName).SetString(sname);
 	device->Property(Prop_Type).SetEnum<EType>(type);
 
-	device->Property(BasicDevice::Prop_Enabled).SetBool(psw != 0);
+	device->Property(Prop_Enabled).SetBool(psw != 0);
 	device->Property(Prop_Min).SetFloat(minVol);
 	device->Property(Prop_Max).SetFloat(maxVol);
-	device->Property(BasicDevice::Prop_Value).SetFloat(VolumeToUnit(curVol, minVol, maxVol));
+	device->Property(Prop_Value).SetFloat(VolumeToUnit(curVol, minVol, maxVol));
 
 	devices.push_back(device);
 }
@@ -361,7 +360,7 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 	{
 		switch(propID)
 		{
-		case BasicDevice::Prop_Enabled:
+		case Prop_Enabled:
 			{
 				bool enabled = alsaDevice->Property(propID).GetBool();
 				
@@ -378,7 +377,7 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 			}
 			break;
 
-		case BasicDevice::Prop_Value:
+		case Prop_Value:
 			{
 				float min = alsaDevice->Property(Prop_Min).GetFloat();
 				float max = alsaDevice->Property(Prop_Max).GetFloat();

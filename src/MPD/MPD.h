@@ -93,7 +93,7 @@ class MPDSource : public Source
 public:
 	MPDSource(const ConfigFile& config, MPD& mpd);
 
-	virtual Device* CreateDevice() override { return new MPDDevice(this, BasicDevice::gDefs, mMPD); }
+	virtual Device* CreateDevice() override { return new MPDDevice(this, mDefs, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/DeviceFactory.h"
+#include "Device/BasicDeviceFactory.h"
 #include "Worker.h"
 
 class  ConfigFile;
@@ -8,7 +8,7 @@ class  Device;
 struct Page;
 
 // Source: produces Devices via Populate
-class Source : public DeviceFactory
+class Source : public BasicDeviceFactory
 {
 public:
 	Source(const ConfigFile& config, const char* sectionName);

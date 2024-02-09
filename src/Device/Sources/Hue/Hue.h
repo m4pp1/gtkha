@@ -14,9 +14,9 @@ struct HueDevice : BasicDevice
 class HueSource : public Source
 {
 public:
-	static constexpr int Prop_Type          = BasicDevice::Prop_Num + 0;
-	static constexpr int Prop_HasBrightness = BasicDevice::Prop_Num + 1;
-	static constexpr int Prop_Num           = BasicDevice::Prop_Num + 2;
+	static constexpr int Prop_Type          = BasicProp_Num + 0;
+	static constexpr int Prop_HasBrightness = BasicProp_Num + 1;
+	static constexpr int Prop_Num           = BasicProp_Num + 2;
 
 	enum class EType
 	{
