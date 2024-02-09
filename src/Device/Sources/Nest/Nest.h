@@ -12,7 +12,7 @@ struct NestDevice : BasicDevice
 	static constexpr int Prop_Current = (int)EPropID::Num;
 	static constexpr int Prop_Num = (int)Prop_Current + 1;
 
-	NestDevice(const TDevicePropertyDefArray& defs) : BasicDevice(defs) {}
+	NestDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 
@@ -24,7 +24,7 @@ class NestSource : public Source
 public:
 	NestSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new NestDevice(mDefs); }
+	virtual Device* CreateDevice() override { return new NestDevice(this, mDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

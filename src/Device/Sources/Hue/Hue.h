@@ -19,7 +19,7 @@ struct HueDevice : BasicDevice
 	Type mType;
 	bool mHasBrightness;
 
-	HueDevice(const TDevicePropertyDefArray& defs) : BasicDevice(defs) {}
+	HueDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
 	virtual void RefreshFrom(const Device& srcDevice) override
 	{
 		Device::RefreshFrom(srcDevice);
@@ -38,7 +38,7 @@ class HueSource : public Source
 public:
 	HueSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new HueDevice(BasicDevice::gDefs); }
+	virtual Device* CreateDevice() override { return new HueDevice(this, BasicDevice::gDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 	/*enum class EventType

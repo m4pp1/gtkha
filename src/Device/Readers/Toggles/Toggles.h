@@ -23,7 +23,7 @@ struct ToggleDevice : public Device
 	std::string mEnable;
 	std::string mDisable;
 
-	ToggleDevice(const TDevicePropertyDefArray& defs) : Device(defs) {}
+	ToggleDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
@@ -35,7 +35,7 @@ class Toggles : public Reader
 public:
 	Toggles();
 	
-	virtual Device* CreateDevice() override { return new ToggleDevice(mDefs); }
+	virtual Device* CreateDevice() override { return new ToggleDevice(this, mDefs); }
 
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;

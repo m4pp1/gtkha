@@ -18,7 +18,7 @@ struct AlsaDevice : BasicDevice
 	float UnitToVolume(const float unit) const   { return (unit * mRange) + mMin; }
 	float VolumeToUnit(const float volume) const { return (volume - mMin) / mRange; }
 
-	AlsaDevice(const TDevicePropertyDefArray& defs) : BasicDevice(defs) {}
+	AlsaDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
 	virtual void RefreshFrom(const Device& srcDevice) override
 	{
 		Device::RefreshFrom(srcDevice);
@@ -41,7 +41,7 @@ class AlsaSource : public Source
 public:
 	AlsaSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new AlsaDevice(BasicDevice::gDefs); }
+	virtual Device* CreateDevice() override { return new AlsaDevice(this, BasicDevice::gDefs); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

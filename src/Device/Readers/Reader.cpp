@@ -18,7 +18,6 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 
             if (Read(section, device))
             {
-                device->mHandler = this;
                 device->mPrettyName = device->mIniID;
 
                 assert(device->mPage != nullptr);

@@ -28,7 +28,7 @@ struct Device
 	static const int MaxColumns = 2;
 	int mColumn = 0;
 
-	DeviceFactory* mHandler = nullptr; // TODO: mOwner
+	DeviceFactory* mOwner = nullptr;
 
 	//
 	// dynamic data
@@ -39,8 +39,9 @@ struct Device
 
 	bool mValid = false;
 
-	Device(const TDevicePropertyDefArray& defs)
-		: mPropertyDefs(defs)
+	Device(DeviceFactory* owner, const TDevicePropertyDefArray& defs)
+		: mOwner(owner)
+		, mPropertyDefs(defs)
 	{
 		for(const DevicePropertyDef& def : defs)
 		{

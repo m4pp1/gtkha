@@ -286,7 +286,6 @@ void AlsaSource::Worker_AddDevice(
 	device->mIniID = fmtName;
 
 	device->mPrettyName = fmtName;
-	device->mHandler = this;
 
 	device->mCardID = cardID;
 	device->mElemName = sname;

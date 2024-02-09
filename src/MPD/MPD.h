@@ -76,8 +76,8 @@ private:
 
 struct MPDDevice : BasicDevice
 {
-	MPDDevice(const TDevicePropertyDefArray& defs, MPD& mpd)
-		: BasicDevice(defs)
+	MPDDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs, MPD& mpd)
+		: BasicDevice(owner, defs)
 		, mMPD(mpd)
 	{
 	}
@@ -93,7 +93,7 @@ class MPDSource : public Source
 public:
 	MPDSource(const ConfigFile& config, MPD& mpd);
 
-	virtual Device* CreateDevice() override { return new MPDDevice(BasicDevice::gDefs, mMPD); }
+	virtual Device* CreateDevice() override { return new MPDDevice(this, BasicDevice::gDefs, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

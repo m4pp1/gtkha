@@ -693,7 +693,6 @@ void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& de
 
 	//device->mIDInt = 6060842;
 	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
-	device->mHandler = this;
 
 	devices.push_back(device);
 #endif

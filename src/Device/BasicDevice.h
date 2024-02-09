@@ -21,8 +21,8 @@ struct BasicDevice : Device
     static TDevicePropertyDefArray gDefs;
     static void Static_InitGlobalDefs();
 
-	BasicDevice(const TDevicePropertyDefArray& defs)
-        : Device(defs)
+	BasicDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs)
+        : Device(owner, defs)
 	{
         assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 	}

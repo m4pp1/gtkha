@@ -49,7 +49,6 @@ void Source::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 					id;
 
 				Device* device = CreateDevice();
-				device->mHandler = this;
 				device->mIniID = id;
 				device->mPrettyName = label;
 				device->mPage = GetPage();

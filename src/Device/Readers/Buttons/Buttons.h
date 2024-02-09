@@ -22,7 +22,7 @@ struct ButtonDevice : public Device
 
 	std::string mClick;
 
-	ButtonDevice(const TDevicePropertyDefArray& defs) : Device(defs) {}
+	ButtonDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
@@ -34,7 +34,7 @@ class Buttons : public Reader
 public:
 	Buttons();
 
-	virtual Device* CreateDevice() override { return new ButtonDevice(mDefs); }
+	virtual Device* CreateDevice() override { return new ButtonDevice(this, mDefs); }
 
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;

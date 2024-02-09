@@ -230,7 +230,6 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mIniID = humanName;
 							device->mSourceID = deviceID;
 							device->mPrettyName = humanName;
-							device->mHandler = this;
 
 							device->mPropertyData[NestDevice::Prop_Current].SetFloat(currTempFloat);
 							device->Property(BasicDevice::EPropID::Value).SetFloat(targetTempFloat);

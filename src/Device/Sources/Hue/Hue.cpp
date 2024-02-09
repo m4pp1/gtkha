@@ -122,7 +122,6 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
 				device->mPrettyName = lightName;
-				device->mHandler = this;
 
 				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
 				device->mHasBrightness = (bri != nullptr);
@@ -165,7 +164,6 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
 				device->mPrettyName = lightName;
-				device->mHandler = this;
 
 				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
 				device->mHasBrightness = (bri != nullptr);

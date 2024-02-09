@@ -231,7 +231,7 @@ bool UIDevice::OwnsWidget(GtkWidget* widget) const
 void UIDevice::ProcessEvent(int propertyID)
 {
 	Device* device = mDevice;
-	MessageHandler* handler = device->mHandler;
+	MessageHandler* handler = device->mOwner;
 
 	// prepare genenric message
 	DeviceMessage* message = new DeviceMessage;
