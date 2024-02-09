@@ -238,19 +238,12 @@ void UIDevice::ProcessEvent(int propertyID)
 	// read Gtk state into abstract UIState
 	ReadStateFromUI(mUIState);
 
-	// determine the type of property which has been changed (to determine which Device method to call)
-	// that method must then update the property
-	const DevicePropertyDef& changedPropertyDef = device->mPropertyDefs[propertyID];
-	switch(changedPropertyDef.GetType())
-	{
-	case DevicePropertyDef::EType::Bool:
-		device->EnabledClicked(propertyID, mUIState, *message);
-		break;
-
-	case DevicePropertyDef::EType::Float:
-		device->ValueChanged(propertyID, mUIState, *message);
-		break;
-	}
+	// notify Device of UIState change, so it can
+	// - read modified state
+	// - update any other elements as needed
+	// - update associatied properties
+	// - if required, change DeviceMessage
+	device->UIStateChanged(propertyID, mUIState, *message);
 
 	// write updated UIState back to Gtk
 	WriteStateToUI(mUIState);

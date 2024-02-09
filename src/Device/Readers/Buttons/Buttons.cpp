@@ -25,18 +25,25 @@ void ButtonDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void ButtonDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
+void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	// read ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
+	switch((EPropID)propID)
+	{
+	case EPropID::Enabled:
+		{
+			// read ui
 
-	// update other ui elements
-	uiButton.mPressed = false; // pop button out
-}
+			// update other ui elements
+			uiState.GetButton(propID).mPressed = false; // pop button out
 
-void ButtonDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
-{
-	assert(false);
+			// update device property
+		}
+		break;
+
+	case EPropID::Value:
+		assert(false);
+		break;
+	}
 }
 
 //

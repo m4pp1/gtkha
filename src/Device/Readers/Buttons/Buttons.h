@@ -11,8 +11,7 @@ struct ButtonDevice : public BasicDevice
 	std::string mClick;
 
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void EnabledClicked(int propID, UIState& uiState, DeviceMessage& message) override;
-	virtual void ValueChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
 
 class Buttons : public Reader

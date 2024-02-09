@@ -637,31 +637,41 @@ void MPDDevice::GetUIState(UIState& uiState) const
 	//uiState.mMax = MaxVolume;
 }
 
-void MPDDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
+void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	// read ui
-	bool pressed = GetUIEnabledButton(uiState).mPressed;
+	switch((EPropID)propID)
+	{
+	case EPropID::Enabled:
+		{
+			// read ui
+			bool pressed = uiState.GetButton(propID).mPressed;
 
-	// unusual: apply payload here directly
-	mMPD.SetPlaying(pressed);
+			// unusual: apply payload here directly
+			mMPD.SetPlaying(pressed);
 
-	// update other ui elements
-	GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
+			// update other ui elements
+			GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
 
-	// update device property
-	SetBoolProperty(EPropID::Enabled, pressed);
-}
+			// update device property
+			mPropertyData[propID].SetBool(pressed);
+		}
+		break;
 
-void MPDDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
-{
-	// read ui
-	float value = GetUIValueSlider(uiState).mValue;
+	case EPropID::Value:
+		{
+			// read ui
+			float value = uiState.GetSlider(propID).mValue;
 
-	// unusual: apply payload here directly
-	mMPD.SetVolume(value);
+			// unusual: apply payload here directly
+			mMPD.SetVolume(value);
 
-	// update device property
-	SetFloatProperty(EPropID::Value, value);
+			// update other ui elements
+
+			// update device property
+			mPropertyData[propID].SetFloat(value);
+		}
+		break;
+	}
 }
 
 //

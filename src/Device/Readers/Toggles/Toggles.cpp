@@ -31,20 +31,26 @@ void ToggleDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = 0;
 }
 
-void ToggleDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
+void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	// read ui
-	bool pressed = GetUIEnabledButton(uiState).mPressed;
+	switch((EPropID)propID)
+	{
+	case EPropID::Enabled:
+		{
+			// read ui
+			bool pressed = uiState.GetButton(propID).mPressed;
 
-	// update device property
-	SetBoolProperty(EPropID::Enabled, pressed); // TODO: should this be default behaviour?
+			// update other ui elements
 
-	// payload will be queued in 'message', then run in Worker_Execute()
-}
+			// update device property
+			mPropertyData[propID].SetBool(pressed);
+		}
+		break;
 
-void ToggleDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
-{
-	assert(false);
+	case EPropID::Value:
+		assert(false);
+		break;
+	}
 }
 
 //

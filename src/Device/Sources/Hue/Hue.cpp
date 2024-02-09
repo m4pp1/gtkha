@@ -35,25 +35,36 @@ void HueDevice::GetUIState(UIState& uiState) const
 	uiSlider.mValue = value;
 }
 
-void HueDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
+// more specific implementation than Alsa, and has additional ui update
+void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	// read ui
-	bool pressed = GetUIEnabledButton(uiState).mPressed;
+	switch((EPropID)propID)
+	{
+	case EPropID::Enabled:
+		{
+			// read ui
+			bool pressed = GetUIEnabledButton(uiState).mPressed;
 
-	// update other ui elements
-	GetUIValueSlider(uiState).mEnabled = pressed;
+			// update other ui elements
+			GetUIValueSlider(uiState).mEnabled = pressed;
 
-	// update device property
-	SetBoolProperty(EPropID::Enabled, pressed);
-}
+			// update device property
+			SetBoolProperty(EPropID::Enabled, pressed);
+		}
+		break;
 
-void HueDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
-{
-	// read ui
-	float value = GetUIValueSlider(uiState).mValue;
+	case EPropID::Value:
+		{
+			// read ui
+			float value = GetUIValueSlider(uiState).mValue;
 
-	// update device property
-	SetFloatProperty(EPropID::Value, value);
+			// update other ui elements
+
+			// update device property
+			SetFloatProperty(EPropID::Value, value);
+		}
+		break;
+	}
 }
 
 //

@@ -82,6 +82,5 @@ struct Device
 	virtual void LogDescription() const {}
 	virtual void CreateUIControls(UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
-	virtual void EnabledClicked(int propID, UIState& uiState, DeviceMessage& message) = 0;
-	virtual void ValueChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
 };

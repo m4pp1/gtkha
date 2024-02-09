@@ -20,7 +20,7 @@ const float NestSendDelay = 5.0f;
 // when messages fail, requeue the message much later so we don't lose it
 const float NestRetryDelay = 30.0f;
 
-//#define DEBUG_NEST_NO_SET_TEMP
+#define DEBUG_NEST_NO_SET_TEMP
 
 //
 //
@@ -48,41 +48,47 @@ void NestDevice::GetUIState(UIState& uiState) const
 	uiSlider.mStep = TempStep;
 }
 
-void NestDevice::EnabledClicked(int propID, UIState& uiState, DeviceMessage& message)
-{
-	// read ui
-    UIButton& uiButton = GetUIEnabledButton(uiState);
-	bool enabled = uiButton.mPressed;
-
-	// update other ui elements
-	float target = enabled ? TempMax : TempMin;
-
-    GetUIValueSlider(uiState).mValue = target;
-	UpdateText(uiButton);
-
-	// update device property
-	SetBoolProperty(EPropID::Enabled, enabled);
-	SetFloatProperty(EPropID::Value, target);
-
-	// curio: we change the event type
-	message.mChangedPropID = (int)EPropID::Value;
-}
-
-void NestDevice::ValueChanged(int propID, UIState& uiState, DeviceMessage& message)
+void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	// read ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
-	float value = uiSlider.mValue;
-	bool enabled = (value > mCurrent);
+	bool enabled;
+	float target;
 
-	// update other ui elements
-	uiButton.mPressed = enabled;
-	UpdateText(uiButton);
+	switch((EPropID)propID)
+	{
+	case EPropID::Enabled:
+		{
+			// read ui
+			enabled = uiButton.mPressed;
+			target = enabled ? TempMax : TempMin;
+
+			// update other ui elements
+			uiSlider.mValue = target;
+			UpdateText(uiButton);
+
+			// curio: we change the event type
+			message.mChangedPropID = (int)EPropID::Value;
+		}
+		break;
+
+	case EPropID::Value:
+		{
+			// read ui
+			target = uiSlider.mValue;
+			enabled = (target > mCurrent);
+
+			// update other ui elements
+			uiButton.mPressed = enabled;
+			UpdateText(uiButton);
+		}
+		break;
+	}
 
 	// update device property
 	SetBoolProperty(EPropID::Enabled, enabled);
-	SetFloatProperty(EPropID::Value, value);
+	SetFloatProperty(EPropID::Value, target);
 }
 
 void NestDevice::UpdateText(UIButton& uiButton) const
