@@ -55,7 +55,9 @@ Toggles::Toggles()
 {
     mDefs.resize((int)ToggleDevice::EPropID::Num);
     mDefs[(int)ToggleDevice::EPropID::Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
-    mDefs[(int)ToggleDevice::EPropID::Check] = DevicePropertyDef("check", DevicePropertyDef::EType::String);
+    mDefs[(int)ToggleDevice::EPropID::Check]   = DevicePropertyDef("check",   DevicePropertyDef::EType::String);
+    mDefs[(int)ToggleDevice::EPropID::Enable]  = DevicePropertyDef("enable",  DevicePropertyDef::EType::String);
+    mDefs[(int)ToggleDevice::EPropID::Disable] = DevicePropertyDef("disable", DevicePropertyDef::EType::String);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)
@@ -74,8 +76,8 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 
 		toggleDevice->mIniID = label;
 		toggleDevice->Property((int)ToggleDevice::EPropID::Check).SetString(check);
-		toggleDevice->mEnable = enable;
-		toggleDevice->mDisable = disable;
+		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enable].SetString(enable);
+		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Disable].SetString(disable);
 		toggleDevice->mPage = Page::Static_Find(page);
 		
 		return true;
@@ -114,7 +116,8 @@ bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
 	bool pressed = toggleDevice->Property((int)ToggleDevice::EPropID::Enabled).GetBool();
 
-	std::string cmd = pressed ? toggleDevice->mEnable : toggleDevice->mDisable;
+	ToggleDevice::EPropID cmdProp = pressed ? ToggleDevice::EPropID::Enable : ToggleDevice::EPropID::Disable;
+	std::string cmd = toggleDevice->mPropertyData[(int)cmdProp].GetString();
 
 	if (TogglesNoisy == false)
 		cmd += " > /dev/null";

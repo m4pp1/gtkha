@@ -11,6 +11,7 @@ struct ButtonDevice : public Device
 	enum class EPropID
 	{
 		Enabled,
+		Click,
 		Num
 	};
 
@@ -19,8 +20,6 @@ struct ButtonDevice : public Device
         Button,
         Num
     };
-
-	std::string mClick;
 
 	ButtonDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 

@@ -11,6 +11,8 @@ struct ToggleDevice : public Device
 	{
 		Enabled,
 		Check,
+		Enable,
+		Disable,
 		Num
 	};
 
@@ -19,9 +21,6 @@ struct ToggleDevice : public Device
         Button,
         Num
     };
-
-	std::string mEnable;
-	std::string mDisable;
 
 	ToggleDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
 
