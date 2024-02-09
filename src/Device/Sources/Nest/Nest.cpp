@@ -31,7 +31,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	float deviceValue = GetFloatProperty(EPropID::Value);
+	float deviceValue = Property(EPropID::Value).GetFloat();
 
 	// update ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
@@ -87,8 +87,8 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	}
 
 	// update device property
-	SetBoolProperty(EPropID::Enabled, enabled);
-	SetFloatProperty(EPropID::Value, target);
+	Property(EPropID::Enabled).SetBool(enabled);
+	Property(EPropID::Value).SetFloat(target);
 }
 
 void NestDevice::UpdateText(UIButton& uiButton) const
@@ -226,7 +226,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							device->mHandler = this;
 
 							device->mCurrent = currTempFloat;
-							device->SetFloatProperty(BasicDevice::EPropID::Value, targetTempFloat);
+							device->Property(BasicDevice::EPropID::Value).SetFloat(targetTempFloat);
 
 							devices.push_back(device);
 						}
@@ -252,7 +252,7 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 		break;
 
 	case BasicDevice::EPropID::Value:
-		float value = nestDevice->GetFloatProperty(propID);
+		float value = nestDevice->Property(propID).GetFloat();
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
 		ok = Worker_SetTarget(workerData, deviceID, value);
 		break;

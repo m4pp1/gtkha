@@ -51,16 +51,13 @@ struct BasicDevice : Device
     {
         printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
             mIDInt, mIniID.c_str(), mSourceID.c_str(), mPrettyName.c_str(), 
-            GetBoolProperty(BasicDevice::EPropID::Enabled),
-            GetFloatProperty(BasicDevice::EPropID::Value));
+            Property(EPropID::Enabled).GetBool(),
+            Property(EPropID::Value).GetFloat());
     }
 
-    // not sure how much these are helping, or if there's benefit moving them up to Device
-	void SetBoolProperty(EPropID propID, bool value) { mPropertyData[(int)propID].SetBool(value); }
-	bool GetBoolProperty(EPropID propID) const { return mPropertyData[(int)propID].GetBool(); }
-
-	void SetFloatProperty(EPropID propID, float value) { mPropertyData[(int)propID].SetFloat(value); }
-	float GetFloatProperty(EPropID propID) const { return mPropertyData[(int)propID].GetFloat(); }
+    // helpers to convert enum to int
+	const DevicePropertyData& Property(EPropID propID) const { return Device::Property((int)propID); }
+	DevicePropertyData& Property(EPropID propID) { return Device::Property((int)propID); }
 
     // conceptually 'protected:' methods
     UIButton& GetUIEnabledButton(UIState& uiState) const

@@ -52,8 +52,8 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
-	float value = GetFloatProperty(EPropID::Value);
+	bool deviceEnabled = Property(EPropID::Enabled).GetBool();
+	float value = Property(EPropID::Value).GetFloat();
 
 	// update ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
@@ -68,7 +68,9 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 // generic implementation
 void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	switch((EPropID)propID)
+	EPropID basicPropID = (EPropID)propID;
+
+	switch(basicPropID)
 	{
 	case EPropID::Enabled:
 		{
@@ -78,7 +80,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 			// update other ui elements
 
 			// update device property
-			mPropertyData[propID].SetBool(pressed);
+			Property(basicPropID).SetBool(pressed);
 		}
 		break;
 
@@ -90,7 +92,7 @@ void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 			// update other ui elements
 
 			// update device property
-			mPropertyData[propID].SetFloat(value);
+			Property(basicPropID).SetFloat(value);
 		}
 		break;
 	}
@@ -290,11 +292,11 @@ void AlsaSource::Worker_AddDevice(
 	device->mElemName = sname;
 	device->mType = type;
 
-	device->SetBoolProperty(BasicDevice::EPropID::Enabled, (psw != 0));
+	device->Property(BasicDevice::EPropID::Enabled).SetBool(psw != 0);
 	device->mMin = minVol;
 	device->mMax = maxVol;
 	device->mRange = maxVol - minVol;
-	device->SetFloatProperty(BasicDevice::EPropID::Value, device->VolumeToUnit(curVol));
+	device->Property(BasicDevice::EPropID::Value).SetFloat(device->VolumeToUnit(curVol));
 
 	devices.push_back(device);
 }
@@ -356,7 +358,7 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 		{
 		case BasicDevice::EPropID::Enabled:
 			{
-				bool enabled = alsaDevice->GetBoolProperty(propID);
+				bool enabled = alsaDevice->Property(propID).GetBool();
 				
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
 				switch(alsaDevice->mType)
@@ -373,7 +375,7 @@ bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 
 		case BasicDevice::EPropID::Value:
 			{
-				float value = alsaDevice->UnitToVolume(alsaDevice->GetFloatProperty(propID));
+				float value = alsaDevice->UnitToVolume(alsaDevice->Property(propID).GetFloat());
 
 				printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
 				switch(alsaDevice->mType)

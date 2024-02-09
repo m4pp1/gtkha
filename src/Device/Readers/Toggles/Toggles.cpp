@@ -43,7 +43,7 @@ void ToggleDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 	// update other ui elements
 
 	// update device property
-	mPropertyData[propID].SetBool(pressed);
+	Property(propID).SetBool(pressed);
 }
 
 //
@@ -73,7 +73,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
 
 		toggleDevice->mIniID = label;
-		toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Check].SetString(check);
+		toggleDevice->Property((int)ToggleDevice::EPropID::Check).SetString(check);
 		toggleDevice->mEnable = enable;
 		toggleDevice->mDisable = disable;
 		toggleDevice->mPage = Page::Static_Find(page);
@@ -101,7 +101,7 @@ void Toggles::Worker_UpdateState(Device* device)
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enabled].SetBool(enabled);
+	toggleDevice->Property((int)ToggleDevice::EPropID::Enabled).SetBool(enabled);
 }
 
 bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
@@ -112,7 +112,7 @@ bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	assert(propID == ToggleDevice::EPropID::Enabled);
 
 	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
-	bool pressed = toggleDevice->mPropertyData[(int)ToggleDevice::EPropID::Enabled].GetBool();
+	bool pressed = toggleDevice->Property((int)ToggleDevice::EPropID::Enabled).GetBool();
 
 	std::string cmd = pressed ? toggleDevice->mEnable : toggleDevice->mDisable;
 

@@ -22,8 +22,8 @@ void HueDevice::GetUIState(UIState& uiState) const
 	BasicDevice::GetUIState(uiState);
 
 	// read properties
-	bool deviceEnabled = GetBoolProperty(EPropID::Enabled);
-	float value = GetFloatProperty(EPropID::Value);
+	bool deviceEnabled = Property(EPropID::Enabled).GetBool();
+	float value = Property(EPropID::Value).GetFloat();
 
 	// update ui
     UIButton& uiButton = GetUIEnabledButton(uiState);
@@ -49,7 +49,7 @@ void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 			GetUIValueSlider(uiState).mEnabled = pressed;
 
 			// update device property
-			SetBoolProperty(EPropID::Enabled, pressed);
+			Property(EPropID::Enabled).SetBool(pressed);
 		}
 		break;
 
@@ -61,7 +61,7 @@ void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
 			// update other ui elements
 
 			// update device property
-			SetFloatProperty(EPropID::Value, value);
+			Property(EPropID::Value).SetFloat(value);
 		}
 		break;
 	}
@@ -124,12 +124,12 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 				device->mHandler = this;
 
-				device->SetBoolProperty(BasicDevice::EPropID::Enabled, isLightOn);
+				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
 				device->mHasBrightness = (bri != nullptr);
 				if (bri)
-					device->SetFloatProperty(BasicDevice::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
+					device->Property(BasicDevice::EPropID::Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
 				else
-					device->SetFloatProperty(BasicDevice::EPropID::Value, isLightOn ? 1.0f : 0.0f);
+					device->Property(BasicDevice::EPropID::Value).SetFloat(isLightOn ? 1.0f : 0.0f);
 
 				device->mType = !strcmp(lightType, "Room") ? HueDevice::Type::Room : HueDevice::Type::Group;
 
@@ -167,12 +167,12 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 				device->mPrettyName = lightName;
 				device->mHandler = this;
 
-				device->SetBoolProperty(BasicDevice::EPropID::Enabled, isLightOn);
+				device->Property(BasicDevice::EPropID::Enabled).SetBool(isLightOn);
 				device->mHasBrightness = (bri != nullptr);
 				if (bri)
-					device->SetFloatProperty(BasicDevice::EPropID::Value, (float)atof(bri) / (float)MaxBrightness);
+					device->Property(BasicDevice::EPropID::Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
 				else
-					device->SetFloatProperty(BasicDevice::EPropID::Value, isLightOn ? 1.0f : 0.0f);
+					device->Property(BasicDevice::EPropID::Value).SetFloat(isLightOn ? 1.0f : 0.0f);
 
 				device->mType = HueDevice::Type::Light;
 
@@ -203,7 +203,7 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 	{
 	case BasicDevice::EPropID::Enabled:
 		{
-			bool enabled = hueDevice->GetBoolProperty(propID);
+			bool enabled = hueDevice->Property(propID).GetBool();
 
 			switch(hueDevice->mType)
 			{
@@ -221,7 +221,7 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDat
 
 	case BasicDevice::EPropID::Value:
 		{
-			float value = hueDevice->GetFloatProperty(propID);
+			float value = hueDevice->Property(propID).GetFloat();
 
 			switch(hueDevice->mType)
 			{

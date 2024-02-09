@@ -83,4 +83,12 @@ struct Device
 	virtual void CreateUIControls(UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
+
+	//
+	// helper functions (useful in derived Device and DeviceFactory classes)
+	// BasicDevice's enum impementation seem to hide these, requiring a Device:: qualifier to call them, or just use mPropertyData[] directly
+	//
+
+	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }
+	DevicePropertyData& Property(int propID) { return mPropertyData[propID]; }
 };
