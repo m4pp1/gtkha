@@ -36,15 +36,15 @@ struct BasicDevice : Device
 
     virtual void GetUIState(UIState& uiState) const override
     {
-        UIButton& button = uiState.GetButton((int)BasicDevice::EPropID::Enabled);
+        UIButton& uiButton = uiState.GetButton((int)BasicDevice::EControlID::Button);
 
-        button.mVisible = true;
-        button.mEnabled = mValid;
+        uiButton.mVisible = true;
+        uiButton.mEnabled = mValid;
 
         // set a sensible default, so the caller doesn't need to do that first.
         // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
         // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
-        button.mLabel = mPrettyName;
+        uiButton.mLabel = mPrettyName;
     }
 
 	virtual void LogDescription() const override
