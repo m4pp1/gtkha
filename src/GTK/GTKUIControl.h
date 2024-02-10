@@ -6,7 +6,7 @@
 
 struct GtkGlobals
 {
-	GtkWidget* mGrid;
+	GtkWidget* mParent;
 	GtkCssProvider* mProvider;
 };
 

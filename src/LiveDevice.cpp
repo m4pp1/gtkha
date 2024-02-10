@@ -51,8 +51,12 @@ void LiveDevice::Static_Init()
 	GtkUIControl::gCallback = Static_DeviceCommon;
 }
 
+// ideally there wouldn't be actual gtk code in here, i'm just trying to contain the grid code >_<
 void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode)
 {
+	GtkWidget* grid = gtk_grid_new();
+	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
+
 	int row[Device::MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
 
@@ -79,7 +83,7 @@ void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* p
 			{
 				GtkWidget* widget = nativeControl->GetWidget();
 
-				gtk_grid_attach(GTK_GRID(globals.mGrid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
+				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
 			}
 		}
 

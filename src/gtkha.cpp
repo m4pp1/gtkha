@@ -166,11 +166,8 @@ TRowToStackChild gRowToStackChild;
 
 static void init_livedevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
 {
-	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(box), grid);
-
 	GtkGlobals globals;
-	globals.mGrid = grid;
+	globals.mParent = box;
 	globals.mProvider = provider;
 
 	LiveDevice::Static_CreateUIForPage(globals, &page, gutterMode);
