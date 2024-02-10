@@ -71,7 +71,17 @@ void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* p
 			rowIdx = 0;
 		}
 
-		liveDevice->CreateUI(globals, rowIdx, colIdx, gutterMode);
+		liveDevice->CreateUI(globals, gutterMode);
+
+		for(int x = 0; x < 2; ++x)
+		{
+			if (GtkUIControl* nativeControl = liveDevice->mNativeControls[x])
+			{
+				GtkWidget* widget = nativeControl->GetWidget();
+
+				gtk_grid_attach(GTK_GRID(globals.mGrid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
+			}
+		}
 
 		if (gutterMode)
 			gutterColumn++;
@@ -108,7 +118,7 @@ void LiveDevice::UninitFillUIState(UIState& uiState)
 	}
 }
 
-void LiveDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode)
+void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 {
 	assert(mDevice);
 
@@ -124,7 +134,7 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutt
 	{
 		const UIControl* uiControl = mUIState.mControls[id];
 
-		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, row, col, id, gutterMode))
+		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, id, gutterMode))
 			mNativeControls.push_back(nativeControl);
 	}
 

@@ -4,7 +4,7 @@
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(const GtkGlobals& globals, int row, int col, int propertyID, const UISlider& uiState)
+	GtkUISlider(const GtkGlobals& globals, int propertyID, const UISlider& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
@@ -14,7 +14,6 @@ public:
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
 			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-		gtk_grid_attach(GTK_GRID(globals.mGrid), slider, col * Device::MaxColumns + 1, row, 1, 1);
 		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(propertyID));
 		
 		mWidget = slider;

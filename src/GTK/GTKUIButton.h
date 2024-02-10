@@ -5,12 +5,11 @@
 class GtkUIButtonAbstractBase : public GtkUIControl
 {
 public:
-	GtkUIButtonAbstractBase(const GtkGlobals& globals, int row, int col, int propertyID, const UIButton& uiState, GtkWidget* button)
+	GtkUIButtonAbstractBase(const GtkGlobals& globals, int propertyID, const UIButton& uiState, GtkWidget* button)
 		: GtkUIControl(globals, uiState)
 	{
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
-		gtk_grid_attach(GTK_GRID(globals.mGrid), button, col * Device::MaxColumns + 0, row, 1, 1);
 		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(propertyID));
 		
 		mWidget = button;
@@ -41,8 +40,8 @@ private:
 class GtkUIButton : public GtkUIButtonAbstractBase
 {
 public:
-	GtkUIButton(const GtkGlobals& globals, int row, int col, int propertyID, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, row, col, propertyID, uiState, gtk_button_new_with_label(uiState.mLabel.c_str()))
+	GtkUIButton(const GtkGlobals& globals, int propertyID, const UIButton& uiState)
+		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_button_new_with_label(uiState.mLabel.c_str()))
 	{
 	}
 };
@@ -50,8 +49,8 @@ public:
 class GtkUIToggleButton : public GtkUIButtonAbstractBase
 {
 public:	
-	GtkUIToggleButton(const GtkGlobals& globals, int row, int col, int propertyID, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, row, col, propertyID, uiState, gtk_toggle_button_new_with_label(uiState.mLabel.c_str()))
+	GtkUIToggleButton(const GtkGlobals& globals, int propertyID, const UIButton& uiState)
+		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_toggle_button_new_with_label(uiState.mLabel.c_str()))
 	{
 	}
 

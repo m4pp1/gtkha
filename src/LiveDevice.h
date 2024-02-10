@@ -31,7 +31,7 @@ protected:
 	LiveDevice(Device* device, const std::string& friendlyName, const Page* page);
 	~LiveDevice();
 
-	void CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode);
+	void CreateUI(const GtkGlobals& globals, bool gutterMode);
 	void PostCreate();
 
 private:
