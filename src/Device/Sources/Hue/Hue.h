@@ -10,6 +10,9 @@ public:
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+
+private:
+	void UpdateSliderEnabled(UIState& uiState) const;
 };
 
 class HueSource : public Source

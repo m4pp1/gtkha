@@ -21,23 +21,23 @@ void HueDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
 
-	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed;
+	UpdateSliderEnabled(uiState);
 
+	// devices without brightness (eg. switches), shouldn't have a brightness slider
 	if (Property(HueSource::Prop_HasBrightness).GetBool() == false)
 		GetUIValueSlider(uiState).mVisible = false;
 }
 
-// more specific implementation than Alsa, and has additional ui update
 void HueDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	BasicDeviceUI::UIStateChanged(propID, uiState, message);
 
-	if (propID == BasicDeviceFactory::Prop_Enabled)
-	{
-		bool pressed = GetUIEnabledButton(uiState).mPressed;
+	UpdateSliderEnabled(uiState);
+}
 
-		GetUIValueSlider(uiState).mEnabled = pressed;
-	}
+void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
+{
+	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed;
 }
 
 //
