@@ -1,8 +1,7 @@
 #include "LiveDevice.h"
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
-#include "GTK/GTKUIButton.h"
-#include "GTK/GTKUISlider.h"
+#include "GTK/GTKUIFactory.h"
 
 //
 //
@@ -30,7 +29,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 }
 
 //
-//
+// Cleanup
 //
 
 void LiveDevice::Static_CleanUp()
@@ -124,28 +123,9 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutt
 	for(size_t id = 0; id < mUIState.mControls.size(); ++id)
 	{
 		const UIControl* uiControl = mUIState.mControls[id];
-		GtkUIControl* nativeControl = nullptr;
 
-		switch(uiControl->mType)
-		{
-		case EControlType::ToggleButton:
-			nativeControl = new GtkUIToggleButton(globals, row, col, id, ToButton(*uiControl));
-			break;
-
-		case EControlType::Button:
-			nativeControl = new GtkUIButton(globals, row, col, id, ToButton(*uiControl));
-			break;
-
-		case EControlType::Slider:
-			if (gutterMode) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
-				continue;
-
-			nativeControl = new GtkUISlider(globals, row, col, id, ToSlider(*uiControl));
-			break;
-		}
-
-		assert(nativeControl);
-		mNativeControls.push_back(nativeControl);
+		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, row, col, id, gutterMode))
+			mNativeControls.push_back(nativeControl);
 	}
 
 	// Write UIState to native controls
