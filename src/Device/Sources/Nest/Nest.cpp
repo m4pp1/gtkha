@@ -70,6 +70,9 @@ void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 
 			// curio: we change the event type
 			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+
+			// update other device property
+			Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
 		}
 		break;
 
@@ -82,13 +85,12 @@ void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 			// update other ui elements
 			uiButton.mPressed = enabled;
 			UpdateText(uiButton, current);
+
+			// update other device property
+			Property(BasicDeviceFactory::Prop_Enabled).SetBool(enabled);
 		}
 		break;
 	}
-
-	// update device property
-	Property(BasicDeviceFactory::Prop_Enabled).SetBool(enabled);
-	Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
 }
 
 void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const

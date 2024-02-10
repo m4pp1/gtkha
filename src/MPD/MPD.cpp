@@ -641,24 +641,14 @@ void MPDDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& me
 
 			// update other ui elements
 			GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
-
-			// update device property
-			Property(propID).SetBool(pressed);
 		}
 		break;
 
 	case BasicDeviceFactory::Prop_Value:
 		{
-			// read ui
 			float value = uiState.Slider(propID).mValue;
 
-			// unusual: apply payload here directly
 			mMPD.SetVolume(value);
-
-			// update other ui elements
-
-			// update device property
-			Property(propID).SetFloat(value);
 		}
 		break;
 	}

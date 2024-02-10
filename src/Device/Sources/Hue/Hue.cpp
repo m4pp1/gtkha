@@ -30,32 +30,13 @@ void HueDeviceUI::GetUIState(UIState& uiState) const
 // more specific implementation than Alsa, and has additional ui update
 void HueDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	switch(propID)
+	BasicDeviceUI::UIStateChanged(propID, uiState, message);
+
+	if (propID == BasicDeviceFactory::Prop_Enabled)
 	{
-	case BasicDeviceFactory::Prop_Enabled:
-		{
-			// read ui
-			bool pressed = GetUIEnabledButton(uiState).mPressed;
+		bool pressed = GetUIEnabledButton(uiState).mPressed;
 
-			// update other ui elements
-			GetUIValueSlider(uiState).mEnabled = pressed;
-
-			// update device property
-			Property(BasicDeviceFactory::Prop_Enabled).SetBool(pressed);
-		}
-		break;
-
-	case BasicDeviceFactory::Prop_Value:
-		{
-			// read ui
-			float value = GetUIValueSlider(uiState).mValue;
-
-			// update other ui elements
-
-			// update device property
-			Property(BasicDeviceFactory::Prop_Value).SetFloat(value);
-		}
-		break;
+		GetUIValueSlider(uiState).mEnabled = pressed;
 	}
 }
 

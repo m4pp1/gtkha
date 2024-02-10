@@ -47,6 +47,37 @@ public:
         uiSlider.mValue = value;
     }
 
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override
+    {
+        switch(propID)
+        {
+        case BasicDeviceFactory::Prop_Enabled:
+            {
+                // read ui
+                bool pressed = uiState.ToggleButton(propID).mPressed;
+
+                // update other ui elements
+
+                // update device property
+                Property(propID).SetBool(pressed);
+            }
+            break;
+
+        case BasicDeviceFactory::Prop_Value:
+            {
+                // read ui
+                float value = uiState.Slider(propID).mValue;
+
+                // update other ui elements
+
+                // update device property
+                Property(propID).SetFloat(value);
+            }
+            break;
+        }
+
+    }
+
 	virtual void LogDescription() const override
     {
         printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 

@@ -54,35 +54,11 @@ void AlsaDeviceUI::GetUIState(UIState& uiState) const
 	// nothing to do
 }
 
-// generic implementation
 void AlsaDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-	switch(propID)
-	{
-	case BasicDeviceFactory::Prop_Enabled:
-		{
-			// read ui
-			bool pressed = uiState.ToggleButton(propID).mPressed;
+	BasicDeviceUI::UIStateChanged(propID, uiState, message);
 
-			// update other ui elements
-
-			// update device property
-			Property(propID).SetBool(pressed);
-		}
-		break;
-
-	case BasicDeviceFactory::Prop_Value:
-		{
-			// read ui
-			float value = uiState.Slider(propID).mValue;
-
-			// update other ui elements
-
-			// update device property
-			Property(propID).SetFloat(value);
-		}
-		break;
-	}
+	// nothing to do
 }
 
 //
