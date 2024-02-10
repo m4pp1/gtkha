@@ -13,7 +13,7 @@ struct Page;
 class  GtkUIControl;
 struct GtkGlobals;
 
-class UIDevice
+class LiveDevice
 {
 public:
 	static void Static_Init();
@@ -28,8 +28,8 @@ protected:
 	// these can be private, but are just the methods called by static functions,
 	// separating from methods called interally
 
-	UIDevice(Device* device, const std::string& friendlyName, const Page* page);
-	~UIDevice();
+	LiveDevice(Device* device, const std::string& friendlyName, const Page* page);
+	~LiveDevice();
 
 	void CreateUI(const GtkGlobals& globals, int row, int col, bool gutterMode);
 	void PostCreate();
@@ -56,7 +56,7 @@ private:
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
 
-	static std::vector<UIDevice*> gUIDevices;
+	static std::vector<LiveDevice*> gLiveDevices;
 
 protected:
 	friend class GtkUIControl;

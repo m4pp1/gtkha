@@ -2,7 +2,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/Readers/Reader.h"
 #include "Device/Device.h"
-#include "UIDevice.h"
+#include "LiveDevice.h"
 #include "Util/JsonBuf.h"
 
 constexpr bool RefreshLogTick = false;
@@ -48,7 +48,7 @@ void RefreshHandler::_Queue()
 	Message* message = new RefreshMessage;
 	Worker::Static_QueueMessage(message);
 
-	UIDevice::Static_RefreshStarted();
+	LiveDevice::Static_RefreshStarted();
 }
 
 bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
@@ -106,7 +106,7 @@ bool RefreshHandler::Tick(const bool loggingEnabled)
 		if (loggingEnabled)
 			printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-		UIDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
+		LiveDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
 
 		mData.mNewDevices.clear();
 		mData.mState = State::Idle;

@@ -29,7 +29,7 @@
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
-#include "UIDevice.h"
+#include "LiveDevice.h"
 #include "Worker.h"
 #include "MPD/MPD.h"
 #include "MPD/Chooser.h"
@@ -90,13 +90,13 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		}
 	}
 
-	// Create UIDevices for all Devices
+	// Create LiveDevices for all Devices
 	for(Device* device : allDevices)
 	{
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
-		UIDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
+		LiveDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
 	}
 }
 
@@ -163,7 +163,7 @@ void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* s
 
 TRowToStackChild gRowToStackChild;
 
-static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
+static void init_livedevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(box), grid);
@@ -172,7 +172,7 @@ static void init_uidevices_for_page(GtkWidget* box, GtkCssProvider* provider, co
 	globals.mGrid = grid;
 	globals.mProvider = provider;
 
-	UIDevice::Static_CreateUIForPage(globals, &page, gutterMode);
+	LiveDevice::Static_CreateUIForPage(globals, &page, gutterMode);
 }
 
 static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
@@ -188,7 +188,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sideba
 	assert(vbox);
 
 	// add contents
-	init_uidevices_for_page(vbox, provider, page, false);
+	init_livedevices_for_page(vbox, provider, page, false);
 
 	if (page.mName == "Play") // TODO: filthy hardcode
 		gChooser.Attach(window, vbox, provider, true);
@@ -273,7 +273,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 			{
 				// add gutter controls
 				if (const Page* page = Page::Static_Find("_gutter"))
-					init_uidevices_for_page(bottom, provider, *page, true);
+					init_livedevices_for_page(bottom, provider, *page, true);
 			}
 			else
 			{
@@ -294,7 +294,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 	gtk_widget_show_all(window);
 
 	// hide ;)
-	UIDevice::Static_PostCreate();
+	LiveDevice::Static_PostCreate();
 
 	// add tick
 	gTimerHandle = g_timeout_add_seconds(1, timer_update, nullptr);
@@ -444,7 +444,7 @@ int main (int argc,char** argv)
 	Worker gWorker; // exposes several static functions
 	int status = 0;
 
-	UIDevice::Static_Init();
+	LiveDevice::Static_Init();
 	AddSources(config);
 	CreateDevicesAndUI(config);
 
@@ -470,6 +470,6 @@ int main (int argc,char** argv)
 	printf("g_application_run() returned %d\n", status);
 	g_object_unref(app);
 
-	UIDevice::Static_CleanUp();
+	LiveDevice::Static_CleanUp();
 	return status;
 }

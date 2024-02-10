@@ -3,7 +3,7 @@
 
 // Abstract UIControl state representations
 // to be manipulated by Device methods
-// then communicated to the platform layer control representations (UIDevices)
+// then communicated to the platform layer control representations (LiveDevices)
 
 enum class EControlType
 {

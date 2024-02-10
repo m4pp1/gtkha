@@ -4,7 +4,7 @@
 #include "Device/DeviceProperty.h"
 
 // UIState contains UIControl of each DeviceProperty of a Device (ie. parallel arrays).
-// it is owned by a UIDevice, which calls methods on it to interact with the Device
+// it is owned by a LiveDevice, which calls methods on it to interact with the Device
 struct UIState
 {
 	UIState(const TDevicePropertyDefArray& defs)
