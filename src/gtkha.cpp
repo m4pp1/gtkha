@@ -32,6 +32,7 @@
 #include "LiveDevice.h"
 #include "Worker.h"
 #include "MPD/MPD.h"
+#include "MPD/MPDVolume.h"
 #include "MPD/Chooser.h"
 #include "GTK/GTKUIControl.h" // for GtkGlobals
 

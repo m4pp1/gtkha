@@ -1,7 +1,5 @@
 #pragma once
 #include "common.h"
-#include "Device/Sources/Source.h"
-#include "Device/BasicDeviceUI.h"
 #include <gtk/gtk.h>
 
 #define SIMPLE_PLAY_STATE
@@ -72,34 +70,4 @@ private:
 	bool mInTick = false;
 
 	std::string mLastFolder;
-};
-
-class MPDDeviceUI : public BasicDeviceUI
-{
-public:
-	MPDDeviceUI(Device* device, MPD& mpd)
-		: BasicDeviceUI(device)
-		, mMPD(mpd)
-	{
-	}
-
-	MPD& mMPD;
-
-	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
-};
-
-class MPDSource : public Source
-{
-public:
-	MPDSource(const ConfigFile& config, MPD& mpd);
-
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDDeviceUI(device, mMPD); }
-	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
-
-protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
-
-private:
-	MPD& mMPD;
 };
