@@ -51,18 +51,7 @@ void AlsaDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
 
-	// read properties
-	bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
-	float value        = Property(BasicDeviceFactory::Prop_Value).GetFloat();
-
-	// update ui
-    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
-
-	uiButton.mPressed = deviceEnabled;
-	uiSlider.mEnabled = true;
-	uiSlider.mVisible = true;
-	uiSlider.mValue = value;
+	// nothing to do
 }
 
 // generic implementation

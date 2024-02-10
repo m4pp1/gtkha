@@ -622,19 +622,9 @@ void MPDDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
 
-	// read properties (unusually: from MPD, not properties, which will be stale. TODO: needs fixing?)
-	bool pressed = mMPD.IsPlaying();
-	float value = mMPD.GetVolume();
-
-	// update ui
-    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
-
-	uiButton.mPressed = pressed;
-	uiSlider.mValue = value;
-	uiSlider.mEnabled = true;
-	uiSlider.mVisible = true;
-	//uiState.mMax = MaxVolume;
+	// nothing is currently updating our properties, so update the ui directly
+	GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying();
+	GetUIValueSlider(uiState).mValue = mMPD.GetVolume();
 }
 
 void MPDDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)

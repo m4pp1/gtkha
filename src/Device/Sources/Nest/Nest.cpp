@@ -41,9 +41,6 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	uiButton.mPressed = mDevice->mValid ? (target > current) : false;
 	UpdateText(uiButton, current);
 
-	uiSlider.mEnabled = true;
-	uiSlider.mVisible = true;
-	uiSlider.mValue = target;
 	uiSlider.mMin = TempMin;
 	uiSlider.mMax = TempMax;
 	uiSlider.mStep = TempStep;

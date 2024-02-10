@@ -21,19 +21,10 @@ void HueDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
 
-	// read properties
-	bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
-	float value        = Property(BasicDeviceFactory::Prop_Value).GetFloat();
-	bool hasBrightness = Property(HueSource::Prop_HasBrightness).GetBool();
+	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed;
 
-	// update ui
-    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
-
-	uiButton.mPressed = deviceEnabled;
-	uiSlider.mEnabled = deviceEnabled;
-	uiSlider.mVisible = hasBrightness || !mDevice->mValid;
-	uiSlider.mValue = value;
+	if (Property(HueSource::Prop_HasBrightness).GetBool() == false)
+		GetUIValueSlider(uiState).mVisible = false;
 }
 
 // more specific implementation than Alsa, and has additional ui update
