@@ -17,6 +17,8 @@ public:
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
 	void Tick();
 
+	bool IsConnected() const;
+
 	bool IsPlaying();
 	void SetPlaying(bool playing);
 	void TogglePause();

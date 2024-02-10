@@ -8,6 +8,7 @@
 
 class MPD;
 
+// TODO: MPDVolumeDeviceUI
 class MPDDeviceUI : public BasicDeviceUI
 {
 public:
@@ -23,6 +24,7 @@ public:
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
 
+// TODO: MPDVolumeSource (should also pass "mpdvolume" to base ctor)
 class MPDSource : public Source
 {
 public:

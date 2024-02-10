@@ -19,6 +19,7 @@ public:
 	static void Static_Init();
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
 	static void Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode);
+	static void Static_CreateUIForMPD(const GtkGlobals& globals, const Page* page);
 	static void Static_PostCreate();
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);

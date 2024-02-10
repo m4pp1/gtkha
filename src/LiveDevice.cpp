@@ -94,6 +94,25 @@ void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* p
 	}
 }
 
+void LiveDevice::Static_CreateUIForMPD(const GtkGlobals& globals, const Page* page)
+{
+	for(LiveDevice* liveDevice : gLiveDevices)
+	{
+		const Page* devicePage = liveDevice->mPage;
+		if (devicePage != page)
+			continue;
+
+		liveDevice->CreateUI(globals, false);
+
+		for(GtkUIControl* nativeControl : liveDevice->mNativeControls)
+		{
+			GtkWidget* widget = nativeControl->GetWidget();
+
+			gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5);
+		}
+	}
+}
+
 void LiveDevice::UninitFillUIState(UIState& uiState)
 {
 	// init defaults should be redundant; currently UIControl derived types init their members

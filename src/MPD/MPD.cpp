@@ -211,6 +211,17 @@ void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
 	Tick();
 }
 
+bool MPD::IsConnected() const
+{
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		mpd_connection_free(conn);
+		return true;	
+	}
+
+	return false;
+}
+
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MPD::Tick()
 {

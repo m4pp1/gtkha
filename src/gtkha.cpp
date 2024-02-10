@@ -33,8 +33,11 @@
 #include "Worker.h"
 #include "MPD/MPD.h"
 #include "MPD/MPDVolume.h"
+#include "MPD/MPDMain.h"
 #include "MPD/Chooser.h"
 #include "GTK/GTKUIControl.h" // for GtkGlobals
+
+//#define PROTOTYPE_NEW_MPD_UI // wip
 
 //#define DEBUG_NARROW_WINDOW
 
@@ -47,6 +50,7 @@ MPD gMPD;
 Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
 int gTimerHandle;
+bool gCreatedMPD = false;
 
 gboolean timer_update(gpointer data);
 gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -63,6 +67,7 @@ void AddSources(const ConfigFile& config)
 	gSources.push_back(new NestSource(config));
 	gSources.push_back(new AlsaSource(config));
 	gSources.push_back(new MPDSource(config, gMPD));
+	gSources.push_back(new MPDMainSource(config, gMPD));
 
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
@@ -164,13 +169,31 @@ void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* s
 
 TRowToStackChild gRowToStackChild;
 
-static void init_livedevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, bool gutterMode)
+enum class EPageLayout
+{
+	Default,
+	Gutter,
+	MPD,
+};
+
+static void init_livedevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
 {
 	GtkGlobals globals;
 	globals.mParent = box;
 	globals.mProvider = provider;
 
-	LiveDevice::Static_CreateUIForPage(globals, &page, gutterMode);
+	switch(pageLayout)
+	{
+	case EPageLayout::Default:
+		LiveDevice::Static_CreateUIForPage(globals, &page, false);
+		break;
+	case EPageLayout::Gutter:
+		LiveDevice::Static_CreateUIForPage(globals, &page, true);
+		break;
+	case EPageLayout::MPD:
+		LiveDevice::Static_CreateUIForMPD(globals, &page);
+		break;
+	}
 }
 
 static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
@@ -186,7 +209,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sideba
 	assert(vbox);
 
 	// add contents
-	init_livedevices_for_page(vbox, provider, page, false);
+	init_livedevices_for_page(vbox, provider, page, EPageLayout::Default);
 
 	if (page.mName == "Play") // TODO: filthy hardcode
 		gChooser.Attach(window, vbox, provider, true);
@@ -271,16 +294,22 @@ static void activate(GtkApplication* app, gpointer user_data)
 			{
 				// add gutter controls
 				if (const Page* page = Page::Static_Find("_gutter"))
-					init_livedevices_for_page(bottom, provider, *page, true);
+					init_livedevices_for_page(bottom, provider, *page, EPageLayout::Gutter);
 			}
 			else
 			{
+				#ifdef PROTOTYPE_NEW_MPD_UI
+				if (const Page* page = Page::Static_Find("_mpd"))
+					init_livedevices_for_page(bottom, provider, *page, EPageLayout::MPD);
+				#else
 				// mp3 player historically sits in a vbox beneath bottom
 				if (GtkWidget* mpd = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
 				{
 					gMPD.Attach(window, mpd, provider);
 					gtk_box_pack_start(GTK_BOX(bottom), mpd, true, true, 0); // this 'fill's the bulk of the space
+					gCreatedMPD = true;
 				}
+				#endif
 			}
 		}
 
@@ -350,7 +379,8 @@ gboolean timer_update(gpointer data)
 	{
 	}
 
-	gMPD.Tick();
+	if (gCreatedMPD)
+		gMPD.Tick();
 
 	if (gClockLabel)
 	{
