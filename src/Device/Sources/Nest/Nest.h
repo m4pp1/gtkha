@@ -1,15 +1,16 @@
 #pragma once
 #include "Device/Sources/Source.h"
-#include "Device/BasicDevice.h"
+#include "Device/BasicDeviceUI.h"
 
 class ConfigFile;
 class Curl;
 
 // EPropID::Value will be target  temp
 // Prop_Current   will be current temp (conceptually constant)
-struct NestDevice : BasicDevice
+class NestDeviceUI : public BasicDeviceUI
 {
-	NestDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
+public:
+	NestDeviceUI(Device* device) : BasicDeviceUI(device) {}
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 
@@ -24,7 +25,7 @@ public:
 
 	NestSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new NestDevice(this, mDefs); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

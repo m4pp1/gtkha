@@ -10,7 +10,6 @@ struct UIState;
 
 // Device instance
 // - goal is that this is purely data, which is manipulated by their Owner
-// - ui virtuals are the exception, possibly they move out later though there is some coupling with the data
 struct Device
 {
 	//
@@ -71,19 +70,6 @@ struct Device
 		for(size_t i = 0; i < mPropertyData.size(); ++i)
 			mPropertyData[i].CopyDataFrom(srcDevice.mPropertyData[i]);
 	}
-
-	//
-	// synchronous fetch/update ui state
-	// for updates
-	// - current ui state is passed in
-	// - you update device state
-	// - then change anything in ui state which needs updating
-	//
-	
-	virtual void LogDescription() const {}
-	virtual void CreateUIControls(UIState& uiState) = 0;
-	virtual void GetUIState(UIState& uiState) const = 0;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
 
 	//
 	// helper functions (useful in derived Device and DeviceFactory classes)

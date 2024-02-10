@@ -1,12 +1,14 @@
 #pragma once
 #include "common.h"
 #include "Worker.h"
+#include "Device/DeviceUI.h"
 #include "Device/UIState.h"
 
 typedef struct _GtkWidget GtkWidget;
 
 struct UIState;
 class  Device;
+class  DeviceUI;
 struct Page;
 class  GtkUIControl;
 struct GtkGlobals;
@@ -36,6 +38,7 @@ private:
 	Device* mDevice;
 	std::string mFriendlyName;
 	const Page* mPage;
+	DeviceUI* mDeviceUI;
 	UIState mUIState;
 
 	std::vector<GtkUIControl*> mNativeControls;

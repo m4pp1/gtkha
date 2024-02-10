@@ -1,14 +1,14 @@
 #pragma once
 #include "common.h"
 #include "Device/Readers/Reader.h"
-#include "Device/Device.h"
+#include "Device/BasicDeviceUI.h"
 #include "Util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct ToggleDevice : public Device
+class ToggleDeviceUI : public DeviceUI
 {
-	ToggleDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
-
+public:
+	ToggleDeviceUI(Device* device) : DeviceUI(device) {}
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
@@ -27,9 +27,8 @@ public:
 	static constexpr int Ctrl_Num     = 1;
 
 	Toggles();
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ToggleDeviceUI(device); }
 	
-	virtual Device* CreateDevice() override { return new ToggleDevice(this, mDefs); }
-
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
     virtual void Worker_UpdateState(Device* device) override;

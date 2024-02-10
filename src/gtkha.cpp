@@ -419,8 +419,10 @@ void ListDevicesFromPopulate()
 		std::vector<Device*> devices;
 		source->Worker_Populate(workerData, devices);
 
+		#if 0 // TODO: we've lost our hierarchy, this would have to get a DeviceUI (somehow?!)
 		for(Device* device : devices)
 			device->LogDescription();
+		#endif
 	}
 	return;
 }

@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/Sources/Source.h"
-#include "Device/BasicDevice.h"
+#include "Device/BasicDeviceUI.h"
 #include <gtk/gtk.h>
 
 #define SIMPLE_PLAY_STATE
@@ -74,10 +74,11 @@ private:
 	std::string mLastFolder;
 };
 
-struct MPDDevice : BasicDevice
+class MPDDeviceUI : public BasicDeviceUI
 {
-	MPDDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs, MPD& mpd)
-		: BasicDevice(owner, defs)
+public:
+	MPDDeviceUI(Device* device, MPD& mpd)
+		: BasicDeviceUI(device)
 		, mMPD(mpd)
 	{
 	}
@@ -93,7 +94,7 @@ class MPDSource : public Source
 public:
 	MPDSource(const ConfigFile& config, MPD& mpd);
 
-	virtual Device* CreateDevice() override { return new MPDDevice(this, mDefs, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDDeviceUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

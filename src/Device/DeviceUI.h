@@ -1,0 +1,37 @@
+#pragma once
+#include "common.h"
+#include "Device/Device.h"
+#include "Device/UIState.h"
+
+// UI associated with a Device: deliberately not a part of the Device interface itself
+class DeviceUI
+{
+public:
+    DeviceUI(Device* device)
+        : mDevice(device)
+        , mPropertyData(device->mPropertyData)
+    {
+    }
+
+	//
+	// synchronous fetch/update ui state
+	// for updates
+	// - current ui state is passed in
+	// - you update device state
+	// - then change anything in ui state which needs updating
+	//
+	
+	virtual void LogDescription() const {}
+	virtual void CreateUIControls(UIState& uiState) = 0;
+	virtual void GetUIState(UIState& uiState) const = 0;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
+
+protected:
+    // idk if these remain, but they're helpful for now
+	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }
+	DevicePropertyData& Property(int propID) { return mPropertyData[propID]; }
+
+protected:
+    Device* mDevice;
+	TDevicePropertyDataArray& mPropertyData;
+};

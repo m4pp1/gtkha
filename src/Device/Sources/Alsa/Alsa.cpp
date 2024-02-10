@@ -47,9 +47,9 @@ const bool MixerDebug = false;
 //
 //
 
-void AlsaDevice::GetUIState(UIState& uiState) const
+void AlsaDeviceUI::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
+	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties
 	bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
@@ -66,7 +66,7 @@ void AlsaDevice::GetUIState(UIState& uiState) const
 }
 
 // generic implementation
-void AlsaDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void AlsaDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	switch(propID)
 	{
@@ -252,7 +252,7 @@ void AlsaSource::Worker_AddDevice(
 	EType type,
 	int& uid, std::vector<Device*>& devices)
 {
-	AlsaDevice* device = (AlsaDevice*)CreateDevice();
+	Device* device = CreateDevice();
 
 	// we fetch as mono, as we aren't interested in dealing with separate channels
 	const char* typeName = nullptr;
@@ -347,7 +347,7 @@ struct MixerHelper
 bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
-	AlsaDevice* alsaDevice = (AlsaDevice*)deviceMessage.mDevice;
+	Device* alsaDevice = deviceMessage.mDevice;
 
 	int deviceID = alsaDevice->mIDInt;
 	const char* cardID          = alsaDevice->Property(Prop_CardID).GetString();

@@ -9,7 +9,7 @@ void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Devic
 
 		if (sectionName == mSectionName)
 		{
-            Device* device = CreateDevice();
+        	Device* device = CreateDevice();
 
             int column = 0;
             if (delimitIndex != std::string::npos)

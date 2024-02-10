@@ -2,14 +2,14 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceFactory.h"
-#include "Device/Device.h"
+#include "Device/BasicDeviceUI.h"
 #include "Util/ConfigFile.h"
 #include <gtk/gtk.h>
 
-struct ButtonDevice : public Device
+class ButtonDeviceUI : public DeviceUI
 {
-	ButtonDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : Device(owner, defs) {}
-
+public:
+	ButtonDeviceUI(Device* device) : DeviceUI(device) {}
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
@@ -26,8 +26,7 @@ public:
 	static constexpr int Ctrl_Num      = 1;
 
 	Buttons();
-
-	virtual Device* CreateDevice() override { return new ButtonDevice(this, mDefs); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ButtonDeviceUI(device); }
 
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;

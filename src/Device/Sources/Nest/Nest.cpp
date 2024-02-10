@@ -26,9 +26,9 @@ const float NestRetryDelay = 30.0f;
 //
 //
 
-void NestDevice::GetUIState(UIState& uiState) const
+void NestDeviceUI::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
+	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties
 	const float current = Property(NestSource::Prop_Current).GetFloat();
@@ -38,7 +38,7 @@ void NestDevice::GetUIState(UIState& uiState) const
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 
-	uiButton.mPressed = mValid ? (target > current) : false;
+	uiButton.mPressed = mDevice->mValid ? (target > current) : false;
 	UpdateText(uiButton, current);
 
 	uiSlider.mEnabled = true;
@@ -49,7 +49,7 @@ void NestDevice::GetUIState(UIState& uiState) const
 	uiSlider.mStep = TempStep;
 }
 
-void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	const float current = Property(NestSource::Prop_Current).GetFloat();
 
@@ -94,12 +94,12 @@ void NestDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mes
 	Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
 }
 
-void NestDevice::UpdateText(UIButton& uiButton, float current) const
+void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 {
-	if (mValid)
+	if (mDevice->mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", mPrettyName.c_str(), (int)current);
+		sprintf(text, "%s (%d)", mDevice->mPrettyName.c_str(), (int)current);
 		uiButton.mLabel = text;
 	}
 }
@@ -223,7 +223,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 
 						if (currTempFloat && targetTempFloat && humanName)
 						{
-							NestDevice* device = (NestDevice*)CreateDevice();
+							Device* device = CreateDevice();
 
 							//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
 							device->mIniID = humanName;
@@ -245,7 +245,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
-	NestDevice* nestDevice = (NestDevice*)deviceMessage.mDevice;
+	Device* nestDevice = deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
 	const int propID = deviceMessage.mChangedPropID;
 	bool ok = true;

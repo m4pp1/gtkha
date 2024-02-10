@@ -618,9 +618,9 @@ void MPD::PlayDirectory(const char* dirname)
 //
 //
 
-void MPDDevice::GetUIState(UIState& uiState) const
+void MPDDeviceUI::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
+	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties (unusually: from MPD, not properties, which will be stale. TODO: needs fixing?)
 	bool pressed = mMPD.IsPlaying();
@@ -637,7 +637,7 @@ void MPDDevice::GetUIState(UIState& uiState) const
 	//uiState.mMax = MaxVolume;
 }
 
-void MPDDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void MPDDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	switch(propID)
 	{
@@ -687,7 +687,7 @@ MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
 void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 #ifdef SOURCE_VOLUME
-	MPDDevice* device = (MPDDevice*)CreateDevice();
+	Device* device = CreateDevice();
 
 	//device->mIDInt = 6060842;
 	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";

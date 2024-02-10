@@ -24,6 +24,7 @@ UIDevice::UIDevice(Device* device, const std::string& friendlyName, const Page* 
 	: mDevice(device)
 	, mFriendlyName(friendlyName)
 	, mPage(page)
+	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
 	, mUIState(device->mPropertyDefs)
 {
 }
@@ -88,7 +89,7 @@ void UIDevice::UninitFillUIState(UIState& uiState)
 	// - everything in UIState should be initialized by the call (we could confirm this)
 
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDevice->GetUIState(uiState);
+	mDeviceUI->GetUIState(uiState);
 
 	// clear bulk of state, since !mDevice->mValid
 	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
@@ -113,7 +114,7 @@ void UIDevice::CreateUI(const GtkGlobals& globals, int row, int col, bool gutter
 	assert(mDevice);
 
 	// Create abstract controls
-	mDevice->CreateUIControls(mUIState);
+	mDeviceUI->CreateUIControls(mUIState);
 
 	// Get initial UIState
 	UninitFillUIState(mUIState);
@@ -230,13 +231,12 @@ bool UIDevice::OwnsWidget(GtkWidget* widget) const
 
 void UIDevice::ProcessEvent(int propertyID)
 {
-	Device* device = mDevice;
-	MessageHandler* handler = device->mOwner;
+	MessageHandler* handler = mDevice->mOwner;
 
 	// prepare genenric message
 	DeviceMessage* message = new DeviceMessage;
 	message->mHandler = handler;
-	message->mDevice = device;
+	message->mDevice = mDevice;
 	message->mChangedPropID = propertyID;
 
 	// read Gtk state into abstract UIState
@@ -247,7 +247,7 @@ void UIDevice::ProcessEvent(int propertyID)
 	// - update any other elements as needed
 	// - update associatied properties
 	// - if required, change DeviceMessage
-	device->UIStateChanged(propertyID, mUIState, *message);
+	mDeviceUI->UIStateChanged(propertyID, mUIState, *message);
 
 	// write updated UIState back to Gtk
 	WriteStateToUI(mUIState);
@@ -325,7 +325,7 @@ void UIDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isV
 void UIDevice::RefreshUIFromDevice()
 {
 	// re-fetch the ui state from the device
-	mDevice->GetUIState(mUIState);
+	mDeviceUI->GetUIState(mUIState);
 
 	// apply it to the gtk ui
 	WriteStateToUI(mUIState, true);

@@ -1,12 +1,13 @@
 #pragma once
 #include "Device/Sources/Source.h"
-#include "Device/BasicDevice.h"
+#include "Device/BasicDeviceUI.h"
 
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
-struct AlsaDevice : BasicDevice
+class AlsaDeviceUI : public BasicDeviceUI
 {
-	AlsaDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
+public:
+	AlsaDeviceUI(Device* device) : BasicDeviceUI(device) {}
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
@@ -29,7 +30,7 @@ public:
 
 	AlsaSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new AlsaDevice(this, mDefs); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new AlsaDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

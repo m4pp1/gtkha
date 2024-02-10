@@ -1,11 +1,12 @@
 #pragma once
 #include "Device/Sources/Source.h"
-#include "Device/BasicDevice.h"
+#include "Device/BasicDeviceUI.h"
 #include "Util/Curl.h"
 
-struct HueDevice : BasicDevice
+class HueDeviceUI : public BasicDeviceUI
 {
-	HueDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs) : BasicDevice(owner, defs) {}
+public:
+	HueDeviceUI(Device* device) : BasicDeviceUI(device) {}
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
@@ -31,7 +32,7 @@ public:
 
 	HueSource(const ConfigFile& config);
 
-	virtual Device* CreateDevice() override { return new HueDevice(this, mDefs); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new HueDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

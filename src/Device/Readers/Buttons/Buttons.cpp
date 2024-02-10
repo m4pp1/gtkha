@@ -9,24 +9,24 @@ const bool ButtonsNoisy = false;
 //
 //
 
-void ButtonDevice::CreateUIControls(UIState& uiState)
+void ButtonDeviceUI::CreateUIControls(UIState& uiState)
 {
 	uiState.mControls.resize(Buttons::Ctrl_Num);
 	uiState.mControls[Buttons::Ctrl_Button] = new UIButton;
 }
 
-void ButtonDevice::GetUIState(UIState& uiState) const
+void ButtonDeviceUI::GetUIState(UIState& uiState) const
 {
 	// read properties
 
 	// update ui
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
 	uiButton.mVisible = true;
-	uiButton.mEnabled = mValid;
-    uiButton.mLabel = mPrettyName;
+	uiButton.mEnabled = mDevice->mValid;
+    uiButton.mLabel = mDevice->mPrettyName;
 }
 
-void ButtonDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void ButtonDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	assert(propID == Buttons::Prop_Enabled);
 
@@ -57,11 +57,9 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && click && page)
 	{
-		ButtonDevice* buttonDevice = (ButtonDevice*)device;
-
-		buttonDevice->mIniID = label;
-		buttonDevice->mPropertyData[Prop_ClickCmd].SetString(click);
-		buttonDevice->mPage = Page::Static_Find(page);
+		device->mIniID = label;
+		device->mPropertyData[Prop_ClickCmd].SetString(click);
+		device->mPage = Page::Static_Find(page);
 
 		return true;
 	}
@@ -81,7 +79,7 @@ bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 
 	assert(deviceMessage.mChangedPropID == Prop_Enabled);
 
-	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
+	Device* buttonDevice = deviceMessage.mDevice;
 
 	std::string cmd = buttonDevice->mPropertyData[Prop_ClickCmd].GetString();
 

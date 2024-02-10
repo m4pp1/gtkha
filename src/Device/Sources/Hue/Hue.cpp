@@ -17,9 +17,9 @@ const int MaxBrightness = 254; // from docs
 //
 //
 
-void HueDevice::GetUIState(UIState& uiState) const
+void HueDeviceUI::GetUIState(UIState& uiState) const
 {
-	BasicDevice::GetUIState(uiState);
+	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties
 	bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
@@ -32,12 +32,12 @@ void HueDevice::GetUIState(UIState& uiState) const
 
 	uiButton.mPressed = deviceEnabled;
 	uiSlider.mEnabled = deviceEnabled;
-	uiSlider.mVisible = hasBrightness || !mValid;
+	uiSlider.mVisible = hasBrightness || !mDevice->mValid;
 	uiSlider.mValue = value;
 }
 
 // more specific implementation than Alsa, and has additional ui update
-void HueDevice::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void HueDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	switch(propID)
 	{
@@ -122,7 +122,7 @@ void HueSource::Worker_PopulateGroups(WorkerData& workerData, std::vector<Device
 
 				bool isLightOn = (!strcmp(anyOn, "true"));
 
-				HueDevice* device = (HueDevice*)CreateDevice();
+				Device* device = CreateDevice();
 				//device->mIDInt = 256 + atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
@@ -164,7 +164,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 
 				bool isLightOn = (!strcmp(isOn, "true"));
 
-				HueDevice* device = (HueDevice*)CreateDevice();
+				Device* device = CreateDevice();
 				//device->mIDInt = atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
@@ -198,7 +198,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) // TODO: surely const message
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
-	HueDevice* hueDevice = (HueDevice*)deviceMessage.mDevice;
+	Device* hueDevice = deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
 	const int propID = deviceMessage.mChangedPropID;
 	EType type = hueDevice->Property(Prop_Type).GetEnum<EType>(); 

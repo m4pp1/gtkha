@@ -1,19 +1,18 @@
 #pragma once
-#include "Device/Device.h"
-#include "Device/UIState.h"
+#include "Device/DeviceUI.h"
 #include "Device/BasicDeviceFactory.h" // Prop_Enabled etc
 
-struct BasicDevice : Device
+class BasicDeviceUI : public DeviceUI
 {
-    // i think these should move to something like a DeviceFactory, but for now, we'll just stop them being an enum, as it's annoying to deal with
+public:
     static constexpr int Ctrl_Button = 0;
     static constexpr int Ctrl_Slider = 1;
     static constexpr int Ctrl_Num    = 2;
 
-	BasicDevice(DeviceFactory* owner, const TDevicePropertyDefArray& defs)
-        : Device(owner, defs)
+	BasicDeviceUI(Device* device)
+        : DeviceUI(device)
 	{
-        assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
+        //assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 	}
 
 	virtual void CreateUIControls(UIState& uiState) override
@@ -28,20 +27,20 @@ struct BasicDevice : Device
         UIButton& uiButton = uiState.Button(Ctrl_Button);
 
         uiButton.mVisible = true;
-        uiButton.mEnabled = mValid;
+        uiButton.mEnabled = mDevice->mValid;
 
         // set a sensible default, so the caller doesn't need to do that first.
         // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
         // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
-        uiButton.mLabel = mPrettyName;
+        uiButton.mLabel = mDevice->mPrettyName;
     }
 
 	virtual void LogDescription() const override
     {
         printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-            mIDInt, mIniID.c_str(), mSourceID.c_str(), mPrettyName.c_str(), 
-            Property(BasicDeviceFactory::Prop_Enabled).GetBool(),
-            Property(BasicDeviceFactory::Prop_Value).GetFloat());
+            mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->mPrettyName.c_str(), 
+            mDevice->Property(BasicDeviceFactory::Prop_Enabled).GetBool(),
+            mDevice->Property(BasicDeviceFactory::Prop_Value).GetFloat());
     }
 
     // conceptually 'protected:' methods

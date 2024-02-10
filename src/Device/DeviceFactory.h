@@ -4,6 +4,7 @@
 #include "Worker.h"
 
 class  Device;
+class  DeviceUI;
 
 // DeviceFactory is responsible for setup/update of Devices
 // - it shouldn't *keep* pointers to these, but may be passed pointers to do work on them
@@ -13,8 +14,8 @@ class DeviceFactory : public MessageHandler
 public:
 	DeviceFactory() {}
 
-	// create Device of suitable type with uninitialised data
-	virtual Device* CreateDevice() = 0; // TODO: public CreateDevice() which calls internal virtual version and sets device->mHandler
+	Device* CreateDevice();
+	virtual DeviceUI* CreateDeviceUI(Device* device) = 0; // i don't like this, but something needs to couple the classes for now
 
 protected:
 	TDevicePropertyDefArray mDefs;
