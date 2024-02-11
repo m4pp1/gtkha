@@ -77,7 +77,7 @@ void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* p
 
 		liveDevice->CreateUI(globals, gutterMode);
 
-		for(int x = 0; x < 2; ++x)
+		for(int x = 0; x < std::min(liveDevice->mNativeControls.size(), (size_t)2); ++x)
 		{
 			if (GtkUIControl* nativeControl = liveDevice->mNativeControls[x])
 			{
