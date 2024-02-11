@@ -8,11 +8,10 @@
 
 class MPD;
 
-// TODO: MPDVolumeDeviceUI
-class MPDDeviceUI : public BasicDeviceUI
+class MPDVolumeDeviceUI : public BasicDeviceUI
 {
 public:
-	MPDDeviceUI(Device* device, MPD& mpd)
+	MPDVolumeDeviceUI(Device* device, MPD& mpd)
 		: BasicDeviceUI(device)
 		, mMPD(mpd)
 	{
@@ -24,13 +23,12 @@ public:
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };
 
-// TODO: MPDVolumeSource (should also pass "mpdvolume" to base ctor)
-class MPDSource : public Source
+class MPDVolumeSource : public Source
 {
 public:
-	MPDSource(const ConfigFile& config, MPD& mpd);
+	MPDVolumeSource(const ConfigFile& config, MPD& mpd);
 
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDDeviceUI(device, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

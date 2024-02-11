@@ -66,7 +66,7 @@ void AddSources(const ConfigFile& config)
 	gSources.push_back(new HueSource(config));
 	gSources.push_back(new NestSource(config));
 	gSources.push_back(new AlsaSource(config));
-	gSources.push_back(new MPDSource(config, gMPD));
+	gSources.push_back(new MPDVolumeSource(config, gMPD));
 	gSources.push_back(new MPDMainSource(config, gMPD));
 
 	gReaders.push_back(new Toggles);

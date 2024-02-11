@@ -5,7 +5,7 @@
 //
 //
 
-void MPDDeviceUI::GetUIState(UIState& uiState) const
+void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
 
@@ -14,7 +14,7 @@ void MPDDeviceUI::GetUIState(UIState& uiState) const
 	GetUIValueSlider(uiState).mValue = mMPD.GetVolume();
 }
 
-void MPDDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
 	switch(propID)
 	{
@@ -45,13 +45,13 @@ void MPDDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& me
 //
 //
 
-MPDSource::MPDSource(const ConfigFile& config, MPD& mpd)
-	: Source(config, "mpd")
+MPDVolumeSource::MPDVolumeSource(const ConfigFile& config, MPD& mpd)
+	: Source(config, "mpd") // TODO: should pass "mpdvolume" to base ctor then fix ini files to reference that instead
 	, mMPD(mpd)
 {
 }
 
-void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
+void MPDVolumeSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 #ifdef SOURCE_VOLUME
 	Device* device = CreateDevice();
@@ -63,7 +63,7 @@ void MPDSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& de
 #endif
 }
 
-bool MPDSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool MPDVolumeSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
 	// note: EnabledClicked/ValueChanged() will still cause this to be called
 	// but since we needed to update the ui from the result, payload is there instead
