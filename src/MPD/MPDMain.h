@@ -27,7 +27,6 @@ public:
 	static constexpr int Prop_Playing    = 0;
 	static constexpr int Prop_Num        = 1;
 
-    #if 0
 	static constexpr int Ctrl_LabelPre   = 0;
 	static constexpr int Ctrl_LabelMain  = 1;
 	static constexpr int Ctrl_LabelPost  = 2;
@@ -36,10 +35,6 @@ public:
 	static constexpr int Ctrl_ButtonPlay = 5;
 	static constexpr int Ctrl_ButtonNext = 6;
 	static constexpr int Ctrl_Num        = 7;
-    #else
-	static constexpr int Ctrl_DummyButton = 0;
-	static constexpr int Ctrl_Num         = 1;
-    #endif
 
 	MPDMainSource(const ConfigFile& config, MPD& mpd);
 
