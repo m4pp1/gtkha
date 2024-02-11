@@ -1,7 +1,7 @@
 #include "GTK/GTKUIFactory.h"
 #include "GTK/GTKUISlider.h"
 #include "GTK/GTKUIButton.h"
-
+#include "GTK/GTKUILabel.h"
 
 GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID, bool gutterMode)
 {
@@ -9,6 +9,10 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
 
     switch(uiControl->mType)
     {
+    case EControlType::Label:
+        nativeControl = new GtkUILabel(globals, propertyID, ToLabel(*uiControl));
+        break;
+
     case EControlType::ToggleButton:
         nativeControl = new GtkUIToggleButton(globals, propertyID, ToButton(*uiControl));
         break;

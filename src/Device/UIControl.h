@@ -7,8 +7,9 @@
 
 enum class EControlType
 {
-    ToggleButton,
+    Label,
     Button,
+    ToggleButton,
     Slider,
 };
 
@@ -19,6 +20,13 @@ struct UIControl
 
     bool mVisible = true;
     bool mEnabled = true; // interactive
+};
+
+struct UILabel : UIControl
+{
+    UILabel() : UIControl(EControlType::Label) {}
+
+    std::string mLabel;
 };
 
 struct UIButton : UIControl
@@ -49,6 +57,12 @@ struct UISlider : UIControl
 
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
 // note they aren't members, which avoids some of the const shenanigans
+inline UILabel& ToLabel(const UIControl& control)
+{
+    assert(control.mType == EControlType::Label);
+    return (UILabel&)control;
+}
+
 inline UIButton& ToButton(const UIControl& control)
 {
     assert(control.mType == EControlType::Button || control.mType == EControlType::ToggleButton);
