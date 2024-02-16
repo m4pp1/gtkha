@@ -164,15 +164,6 @@ void SidebarAddRow(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* sta
 //
 //
 
-TRowToStackChild gRowToStackChild;
-
-enum class EPageLayout
-{
-	Default,
-	Gutter,
-	MPD,
-};
-
 static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	for(LiveDevice* liveDevice : liveDevices)
@@ -204,6 +195,7 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 		int rowIdx = row[colIdx];
 		liveDevice->CreateUI(globals, false);
 
+		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
 		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
 		{
@@ -290,6 +282,13 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 	}
 }
 
+enum class EPageLayout
+{
+	Default,
+	Gutter,
+	MPD,
+};
+
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
 {
 	GtkGlobals globals;
@@ -312,6 +311,12 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 		break;
 	}
 }
+
+//
+//
+//
+
+TRowToStackChild gRowToStackChild;
 
 static void ActivatePage(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
 {
