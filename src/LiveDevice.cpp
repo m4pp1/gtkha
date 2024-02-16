@@ -197,6 +197,9 @@ void LiveDevice::UninitFillUIState(UIState& uiState)
 
 		switch(control->mType)
 		{
+		case EControlType::Label:
+			control->mEnabled = true; // doesn't seem any point disabling these
+			break;
 		case EControlType::ToggleButton:
 			ToToggleButton(*control).mPressed = false;
 			break;
