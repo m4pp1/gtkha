@@ -33,6 +33,7 @@
 
 #include "MPD/MPD.h"
 #include "MPD/MPDVolume.h" // for SOURCE_VOLUME ifdef
+#include "MPD/MPDMain.h"
 #include "Util/ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>
@@ -339,6 +340,115 @@ void MPD::Tick()
 
 void MPD::PopulateUI(UIState& uiState)
 {
+	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
+	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
+	UILabel& uiLabelPost = uiState.Label(MPDMainSource::Ctrl_LabelPost);
+
+    UISlider& uiSeekBar = uiState.Slider(MPDMainSource::Ctrl_SeekBar);
+
+    UIButton& uiButtonPrev = uiState.Button(MPDMainSource::Ctrl_ButtonPrev);
+    UIToggleButton& uiButtonPlay = uiState.ToggleButton(MPDMainSource::Ctrl_ButtonPlay);
+    UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
+
+	uiSeekBar.mEnabled = false;
+	uiSeekBar.mStep = 0.05f;
+
+	uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = false;
+
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		// request what we need
+		bool ok = false;
+		if (mpd_command_list_begin(conn, true))
+			if (mpd_send_status(conn))
+				if (mpd_send_current_song(conn))
+					if (mpd_command_list_end(conn))
+						ok = true;
+					else printf("mpd_command_list_end() failed\n");
+				else printf("mpd_send_current_song() failed\n");
+			else printf("mpd_send_status() failed\n");
+		else printf("mpd_command_list_begin() failed\n");
+
+		if (!ok)
+		{
+			mpd_connection_free(conn);
+			return;
+		}
+
+		if (mpd_status* status = mpd_recv_status(conn))
+		{
+			// playback state
+			{
+				mpd_state state = mpd_status_get_state(status);
+
+				uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = true;
+				uiButtonPlay.mPressed = (state == MPD_STATE_PLAY);
+
+				int curr_track = mpd_status_get_song_pos(status);
+				int num_tracks = mpd_status_get_queue_length(status);
+
+				// track pos
+				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
+				unsigned leng = mpd_status_get_total_time(status);
+				float progress = float(curr) / float(leng);
+				uiSeekBar.mValue = progress;
+				uiSeekBar.mEnabled = true;
+
+				char text[256];
+				sprintf(text, "%02d/%02d %dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					curr / 60, curr % 60);
+				uiLabelPre.mLabel = text;
+
+				unsigned negativecurr = leng - curr;
+				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
+				uiLabelPost.mLabel = text;
+
+				mpd_status_free(status);
+			}
+
+			// do something else...
+			if (!mpd_response_next(conn))
+				printf("mpd_response_next failed\n");
+
+			// status text (sample code loops both for song and tags)
+			char detail[2048] = {0};
+			if (mpd_song* song = mpd_recv_song(conn))
+			{
+				const char* artist = nullptr;
+				const char* track = nullptr;
+				const char* name = nullptr;
+				const char* uri = nullptr;
+
+				//printf("mpd_recv_song() ok\n");
+				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
+				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
+				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
+				uri = mpd_song_get_uri(song);
+				//printf("uri:%s\n", uri);
+
+				if (artist && track && name)
+				{
+					sprintf(detail, "%s - %s - %s", artist, track, name);
+				}
+				else
+				{
+					while(const char* slash = strchr(uri, '/'))
+						uri = slash + 1;
+
+					strcpy(detail,uri);
+				}
+
+				mpd_song_free(song);
+			}
+
+			uiLabelMain.mLabel = detail;
+		}
+		else
+			printf("mpd_run_status() failed\n");
+
+		mpd_connection_free(conn);
+	}
 }
 
 void MPD::StaticCallback(GtkWidget* widget, gpointer data)
@@ -452,7 +562,7 @@ void MPD::Seek(float value)
 			float seekSecs = value * (float)leng;
 			mpd_run_seek_current(conn, seekSecs, false); // TODO: likely needn't be synchronous
 
-			printf("seek %.02f -> %d secs\n", value, seekSecs);
+			printf("seek float:%.02f = secs:%d\n", value, (int)seekSecs);
 
 			mpd_status_free(status);
 		}

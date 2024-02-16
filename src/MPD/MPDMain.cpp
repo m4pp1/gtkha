@@ -16,7 +16,7 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
     uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = new UISlider;
 
     uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = new UIButton;
-    uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIButton;
+    uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIToggleButton;
     uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = new UIButton;
 }
 
@@ -29,7 +29,7 @@ void MPDMainUI::GetUIState(UIState& uiState) const
     UISlider& uiSeekBar = uiState.Slider(MPDMainSource::Ctrl_SeekBar);
 
     UIButton& uiButtonPrev = uiState.Button(MPDMainSource::Ctrl_ButtonPrev);
-    UIButton& uiButtonPlay = uiState.Button(MPDMainSource::Ctrl_ButtonPlay);
+    UIToggleButton& uiButtonPlay = uiState.ToggleButton(MPDMainSource::Ctrl_ButtonPlay);
     UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
 
 	uiLabelPre.mVisible = uiLabelMain.mVisible = uiLabelPost.mVisible = true;
@@ -49,6 +49,21 @@ void MPDMainUI::GetUIState(UIState& uiState) const
 
 void MPDMainUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
+    switch(propID)
+    {
+    case MPDMainSource::Ctrl_SeekBar:
+        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue);
+        break;
+    case MPDMainSource::Ctrl_ButtonPrev:
+        mMPD.UI_ClickPrev();
+        break;
+    case MPDMainSource::Ctrl_ButtonPlay:
+        mMPD.TogglePause(); // TODO: probably should be more similar to MPDVolumeDeviceUI::UIStateChanged()
+        break;
+    case MPDMainSource::Ctrl_ButtonNext:
+        mMPD.UI_ClickNext();
+        break;
+    }
 }
 
 //
