@@ -10,6 +10,20 @@ public:
 	{
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
+		GtkWidget* child = nullptr;
+		switch(uiState.mChildType)
+		{
+		case UIButton::EChildType::Text:
+			child = gtk_label_new(uiState.mLabel.c_str());
+			break;
+		case UIButton::EChildType::Icon:
+			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_DIALOG
+			child = gtk_image_new_from_icon_name(uiState.mIcon.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR);
+			break;
+		}
+		assert(child);
+		gtk_container_add(GTK_CONTAINER(button), child);
+
 		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), GINT_TO_POINTER(propertyID));
 		
 		mWidget = button;
@@ -27,7 +41,9 @@ public:
 
 		GtkUIControl::Write(button);
 
-		gtk_button_set_label(GTK_BUTTON(mWidget), button.mLabel.c_str());
+		if (button.mChildType == UIButton::EChildType::Text)
+			gtk_button_set_label(GTK_BUTTON(mWidget), button.mLabel.c_str());
+		// possibly we could gtk_button_set_icon() here, if we early out if unchanged and ensure we free old image
 	}
 
 private:
@@ -41,7 +57,7 @@ class GtkUIButton : public GtkUIButtonAbstractBase
 {
 public:
 	GtkUIButton(const GtkGlobals& globals, int propertyID, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_button_new_with_label(uiState.mLabel.c_str()))
+		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_button_new())
 	{
 	}
 };
@@ -50,7 +66,7 @@ class GtkUIToggleButton : public GtkUIButtonAbstractBase
 {
 public:	
 	GtkUIToggleButton(const GtkGlobals& globals, int propertyID, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_toggle_button_new_with_label(uiState.mLabel.c_str()))
+		: GtkUIButtonAbstractBase(globals, propertyID, uiState, gtk_toggle_button_new())
 	{
 	}
 

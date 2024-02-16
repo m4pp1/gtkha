@@ -31,14 +31,38 @@ struct UILabel : UIControl
 
 struct UIButton : UIControl
 {
-    UIButton() : UIControl(EControlType::Button) {}
+    enum class EChildType
+    {
+        Text,
+        Icon,
+    };
 
-    std::string mLabel;
+    UIButton(EChildType childType = EChildType::Text, const char* initial = nullptr)
+        : UIControl(EControlType::Button)
+        , mChildType(childType) 
+    {
+        if (initial)
+        {
+            switch(childType)
+            {
+            case EChildType::Text: mLabel = initial; break;
+            case EChildType::Icon: mIcon = initial; break;
+            }
+        }
+    }
+
+    EChildType mChildType;
+    std::string mLabel; // EChildType::Text
+    std::string mIcon;  // EChildType::Icon
 };
 
 struct UIToggleButton : UIButton
 {
-    UIToggleButton() : UIButton() { mType = EControlType::ToggleButton; }
+    UIToggleButton(EChildType childType = EChildType::Text, const char* initial = nullptr) 
+        : UIButton(childType, initial)
+    {
+        mType = EControlType::ToggleButton;
+    }
 
     bool mPressed = false;
 };

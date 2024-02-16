@@ -15,9 +15,9 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
 
     uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = new UISlider;
 
-    uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = new UIButton;
-    uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIToggleButton;
-    uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = new UIButton;
+    uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = new UIButton(UIButton::EChildType::Icon, "media-skip-backward");
+    uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIToggleButton(UIButton::EChildType::Icon, "media-playback-start");
+    uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = new UIButton(UIButton::EChildType::Icon, "media-skip-forward");
 }
 
 void MPDMainUI::GetUIState(UIState& uiState) const

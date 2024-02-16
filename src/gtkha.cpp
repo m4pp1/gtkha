@@ -37,7 +37,7 @@
 #include "MPD/Chooser.h"
 #include "GTK/GTKUIControl.h" // for GtkGlobals
 
-//#define PROTOTYPE_NEW_MPD_UI // wip
+#define PROTOTYPE_NEW_MPD_UI // wip
 
 //#define DEBUG_NARROW_WINDOW
 
