@@ -15,6 +15,11 @@ bool LiveDevice::gInCallback;
 // Creation
 //
 
+void LiveDevice::Static_Init()
+{
+	GtkUIControl::gCallback = Static_DeviceCommon;
+}
+
 void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
 	gLiveDevices.push_back(new LiveDevice(device, label, page));
@@ -45,13 +50,8 @@ LiveDevice::~LiveDevice()
 }
 
 //
-// Setup
+// Page creation methods
 //
-
-void LiveDevice::Static_Init()
-{
-	GtkUIControl::gCallback = Static_DeviceCommon;
-}
 
 // ideally there wouldn't be actual gtk code in here, i'm just trying to contain the grid code >_<
 void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode)
@@ -178,6 +178,10 @@ void LiveDevice::Static_CreateUIForMPD(const GtkGlobals& globals, const Page* pa
 		#endif
 	}
 }
+
+//
+// Control setup
+//
 
 void LiveDevice::UninitFillUIState(UIState& uiState)
 {
