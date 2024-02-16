@@ -4,7 +4,6 @@
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDeviceUI.h"
 #include "Util/ConfigFile.h"
-#include <gtk/gtk.h>
 
 class ButtonDeviceUI : public DeviceUI
 {

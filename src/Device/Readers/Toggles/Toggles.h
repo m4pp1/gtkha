@@ -3,7 +3,6 @@
 #include "Device/Readers/Reader.h"
 #include "Device/BasicDeviceUI.h"
 #include "Util/ConfigFile.h"
-#include <gtk/gtk.h>
 
 class ToggleDeviceUI : public DeviceUI
 {

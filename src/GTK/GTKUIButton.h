@@ -1,5 +1,6 @@
 #pragma once
 #include "GTK/GTKUIControl.h"
+#include <gtk/gtk.h>
 
 // don't new this, use one of the concrete types below instead
 class GtkUIButtonAbstractBase : public GtkUIControl
@@ -17,6 +18,7 @@ public:
 			child = gtk_label_new(uiState.mLabel.c_str());
 			break;
 		case UIButton::EChildType::Icon:
+			// https://specifications.freedesktop.org/icon-naming-spec/icon-naming-spec-latest.html
 			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_DIALOG
 			child = gtk_image_new_from_icon_name(uiState.mIcon.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR);
 			break;

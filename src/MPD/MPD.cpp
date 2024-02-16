@@ -48,27 +48,8 @@
 
 const float MaxVolume = 100.0f;
 
-const gchar* gControlIcons[] = 
-{
-	// https://specifications.freedesktop.org/icon-naming-spec/icon-naming-spec-latest.html
-	"media-skip-backward",
-	"media-playback-start",
-	#ifdef SIMPLE_PLAY_STATE
-	#else
-	"media-playback-pause",
-	"media-playback-stop",
-	#endif
-	"media-skip-forward",
-	#ifdef NO_EJECT	
-	#else
-	"media-eject",
-	#endif
-};
-
 MPD::MPD()
 {
-	assert(sizeof(gControlIcons) / sizeof(gControlIcons[0]) == (int)Control::Num);
-
 	ReadINI();
 }
 
