@@ -2,7 +2,6 @@
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
 #include "GTK/GTKUIFactory.h"
-#include "MPD/MPDMain.h"
 
 //
 //
@@ -14,6 +13,11 @@ bool LiveDevice::gInCallback;
 //
 // Creation
 //
+
+void LiveDevice::Static_Init()
+{
+	GtkUIControl::gCallback = Static_DeviceCommon;
+}
 
 void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
@@ -45,149 +49,35 @@ LiveDevice::~LiveDevice()
 }
 
 //
-// Setup
+// Expose devices for page creation
 //
 
-void LiveDevice::Static_Init()
-{
-	GtkUIControl::gCallback = Static_DeviceCommon;
-}
-
-// ideally there wouldn't be actual gtk code in here, i'm just trying to contain the grid code >_<
-void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode)
-{
-	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
-
-	int row[Device::MaxColumns]; // row number for each of the columns
-	memset(row, 0, sizeof(row));
-
-	int gutterColumn = 0;
-	for(LiveDevice* liveDevice : gLiveDevices)
-	{
-		const Page* devicePage = liveDevice->mPage;
-		if (devicePage != page)
-			continue;
-
-		int colIdx = liveDevice->mDevice->mColumn;
-		int rowIdx = row[colIdx];
-		if (gutterMode)
-		{
-			colIdx = gutterColumn;
-			rowIdx = 0;
-		}
-
-		liveDevice->CreateUI(globals, gutterMode);
-
-		for(int x = 0; x < std::min(liveDevice->mNativeControls.size(), (size_t)2); ++x)
-		{
-			if (GtkUIControl* nativeControl = liveDevice->mNativeControls[x])
-			{
-				GtkWidget* widget = nativeControl->GetWidget();
-
-				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
-			}
-		}
-
-		if (gutterMode)
-			gutterColumn++;
-		else
-			row[colIdx]++;
-	}
-}
-
-void LiveDevice::Static_CreateUIForMPD(const GtkGlobals& globals, const Page* page)
+void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices)
 {
 	for(LiveDevice* liveDevice : gLiveDevices)
-	{
-		const Page* devicePage = liveDevice->mPage;
-		if (devicePage != page)
-			continue;
-
-		liveDevice->CreateUI(globals, false);
-
-		#if 1
-		const int spacing = 0;
-
-		if (GtkWidget* vertical = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
-		{
-			// first row: track details text
-			GtkWidget* row;
-			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
-			{
-				const int PrePostLabelWidth = 80;
-
-				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
-				{
-					GtkWidget* widget = liveDevice->mNativeControls[i]->GetWidget();
-					bool isMain = (i == MPDMainSource::Ctrl_LabelMain);
-
-					if (isMain)
-					{
-						gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_START);
-						gtk_widget_set_hexpand(widget, false);
-					}
-					else
-					{
-						gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);
-					}
-
-					gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);
-				}
-
-				gtk_container_add(GTK_CONTAINER(vertical), row);
-			}
-
-			// second row: seek & toolbar
-			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
-			{
-				// seek bar
-				GtkWidget* trackPos = liveDevice->mNativeControls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
-				gtk_scale_set_draw_value(GTK_SCALE(trackPos), false);
-
-				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
-					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-				gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);
-
-				// controls (originally used to use toolbar, which tbh looked much nicer - no gaps, pressed state is cleaner)
-				const int ControlSize = 60;
-				const int ControlGap  = 2;
-				for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
-				{
-					GtkWidget* widget = liveDevice->mNativeControls[i]->GetWidget();
-
-					gtk_widget_set_size_request(widget, ControlSize, ControlSize);
-
-					gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);
-				}
-
-				// add row to parent
-				gtk_container_add(GTK_CONTAINER(vertical), row);
-			}
-
-			gtk_box_pack_start(GTK_BOX(globals.mParent), vertical, true, true, 0); // this 'fill's the bulk of the space
-		}
-		#else
-		for(GtkUIControl* nativeControl : liveDevice->mNativeControls)
-		{
-			GtkWidget* widget = nativeControl->GetWidget();
-
-			gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5);
-		}
-		#endif
-	}
+		if (liveDevice->mPage == page)
+			outDevices.push_back(liveDevice);
 }
 
-void LiveDevice::UninitFillUIState(UIState& uiState)
+//
+// Control setup
+//
+
+void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 {
+	assert(mDevice);
+
+	// Create abstract controls
+	mDeviceUI->CreateUIControls(mUIState);
+
+	// Get initial UIState
+
 	// init defaults should be redundant; currently UIControl derived types init their members
 	// but tbh
 	// - nothing in UIState should *read* the UIState
 	// - everything in UIState should be initialized by the call (we could confirm this)
-
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDeviceUI->GetUIState(uiState);
+	mDeviceUI->GetUIState(mUIState);
 
 	// clear bulk of state, since !mDevice->mValid
 	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
@@ -208,17 +98,6 @@ void LiveDevice::UninitFillUIState(UIState& uiState)
 			break;
 		}
 	}
-}
-
-void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
-{
-	assert(mDevice);
-
-	// Create abstract controls
-	mDeviceUI->CreateUIControls(mUIState);
-
-	// Get initial UIState
-	UninitFillUIState(mUIState);
 
 	// Create native controls
 	assert(mNativeControls.size() == 0);

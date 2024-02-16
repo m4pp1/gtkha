@@ -49,8 +49,8 @@ Chooser gChooser(gMPD);
 GtkWidget* gClockLabel;
 int gTimerHandle;
 
-gboolean timer_update(gpointer data);
-gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
+gboolean GtkTimerUpdate(gpointer data);
+gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 //
 //
@@ -112,7 +112,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 
 typedef std::map<GtkListBoxRow*, GtkWidget*> TRowToStackChild;
 
-static void sidebar_row_selected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
+static void SidebarRowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
 {
 	if (TRowToStackChild* rowToStackChild = (TRowToStackChild*)userData)
 	{
@@ -123,19 +123,19 @@ static void sidebar_row_selected(GtkListBox* listbox, GtkListBoxRow* row, gpoint
 	}
 }
 
-GtkWidget* sidebar_create(TRowToStackChild& mapping)
+GtkWidget* SideBarCreate(TRowToStackChild& mapping)
 {
 	// sidebar normally creates GtkStackSidebar -> GtkScrolledWindow -> GtkViewport -> GtkListBoxRow[] -> GtkLabel
 	// currently i don't need it to scroll, so my code will be simpler
 	// scrolled listbox (and associated listbox code) in chooser.cpp
 	GtkWidget* sidebar = gtk_list_box_new();
 
-	g_signal_connect(sidebar, "row_selected", G_CALLBACK(sidebar_row_selected), &mapping);
+	g_signal_connect(sidebar, "row_selected", G_CALLBACK(SidebarRowSelected), &mapping);
 
 	return sidebar;
 }
 
-void sidebar_add_row(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName, const std::string& iconName)
+void SidebarAddRow(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName, const std::string& iconName)
 {
 	GtkWidget* stack_child = gtk_stack_get_child_by_name(GTK_STACK(stack), pageName);
 
@@ -173,27 +173,147 @@ enum class EPageLayout
 	MPD,
 };
 
-static void init_livedevices_for_page(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
+static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		liveDevice->CreateUI(globals, true);
+
+		for(GtkUIControl* nativeControl : liveDevice->GetControls())
+		{
+			GtkWidget* widget = nativeControl->GetWidget();
+
+			gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5); // previously we used grid, which assumed spacing 0
+		}
+	}
+}
+
+static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	GtkWidget* grid = gtk_grid_new();
+	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
+
+	int row[Device::MaxColumns]; // row number for each of the columns
+	memset(row, 0, sizeof(row));
+
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		Device* device = liveDevice->GetDevice();
+
+		int colIdx = device->mColumn;
+		int rowIdx = row[colIdx];
+		liveDevice->CreateUI(globals, false);
+
+		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
+		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
+		{
+			if (GtkUIControl* nativeControl = controls[x])
+			{
+				GtkWidget* widget = nativeControl->GetWidget();
+
+				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
+			}
+		}
+
+		row[colIdx]++;
+	}
+}
+
+static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		liveDevice->CreateUI(globals, false);
+
+		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
+		const int spacing = 0;
+
+		if (GtkWidget* vertical = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		{
+			// first row: track details text
+			GtkWidget* row;
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				const int PrePostLabelWidth = 80;
+
+				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
+				{
+					GtkWidget* widget = controls[i]->GetWidget();
+					bool isMain = (i == MPDMainSource::Ctrl_LabelMain);
+
+					if (isMain)
+					{
+						gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_START);
+						gtk_widget_set_hexpand(widget, false);
+					}
+					else
+					{
+						gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);
+					}
+
+					gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);
+				}
+
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			// second row: seek & toolbar
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				// seek bar
+				GtkWidget* trackPos = controls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
+				gtk_scale_set_draw_value(GTK_SCALE(trackPos), false);
+
+				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
+					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+				gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);
+
+				// controls (originally used to use toolbar, which tbh looked much nicer - no gaps, pressed state is cleaner)
+				const int ControlSize = 60;
+				const int ControlGap  = 2;
+				for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
+				{
+					GtkWidget* widget = controls[i]->GetWidget();
+
+					gtk_widget_set_size_request(widget, ControlSize, ControlSize);
+
+					gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);
+				}
+
+				// add row to parent
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			gtk_box_pack_start(GTK_BOX(globals.mParent), vertical, true, true, 0); // this 'fill's the bulk of the space
+		}
+	}
+}
+
+static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
 {
 	GtkGlobals globals;
 	globals.mParent = box;
 	globals.mProvider = provider;
 
+	std::vector<LiveDevice*> pageDevices;
+	LiveDevice::Static_GetDevicesForPage(&page, pageDevices);
+
 	switch(pageLayout)
 	{
 	case EPageLayout::Default:
-		LiveDevice::Static_CreateUIForPage(globals, &page, false);
+		CreatePage_Grid(globals, pageDevices);
 		break;
 	case EPageLayout::Gutter:
-		LiveDevice::Static_CreateUIForPage(globals, &page, true);
+		CreatePage_Gutter(globals, pageDevices); 
 		break;
 	case EPageLayout::MPD:
-		LiveDevice::Static_CreateUIForMPD(globals, &page);
+		CreatePage_MPD(globals, pageDevices);
 		break;
 	}
 }
 
-static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
+static void ActivatePage(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
 {
 	const char* pageName = page.mName.c_str();
 	if (*pageName =='_')
@@ -206,7 +326,7 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sideba
 	assert(vbox);
 
 	// add contents
-	init_livedevices_for_page(vbox, provider, page, EPageLayout::Default);
+	InitLiveDevicesForPage(vbox, provider, page, EPageLayout::Default);
 
 	if (page.mName == "Play") // TODO: filthy hardcode
 		gChooser.Attach(window, vbox, provider, true);
@@ -215,12 +335,12 @@ static void activate_page(GtkWidget* window, GtkWidget* stack, GtkWidget* sideba
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
 
 	// register with sidebar
-	sidebar_add_row(sidebar, gRowToStackChild, stack, pageName, page.mIcon);
+	SidebarAddRow(sidebar, gRowToStackChild, stack, pageName, page.mIcon);
 }
 
-static void activate(GtkApplication* app, gpointer user_data)
+static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
-	printf("activate\n");
+	printf("GtkActivate\n");
 
 	// create window to fill workspace
 	GdkRectangle workarea = {0};
@@ -237,7 +357,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 	gtk_window_set_title(GTK_WINDOW(window), WindowTitle);
 	gtk_window_set_default_size(GTK_WINDOW(window), workarea.width, workarea.height);
 
-	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(key_pressed), NULL);
+	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 
 	// css
 	GtkCssProvider* provider;
@@ -253,7 +373,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 
 	// create upper area (page selection and page body)
 	{
-		GtkWidget* sidebar = sidebar_create(gRowToStackChild);
+		GtkWidget* sidebar = SideBarCreate(gRowToStackChild);
 
 		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		GtkWidget* stack = gtk_stack_new();
@@ -262,7 +382,7 @@ static void activate(GtkApplication* app, gpointer user_data)
 
 		for(const Page& page : Page::gPages)
 		{
-			activate_page(window, stack, sidebar, provider, page);
+			ActivatePage(window, stack, sidebar, provider, page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
@@ -291,12 +411,12 @@ static void activate(GtkApplication* app, gpointer user_data)
 			{
 				// add gutter controls
 				if (const Page* page = Page::Static_Find("_gutter"))
-					init_livedevices_for_page(bottom, provider, *page, EPageLayout::Gutter);
+					InitLiveDevicesForPage(bottom, provider, *page, EPageLayout::Gutter);
 			}
 			else
 			{
 				if (const Page* page = Page::Static_Find("_mpd"))
-					init_livedevices_for_page(bottom, provider, *page, EPageLayout::MPD);
+					InitLiveDevicesForPage(bottom, provider, *page, EPageLayout::MPD);
 			}
 		}
 
@@ -311,9 +431,9 @@ static void activate(GtkApplication* app, gpointer user_data)
 	LiveDevice::Static_PostCreate();
 
 	// add tick
-	gTimerHandle = g_timeout_add_seconds(1, timer_update, nullptr);
+	gTimerHandle = g_timeout_add_seconds(1, GtkTimerUpdate, nullptr);
 
-	printf("end of activate\n");
+	printf("end of GtkActivate\n");
 }
 
 //
@@ -346,7 +466,7 @@ private:
 	bool mInScreenSaver = false;
 } gLaggedScreenSaver;
 
-gboolean timer_update(gpointer data)
+gboolean GtkTimerUpdate(gpointer data)
 {
 	if (!gTimerHandle)
 	{
@@ -387,7 +507,7 @@ gboolean timer_update(gpointer data)
 	return continueTimer;
 }
 
-void shutdown()
+void GtkShutdown()
 {
 	printf("shutdown\n");
 	gTimerHandle = 0;
@@ -397,7 +517,7 @@ void shutdown()
 //
 //
 
-gboolean key_pressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
+gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 {
 	//printf("key pressed: %s %x (%d)\n", event->string, event->keyval, event->hardware_keycode);
 
@@ -445,7 +565,7 @@ void ListDevicesFromPopulate()
 //
 //
 
-int main (int argc,char** argv)
+int main(int argc,char** argv)
 {
 	#if 0
 	//bool active = ScreenSaver::Static_IsActive();
@@ -477,8 +597,8 @@ int main (int argc,char** argv)
 	#endif
 
 	GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
-	g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
-	g_signal_connect(app, "shutdown", G_CALLBACK(shutdown), NULL);
+	g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), NULL);
+	g_signal_connect(app, "shutdown", G_CALLBACK(GtkShutdown), NULL);
 
 	status = g_application_run(G_APPLICATION(app), argc, argv);
 	printf("g_application_run() returned %d\n", status);
