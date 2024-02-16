@@ -21,8 +21,12 @@ void Page::Static_Init(const ConfigFile& config)
 
 				gPages.push_back(page);
 			}
+			else
+			{
+				printf("page section declared without a name\n");
+				assert(false);
+			}
 		}
-		// TODO: else something
 	}
 }
 
