@@ -2,6 +2,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
 #include "GTK/GTKUIFactory.h"
+#include "MPD/MPDMain.h"
 
 //
 //
@@ -105,12 +106,66 @@ void LiveDevice::Static_CreateUIForMPD(const GtkGlobals& globals, const Page* pa
 
 		liveDevice->CreateUI(globals, false);
 
+		#if 1
+		const int spacing = 0;
+
+		if (GtkWidget* vertical = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		{
+			// first row: track details text
+			GtkWidget* row;
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
+				{
+					GtkWidget* widget = liveDevice->mNativeControls[i]->GetWidget();
+					bool isMain = (i == MPDMainSource::Ctrl_LabelMain);
+
+					if (isMain)
+					{
+						gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_START);
+						gtk_widget_set_hexpand(widget, false);
+					}
+
+					gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);
+				}
+
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			// second row: seek & toolbar
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				// seek bar
+				GtkWidget* trackPos = liveDevice->mNativeControls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
+				gtk_scale_set_draw_value(GTK_SCALE(trackPos), false);
+
+				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
+					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+				gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);
+
+				// controls
+				for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
+				{
+					GtkWidget* widget = liveDevice->mNativeControls[i]->GetWidget();
+					//gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
+					gtk_box_pack_start(GTK_BOX(row), widget, false, false, 5);
+				}
+
+				// add row to parent
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			gtk_container_add(GTK_CONTAINER(globals.mParent), vertical);
+		}
+		#else
 		for(GtkUIControl* nativeControl : liveDevice->mNativeControls)
 		{
 			GtkWidget* widget = nativeControl->GetWidget();
 
 			gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5);
 		}
+		#endif
 	}
 }
 
