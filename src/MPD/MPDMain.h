@@ -40,6 +40,7 @@ public:
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual bool NeedsSyncUpdate() override { return true; }
 
 protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

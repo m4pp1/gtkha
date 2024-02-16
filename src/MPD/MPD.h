@@ -6,6 +6,7 @@
 #define NO_EJECT
 
 struct mpd_connection;
+struct UIState;
 
 class MPD
 {
@@ -16,6 +17,8 @@ public:
 
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
 	void Tick();
+
+	void PopulateUI(UIState& uiState);
 
 	bool IsConnected() const;
 

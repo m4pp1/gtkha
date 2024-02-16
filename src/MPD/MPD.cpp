@@ -337,6 +337,10 @@ void MPD::Tick()
 	mInTick = false;
 }
 
+void MPD::PopulateUI(UIState& uiState)
+{
+}
+
 void MPD::StaticCallback(GtkWidget* widget, gpointer data)
 {
 	MPD* mpd = (MPD*)data;

@@ -25,6 +25,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mPage(page)
 	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
 	, mUIState(device->mPropertyDefs)
+	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
 }
 
@@ -318,6 +319,8 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool i
 			{
 				/*printf("updating device!\n");*/
 
+				// note: since we're called from the main thread, we won't conflict with SyncUpdate
+
 				// tell the source to update the devices state from the new state
 				Device* deviceToUpdate = liveDeviceToUpdate->mDevice;
 				deviceToUpdate->RefreshFrom(*newDevice);
@@ -342,4 +345,16 @@ void LiveDevice::RefreshUIFromDevice()
 
 	// apply it to the gtk ui
 	WriteStateToUI(mUIState, true);
+}
+
+//
+//
+//
+
+void LiveDevice::Static_SyncUpdate()
+{
+	for(LiveDevice* liveDevice : gLiveDevices)
+		if (liveDevice->mSyncUpdate)
+			if (liveDevice->mDevice->mValid) // don't update until controls have been created
+				liveDevice->RefreshUIFromDevice();
 }

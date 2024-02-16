@@ -43,6 +43,8 @@ void MPDMainUI::GetUIState(UIState& uiState) const
     uiButtonPrev.mLabel = "Prev";
     uiButtonPlay.mLabel = "Play";
     uiButtonNext.mLabel = "Next";
+
+    mMPD.PopulateUI(uiState);
 }
 
 void MPDMainUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)

@@ -67,7 +67,9 @@ void AddSources(const ConfigFile& config)
 	gSources.push_back(new NestSource(config));
 	gSources.push_back(new AlsaSource(config));
 	gSources.push_back(new MPDVolumeSource(config, gMPD));
+	#ifdef PROTOTYPE_NEW_MPD_UI // nothing will call init_livedevices_for_page(), so we won't have any controls
 	gSources.push_back(new MPDMainSource(config, gMPD));
+	#endif
 
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
@@ -378,6 +380,8 @@ gboolean timer_update(gpointer data)
 	if (bool applyRefresh = gRefreshHandler.Tick(loggingEnabled))
 	{
 	}
+
+	LiveDevice::Static_SyncUpdate();
 
 	if (gCreatedMPD)
 		gMPD.Tick();

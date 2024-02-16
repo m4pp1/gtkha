@@ -23,6 +23,7 @@ public:
 	static void Static_PostCreate();
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+	static void Static_SyncUpdate();
 	static void Static_CleanUp();
 
 protected:
@@ -41,6 +42,7 @@ private:
 	const Page* mPage;
 	DeviceUI* mDeviceUI;
 	UIState mUIState;
+	bool mSyncUpdate;
 
 	std::vector<GtkUIControl*> mNativeControls;
 
