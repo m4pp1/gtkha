@@ -68,7 +68,6 @@ const gchar* gControlIcons[] =
 MPD::MPD()
 {
 	assert(sizeof(gControlIcons) / sizeof(gControlIcons[0]) == (int)Control::Num);
-	memset(mControls, 0, sizeof(mControls));
 
 	ReadINI();
 }
@@ -91,127 +90,6 @@ void MPD::WriteINI()
 	}
 }
 
-void MPD::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider)
-{
-	mWindow = window;
-
-	//
-	const int SliderWidth = 400; // TODO: should be 'fill'
-	const int spacing = 0;
-	GtkWidget* row;
-	GtkStyleContext* context;
-
-	// first row: track details text
-	if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
-	{
-		mTimeText = gtk_label_new("");
-
-		mTrackText = gtk_label_new("");
-		//gtk_widget_set_size_request(mTrackText, 300, -1);
-		//gtk_label_set_max_width_chars(GTK_LABEL(mTrackText), 10);
-		gtk_label_set_ellipsize(GTK_LABEL(mTrackText), PANGO_ELLIPSIZE_START);
-		gtk_widget_set_hexpand(mTrackText, false);
-
-		mNegativeTimeText = gtk_label_new("");
-
-		gtk_box_pack_start(GTK_BOX(row), mTimeText, false, false, 5);
-		gtk_box_pack_start(GTK_BOX(row), mTrackText, true, true, 5);
-		gtk_box_pack_start(GTK_BOX(row), mNegativeTimeText, false, false, 5);
-
-		// add row to 'parent' (which is assumed to be vertical)
-		gtk_container_add(GTK_CONTAINER(parent), row);
-	}
-
-	// second row: seek & toolbar
-	if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
-	{
-		// seek bar
-		if (mTrackPos = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 1, 0.05f))
-		{
-			gtk_scale_set_draw_value(GTK_SCALE(mTrackPos), false);
-			//gtk_widget_set_size_request(mTrackPos, SliderWidth, 1); 
-			g_signal_connect(mTrackPos, "value-changed", G_CALLBACK(StaticCallback), this);
-			context = gtk_widget_get_style_context(GTK_WIDGET(mTrackPos));
-			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-			gtk_box_pack_start(GTK_BOX(row), mTrackPos, true, true, 5);
-		}
-
-		// controls (TODO: should be centred)
-		if (GtkWidget* toolbar = gtk_toolbar_new())
-		{
-			//gtk_toolbar_set_icon_size(GTK_TOOLBAR(toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
-			gtk_toolbar_set_style(GTK_TOOLBAR(toolbar), GTK_TOOLBAR_ICONS);
-
-			for(int i = 0; i < (int)Control::Num; i++)
-			{
-				if (GtkWidget* button = (GtkWidget*)gtk_toggle_tool_button_new())
-				{
-					gtk_tool_button_set_icon_name(GTK_TOOL_BUTTON(button), gControlIcons[i]);
-
-					#if 0 // stock item size
-					GtkWidget* icon_widget = gtk_tool_button_get_icon_widget(GTK_TOOL_BUTTON(button));
-					assert(icon_widget);
-					#else // embiggen
-					// - https://docs.gtk.org/gtk3/class.IconTheme.html
-					// - https://stackoverflow.com/questions/12521134/gtktoolbutton-with-custom-icon-but-of-stock-icon-size
-					// 	 didn't actually work, but good ideas
-					GError *error = NULL;
-					GtkIconTheme *icon_theme = gtk_icon_theme_get_default();
-					assert(icon_theme);
-					GdkPixbuf *pixbuf = gtk_icon_theme_load_icon(
-						icon_theme,
-						gControlIcons[i], // icon name
-						48, // icon size (48)
-						(GtkIconLookupFlags)0,	// flags
-						&error);
-					assert(pixbuf);
-					GtkWidget *tray_icon = gtk_image_new_from_pixbuf(pixbuf);
-					assert(tray_icon);
-					gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(button), tray_icon);
-					#endif
-
-					g_signal_connect(button, "clicked", G_CALLBACK(StaticCallback), this);
-					gtk_toolbar_insert(GTK_TOOLBAR(toolbar), GTK_TOOL_ITEM(button), -1);
-
-					mControls[i] = button;
-				}
-				else
-					printf("failed creating toolbar button %d\n", i);
-			}
-
-			gtk_box_pack_start(GTK_BOX(row), toolbar, false, false, 5);
-		}
-
-		// add row to parent
-		gtk_container_add(GTK_CONTAINER(parent), row);
-
-		#ifdef SOURCE_VOLUME
-		// use MPDDevice
-		#else	
-		// volume
-		if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
-		{
-			if (mVolume = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL))
-			{
-				gtk_widget_set_size_request(mVolume, SliderWidth, 1);
-				g_signal_connect(mVolume, "value-changed", G_CALLBACK(StaticCallback), this);
-				context = gtk_widget_get_style_context(GTK_WIDGET(mVolume));
-				gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-
-				gtk_box_pack_start(GTK_BOX(box), mVolume, false, false, 5);
-			}
-
-			// add row to parent
-			gtk_container_add(GTK_CONTAINER(parent), row);
-		}
-		#endif
-	}
-
-	// force an update so the ui starts populated
-	Tick();
-}
-
 bool MPD::IsConnected() const
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
@@ -224,120 +102,6 @@ bool MPD::IsConnected() const
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
-void MPD::Tick()
-{
-	mInTick = true;
-
-	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
-	{
-		// request what we need
-		bool ok = false;
-		if (mpd_command_list_begin(conn, true))
-			if (mpd_send_status(conn))
-				if (mpd_send_current_song(conn))
-					if (mpd_command_list_end(conn))
-						ok = true;
-					else printf("mpd_command_list_end() failed\n");
-				else printf("mpd_send_current_song() failed\n");
-			else printf("mpd_send_status() failed\n");
-		else printf("mpd_command_list_begin() failed\n");
-
-		if (!ok)
-		{
-			mpd_connection_free(conn);
-			return;
-		}
-
-		if (mpd_status* status = mpd_recv_status(conn))
-		{
-			// playback state
-			{
-				mpd_state state = mpd_status_get_state(status);
-
-				#ifdef SIMPLE_PLAY_STATE
-				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
-				#else
-				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Play ]), state == MPD_STATE_PLAY );
-				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Pause]), state == MPD_STATE_PAUSE);
-				gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(mControls[(int)Control::Stop ]), state == MPD_STATE_STOP );
-				#endif
-
-				int curr_track = mpd_status_get_song_pos(status);
-				int num_tracks = mpd_status_get_queue_length(status);
-
-				// track pos
-				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
-				unsigned leng = mpd_status_get_total_time(status);
-				float progress = float(curr) / float(leng);
-				gtk_range_set_value(GTK_RANGE(mTrackPos), progress);
-
-				char text[256];
-				sprintf(text, "%02d/%02d %dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					curr / 60, curr % 60);
-				gtk_label_set_label(GTK_LABEL(mTimeText), text);
-
-				unsigned negativecurr = leng - curr;
-				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
-				gtk_label_set_label(GTK_LABEL(mNegativeTimeText), text);
-
-				// volume
-				#ifdef SOURCE_VOLUME
-				// TODO: ideally we would have some way of updating the device
-				#else				
-				int volume = (float)mpd_status_get_volume(status) / MaxVolume;
-				gtk_range_set_value(GTK_RANGE(mVolume), (float)volume);
-				#endif
-
-				mpd_status_free(status);
-			}
-
-			// do something else...
-			if (!mpd_response_next(conn))
-				printf("mpd_response_next failed\n");
-
-			// status text (sample code loops both for song and tags)
-			char detail[2048] = {0};
-			if (mpd_song* song = mpd_recv_song(conn))
-			{
-				const char* artist = nullptr;
-				const char* track = nullptr;
-				const char* name = nullptr;
-				const char* uri = nullptr;
-
-				//printf("mpd_recv_song() ok\n");
-				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
-				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
-				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
-				uri = mpd_song_get_uri(song);
-				//printf("uri:%s\n", uri);
-
-				if (artist && track && name)
-				{
-					sprintf(detail, "%s - %s - %s", artist, track, name);
-				}
-				else
-				{
-					while(const char* slash = strchr(uri, '/'))
-						uri = slash + 1;
-
-					strcpy(detail,uri);
-				}
-
-				mpd_song_free(song);
-			}
-
-			gtk_label_set_label(GTK_LABEL(mTrackText), detail);
-		}
-		else
-			printf("mpd_run_status() failed\n");
-
-		mpd_connection_free(conn);
-	}
-
-	mInTick = false;
-}
-
 void MPD::PopulateUI(UIState& uiState)
 {
 	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
@@ -451,41 +215,6 @@ void MPD::PopulateUI(UIState& uiState)
 	}
 }
 
-void MPD::StaticCallback(GtkWidget* widget, gpointer data)
-{
-	MPD* mpd = (MPD*)data;
-	assert(mpd);
-
-	if (mpd->mInTick)
-		return;
-
-	for(int i = 0; i < (int)Control::Num; ++i)
-		if (mpd->mControls[i] == widget)
-		{
-			mpd->ControlClicked((Control)i);
-			return;
-		}
-
-	if (widget == mpd->mTrackPos)
-	{
-		float value = gtk_range_get_value(GTK_RANGE(widget));
-		mpd->Seek(value);
-		return;
-	}
-
-	#ifdef SOURCE_VOLUME
-	#else
-	if (widget == mpd->mVolume)
-	{
-		float value = gtk_range_get_value(GTK_RANGE(widget));
-		mpd->SetVolume(value);
-		return;
-	}
-	#endif
-
-	assert(false);
-}
-
 void MPD::ControlClicked(Control control)
 {
 	printf("mpd: clicked %d\n", (int)control);
@@ -529,18 +258,6 @@ void MPD::ControlClicked(Control control)
 				break;
 			#endif
 			}
-
-			mInTick = true;
-			if (GtkToggleToolButton* toggle = GTK_TOGGLE_TOOL_BUTTON(mControls[(int)control]))
-			{
-				bool newState = false;
-				#ifdef SIMPLE_PLAY_STATE
-				if (control == Control::Play)
-					newState = IsPlaying(); // synchronous, so implies above call must also be sync
-				#endif
-				gtk_toggle_tool_button_set_active(toggle, newState);
-			}
-			mInTick = false;
 
 			if (!ok)
 				fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));

@@ -15,9 +15,6 @@ public:
 
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
-	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider);
-	void Tick();
-
 	void PopulateUI(UIState& uiState);
 	void UI_ClickPrev() { ControlClicked(Control::Back); }
 	void UI_ClickNext() { ControlClicked(Control::Forward); }
@@ -57,17 +54,6 @@ private:
 	};
 	GtkWidget* mWindow = nullptr;
 
-	GtkWidget* mControls[(int)Control::Num];
-
-	GtkWidget* mTrackPos = nullptr;
-
-	GtkWidget* mTimeText = nullptr;
-	GtkWidget* mTrackText = nullptr;
-	GtkWidget* mNegativeTimeText = nullptr;
-
-	GtkWidget* mVolume = nullptr;
-
-	static void StaticCallback(GtkWidget* widget, gpointer data);
 	void ControlClicked(Control control);
 	void Seek(float value);
 	#ifdef NO_EJECT
