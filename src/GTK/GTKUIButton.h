@@ -17,8 +17,8 @@ public:
 			child = gtk_label_new(uiState.mLabel.c_str());
 			break;
 		case UIButton::EChildType::Icon:
-			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_DIALOG
-			child = gtk_image_new_from_icon_name(uiState.mIcon.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR);
+			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_LARGE_TOOLBAR
+			child = gtk_image_new_from_icon_name(uiState.mIcon.c_str(), GTK_ICON_SIZE_DIALOG);
 			break;
 		}
 		assert(child);
