@@ -173,22 +173,142 @@ enum class EPageLayout
 	MPD,
 };
 
+static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		liveDevice->CreateUI(globals, true);
+
+		for(GtkUIControl* nativeControl : liveDevice->GetControls())
+		{
+			GtkWidget* widget = nativeControl->GetWidget();
+
+			gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5); // previously we used grid, which assumed spacing 0
+		}
+	}
+}
+
+static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	GtkWidget* grid = gtk_grid_new();
+	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
+
+	int row[Device::MaxColumns]; // row number for each of the columns
+	memset(row, 0, sizeof(row));
+
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		Device* device = liveDevice->GetDevice();
+
+		int colIdx = device->mColumn;
+		int rowIdx = row[colIdx];
+		liveDevice->CreateUI(globals, false);
+
+		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
+		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
+		{
+			if (GtkUIControl* nativeControl = controls[x])
+			{
+				GtkWidget* widget = nativeControl->GetWidget();
+
+				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
+			}
+		}
+
+		row[colIdx]++;
+	}
+}
+
+static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+{
+	for(LiveDevice* liveDevice : liveDevices)
+	{
+		liveDevice->CreateUI(globals, false);
+
+		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
+		const int spacing = 0;
+
+		if (GtkWidget* vertical = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		{
+			// first row: track details text
+			GtkWidget* row;
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				const int PrePostLabelWidth = 80;
+
+				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
+				{
+					GtkWidget* widget = controls[i]->GetWidget();
+					bool isMain = (i == MPDMainSource::Ctrl_LabelMain);
+
+					if (isMain)
+					{
+						gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_START);
+						gtk_widget_set_hexpand(widget, false);
+					}
+					else
+					{
+						gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);
+					}
+
+					gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);
+				}
+
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			// second row: seek & toolbar
+			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			{
+				// seek bar
+				GtkWidget* trackPos = controls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
+				gtk_scale_set_draw_value(GTK_SCALE(trackPos), false);
+
+				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
+					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+				gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);
+
+				// controls (originally used to use toolbar, which tbh looked much nicer - no gaps, pressed state is cleaner)
+				const int ControlSize = 60;
+				const int ControlGap  = 2;
+				for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
+				{
+					GtkWidget* widget = controls[i]->GetWidget();
+
+					gtk_widget_set_size_request(widget, ControlSize, ControlSize);
+
+					gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);
+				}
+
+				// add row to parent
+				gtk_container_add(GTK_CONTAINER(vertical), row);
+			}
+
+			gtk_box_pack_start(GTK_BOX(globals.mParent), vertical, true, true, 0); // this 'fill's the bulk of the space
+		}
+	}
+}
+
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
 {
 	GtkGlobals globals;
 	globals.mParent = box;
 	globals.mProvider = provider;
 
+	std::vector<LiveDevice*> pageDevices;
+	LiveDevice::Static_GetDevicesForPage(&page, pageDevices);
+
 	switch(pageLayout)
 	{
 	case EPageLayout::Default:
-		LiveDevice::Static_CreateUIForPage(globals, &page, false);
+		CreatePage_Grid(globals, pageDevices);
 		break;
 	case EPageLayout::Gutter:
-		LiveDevice::Static_CreateUIForPage(globals, &page, true);
+		CreatePage_Gutter(globals, pageDevices); 
 		break;
 	case EPageLayout::MPD:
-		LiveDevice::Static_CreateUIForMPD(globals, &page);
+		CreatePage_MPD(globals, pageDevices);
 		break;
 	}
 }
