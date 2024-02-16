@@ -63,15 +63,21 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::UninitFillUIState(UIState& uiState)
+void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 {
+	assert(mDevice);
+
+	// Create abstract controls
+	mDeviceUI->CreateUIControls(mUIState);
+
+	// Get initial UIState
+
 	// init defaults should be redundant; currently UIControl derived types init their members
 	// but tbh
 	// - nothing in UIState should *read* the UIState
 	// - everything in UIState should be initialized by the call (we could confirm this)
-
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDeviceUI->GetUIState(uiState);
+	mDeviceUI->GetUIState(mUIState);
 
 	// clear bulk of state, since !mDevice->mValid
 	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
@@ -92,17 +98,6 @@ void LiveDevice::UninitFillUIState(UIState& uiState)
 			break;
 		}
 	}
-}
-
-void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
-{
-	assert(mDevice);
-
-	// Create abstract controls
-	mDeviceUI->CreateUIControls(mUIState);
-
-	// Get initial UIState
-	UninitFillUIState(mUIState);
 
 	// Create native controls
 	assert(mNativeControls.size() == 0);
