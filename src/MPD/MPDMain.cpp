@@ -22,28 +22,6 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
 
 void MPDMainUI::GetUIState(UIState& uiState) const
 {
-	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
-	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
-	UILabel& uiLabelPost = uiState.Label(MPDMainSource::Ctrl_LabelPost);
-
-    UISlider& uiSeekBar = uiState.Slider(MPDMainSource::Ctrl_SeekBar);
-
-    UIButton& uiButtonPrev = uiState.Button(MPDMainSource::Ctrl_ButtonPrev);
-    UIToggleButton& uiButtonPlay = uiState.ToggleButton(MPDMainSource::Ctrl_ButtonPlay);
-    UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
-
-	uiLabelPre.mVisible = uiLabelMain.mVisible = uiLabelPost.mVisible = true;
-	uiLabelPre.mEnabled = uiLabelMain.mEnabled = uiLabelPost.mEnabled = mDevice->mValid;
-
-    uiLabelPre.mLabel  = "Pre";
-    uiLabelMain.mLabel = "Main";
-    uiLabelPost.mLabel = "Post";
-
-    // TODO: icon support
-    uiButtonPrev.mLabel = "Prev";
-    uiButtonPlay.mLabel = "Play";
-    uiButtonNext.mLabel = "Next";
-
     mMPD.PopulateUI(uiState);
 }
 
