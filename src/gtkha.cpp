@@ -566,10 +566,14 @@ void ListDevicesFromPopulate()
 		std::vector<Device*> devices;
 		source->Worker_Populate(workerData, devices);
 
-		#if 0 // TODO: we've lost our hierarchy, this would have to get a DeviceUI (somehow?!)
 		for(Device* device : devices)
-			device->LogDescription();
-		#endif
+		{
+			DeviceUI* deviceUI = source->CreateDeviceUI(device);
+
+			deviceUI->LogDescription();
+
+			delete deviceUI;
+		}
 	}
 	return;
 }
@@ -594,7 +598,6 @@ int main(int argc,char** argv)
 	gLaggedScreenSaver.Init();
 	LiveDevice::Static_Init();
 	AddSources(config);
-	CreateDevicesAndUI(config);
 
 	for(int i = 1; i < argc; ++i)
 		if (!strcmp(argv[i], "-list"))
@@ -602,6 +605,8 @@ int main(int argc,char** argv)
 			ListDevicesFromPopulate();
 			return 0;
 		}
+
+	CreateDevicesAndUI(config);
 
 	GApplicationFlags flags;
 	#if GLIB_CHECK_VERSION(2, 74, 0)
