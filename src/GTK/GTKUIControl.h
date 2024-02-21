@@ -2,7 +2,10 @@
 #include "common.h"
 #include "Device/Device.h"
 #include "Device/UIControl.h"
-#include <gtk/gtk.h>
+
+// avoid including gtk.h
+typedef struct _GtkWidget      GtkWidget;
+typedef struct _GtkCssProvider GtkCssProvider;
 
 struct GtkGlobals
 {
@@ -28,16 +31,11 @@ public:
 	{
 	}
 
-	virtual void Read(UIControl& control) const // copy (our const) gtk state to the (non-const) UIControl
-	{
-		control.mVisible = gtk_widget_get_visible(mWidget);
-		control.mEnabled = gtk_widget_get_sensitive(mWidget);
-	}
-	virtual void Write(const UIControl& control) // copy (const) UIControl to our (non-const) vars
-	{
-		gtk_widget_set_visible(mWidget, control.mVisible);
-		gtk_widget_set_sensitive(mWidget, control.mEnabled);
-	}
+	// copy (our const) gtk state to the (non-const) UIControl
+	virtual void Read(UIControl& control) const;
+
+	// copy (const) UIControl to our (non-const) vars
+	virtual void Write(const UIControl& control);
 
 	GtkWidget* GetWidget() { return mWidget; }
 

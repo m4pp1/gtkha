@@ -1,6 +1,5 @@
 #pragma once
 #include "common.h"
-#include <gtk/gtk.h>
 
 #define SIMPLE_PLAY_STATE
 #define NO_EJECT
@@ -52,7 +51,6 @@ private:
 
 		Num
 	};
-	GtkWidget* mWindow = nullptr;
 
 	void ControlClicked(Control control);
 	void Seek(float value);
