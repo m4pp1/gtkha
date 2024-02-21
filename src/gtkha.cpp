@@ -447,6 +447,14 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 struct LaggedScreenSaver
 {
+	void Init()
+	{
+		printf("sanity check on screensaver...\n"); // did you remember to run gwsl
+		unsigned long idleTime;
+		ScreenSaver::Static_IsActive(idleTime);
+		printf("ok\n");
+	}
+
 	void Tick()
 	{
 		unsigned long idleTime;
@@ -583,6 +591,7 @@ int main(int argc,char** argv)
 	Worker gWorker; // exposes several static functions
 	int status = 0;
 
+	gLaggedScreenSaver.Init();
 	LiveDevice::Static_Init();
 	AddSources(config);
 	CreateDevicesAndUI(config);
