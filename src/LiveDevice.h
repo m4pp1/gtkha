@@ -18,11 +18,16 @@ class LiveDevice
 public:
 	static void Static_Init();
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
-	static void Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode);
+	static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
 	static void Static_PostCreate();
 	static void Static_RefreshStarted();
 	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+	static void Static_SyncUpdate();
 	static void Static_CleanUp();
+
+	Device* GetDevice() { return mDevice; }
+	std::vector<GtkUIControl*>& GetControls() { return mNativeControls; }
+	void CreateUI(const GtkGlobals& globals, bool gutterMode);
 
 protected:
 	// these can be private, but are just the methods called by static functions,
@@ -31,7 +36,6 @@ protected:
 	LiveDevice(Device* device, const std::string& friendlyName, const Page* page);
 	~LiveDevice();
 
-	void CreateUI(const GtkGlobals& globals, bool gutterMode);
 	void PostCreate();
 
 private:
@@ -40,6 +44,7 @@ private:
 	const Page* mPage;
 	DeviceUI* mDeviceUI;
 	UIState mUIState;
+	bool mSyncUpdate;
 
 	std::vector<GtkUIControl*> mNativeControls;
 

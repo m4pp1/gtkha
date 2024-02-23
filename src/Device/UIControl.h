@@ -7,8 +7,9 @@
 
 enum class EControlType
 {
-    ToggleButton,
+    Label,
     Button,
+    ToggleButton,
     Slider,
 };
 
@@ -21,16 +22,47 @@ struct UIControl
     bool mEnabled = true; // interactive
 };
 
-struct UIButton : UIControl
+struct UILabel : UIControl
 {
-    UIButton() : UIControl(EControlType::Button) {}
+    UILabel() : UIControl(EControlType::Label) {}
 
     std::string mLabel;
 };
 
+struct UIButton : UIControl
+{
+    enum class EChildType
+    {
+        Text,
+        Icon,
+    };
+
+    UIButton(EChildType childType = EChildType::Text, const char* initial = nullptr)
+        : UIControl(EControlType::Button)
+        , mChildType(childType) 
+    {
+        if (initial)
+        {
+            switch(childType)
+            {
+            case EChildType::Text: mLabel = initial; break;
+            case EChildType::Icon: mIcon = initial; break;
+            }
+        }
+    }
+
+    EChildType mChildType;
+    std::string mLabel; // EChildType::Text
+    std::string mIcon;  // EChildType::Icon
+};
+
 struct UIToggleButton : UIButton
 {
-    UIToggleButton() : UIButton() { mType = EControlType::ToggleButton; }
+    UIToggleButton(EChildType childType = EChildType::Text, const char* initial = nullptr) 
+        : UIButton(childType, initial)
+    {
+        mType = EControlType::ToggleButton;
+    }
 
     bool mPressed = false;
 };
@@ -49,6 +81,12 @@ struct UISlider : UIControl
 
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
 // note they aren't members, which avoids some of the const shenanigans
+inline UILabel& ToLabel(const UIControl& control)
+{
+    assert(control.mType == EControlType::Label);
+    return (UILabel&)control;
+}
+
 inline UIButton& ToButton(const UIControl& control)
 {
     assert(control.mType == EControlType::Button || control.mType == EControlType::ToggleButton);

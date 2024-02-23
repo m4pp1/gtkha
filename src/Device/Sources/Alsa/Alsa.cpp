@@ -209,7 +209,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 	}
 
 	if (err)
-		printf("fail in %s with %d(%s)\n", failFunc, err, snd_strerror(err));
+		printf("fail in %s for %s with error %d(%s)\n", failFunc, cardID, err, snd_strerror(err));
 }
 
 void AlsaSource::Worker_AddDevice(

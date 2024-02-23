@@ -14,6 +14,11 @@ bool LiveDevice::gInCallback;
 // Creation
 //
 
+void LiveDevice::Static_Init()
+{
+	GtkUIControl::gCallback = Static_DeviceCommon;
+}
+
 void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
 {
 	gLiveDevices.push_back(new LiveDevice(device, label, page));
@@ -25,6 +30,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mPage(page)
 	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
 	, mUIState(device->mPropertyDefs)
+	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
 }
 
@@ -43,84 +49,19 @@ LiveDevice::~LiveDevice()
 }
 
 //
-// Setup
+// Expose devices for page creation
 //
 
-void LiveDevice::Static_Init()
+void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices)
 {
-	GtkUIControl::gCallback = Static_DeviceCommon;
-}
-
-// ideally there wouldn't be actual gtk code in here, i'm just trying to contain the grid code >_<
-void LiveDevice::Static_CreateUIForPage(const GtkGlobals& globals, const Page* page, bool gutterMode)
-{
-	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
-
-	int row[Device::MaxColumns]; // row number for each of the columns
-	memset(row, 0, sizeof(row));
-
-	int gutterColumn = 0;
 	for(LiveDevice* liveDevice : gLiveDevices)
-	{
-		const Page* devicePage = liveDevice->mPage;
-		if (devicePage != page)
-			continue;
-
-		int colIdx = liveDevice->mDevice->mColumn;
-		int rowIdx = row[colIdx];
-		if (gutterMode)
-		{
-			colIdx = gutterColumn;
-			rowIdx = 0;
-		}
-
-		liveDevice->CreateUI(globals, gutterMode);
-
-		for(int x = 0; x < 2; ++x)
-		{
-			if (GtkUIControl* nativeControl = liveDevice->mNativeControls[x])
-			{
-				GtkWidget* widget = nativeControl->GetWidget();
-
-				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
-			}
-		}
-
-		if (gutterMode)
-			gutterColumn++;
-		else
-			row[colIdx]++;
-	}
+		if (liveDevice->mPage == page)
+			outDevices.push_back(liveDevice);
 }
 
-void LiveDevice::UninitFillUIState(UIState& uiState)
-{
-	// init defaults should be redundant; currently UIControl derived types init their members
-	// but tbh
-	// - nothing in UIState should *read* the UIState
-	// - everything in UIState should be initialized by the call (we could confirm this)
-
-	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDeviceUI->GetUIState(uiState);
-
-	// clear bulk of state, since !mDevice->mValid
-	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
-	for(UIControl* control : mUIState.mControls)
-	{
-		control->mEnabled = false;
-
-		switch(control->mType)
-		{
-		case EControlType::ToggleButton:
-			ToToggleButton(*control).mPressed = false;
-			break;
-		case EControlType::Slider:
-			ToSlider(*control).mValue = 0;
-			break;
-		}
-	}
-}
+//
+// Control setup
+//
 
 void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 {
@@ -130,7 +71,33 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 	mDeviceUI->CreateUIControls(mUIState);
 
 	// Get initial UIState
-	UninitFillUIState(mUIState);
+
+	// init defaults should be redundant; currently UIControl derived types init their members
+	// but tbh
+	// - nothing in UIState should *read* the UIState
+	// - everything in UIState should be initialized by the call (we could confirm this)
+	// query _some_ state (we're mainly interested in mValueSliderVisible)
+	mDeviceUI->GetUIState(mUIState);
+
+	// clear bulk of state, since !mDevice->mValid
+	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
+	for(UIControl* control : mUIState.mControls)
+	{
+		control->mEnabled = false;
+
+		switch(control->mType)
+		{
+		case EControlType::Label:
+			control->mEnabled = true; // doesn't seem any point disabling these
+			break;
+		case EControlType::ToggleButton:
+			ToToggleButton(*control).mPressed = false;
+			break;
+		case EControlType::Slider:
+			ToSlider(*control).mValue = 0;
+			break;
+		}
+	}
 
 	// Create native controls
 	assert(mNativeControls.size() == 0);
@@ -299,6 +266,8 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool i
 			{
 				/*printf("updating device!\n");*/
 
+				// note: since we're called from the main thread, we won't conflict with SyncUpdate
+
 				// tell the source to update the devices state from the new state
 				Device* deviceToUpdate = liveDeviceToUpdate->mDevice;
 				deviceToUpdate->RefreshFrom(*newDevice);
@@ -323,4 +292,16 @@ void LiveDevice::RefreshUIFromDevice()
 
 	// apply it to the gtk ui
 	WriteStateToUI(mUIState, true);
+}
+
+//
+//
+//
+
+void LiveDevice::Static_SyncUpdate()
+{
+	for(LiveDevice* liveDevice : gLiveDevices)
+		if (liveDevice->mSyncUpdate)
+			if (liveDevice->mDevice->mValid) // don't update until controls have been created
+				liveDevice->RefreshUIFromDevice();
 }

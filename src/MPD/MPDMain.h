@@ -1,0 +1,50 @@
+#pragma once
+#include "common.h"
+#include "Device/Sources/Source.h"
+#include "Device/DeviceUI.h"
+
+class MPD;
+
+class MPDMainUI : public DeviceUI
+{
+public:
+	MPDMainUI(Device* device, MPD& mpd)
+		: DeviceUI(device)
+		, mMPD(mpd)
+	{
+	}
+
+	MPD& mMPD;
+
+	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class MPDMainSource : public Source
+{
+public:
+	static constexpr int Prop_Playing    = 0;
+	static constexpr int Prop_Num        = 1;
+
+	static constexpr int Ctrl_LabelPre   = 0;
+	static constexpr int Ctrl_LabelMain  = 1;
+	static constexpr int Ctrl_LabelPost  = 2;
+	static constexpr int Ctrl_SeekBar    = 3;
+	static constexpr int Ctrl_ButtonPrev = 4;
+	static constexpr int Ctrl_ButtonPlay = 5;
+	static constexpr int Ctrl_ButtonNext = 6;
+	static constexpr int Ctrl_Num        = 7;
+
+	MPDMainSource(const ConfigFile& config, MPD& mpd);
+
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
+	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual bool NeedsSyncUpdate() override { return true; }
+
+protected:
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+
+private:
+	MPD& mMPD;
+};

@@ -35,6 +35,9 @@ struct UIState
 	const UISlider& Slider(int propID) const { return ToSlider(Control(propID)); }
 	UISlider& Slider(int propID) { return (UISlider&) ((const UIState*)this)->Slider(propID); }
 
+	const UILabel& Label(int propID) const { return ToLabel(Control(propID)); }
+	UILabel& Label(int propID) { return (UILabel&) ((const UIState*)this)->Label(propID); }
+
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;
 };
