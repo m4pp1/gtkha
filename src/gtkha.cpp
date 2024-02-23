@@ -352,8 +352,11 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	GdkMonitor* monitor = gdk_display_get_primary_monitor(gdk_display_get_default());
 	if (monitor)
 		gdk_monitor_get_workarea(monitor, &workarea);
-	else
-		workarea.width = 800, workarea.height = 444; // from pi
+
+	// for pc development, clamp sizes to what i see on pi
+	workarea.width = std::min(workarea.width, 800);
+	workarea.height = std::min(workarea.height, 444);
+
 	#ifdef DEBUG_NARROW_WINDOW
 	workarea.width -= 400;
 	#endif
