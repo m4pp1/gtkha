@@ -21,4 +21,6 @@ gtka
 *.o
 *.ini
 mountodroid.sh
-
+tmp/
+scrap.txt
+*.sh
