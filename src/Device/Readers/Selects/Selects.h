@@ -22,8 +22,9 @@ public:
 	static constexpr int Prop_EnumCmd    = 1;
 	static constexpr int Prop_SetCmd     = 2;
 	static constexpr int Prop_NumOptions = 3;
-	static constexpr int Prop_Option0    = 4;
-	static constexpr int Prop_Num        = Prop_Option0 + Max_Options;
+	static constexpr int Prop_Text0      = 4;
+	static constexpr int Prop_ID0        = Prop_Text0 + Max_Options;
+	static constexpr int Prop_Num        = Prop_ID0 + Max_Options;
 
 	static constexpr int Ctrl_Select  = 0;
 	static constexpr int Ctrl_Num     = 1;

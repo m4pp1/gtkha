@@ -85,7 +85,12 @@ struct UISelect : UIControl
     UISelect() : UIControl(EControlType::Select) {}
 
     int mSelected = -1;
-    std::vector<std::string> mOptions;
+    struct Pair
+    {
+        std::string mID;
+        std::string mText;
+    };
+    std::vector<Pair> mOptions;
 };
 
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases

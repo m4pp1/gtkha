@@ -34,8 +34,10 @@ void SelectDeviceUI::GetUIState(UIState& uiState) const
     uiSelect.mOptions.clear();
     for(int i = 0; i < num; ++i)
     {
-        const char* option = Property(Selects::Prop_Option0 + i).GetString();
-        uiSelect.mOptions.push_back(option);
+        UISelect::Pair pair;
+        pair.mID = Property(Selects::Prop_ID0 + i).GetString();
+        pair.mText = Property(Selects::Prop_Text0 + i).GetString();
+        uiSelect.mOptions.push_back(pair);
     }
     uiSelect.mSelected = selected;
 }
@@ -69,8 +71,12 @@ Selects::Selects()
     for(int i = 0; i < Max_Options; ++i)
     {
         char optName[256];
-        sprintf(optName, "option%d", i);
-        mDefs[i + Prop_Option0] = DevicePropertyDef(optName, DevicePropertyDef::EType::String);
+
+        sprintf(optName, "id%d", i);
+        mDefs[i + Prop_ID0] = DevicePropertyDef(optName, DevicePropertyDef::EType::String);
+
+        sprintf(optName, "text%d", i);
+        mDefs[i + Prop_Text0] = DevicePropertyDef(optName, DevicePropertyDef::EType::String);
     }
 }
 
@@ -105,32 +111,51 @@ void Selects::Worker_UpdateState(Device* device)
 		cmd += " > /dev/null";
 
     int selected = -1;
-    bool ok = false;
+    bool ok = true;
     if (FILE* pipe = popen(cmd.c_str(), "r"))
     {
-        int prop = Prop_Option0;
+        int num = 0;
         char buf[256];
-        while(fgets(buf, sizeof(buf), pipe) && prop < Prop_Num)
+        while(fgets(buf, sizeof(buf), pipe) && num < Max_Options)
         {
             if (strlen(buf))
             {
                 buf[strlen(buf)-1] = 0; // remove \n
-        		device->Property(prop++).SetString(buf);
+
+                if (strlen(buf))
+                {
+                    char* last = buf + strlen(buf) -1;
+                    if (*last == '*')
+                    {
+                        *last = 0;
+                        selected = num;
+                    }
+
+                    char* delimit = strchr(buf, ',');
+                    char* text = buf;
+                    if (delimit)
+                    {
+                        *delimit = 0;
+                        text = delimit + 1;
+                    }
+
+        		    device->Property(Prop_ID0 + num).SetString(buf);
+        		    device->Property(Prop_Text0 + num).SetString(text);
+                    num++;
+                }
             }
         }
         pclose(pipe);
 
-        int num = prop - Prop_Option0;
+        if (num && selected == -1)
+            selected = 0; // concession to user error
+
    		device->Property(Prop_NumOptions).SetInt(num);
-
-        if (num)
-            selected = 0; // TODO: figure out how to set this
-
-        ok = true;
     }
     else
     {
         printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
+        ok = false;
     }
 
 	if (SelectsNoisy)
@@ -155,7 +180,7 @@ bool Selects::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
         std::string cmd = toggleDevice->mPropertyData[Prop_SetCmd].GetString();
         cmd += " ";
 
-        std::string param = toggleDevice->mPropertyData[Prop_Option0 + selected].GetString();
+        std::string param = toggleDevice->mPropertyData[Prop_ID0 + selected].GetString();
         cmd += param; // TODO: do we need to quote this?
 
         if (SelectsNoisy == false)
@@ -169,7 +194,8 @@ bool Selects::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
         // note: we'll leave the control state in the 'new' state and assume it worked
         // rather than Refresh()ing now
     }
-    // TODO: else something?
+    else
+        printf("Selects: invalid selection %d (num=%d)", selected, numOptions);
 
 	return true;
 }

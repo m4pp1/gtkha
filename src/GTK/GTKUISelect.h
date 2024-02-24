@@ -29,8 +29,10 @@ public:
 		GtkUIControl::Write(control);
 
         gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(mWidget));
-        for(const std::string& string : select.mOptions)
-            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(mWidget), nullptr, string.c_str());
+        for(const UISelect::Pair& pair : select.mOptions)
+        {
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(mWidget), pair.mID.c_str(), pair.mText.c_str());
+        }
 
         gtk_combo_box_set_active(GTK_COMBO_BOX(mWidget), select.mSelected);
 	}
