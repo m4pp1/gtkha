@@ -11,6 +11,7 @@ enum class EControlType
     Button,
     ToggleButton,
     Slider,
+    Select,
 };
 
 struct UIControl
@@ -79,6 +80,14 @@ struct UISlider : UIControl
     float mStep = 0.1f; 
 };
 
+struct UISelect : UIControl
+{
+    UISelect() : UIControl(EControlType::Select) {}
+
+    int mSelected = -1;
+    std::vector<std::string> mOptions;
+};
+
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
 // note they aren't members, which avoids some of the const shenanigans
 inline UILabel& ToLabel(const UIControl& control)
@@ -103,4 +112,10 @@ inline UISlider& ToSlider(const UIControl& control)
 {
     assert(control.mType == EControlType::Slider);
     return (UISlider&)control;
+}
+
+inline UISelect& ToSelect(const UIControl& control)
+{
+    assert(control.mType == EControlType::Select);
+    return (UISelect&)control;
 }

@@ -1,0 +1,41 @@
+#pragma once
+#include "common.h"
+#include "Device/Readers/Reader.h"
+#include "Device/BasicDeviceUI.h"
+#include "Util/ConfigFile.h"
+
+class SelectDeviceUI : public DeviceUI
+{
+public:
+	SelectDeviceUI(Device* device) : DeviceUI(device) {}
+	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class Selects : public Reader
+{
+public:
+    static constexpr int Max_Options = 4;
+
+	static constexpr int Prop_Selected   = 0;
+	static constexpr int Prop_EnumCmd    = 1;
+	static constexpr int Prop_SetCmd     = 2;
+	static constexpr int Prop_NumOptions = 3;
+	static constexpr int Prop_Option0    = 4;
+	static constexpr int Prop_Num        = Prop_Option0 + Max_Options;
+
+	static constexpr int Ctrl_Select  = 0;
+	static constexpr int Ctrl_Num     = 1;
+
+	Selects();
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SelectDeviceUI(device); }
+	
+protected:
+	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+    virtual void Worker_UpdateState(Device* device) override;
+
+private:
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return "Selects"; }
+};

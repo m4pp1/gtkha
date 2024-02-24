@@ -5,7 +5,7 @@
 class DevicePropertyDef
 {
 public:
-	enum class EType { Bool, Float, String, Enum, Num };
+	enum class EType { Bool, Int, Float, String, Enum, Num };
 
 	DevicePropertyDef() : mType(EType::Num) {}
 	DevicePropertyDef(const char* name, const EType type)
@@ -62,11 +62,14 @@ public:
 	void SetBool(bool enabled) { assert(GetType()==DevicePropertyDef::EType::Bool); mData.mEnabled = enabled; }
 	bool GetBool() const { assert(GetType()==DevicePropertyDef::EType::Bool); return mData.mEnabled; }
 
-	void SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mValue = value; }
-	float GetFloat() const { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mValue; }
+	void SetInt(int value) { assert(GetType()==DevicePropertyDef::EType::Int); mData.mIntValue = value; }
+	float GetInt() const { assert(GetType()==DevicePropertyDef::EType::Int); return mData.mIntValue; }
 
-	template<typename T> void SetEnum(T value) { assert(GetType()==DevicePropertyDef::EType::Enum); mData.mEnum = (int)value; }
-	template<typename T> T GetEnum() const { assert(GetType()==DevicePropertyDef::EType::Enum); return static_cast<T>(mData.mEnum); }
+	void SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mFloatValue = value; }
+	float GetFloat() const { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mFloatValue; }
+
+	template<typename T> void SetEnum(T value) { assert(GetType()==DevicePropertyDef::EType::Enum); mData.mIntValue = (int)value; }
+	template<typename T> T GetEnum() const { assert(GetType()==DevicePropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
 
 	void SetString(const char* string)
 	{
@@ -99,9 +102,9 @@ private:
 
 	union
 	{
-		bool mEnabled;
-		int mEnum;
-		float mValue;
+		bool  mEnabled;
+		int   mIntValue;
+		float mFloatValue;
 		char* mString;
 	} mData;
 };

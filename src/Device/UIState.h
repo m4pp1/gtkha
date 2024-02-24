@@ -38,6 +38,9 @@ struct UIState
 	const UILabel& Label(int propID) const { return ToLabel(Control(propID)); }
 	UILabel& Label(int propID) { return (UILabel&) ((const UIState*)this)->Label(propID); }
 
+	const UISelect& Select(int propID) const { return ToSelect(Control(propID)); }
+	UISelect& Select(int propID) { return (UISelect&) ((const UIState*)this)->Select(propID); }
+
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;
 };

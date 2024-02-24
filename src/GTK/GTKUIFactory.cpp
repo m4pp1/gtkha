@@ -2,6 +2,7 @@
 #include "GTK/GTKUISlider.h"
 #include "GTK/GTKUIButton.h"
 #include "GTK/GTKUILabel.h"
+#include "GTK/GTKUISelect.h"
 
 GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID, bool gutterMode)
 {
@@ -24,6 +25,10 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
     case EControlType::Slider:
         if (gutterMode == false) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
             nativeControl = new GtkUISlider(globals, propertyID, ToSlider(*uiControl));
+        break;
+
+    case EControlType::Select:
+        nativeControl = new GtkUISelect(globals, propertyID, ToSelect(*uiControl));
         break;
     }
 

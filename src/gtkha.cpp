@@ -27,6 +27,7 @@
 #include "Device/Sources/Alsa/Alsa.h"
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/Readers/Buttons/Buttons.h"
+#include "Device/Readers/Selects/Selects.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
 #include "LiveDevice.h"
@@ -68,6 +69,7 @@ void AddSources(const ConfigFile& config)
 
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
+	gReaders.push_back(new Selects);
 }
 
 void CreateDevicesAndUI(const ConfigFile& config)
