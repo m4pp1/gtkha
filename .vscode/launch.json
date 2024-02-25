@@ -5,6 +5,17 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Python Debugger: audio_output.py",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "audio_output.py",
+            "console": "integratedTerminal",
+            //"args": "list"
+            //"args": "set alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo"
+            "args": "set bluez_sink.AC_80_0A_1F_54_85.a2dp_sink" // WF-1000XM4
+            //"args": "set bluez_sink.38_18_4C_F8_E7_36.a2dp_sink" // LE_WH-1000XM3
+        },
+        {
             "name": "C++ Launch",
             "type": "cppdbg",
             "request": "launch",
@@ -13,13 +24,23 @@
             "program": "${workspaceFolder}/build/gtkha",
             "args": [],
             "environment": [
-                { "name": "config", "value": "Debug" },
-                { "name": "G_DEBUG", "value": "fatal-warnings" }
+                {
+                    "name": "config",
+                    "value": "Debug"
+                },
+                {
+                    "name": "G_DEBUG",
+                    "value": "fatal-warnings"
+                }
             ],
             "cwd": "${workspaceFolder}",
             // be able to see stl types in debugger
             // https://github.com/microsoft/vscode-cpptools/issues/201
-            "setupCommands": [ { "text": "-enable-pretty-printing" } ]
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing"
+                }
+            ]
         }
     ]
 }
