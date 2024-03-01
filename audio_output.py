@@ -89,52 +89,49 @@ class sink:
 # pulse
 
 def add_pulse_sinks(sinks):
-    SELECTED_PREFIX = '* '
-    INDEX = 'index: '
-    ID = "name: " # the unique id we need
-    DEVICE_DESCRIPTION = 'device.description = '
-    ALSA_NAME = 'alsa.name = ' # may not be unique, but it's a reasonable length ;P
+    class pulse_state:
+        index = -1
+        is_selected = False
+        id = None
+        name = None
 
     lines = run_command(['pacmd', 'list-sinks'])
 
-    current_index = -1
-    current_selected = False
-    current_id = None
-    current_name = None
+    state = pulse_state()
 
     for line in lines:
-        clean_line = line.strip()
+        line = line.strip()
 
         is_selected = False
-        if (clean_line.startswith(SELECTED_PREFIX)):
+        if line.startswith('* '):
             is_selected = True
-            clean_line = clean_line[len(SELECTED_PREFIX):]
+            line = line[2:]
 
-        if (clean_line.startswith(INDEX)):
-            # reset state
-            current_index = clean_line[len(INDEX):]
-            current_selected = is_selected
-            current_id = None
-            current_name = None
-        elif (clean_line.startswith(ID)):
-            current_id = clean_line[len(ID):]
-            current_id = current_id.lstrip('<')
-            current_id = current_id.rstrip('>')
-        elif (clean_line.startswith(ALSA_NAME)):
+        if line.find(':') != -1:
+            pair = line.split(':', 1)
+        elif line.find('=') != -1: # properties use equals delimiter
+            pair = line.split('=', 1)
+        else:
+            continue
+        
+        key = pair[0].strip()
+        value = pair[1].strip()
+
+        if key == 'index':
+            state = pulse_state()
+            state.index = value
+            state.is_selected = is_selected
+        elif key == 'name':
+            state.id = value.lstrip('<').rstrip('>')
+        elif key == 'alsa.name': # may not be unique, but it's nice and short
             # favour the alsa name, if present
-            name = clean_line[len(ALSA_NAME):]
-            name = name.lstrip('"')
-            name = name.rstrip('"')
-            current_name = name
-        elif (clean_line.startswith(DEVICE_DESCRIPTION)):
+            state.name = value
+        elif key == 'device.description':
             # but we'll always get a description, so fallback to that
-            name = current_name
-            if not name:
-                name = clean_line[len(DEVICE_DESCRIPTION):]
-                name = name.lstrip('"')
-                name = name.rstrip('"')
-            s = sink(current_id, name)
-            if current_selected:
+            if not state.name:
+                state.name = value
+            s = sink(state.id, state.name.lstrip('"').rstrip('"'))
+            if state.is_selected:
                 s.is_selected = True
             sinks.append(s)
             
@@ -167,18 +164,13 @@ def create_bluetooth_sink(id, name):
     return None
 
 def add_bluetooth_sinks(sinks):
-    DEVICE = "Device "
-
     lines = run_command(['bluetoothctl', 'paired-devices'])
 
     for line in lines:
-        if (line.startswith(DEVICE)):
-            line = line[len(DEVICE):]
-            space = line.index(" ")
-            if space != -1:
-                id = line[:space]
-                name = line[space+1:]
-
+        result = line.split(' ', 2) # max 2 splits, ie. 3 results
+        if len(result) == 3:
+            (device,id,name) = result
+            if device == 'Device':
                 s = create_bluetooth_sink(id, name)
                 if s:
                     sinks.append(s)
