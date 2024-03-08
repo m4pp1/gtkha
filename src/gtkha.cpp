@@ -22,6 +22,7 @@
 #include "Util/JsonBuf.h"
 #include "Util/ConfigFile.h"
 #include "Util/ScreenSaver.h"
+#include "Util/MJPEG.h"
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
@@ -589,6 +590,8 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
+	MJPEG::Static_Test();
+
 	#if 0
 	//bool active = ScreenSaver::Static_IsActive();
 	//printf("active=%d\n", active);
