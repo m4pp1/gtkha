@@ -24,6 +24,11 @@ public:
 
 		GtkUIControl::Write(image);
 
-		gtk_image_set_from_pixbuf(GTK_IMAGE(mWidget), image.mPixBuf);
+		if (image.mPixBuf)
+		{
+			gtk_image_set_from_pixbuf(GTK_IMAGE(mWidget), image.mPixBuf);
+
+			// TODO: clear image.mPixBuf pointer and g_object_unref() it?
+		}
 	}
 };

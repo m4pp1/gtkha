@@ -12,6 +12,7 @@ public:
         , mPropertyData(device->mPropertyData)
     {
     }
+	virtual ~DeviceUI() {}
 
 	//
 	// synchronous fetch/update ui state

@@ -4,13 +4,20 @@
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDeviceUI.h"
 
+class MJPEG;
+
 class ImageDeviceUI : public DeviceUI
 {
 public:
-	ImageDeviceUI(Device* device) : DeviceUI(device) {}
+	ImageDeviceUI(Device* device);
+    ~ImageDeviceUI();
+
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+
+private:
+    MJPEG* mStreamer;
 };
 
 class Images : public Reader

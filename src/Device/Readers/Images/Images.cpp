@@ -2,6 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
 #include "Device/UIState.h"
+#include "Util/MJPEG.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 
 const bool ImagesNoisy = false;
@@ -9,6 +10,17 @@ const bool ImagesNoisy = false;
 //
 //
 //
+
+ImageDeviceUI::ImageDeviceUI(Device* device)
+    : DeviceUI(device) 
+{
+    mStreamer = new MJPEG;
+}
+
+ImageDeviceUI::~ImageDeviceUI()
+{
+    delete mStreamer;
+}
 
 void ImageDeviceUI::CreateUIControls(UIState& uiState)
 {
@@ -28,9 +40,28 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	uiImage.mEnabled = mDevice->mValid;
     //uiImage.mLabel = mDevice->mPrettyName;
 
+    #if 1
+    mStreamer->Update();
+    size_t numBytes = 0;
+    if (const char* jpeg = mStreamer->GetFrame(numBytes))
+    {
+        if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
+        {
+            if (gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL))
+            {
+                if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
+                {
+                    uiImage.mPixBuf = pixbuf;
+                }
+            }
+            gdk_pixbuf_loader_close(loader, NULL);
+        }
+    }
+    #else
     uiImage.mPixBuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, false, 8, 64, 64); // TODO: #pixbuf obviously not very portable
     gdk_pixbuf_fill(uiImage.mPixBuf, 0xffffffff);
     // TODO: resolve allocation scope, should it remain and we copy into it (eg. with gdk_pixbuf_scale())
+    #endif
 }
 
 void ImageDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
