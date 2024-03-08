@@ -2,6 +2,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
+#include <gdk-pixbuf/gdk-pixbuf.h>
 
 char gBuffer[65536];
 
@@ -68,11 +69,7 @@ void MJPEG::Static_Test()
                     int jpegLen = imgEnd - imgStart;
                     printf("got jpeg frame! %d bytes\n", jpegLen);
 
-                    if (FILE* fout = fopen("test.jpg", "wb"))
-                    {
-                        fwrite(imgStart, jpegLen, 1, fout);
-                        fclose(fout);
-                    }
+                    Static_ParseFrame(imgStart, jpegLen);
 
                     char* nextStart = imgEnd;
                     int nextLen = tail - nextStart;
@@ -92,4 +89,27 @@ void MJPEG::Static_Test()
         printf("socket() failed: %s\n", strerror(errno));
 
     exit(0);
+}
+
+void MJPEG::Static_ParseFrame(const char* buf, const int len)
+{
+    if (FILE* fout = fopen("test.jpg", "wb"))
+    {
+        fwrite(buf, len, 1, fout);
+        fclose(fout);
+    }
+
+    if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
+    {
+        if (gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)buf, len, NULL))
+        {
+            if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
+            {
+                // GtkWidget* image = gtk_image_new_from_pixbuf (pixbuf);
+
+                g_object_unref(pixbuf);
+            }
+        }
+        gdk_pixbuf_loader_close(loader, NULL);
+    }
 }

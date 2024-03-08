@@ -3,7 +3,6 @@
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDeviceUI.h"
-#include "Util/ConfigFile.h"
 
 class ButtonDeviceUI : public DeviceUI
 {

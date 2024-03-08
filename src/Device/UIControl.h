@@ -1,6 +1,8 @@
 #pragma once
 #include "common.h"
 
+typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
+
 // Abstract UIControl state representations
 // to be manipulated by Device methods
 // then communicated to the platform layer control representations (LiveDevices)
@@ -12,6 +14,7 @@ enum class EControlType
     ToggleButton,
     Slider,
     Select,
+    Image,
 };
 
 struct UIControl
@@ -93,6 +96,13 @@ struct UISelect : UIControl
     std::vector<Pair> mOptions;
 };
 
+struct UIImage : UIControl
+{
+    UIImage() : UIControl(EControlType::Image) {}
+
+    GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
+};
+
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
 // note they aren't members, which avoids some of the const shenanigans
 inline UILabel& ToLabel(const UIControl& control)
@@ -123,4 +133,10 @@ inline UISelect& ToSelect(const UIControl& control)
 {
     assert(control.mType == EControlType::Select);
     return (UISelect&)control;
+}
+
+inline UIImage& ToImage(const UIControl& control)
+{
+    assert(control.mType == EControlType::Image);
+    return (UIImage&)control;
 }

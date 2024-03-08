@@ -2,7 +2,6 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/BasicDeviceUI.h"
-#include "Util/ConfigFile.h"
 
 class SelectDeviceUI : public DeviceUI
 {

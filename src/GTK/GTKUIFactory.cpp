@@ -3,6 +3,7 @@
 #include "GTK/GTKUIButton.h"
 #include "GTK/GTKUILabel.h"
 #include "GTK/GTKUISelect.h"
+#include "GTK/GTKUIImage.h"
 
 GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID, bool gutterMode)
 {
@@ -29,6 +30,10 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
 
     case EControlType::Select:
         nativeControl = new GtkUISelect(globals, propertyID, ToSelect(*uiControl));
+        break;
+
+    case EControlType::Image:
+        nativeControl = new GtkUIImage(globals, propertyID, ToImage(*uiControl));
         break;
     }
 

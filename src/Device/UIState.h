@@ -41,6 +41,9 @@ struct UIState
 	const UISelect& Select(int propID) const { return ToSelect(Control(propID)); }
 	UISelect& Select(int propID) { return (UISelect&) ((const UIState*)this)->Select(propID); }
 
+	const UIImage& Image(int propID) const { return ToImage(Control(propID)); }
+	UIImage& Image(int propID) { return (UIImage&) ((const UIState*)this)->Image(propID); }
+
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;
 };

@@ -1,0 +1,35 @@
+#pragma once
+#include "common.h"
+#include "Device/Readers/Reader.h"
+#include "Device/DeviceFactory.h"
+#include "Device/BasicDeviceUI.h"
+
+class ImageDeviceUI : public DeviceUI
+{
+public:
+	ImageDeviceUI(Device* device) : DeviceUI(device) {}
+	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class Images : public Reader
+{
+public:
+	static constexpr int Prop_URL      = 0;
+	static constexpr int Prop_Num      = 1;
+
+	static constexpr int Ctrl_Image    = 0;
+	static constexpr int Ctrl_Num      = 1;
+
+	Images();
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ImageDeviceUI(device); }
+
+protected:
+	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+    virtual void Worker_UpdateState(Device* device) override;
+
+private:
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return "Images"; }
+};
