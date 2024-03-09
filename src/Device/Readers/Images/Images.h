@@ -4,7 +4,7 @@
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDeviceUI.h"
 
-class MJPEG;
+class BufferMJPEG;
 
 class ImageDeviceUI : public DeviceUI
 {
@@ -17,7 +17,7 @@ public:
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 
 private:
-    MJPEG* mStreamer;
+    BufferMJPEG* mStreamer;
 };
 
 class Images : public Reader

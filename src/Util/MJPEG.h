@@ -5,23 +5,14 @@ class MJPEG
 {
 public:
     MJPEG();
-    ~MJPEG();
+    virtual ~MJPEG();
 
     static void Static_Test();
-    static void Static_ParseFrame(const char* buf, const int len);
 
     bool Update();
-    const char* GetFrame(size_t& outNumBytes)
-    {
-        if (mJPEGBytes)
-        {
-            outNumBytes = mJPEGBytes;
-            mJPEGBytes = 0;
-            return mJPEG;
-        }
 
-        return nullptr;
-    }
+protected:
+    virtual void ParseFrame(const char* buf, const int len) = 0;
 
 private:
     bool Connect();
@@ -39,9 +30,40 @@ private:
     char* const mBufEnd;
     char* mWrite;
 
+    int mSocket = -1;
+};
+
+class BufferMJPEG : public MJPEG
+{
+public:
+    BufferMJPEG() : MJPEG() {}
+
+    const char* GetFrame(size_t& outNumBytes)
+    {
+        if (mJPEGBytes)
+        {
+            outNumBytes = mJPEGBytes;
+            mJPEGBytes = 0;
+            return mJPEG;
+        }
+
+        return nullptr;
+    }
+
+protected:
+    virtual void ParseFrame(const char* buf, const int len) override;
+
+private:
     static constexpr size_t JPEGSize = 65536;
     char mJPEG[JPEGSize];
     int mJPEGBytes = 0;
+};
 
-    int mSocket = -1;
+class WriterMJPEG : public MJPEG
+{
+public:
+    WriterMJPEG() : MJPEG() {}
+
+protected:
+    virtual void ParseFrame(const char* buf, const int len) override;
 };

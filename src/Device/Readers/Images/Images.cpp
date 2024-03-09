@@ -14,7 +14,7 @@ const bool ImagesNoisy = false;
 ImageDeviceUI::ImageDeviceUI(Device* device)
     : DeviceUI(device) 
 {
-    mStreamer = new MJPEG;
+    mStreamer = new BufferMJPEG;
 }
 
 ImageDeviceUI::~ImageDeviceUI()
