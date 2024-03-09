@@ -4,6 +4,7 @@
 #include "Device/DeviceFactory.h"
 #include "Device/BasicDeviceUI.h"
 
+typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 class BufferMJPEG;
 
 class ImageDeviceUI : public DeviceUI
@@ -18,13 +19,17 @@ public:
 
 private:
     BufferMJPEG* mStreamer;
+    GdkPixbuf* mPixBuf; // TODO: #pixbuf obviously not very portable
+	mutable bool mReportedDimensions = false;
 };
 
 class Images : public Reader
 {
 public:
 	static constexpr int Prop_URL      = 0;
-	static constexpr int Prop_Num      = 1;
+	static constexpr int Prop_Width    = 1;
+	static constexpr int Prop_Height   = 2;
+	static constexpr int Prop_Num      = 3;
 
 	static constexpr int Ctrl_Image    = 0;
 	static constexpr int Ctrl_Num      = 1;
