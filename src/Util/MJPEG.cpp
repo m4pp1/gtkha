@@ -6,8 +6,9 @@
 
 const bool MJPEGNoisy = false;
 
-MJPEG::MJPEG()
-    : mBufEnd(&mBuffer[BufferSize])
+MJPEG::MJPEG(const HostInfo& HostInfo)
+    : mHostInfo(HostInfo)
+    , mBufEnd(&mBuffer[BufferSize])
 {
 }
 
@@ -37,14 +38,17 @@ bool MJPEG::Connect()
     mSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (mSocket != -1)
     {
+        const char* Name = mHostInfo.mName.c_str();
+        const int Port = mHostInfo.mPort;
+
         sockaddr_in remote;
         remote.sin_family = AF_INET;
-        remote.sin_port = htons(8081);
-        remote.sin_addr.s_addr = inet_addr("192.168.86.204");
+        remote.sin_port = htons(Port);
+        remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
 
         if (connect(mSocket, (sockaddr*)&remote, sizeof(remote)) == -1)
         {
-            printf("MJPEG: connect() failed\n");
+            printf("MJPEG: connect(host:%s,port:%d) failed\n", Name, Port);
             Close();
         }
 
@@ -176,9 +180,9 @@ void WriterMJPEG::ParseFrame(const char* buf, const int len)
 //
 //
 
-void MJPEG::Static_Test()
+void MJPEG::Static_Test(const HostInfo& HostInfo)
 {
-    WriterMJPEG test;
+    WriterMJPEG test(HostInfo);
     while (test.Update())
         ;
 

@@ -4,10 +4,22 @@
 class MJPEG
 {
 public:
-    MJPEG();
+    struct HostInfo
+    {
+        HostInfo(const char* name, const int port)
+            : mName(name)
+            , mPort(port)
+        {
+        }
+
+        std::string mName;
+        int mPort;
+    };
+
+    MJPEG(const HostInfo& HostInfo);
     virtual ~MJPEG();
 
-    static void Static_Test();
+    static void Static_Test(const HostInfo& HostInfo);
 
     bool Update();
 
@@ -25,6 +37,8 @@ private:
         mWrite = mBuffer;
     }
 
+    const HostInfo mHostInfo;
+
     static constexpr size_t BufferSize = 65536;
     char mBuffer[BufferSize];
     char* const mBufEnd;
@@ -36,7 +50,7 @@ private:
 class BufferMJPEG : public MJPEG
 {
 public:
-    BufferMJPEG() : MJPEG() {}
+    BufferMJPEG(const HostInfo& HostInfo) : MJPEG(HostInfo) {}
 
     const char* GetFrame(size_t& outNumBytes)
     {
@@ -62,7 +76,7 @@ private:
 class WriterMJPEG : public MJPEG
 {
 public:
-    WriterMJPEG() : MJPEG() {}
+    WriterMJPEG(const HostInfo& HostInfo) : MJPEG(HostInfo) {}
 
 protected:
     virtual void ParseFrame(const char* buf, const int len) override;

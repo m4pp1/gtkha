@@ -592,7 +592,7 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
-	//MJPEG::Static_Test();
+	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
 
 	#if 0
 	//bool active = ScreenSaver::Static_IsActive();

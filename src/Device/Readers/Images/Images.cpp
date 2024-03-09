@@ -14,7 +14,17 @@ const bool ImagesNoisy = false;
 ImageDeviceUI::ImageDeviceUI(Device* device)
     : DeviceUI(device) 
 {
-    mStreamer = new BufferMJPEG;
+	std::string url = device->mPropertyData[Images::Prop_URL].GetString();
+	char* host = const_cast<char*>(url.c_str());
+	int port = 80;
+	char* delimit = strchr(host, ':');
+	if (delimit)
+	{
+		port = atoi(delimit + 1);
+		*delimit = 0;
+	}
+
+    mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
 }
 
 ImageDeviceUI::~ImageDeviceUI()
