@@ -115,55 +115,65 @@ void CreateDevicesAndUI(const ConfigFile& config)
 //   so removing them breaks it
 //
 
-typedef std::map<GtkListBoxRow*, GtkWidget*> TRowToStackChild;
-
-static void SidebarRowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
+struct Sidebar
 {
-	if (TRowToStackChild* rowToStackChild = (TRowToStackChild*)userData)
+	typedef std::map<GtkListBoxRow*, GtkWidget*> TRowToStackChild;
+
+	GtkWidget* mRoot;
+	GtkWidget* mListbox;
+	TRowToStackChild mMap;
+
+	static void Static_RowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
 	{
-		GtkWidget* stack_child = (*rowToStackChild)[row];
-		GtkWidget* stack = gtk_widget_get_parent(stack_child);
+		if (Sidebar* sidebar = (Sidebar*)userData)
+		{
+			GtkWidget* stack_child = sidebar->mMap[row];
+			GtkWidget* stack = gtk_widget_get_parent(stack_child);
 
-		gtk_stack_set_visible_child(GTK_STACK(stack), stack_child);
+			gtk_stack_set_visible_child(GTK_STACK(stack), stack_child);
+		}
 	}
-}
 
-GtkWidget* SideBarCreate(TRowToStackChild& mapping)
-{
-	// sidebar normally creates GtkStackSidebar -> GtkScrolledWindow -> GtkViewport -> GtkListBoxRow[] -> GtkLabel
-	// currently i don't need it to scroll, so my code will be simpler
-	// scrolled listbox (and associated listbox code) in chooser.cpp
-	GtkWidget* sidebar = gtk_list_box_new();
+	static Sidebar* Static_Create()
+	{
+		Sidebar* sidebar = new Sidebar;
 
-	g_signal_connect(sidebar, "row_selected", G_CALLBACK(SidebarRowSelected), &mapping);
+		// sidebar normally creates GtkStackSidebar -> GtkScrolledWindow -> GtkViewport -> GtkListBoxRow[] -> GtkLabel
+		// currently i don't need it to scroll, so my code will be simpler
+		// scrolled listbox (and associated listbox code) in chooser.cpp
+		GtkWidget* listbox = gtk_list_box_new();
 
-	return sidebar;
-}
+		g_signal_connect(listbox, "row_selected", G_CALLBACK(Static_RowSelected), sidebar);
 
-void SidebarAddRow(GtkWidget* sidebar, TRowToStackChild& mapping, GtkWidget* stack, const char* pageName, const std::string& iconName)
-{
-	GtkWidget* stack_child = gtk_stack_get_child_by_name(GTK_STACK(stack), pageName);
+		sidebar->mRoot = sidebar->mListbox = listbox;
+		return sidebar;
+	}
 
-	// add row
-	GtkWidget* row = gtk_list_box_row_new();
-	gtk_list_box_insert(GTK_LIST_BOX(sidebar), row, -1);
+	void AddRow(GtkWidget* stack, const char* pageName, const std::string& iconName)
+	{
+		GtkWidget* stack_child = gtk_stack_get_child_by_name(GTK_STACK(stack), pageName);
 
-	// add something to the row
-	// icons: https://www.manpagez.com/html/gtk/gtk-3.12.0/gtk3-Stock-Items.php
-	// or apt install "gtk-3-examples" and run "gtk3-icon-browser"
-	GtkWidget* widget;
-	if (iconName.length())
-		widget = gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_DIALOG);
-	else
-		widget = gtk_label_new(pageName);
-	gtk_container_add(GTK_CONTAINER(row), widget);
+		// add row
+		GtkWidget* row = gtk_list_box_row_new();
+		gtk_list_box_insert(GTK_LIST_BOX(mListbox), row, -1);
 
-	// set button size
-	gtk_widget_set_size_request(widget, 100, 80);
+		// add something to the row
+		// icons: https://www.manpagez.com/html/gtk/gtk-3.12.0/gtk3-Stock-Items.php
+		// or apt install "gtk-3-examples" and run "gtk3-icon-browser"
+		GtkWidget* widget;
+		if (iconName.length())
+			widget = gtk_image_new_from_icon_name(iconName.c_str(), GTK_ICON_SIZE_DIALOG);
+		else
+			widget = gtk_label_new(pageName);
+		gtk_container_add(GTK_CONTAINER(row), widget);
 
-	// connect listbox row_selected to our callback, userdata is the child
-	mapping.emplace(GTK_LIST_BOX_ROW(row), stack_child);
-}
+		// set button size
+		gtk_widget_set_size_request(widget, 100, 80);
+
+		// connect listbox row_selected to our callback, userdata is the child
+		mMap.emplace(GTK_LIST_BOX_ROW(row), stack_child);
+	}
+};
 
 //
 //
@@ -321,9 +331,7 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 //
 //
 
-TRowToStackChild gRowToStackChild;
-
-static void ActivatePage(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar, GtkCssProvider* provider, const Page& page)
+static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, GtkCssProvider* provider, const Page& page)
 {
 	const char* pageName = page.mName.c_str();
 	if (*pageName =='_')
@@ -345,7 +353,7 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, GtkWidget* sidebar
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
 
 	// register with sidebar
-	SidebarAddRow(sidebar, gRowToStackChild, stack, pageName, page.mIcon);
+	sidebar.AddRow(stack, pageName, page.mIcon);
 }
 
 static void GtkActivate(GtkApplication* app, gpointer user_data)
@@ -386,7 +394,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	// create upper area (page selection and page body)
 	{
-		GtkWidget* sidebar = SideBarCreate(gRowToStackChild);
+		Sidebar* sidebar = Sidebar::Static_Create();
 
 		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		GtkWidget* stack = gtk_stack_new();
@@ -395,13 +403,13 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 		for(const Page& page : Page::gPages)
 		{
-			ActivatePage(window, stack, sidebar, provider, page);
+			ActivatePage(window, stack, *sidebar, provider, page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 		{
 			// add things to hbox
-			gtk_box_pack_start(GTK_BOX(hbox), sidebar, false, false, 0);
+			gtk_box_pack_start(GTK_BOX(hbox), sidebar->mRoot, false, false, 0);
 			gtk_box_pack_start(GTK_BOX(hbox), stack, true, true, 0); // consume all remaining space
 
 			// add the hbox to the vbox (expanded to max remaining size and filling)
