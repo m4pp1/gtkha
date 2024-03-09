@@ -119,6 +119,10 @@ struct Sidebar
 {
 	typedef std::map<GtkListBoxRow*, GtkWidget*> TRowToStackChild;
 
+	static const int SidebarW = 120;
+	static const int ButtonW = 100;
+	static const int ButtonH = 60;
+
 	GtkWidget* mRoot;
 	GtkWidget* mListbox;
 	TRowToStackChild mMap;
@@ -138,14 +142,21 @@ struct Sidebar
 	{
 		Sidebar* sidebar = new Sidebar;
 
+		GtkWidget* scroll = gtk_scrolled_window_new(nullptr, nullptr);
+
 		// sidebar normally creates GtkStackSidebar -> GtkScrolledWindow -> GtkViewport -> GtkListBoxRow[] -> GtkLabel
 		// currently i don't need it to scroll, so my code will be simpler
 		// scrolled listbox (and associated listbox code) in chooser.cpp
 		GtkWidget* listbox = gtk_list_box_new();
-
 		g_signal_connect(listbox, "row_selected", G_CALLBACK(Static_RowSelected), sidebar);
 
-		sidebar->mRoot = sidebar->mListbox = listbox;
+		gtk_container_add(GTK_CONTAINER(scroll), listbox);
+
+		sidebar->mRoot = scroll;
+		sidebar->mListbox = listbox;
+
+		gtk_widget_set_size_request(scroll, SidebarW, -1);
+
 		return sidebar;
 	}
 
@@ -168,7 +179,7 @@ struct Sidebar
 		gtk_container_add(GTK_CONTAINER(row), widget);
 
 		// set button size
-		gtk_widget_set_size_request(widget, 100, 80);
+		gtk_widget_set_size_request(widget, ButtonW, ButtonH);
 
 		// connect listbox row_selected to our callback, userdata is the child
 		mMap.emplace(GTK_LIST_BOX_ROW(row), stack_child);
