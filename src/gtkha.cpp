@@ -30,6 +30,7 @@
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/Readers/Selects/Selects.h"
 #include "Device/Readers/Images/Images.h"
+#include "Device/Readers/Sliders/Sliders.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
 #include "LiveDevice.h"
@@ -73,6 +74,7 @@ void AddSources(const ConfigFile& config)
 	gReaders.push_back(new Buttons);
 	gReaders.push_back(new Selects);
 	gReaders.push_back(new Images);
+	gReaders.push_back(new Sliders);
 }
 
 void CreateDevicesAndUI(const ConfigFile& config)
