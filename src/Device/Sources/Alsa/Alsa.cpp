@@ -65,8 +65,8 @@ void AlsaDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 //
 //
 
-AlsaSource::AlsaSource(const ConfigFile& config)
-	: Source(config, "alsa")
+AlsaSource::AlsaSource(const ConfigFile::Section& configSection)
+	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
@@ -74,10 +74,6 @@ AlsaSource::AlsaSource(const ConfigFile& config)
 	mDefs[Prop_CardID]   = DevicePropertyDef("cardID",   DevicePropertyDef::EType::String);
 	mDefs[Prop_ElemName] = DevicePropertyDef("elemName", DevicePropertyDef::EType::String);
 	mDefs[Prop_Type]     = DevicePropertyDef("type",     DevicePropertyDef::EType::Enum);
-
-	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
-	{
-	}
 }
 
 void AlsaSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)

@@ -26,6 +26,7 @@
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
+#include "Device/Sources/Script/Script.h"
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/Readers/Selects/Selects.h"
@@ -42,6 +43,7 @@
 #include "GTK/GTKUIControl.h" // for GtkGlobals
 
 //#define DEBUG_NARROW_WINDOW
+#define USE_SCRIPTS
 
 const char* WindowTitle = "Another Home Assistant";
 
@@ -60,16 +62,47 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
+const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name)
+{
+	if (const ConfigFile::Section* configSection = config.GetSection(name))
+		return *configSection;
+
+	printf("%s: failed to find section\n", name);
+	exit(1);
+}
+
 void AddSources(const ConfigFile& config)
 {
 	Page::Static_Init(config);
 
-	gSources.push_back(new HueSource(config));
-	gSources.push_back(new NestSource(config));
-	gSources.push_back(new AlsaSource(config));
-	gSources.push_back(new MPDVolumeSource(config, gMPD));
-	gSources.push_back(new MPDMainSource(config, gMPD));
+	// we only want one of each of these
+	// also note that they have a section pointer passed to them
+	#ifdef USE_SCRIPTS
+	#else
+	gSources.push_back(new HueSource(GetSection(config, "hue")));
+	#endif
+	gSources.push_back(new NestSource(GetSection(config, "nest")));
+	gSources.push_back(new AlsaSource(GetSection(config, "alsa")));
+	gSources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), gMPD)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
+	gSources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), gMPD));
+	
+	#ifdef USE_SCRIPTS
+	// yet anything with [script] should make a new source
+	// since we can iterate matching sections, we can also pass the section pointer to each instance
+	for(const ConfigFile::Section& section : config.GetSections())
+	{
+		// dup from Reader::CreateDevicesFromConfig()
+        size_t delimitIndex = section.m_name.find_last_of(':');
+        std::string sectionName = section.m_name.substr(0, delimitIndex);
 
+		if (sectionName == "script")
+		{
+			gSources.push_back(new ScriptSource(section));
+		}
+	}
+	#endif
+
+	// reader classes will specify the section name themselves, as we know all instances are of the same type
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
 	gReaders.push_back(new Selects);
@@ -84,7 +117,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 
 	// Source-based devices
 	for(Source* source : gSources)
-		source->CreateDevicesFromConfig(config, allDevices);
+		source->CreateDevicesFromConfig(allDevices);
 	gRefreshHandler.mSources = &gSources;
 
 	// Reader-based devices

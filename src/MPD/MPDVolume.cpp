@@ -45,8 +45,8 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 //
 //
 
-MPDVolumeSource::MPDVolumeSource(const ConfigFile& config, MPD& mpd)
-	: Source(config, "mpd") // TODO: should pass "mpdvolume" to base ctor then fix ini files to reference that instead
+MPDVolumeSource::MPDVolumeSource(const ConfigFile::Section& configSection, MPD& mpd)
+	: Source(configSection)
 	, mMPD(mpd)
 {
 }

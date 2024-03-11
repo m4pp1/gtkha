@@ -107,27 +107,22 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 //
 //
 
-NestSource::NestSource(const ConfigFile& config)
-	: Source(config, "nest")
+NestSource::NestSource(const ConfigFile::Section& configSection)
+	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Current] = DevicePropertyDef("current", DevicePropertyDef::EType::Float);
 
-	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
-	{
-		mClientID = section->GetValue("ClientID");
-		mClientSecret = section->GetValue("ClientSecret");
-		mRefreshToken = section->GetValue("RefreshToken");
+	mClientID = configSection.GetValue("ClientID");
+	mClientSecret = configSection.GetValue("ClientSecret");
+	mRefreshToken = configSection.GetValue("RefreshToken");
 
-		if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
-		{
-			// yay
-		}
-		else
-			printf("config section missing values\n"); // TODO: better
+	if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
+	{
+		// yay
 	}
 	else
-		printf("failed to read [nest] from config\n");
+		printf("config section missing values\n"); // TODO: better
 }
 
 void NestSource::Worker_RefreshBearerToken(WorkerData& workerData)

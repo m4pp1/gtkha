@@ -1,0 +1,190 @@
+#include "Device/Sources/Script/Script.h"
+#include "Device/DeviceMessage.h"
+#include "Device/UIState.h"
+#include "Util/Curl.h"
+#include "Util/ConfigFile.h"
+#include "Util/JsonBuf.h"
+#include "Util/CRC32.h"
+#include "Worker.h"
+
+//
+//
+//
+
+void ScriptDeviceUI::GetUIState(UIState& uiState) const
+{
+	BasicDeviceUI::GetUIState(uiState);
+}
+
+void ScriptDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+{
+	BasicDeviceUI::UIStateChanged(propID, uiState, message);
+}
+
+//
+//
+//
+
+ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
+	: Source(configSection)
+{
+    // it's probably sane to know the available properties at this point, so we need to run the script
+    // in practice we only need the first line; the comment line
+
+	if (const char* script = configSection.GetValue("script"))
+	{
+		mScript = script;
+
+		// TODO: 
+		// - ScriptSource derives Source which derives BasicDeviceFactory 
+		//   so is working on the shonky assumption that we have the defs defined in that constructor, and also that they are in that order
+		// - possibly we should instead be trying to match ours against that?
+		//   if we just stored off property indices in this loop, then we can map them in the actual value read in Worker_Populate()
+		//   then they'll be available in our GetUIState() impl which calls the base version
+		//mDefs.clear();
+		
+		std::string list = mScript + " list"; // -list or list?
+		if (FILE* pipe = popen(list.c_str(), "r"))
+		{
+			char buf[256];
+			if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1) // TODO: copy this back to Selects::Worker_UpdateState()
+			{
+				const char delimit[] = ",";
+
+				buf[strlen(buf)-1] = 0; // remove \n
+
+				assert(buf[0] == '#');
+				char* token = strtok(&buf[1], delimit);
+				int propertyIndex = 0;
+				while(token)
+				{
+					DevicePropertyDef::EType type = DevicePropertyDef::EType::Num;
+					char* name = token;
+					char* typeString = strchr(name, ':');
+					if (typeString)
+					{
+						*typeString++ = 0;
+
+						if (!strcmp(typeString, "bool"))
+							type = DevicePropertyDef::EType::Bool;
+						else if (!strcmp(typeString, "int"))
+							type = DevicePropertyDef::EType::Int;
+						else if (!strcmp(typeString, "float"))
+							type = DevicePropertyDef::EType::Float;
+						else if (!strcmp(typeString, "string"))
+							type = DevicePropertyDef::EType::String;
+						else
+							assert(false); // unrecognised type
+					}
+					else
+						assert(false); // no type specifier
+
+					//mDefs.push_back(DevicePropertyDef(name, type));
+					// match against the values in BasicDeviceFactory ctor for now
+					if (!strcmp(name, "id"))
+						mIDIndex = propertyIndex;
+					else if (!strcmp(name, "name"))
+						mNameIndex = propertyIndex;
+					else if (!strcmp(name, "enabled"))
+						mEnabledIndex = propertyIndex;
+					else if (!strcmp(name, "value"))
+						mValueIndex = propertyIndex;
+					// else print 'ignoring NAME'
+
+					token = strtok(nullptr, delimit);
+					propertyIndex++;
+				}
+			}
+
+			pclose(pipe);
+		}
+		else
+			printf("%s: failed to execute: %s\n", GetName(), list.c_str());
+	}
+	else
+		printf("%s: section doesn't specify script\n", GetName());
+}
+
+void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
+{
+	std::string list = mScript + " list"; // TODO: -list or list?
+	if (FILE* pipe = popen(list.c_str(), "r"))
+	{
+		char buf[256];
+		while (fgets(buf, sizeof(buf), pipe))
+		{
+			if (strlen(buf) <= 1)
+				continue;
+			buf[strlen(buf)-1] = 0; // remove \n
+
+			if (buf[0] == '#')
+				continue;
+			
+			const char delimit[] = ",";
+
+			const char* id = nullptr;
+			const char* name = nullptr;
+			bool enabled = false;
+			float value = 0;
+
+			char* token = strtok(buf, delimit);
+			int propertyIndex = 0;
+			while(token)
+			{
+				if (propertyIndex == mIDIndex)
+					id = token;
+				else if (propertyIndex == mNameIndex)
+					name = token;
+				else if (propertyIndex == mEnabledIndex)
+					enabled = !strcmp(token, "True");
+				else if (propertyIndex == mValueIndex)
+					value = atof(token) / 255.0f; // TODO: #255 this divide should be done in the script!
+
+				token = strtok(nullptr, delimit);
+				propertyIndex++;
+			}
+
+			assert(id);
+			assert(name);
+
+			Device* device = CreateDevice();
+			device->mIniID = name; // following HueSource design, copy name here
+			device->mSourceID = id;
+			device->mPrettyName = name;
+			device->Property(Prop_Enabled).SetBool(enabled);
+			device->Property(Prop_Value).SetFloat(value);
+
+			devices.push_back(device);
+		}
+
+		pclose(pipe);
+	}
+}
+
+bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+{
+	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
+	Device* scriptDevice = deviceMessage.mDevice;
+	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
+	const int propID = deviceMessage.mChangedPropID;
+	bool ok = true;
+	
+	const char* propName = deviceMessage.mDevice->mPropertyDefs[propID].GetName();
+	char cmd[512];
+	sprintf(cmd, "%s set %s %s ", mScript.c_str(), deviceID, propName);
+
+	switch(propID)
+	{
+	case Prop_Enabled:
+		strcat(cmd, scriptDevice->Property(propID).GetBool() ? "True" : "False");
+		break;
+
+	case Prop_Value:
+		sprintf(cmd + strlen(cmd), "%d", (int)(scriptDevice->Property(propID).GetFloat() * 255.0f)); // TODO: #255 this divide should be done in the script! (also: %.02f)
+		break;
+	}
+
+	system(cmd);
+
+	return true;
+}

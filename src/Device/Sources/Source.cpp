@@ -3,9 +3,9 @@
 #include "Device/Page.h"
 #include "Util/ConfigFile.h"
 
-Source::Source(const ConfigFile& config, const char* sectionName)
+Source::Source(const ConfigFile::Section& configSection)
 	: BasicDeviceFactory()
-	, mSectionName(sectionName)
+	, mConfigSection(configSection)
 	, mPage(nullptr)
 {
 	// TOOD: 
@@ -14,48 +14,44 @@ Source::Source(const ConfigFile& config, const char* sectionName)
 	// - we could make [page] definitions optional, and they auto-register 
 	//   (needs support in Reader and its derived classes too)
 
-	if (const ConfigFile::Section* section = config.GetSection(sectionName))
-		if (const char* pageName = section->GetValue("page"))
-			mPage = Page::Static_Find(pageName);
+	if (const char* pageName = mConfigSection.GetValue("page"))
+		mPage = Page::Static_Find(pageName);
 
 	if (!mPage)
 	{
-		printf("Source with section name [%s] did not define a registered page\n", sectionName);
+		printf("%s: section [%s] did not define a registered page\n", GetName());
 		assert(mPage);
 	}
 }
 
-void Source::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices)
+void Source::CreateDevicesFromConfig(std::vector<Device*>& outDevices)
 {
-	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
+	for(const ConfigFile::KeyValue& keyValue : mConfigSection.m_keys)
 	{
-		for(const ConfigFile::KeyValue& keyValue : section->m_keys)
+		const char* cKey = keyValue.m_key.c_str();
+		assert(cKey);
+		if (*cKey == '+')
 		{
-			const char* cKey = keyValue.m_key.c_str();
-			assert(cKey);
-			if (*cKey == '+')
+			int numChars = strlen(cKey);
+			int col = 0;
+			if (char* colStr = (char*)strrchr(cKey, ':'))
 			{
-				int numChars = strlen(cKey);
-				int col = 0;
-				if (char* colStr = (char*)strrchr(cKey, ':'))
-				{
-					col = atoi(colStr + 1);
-					numChars = (colStr - cKey);
-				}
-
-				std::string id(cKey + 1, numChars - 1);
-				const std::string& label = 
-					keyValue.m_value.size() ?
-					keyValue.m_value :
-					id;
-
-				Device* device = CreateDevice();
-				device->mIniID = id;
-				device->mPrettyName = label;
-				device->mPage = GetPage();
-				device->mColumn = col;
-				outDevices.push_back(device);
+				col = atoi(colStr + 1);
+				numChars = (colStr - cKey);
 			}
+
+			std::string id(cKey + 1, numChars - 1);
+			const std::string& label = 
+				keyValue.m_value.size() ?
+				keyValue.m_value :
+				id;
+
+			Device* device = CreateDevice();
+			device->mIniID = id;
+			device->mPrettyName = label;
+			device->mPage = GetPage();
+			device->mColumn = col;
+			outDevices.push_back(device);
 		}
 	}
 }

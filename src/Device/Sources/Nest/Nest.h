@@ -23,7 +23,7 @@ public:
 	static constexpr int Prop_Current = BasicProp_Num + 0;
 	static constexpr int Prop_Num     = BasicProp_Num + 1;
 
-	NestSource(const ConfigFile& config);
+	NestSource(const ConfigFile::Section& configSection);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

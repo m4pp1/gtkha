@@ -28,7 +28,7 @@ public:
 		Capture,
 	};
 
-	AlsaSource(const ConfigFile& config);
+	AlsaSource(const ConfigFile::Section& configSection);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new AlsaDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

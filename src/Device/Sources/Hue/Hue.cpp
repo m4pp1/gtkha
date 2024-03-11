@@ -44,8 +44,8 @@ void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 //
 //
 
-HueSource::HueSource(const ConfigFile& config)
-	: Source(config, "hue")
+HueSource::HueSource(const ConfigFile::Section& configSection)
+	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Type]          = DevicePropertyDef("lightType",     DevicePropertyDef::EType::Enum);
@@ -53,14 +53,11 @@ HueSource::HueSource(const ConfigFile& config)
 
 	mHeaders.Add("Content-Type: application/json");
 
-	if (const ConfigFile::Section* section = config.GetSection(mSectionName))
-	{
-		if (const char* value = section->GetValue("server"))
-			mHub = value;
+	if (const char* value = configSection.GetValue("server"))
+		mHub = value;
 
-		if (const char* value = section->GetValue("key"))
-			mKey = value;
-	}
+	if (const char* value = configSection.GetValue("key"))
+		mKey = value;
 }
 
 void HueSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)

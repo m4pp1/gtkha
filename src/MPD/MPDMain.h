@@ -36,7 +36,7 @@ public:
 	static constexpr int Ctrl_ButtonNext = 6;
 	static constexpr int Ctrl_Num        = 7;
 
-	MPDMainSource(const ConfigFile& config, MPD& mpd);
+	MPDMainSource(const ConfigFile::Section& configSection, MPD& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

@@ -26,7 +26,7 @@ public:
 class MPDVolumeSource : public Source
 {
 public:
-	MPDVolumeSource(const ConfigFile& config, MPD& mpd);
+	MPDVolumeSource(const ConfigFile::Section& configSection, MPD& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

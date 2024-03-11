@@ -1,0 +1,35 @@
+#pragma once
+#include "Device/Sources/Source.h"
+#include "Device/BasicDeviceUI.h"
+
+class ConfigFile;
+class Curl;
+
+class ScriptDeviceUI : public BasicDeviceUI
+{
+public:
+	ScriptDeviceUI(Device* device) : BasicDeviceUI(device) {}
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class ScriptSource : public Source
+{
+public:
+	static constexpr int Prop_Num     = BasicProp_Num;
+
+	ScriptSource(const ConfigFile::Section& configSection);
+
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }
+	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+
+protected:
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+
+private:
+    std::string mScript;
+	int mIDIndex = -1;
+	int mNameIndex = -1;
+	int mEnabledIndex = -1;
+	int mValueIndex = -1;
+};

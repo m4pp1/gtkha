@@ -9,7 +9,7 @@ import requests # requests is a fairly slow import, consider https://docs.python
 GROUP_TYPE = 'group'
 LIGHT_TYPE = 'light'
 
-ENABLE_CMD = 'enable'
+ENABLE_CMD = 'enabled'
 VALUE_CMD = 'value'
 
 FAST = False
@@ -32,13 +32,14 @@ def command(type, handle, key, value):
         data = '{"on": ' + value.lower() + '}'
         requests.put(url, data = data, headers = json_headers)
         return
-    
-    if key == VALUE_CMD:
+    elif key == VALUE_CMD:
         if type == LIGHT_TYPE:
             url = 'http://' + server + '/api/' + secret + '/lights/' + handle + '/state'
             data = '{"bri": ' + value + '}'
             requests.put(url, data = data, headers = json_headers)
         return
+    else:
+        log("unknown key: " + key)
 
 class device:
     def __init__(self, type, handle, name):
@@ -54,7 +55,7 @@ class device:
         return
 
     def output_format():
-        print('#id,name,' + ENABLE_CMD + ',' + VALUE_CMD)
+        print('#id:string,name:string,' + ENABLE_CMD + ':bool,' + VALUE_CMD + ':float')
     def output(self):
         print(self.id, self.name, self.on, self.bri, sep=',')
         return
@@ -108,7 +109,7 @@ def read_devices():
 
 # main
 
-log("loading config")
+#log("loading config")
 config = configparser.ConfigParser(strict = False)
 config.read('gtkha.ini')
 section = config['hue']
@@ -123,9 +124,9 @@ if len(args) == 0:
     exit(1)
 
 if args[0] == "list" or not FAST:
-    log("reading devices")
+    #log("reading devices")
     devices = read_devices()
-    log("done")
+    #log("done")
 
 if args[0] == "list":
     device.output_format()

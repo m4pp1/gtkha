@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/BasicDeviceFactory.h"
+#include "Util/ConfigFile.h"
 #include "Worker.h"
 
 class  ConfigFile;
@@ -11,11 +12,11 @@ struct Page;
 class Source : public BasicDeviceFactory
 {
 public:
-	Source(const ConfigFile& config, const char* sectionName);
+	Source(const ConfigFile::Section& configSection);
 
-	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
+	void CreateDevicesFromConfig(std::vector<Device*>& outDevices);
 
-	const char* GetName() const { return mSectionName; } // sneakily reusing section name as a source name
+	const char* GetName() const { return mConfigSection.m_name.c_str(); } // sneakily reusing section name as a source name
 	const Page* GetPage() const { return mPage; }
 
 	// synchronously populate list and fill data
@@ -25,8 +26,8 @@ public:
 protected:
 	friend class Worker;
 
-	virtual std::string Worker_Describe() const override { return mSectionName; }
+	virtual std::string Worker_Describe() const override { return GetName(); }
 
-	const char* mSectionName;
+	const ConfigFile::Section& mConfigSection;
 	const Page* mPage;
 };
