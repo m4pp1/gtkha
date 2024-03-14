@@ -65,7 +65,10 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
     {
         if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
         {
-            if (gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL))
+			gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL);
+            gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
+
+            if (ok)
             {
                 if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
                 {
@@ -98,7 +101,6 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 					g_object_unref(pixbuf);
                 }
             }
-            gdk_pixbuf_loader_close(loader, NULL);
         }
     }
 }
