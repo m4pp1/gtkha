@@ -24,7 +24,7 @@ public:
     bool Update();
 
 protected:
-    virtual void ParseFrame(const char* buf, const int len) = 0;
+    virtual void ParseFrame(const unsigned char* buf, const int len) = 0;
 
 private:
     bool Connect();
@@ -40,9 +40,9 @@ private:
     const HostInfo mHostInfo;
 
     static constexpr size_t BufferSize = 65536;
-    char mBuffer[BufferSize];
-    char* const mBufEnd;
-    char* mWrite;
+    unsigned char mBuffer[BufferSize];
+    unsigned char* const mBufEnd;
+    unsigned char* mWrite;
 
     int mSocket = -1;
 };
@@ -65,7 +65,7 @@ public:
     }
 
 protected:
-    virtual void ParseFrame(const char* buf, const int len) override;
+    virtual void ParseFrame(const unsigned char* buf, const int len) override;
 
 private:
     static constexpr size_t JPEGSize = 65536;
@@ -79,5 +79,5 @@ public:
     WriterMJPEG(const HostInfo& HostInfo) : MJPEG(HostInfo) {}
 
 protected:
-    virtual void ParseFrame(const char* buf, const int len) override;
+    virtual void ParseFrame(const unsigned char* buf, const int len) override;
 };

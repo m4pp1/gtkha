@@ -90,9 +90,10 @@ bool MJPEG::ReadBytes()
 // thanks https://gist.github.com/mic159/fa2181a69f9119871b87
 void MJPEG::TryDecode()
 {
-    char* imgStart = nullptr;
-    char* imgEnd = nullptr;
-    for(char* c = mBuffer; c < mWrite - 1; ++c)
+    unsigned char* imgStart = nullptr;
+    unsigned char* imgEnd = nullptr;
+    int numBytes = mWrite - mBuffer;
+    for(unsigned char* c = mBuffer; c < mWrite - 1; ++c)
     {
         if (c[0] == 0xff)
         {
@@ -119,7 +120,7 @@ void MJPEG::TryDecode()
         ParseFrame(imgStart, jpegLen);
 
         // reset buffer with remainder
-        char* nextStart = imgEnd;
+        unsigned char* nextStart = imgEnd;
         int nextLen = mWrite - nextStart;
 
         ResetWrite();
@@ -140,7 +141,7 @@ void MJPEG::Close()
 //
 //
 
-void BufferMJPEG::ParseFrame(const char* buf, const int len)
+void BufferMJPEG::ParseFrame(const unsigned char* buf, const int len)
 {
     assert(len <= JPEGSize);
     memcpy(mJPEG, buf, len);
@@ -151,7 +152,7 @@ void BufferMJPEG::ParseFrame(const char* buf, const int len)
 //
 //
 
-void WriterMJPEG::ParseFrame(const char* buf, const int len)
+void WriterMJPEG::ParseFrame(const unsigned char* buf, const int len)
 {
     if (FILE* fout = fopen("test.jpg", "wb"))
     {
