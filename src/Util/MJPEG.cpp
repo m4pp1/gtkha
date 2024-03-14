@@ -63,7 +63,7 @@ bool MJPEG::ReadBytes()
     const int numLeft = mBufEnd - mWrite;
     if (numLeft == 0)
     {
-        printf("MJPEG: buffer exhausted\n");
+        printf("MJPEG: buffer exhausted\n"); // TODO: flush? or just give up
         return false;
     }
 
