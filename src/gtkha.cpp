@@ -19,6 +19,7 @@
 #include "common.h"
 #include <gtk/gtk.h>
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
+#include <sys/resource.h>
 #include "Util/JsonBuf.h"
 #include "Util/ConfigFile.h"
 #include "Util/ScreenSaver.h"
@@ -42,6 +43,7 @@
 #include "MPD/Chooser.h"
 #include "GTK/GTKUIControl.h" // for GtkGlobals
 
+#define DEBUG_MEMORY
 //#define DEBUG_NARROW_WINDOW
 #define USE_SCRIPTS
 
@@ -552,8 +554,11 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	const bool loggingEnabled = Worker::Static_IsLoggingEnabled();
 
+	#ifdef DEBUG_MEMORY
+	#else
 	if (loggingEnabled)
 		printf("Msg: Timer %d\n", gTimerHandle);
+	#endif
 
 	gLaggedScreenSaver.Tick();
 
@@ -577,6 +582,12 @@ gboolean GtkTimerUpdate(gpointer data)
 
 		gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
 	}
+
+	#ifdef DEBUG_MEMORY
+	rusage r_usage;
+	getrusage(RUSAGE_SELF,&r_usage);
+	printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss);
+	#endif
 
 	bool continueTimer = true;
 	return continueTimer;
