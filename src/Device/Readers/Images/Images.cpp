@@ -38,6 +38,8 @@ ImageDeviceUI::ImageDeviceUI(Device* device)
 ImageDeviceUI::~ImageDeviceUI()
 {
     delete mStreamer;
+
+  	g_object_unref(mPixBuf);
 }
 
 void ImageDeviceUI::CreateUIControls(UIState& uiState)

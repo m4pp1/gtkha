@@ -112,6 +112,17 @@ void AddSources(const ConfigFile& config)
 	gReaders.push_back(new Sliders);
 }
 
+void FreeSources()
+{
+	for(Source* source : gSources)
+		delete source;
+	gSources.clear();
+
+	for(Reader* reader : gReaders)
+		delete reader;
+	gReaders.clear();	
+}
+
 void CreateDevicesAndUI(const ConfigFile& config)
 {
 	std::vector<Device*> allDevices;
@@ -646,8 +657,11 @@ void ListDevicesFromPopulate()
 			deviceUI->LogDescription();
 
 			delete deviceUI;
+			delete device;
 		}
 	}
+
+	FreeSources(); // could use the one in main() if caller didn't return
 	return;
 }
 
@@ -683,6 +697,7 @@ int main(int argc,char** argv)
 
 	CreateDevicesAndUI(config);
 
+#if 1 // can disable for basic valgrind use (optionally: run with -list)
 	GApplicationFlags flags;
 	#if GLIB_CHECK_VERSION(2, 74, 0)
 	flags = G_APPLICATION_DEFAULT_FLAGS;
@@ -697,7 +712,11 @@ int main(int argc,char** argv)
 	status = g_application_run(G_APPLICATION(app), argc, argv);
 	printf("g_application_run() returned %d\n", status);
 	g_object_unref(app);
+#else
+#endif	
 
 	LiveDevice::Static_CleanUp();
+	FreeSources();
+
 	return status;
 }

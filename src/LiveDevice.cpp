@@ -40,12 +40,15 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 
 void LiveDevice::Static_CleanUp()
 {
+	for(LiveDevice* device : gLiveDevices)
+		delete device;
 	gLiveDevices.clear();
 }
 
 LiveDevice::~LiveDevice()
 {
 	delete mDevice;
+	delete mDeviceUI;
 }
 
 //
