@@ -25,3 +25,9 @@ tmp/
 scrap.txt
 #*.sh
 test.jpg
+
+cfg_mpd.sh
+foo.sh
+saver.sh
+set_audio.sh
+test.sh
