@@ -31,6 +31,8 @@ public:
 	{
 	}
 
+	virtual ~GtkUIControl() {}
+
 	// copy (our const) gtk state to the (non-const) UIControl
 	virtual void Read(UIControl& control) const;
 

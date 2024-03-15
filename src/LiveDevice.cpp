@@ -47,8 +47,13 @@ void LiveDevice::Static_CleanUp()
 
 LiveDevice::~LiveDevice()
 {
-	delete mDevice;
 	delete mDeviceUI;
+
+	for(GtkUIControl* control : mNativeControls)
+		delete control;
+	mNativeControls.clear();
+
+	delete mDevice;
 }
 
 //

@@ -1,0 +1,29 @@
+# https://skia.googlesource.com/skia/+/chrome/m37_2062/tools/valgrind.supp
+
+{
+    font_config_bug_2
+    Memcheck:Leak
+    fun:malloc
+    fun:FcFontSetCreate
+}
+{
+    font_config_bug_3
+    Memcheck:Leak
+    fun:realloc
+    fun:FcFontSetAdd
+}
+
+
+{
+    mappy_1
+    Memcheck:Leak
+    fun:calloc
+    fun:FcPatternCreate
+}
+
+{
+    mappy_2
+    Memcheck:Leak
+    fun:malloc
+    fun:FcFontSetAdd
+}

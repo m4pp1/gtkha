@@ -10,6 +10,7 @@ public:
 	Chooser(MPD& MPD);
 
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
+	void Detach();
 
 private:
 	static void StaticRowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)
@@ -42,6 +43,8 @@ private:
 	GtkWidget* mLoadButton = nullptr;
 
 	PangoAttrList* mAttrList;
+	PangoFontDescription* mFontDesc;
+
 	GtkWidget* mScroll = nullptr;
 	GtkWidget* mListbox = nullptr;
 	struct Row

@@ -20,6 +20,8 @@ enum class EControlType
 struct UIControl
 {
     UIControl(EControlType type) : mType(type) {}
+    virtual ~UIControl() {}
+    
     EControlType mType;
 
     bool mVisible = true;
