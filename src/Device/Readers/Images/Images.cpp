@@ -95,10 +95,11 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 						scalex, scaley, 
 						GDK_INTERP_BILINEAR);
 
-					g_object_unref(pixbuf);
+                	//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
                 }
             }
             gdk_pixbuf_loader_close(loader, NULL);
+	        g_object_unref(loader);
         }
     }
 }
