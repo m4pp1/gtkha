@@ -61,6 +61,9 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	//uiImage.mLabel = mDevice->mPrettyName;
 	uiImage.mPixBuf = mPixBuf;
 
+	if (!mDevice->mValid)
+		return; // early out to avoid synchronous connection process blocking startup (it can block the first update instead ;P)
+
 	mStreamer->Update();
 	size_t numBytes = 0;
 	if (const char* jpeg = mStreamer->GetFrame(numBytes))
