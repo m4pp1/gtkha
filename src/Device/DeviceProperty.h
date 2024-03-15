@@ -105,7 +105,7 @@ private:
 		bool  mEnabled;
 		int   mIntValue;
 		float mFloatValue;
-		char* mString;
+		char* mString = nullptr;
 	} mData;
 };
 

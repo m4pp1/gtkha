@@ -3,6 +3,7 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 #include <gdk-pixbuf/gdk-pixbuf.h>
+#include <sys/resource.h>
 
 const bool MJPEGNoisy = false;
 
@@ -163,16 +164,19 @@ void WriterMJPEG::ParseFrame(const unsigned char* buf, const int len)
     #if 0 // #include <gdk-pixbuf/gdk-pixbuf.h>
     if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
     {
-        if (gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)buf, len, NULL))
+        gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)buf, len, NULL);
+        gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
+
+        if (ok)
         {
             if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
             {
                 // GtkWidget* image = gtk_image_new_from_pixbuf (pixbuf);
 
-                g_object_unref(pixbuf);
+                //g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
             }
         }
-        gdk_pixbuf_loader_close(loader, NULL);
+        g_object_unref(loader);
     }
     #endif
 }
@@ -185,7 +189,11 @@ void MJPEG::Static_Test(const HostInfo& HostInfo)
 {
     WriterMJPEG test(HostInfo);
     while (test.Update())
-        ;
+    {
+        rusage r_usage;
+        getrusage(RUSAGE_SELF,&r_usage);
+        printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss);
+    }
 
     exit(0);
 }    

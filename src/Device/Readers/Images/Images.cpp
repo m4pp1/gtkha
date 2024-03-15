@@ -38,6 +38,8 @@ ImageDeviceUI::ImageDeviceUI(Device* device)
 ImageDeviceUI::~ImageDeviceUI()
 {
     delete mStreamer;
+
+  	g_object_unref(mPixBuf);
 }
 
 void ImageDeviceUI::CreateUIControls(UIState& uiState)
@@ -98,9 +100,10 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 						scalex, scaley, 
 						GDK_INTERP_BILINEAR);
 
-					g_object_unref(pixbuf);
+                	//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
                 }
             }
+	        g_object_unref(loader);
         }
     }
 }

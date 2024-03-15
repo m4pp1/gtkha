@@ -17,7 +17,7 @@ struct Device
 	//
 
 	// unique identifiers, both should be set for commands, Source decides which to use
-	int mIDInt;				// legacy ui idenfifier (TODO: deprecate)
+	int mIDInt = 0;			// legacy ui idenfifier (TODO: deprecate)
 	std::string mIniID;		// identifier used in ini file, populate matches against this
 	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 

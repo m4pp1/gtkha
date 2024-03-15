@@ -44,6 +44,8 @@
 #include "GTK/GTKUIControl.h" // for GtkGlobals
 
 #define DEBUG_MEMORY
+//#define DEBUG_QUIT_FROM_TIMER
+//#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
 #define USE_SCRIPTS
 
@@ -110,6 +112,17 @@ void AddSources(const ConfigFile& config)
 	gReaders.push_back(new Selects);
 	gReaders.push_back(new Images);
 	gReaders.push_back(new Sliders);
+}
+
+void FreeSources()
+{
+	for(Source* source : gSources)
+		delete source;
+	gSources.clear();
+
+	for(Reader* reader : gReaders)
+		delete reader;
+	gReaders.clear();	
 }
 
 void CreateDevicesAndUI(const ConfigFile& config)
@@ -404,6 +417,17 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 	sidebar.AddRow(stack, pageName, page.mIcon);
 }
 
+//
+//
+//
+
+struct GtkState
+{
+	GtkApplication* mApp = nullptr;
+	GtkCssProvider* mProvider = nullptr;
+	Sidebar* mSidebar = nullptr;
+} gApplicatonState;
+
 static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
 	printf("GtkActivate\n");
@@ -429,11 +453,10 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 
 	// css
-	GtkCssProvider* provider;
 	{
 		const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
-		provider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
-		gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr);
+		gApplicatonState.mProvider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
+		gboolean ok = gtk_css_provider_load_from_data(gApplicatonState.mProvider, css, strlen(css), nullptr);
 	}
 
 	// create outer vertical box
@@ -442,7 +465,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	// create upper area (page selection and page body)
 	{
-		Sidebar* sidebar = Sidebar::Static_Create();
+		gApplicatonState.mSidebar = Sidebar::Static_Create();
 
 		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		GtkWidget* stack = gtk_stack_new();
@@ -451,13 +474,13 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 		for(const Page& page : Page::gPages)
 		{
-			ActivatePage(window, stack, *sidebar, provider, page);
+			ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 		{
 			// add things to hbox
-			gtk_box_pack_start(GTK_BOX(hbox), sidebar->mRoot, false, false, 0);
+			gtk_box_pack_start(GTK_BOX(hbox), gApplicatonState.mSidebar->mRoot, false, false, 0);
 			gtk_box_pack_start(GTK_BOX(hbox), stack, true, true, 0); // consume all remaining space
 
 			// add the hbox to the vbox (expanded to max remaining size and filling)
@@ -480,12 +503,12 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 			{
 				// add gutter controls
 				if (const Page* page = Page::Static_Find("_gutter"))
-					InitLiveDevicesForPage(bottom, provider, *page, EPageLayout::Gutter);
+					InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
 			}
 			else
 			{
 				if (const Page* page = Page::Static_Find("_mpd"))
-					InitLiveDevicesForPage(bottom, provider, *page, EPageLayout::MPD);
+					InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::MPD);
 			}
 		}
 
@@ -503,6 +526,18 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gTimerHandle = g_timeout_add_seconds(1, GtkTimerUpdate, nullptr);
 
 	printf("end of GtkActivate\n");
+}
+
+void GtkShutdown()
+{
+	printf("shutdown\n");
+
+	gChooser.Detach();
+
+	g_object_unref(gApplicatonState.mProvider);
+	delete gApplicatonState.mSidebar;
+
+	gTimerHandle = 0;
 }
 
 //
@@ -552,6 +587,11 @@ gboolean GtkTimerUpdate(gpointer data)
 		return false;
 	}
 
+	#ifdef DEBUG_QUIT_FROM_TIMER
+    g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+	return false;
+	#endif
+
 	const bool loggingEnabled = Worker::Static_IsLoggingEnabled();
 
 	#ifdef DEBUG_MEMORY
@@ -562,9 +602,12 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	gLaggedScreenSaver.Tick();
 
+	#ifdef DEBUG_NO_REFRESH
+	#else
 	if (bool applyRefresh = gRefreshHandler.Tick(loggingEnabled))
 	{
 	}
+	#endif
 
 	LiveDevice::Static_SyncUpdate();
 
@@ -586,17 +629,11 @@ gboolean GtkTimerUpdate(gpointer data)
 	#ifdef DEBUG_MEMORY
 	rusage r_usage;
 	getrusage(RUSAGE_SELF,&r_usage);
-	printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss);
+	printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
 	#endif
 
 	bool continueTimer = true;
 	return continueTimer;
-}
-
-void GtkShutdown()
-{
-	printf("shutdown\n");
-	gTimerHandle = 0;
 }
 
 //
@@ -646,8 +683,11 @@ void ListDevicesFromPopulate()
 			deviceUI->LogDescription();
 
 			delete deviceUI;
+			delete device;
 		}
 	}
+
+	FreeSources(); // could use the one in main() if caller didn't return
 	return;
 }
 
@@ -666,38 +706,48 @@ int main(int argc,char** argv)
 	return 0;
 	#endif
 
-	ConfigFile config("gtkha.ini");
-	Worker gWorker; // exposes several static functions
 	int status = 0;
+	{
+		ConfigFile config("gtkha.ini");
+		Worker gWorker; // exposes several static functions
 
-	gLaggedScreenSaver.Init();
-	LiveDevice::Static_Init();
-	AddSources(config);
+		gLaggedScreenSaver.Init();
+		LiveDevice::Static_Init();
+		AddSources(config);
 
-	for(int i = 1; i < argc; ++i)
-		if (!strcmp(argv[i], "-list"))
-		{
-			ListDevicesFromPopulate();
-			return 0;
-		}
+		for(int i = 1; i < argc; ++i)
+			if (!strcmp(argv[i], "-list"))
+			{
+				ListDevicesFromPopulate();
+				return 0;
+			}
 
-	CreateDevicesAndUI(config);
+		CreateDevicesAndUI(config);
 
-	GApplicationFlags flags;
-	#if GLIB_CHECK_VERSION(2, 74, 0)
-	flags = G_APPLICATION_DEFAULT_FLAGS;
-	#else
-	flags = G_APPLICATION_FLAGS_NONE;
-	#endif
+		#if 1 // can disable for basic valgrind use (optionally: run with -list)
+		GApplicationFlags flags;
+		#if GLIB_CHECK_VERSION(2, 74, 0)
+		flags = G_APPLICATION_DEFAULT_FLAGS;
+		#else
+		flags = G_APPLICATION_FLAGS_NONE;
+		#endif
 
-	GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
-	g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), NULL);
-	g_signal_connect(app, "shutdown", G_CALLBACK(GtkShutdown), NULL);
+		GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
+		gApplicatonState.mApp = app;
+		g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), NULL);
+		g_signal_connect(app, "shutdown", G_CALLBACK(GtkShutdown), NULL);
 
-	status = g_application_run(G_APPLICATION(app), argc, argv);
-	printf("g_application_run() returned %d\n", status);
-	g_object_unref(app);
+		status = g_application_run(G_APPLICATION(app), argc, argv);
+		printf("g_application_run() returned %d\n", status);
 
+		g_object_unref(app);
+		gApplicatonState.mApp = nullptr;
+		#endif	
+	}
+
+	// run this after Worker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
+	FreeSources();
+
 	return status;
 }

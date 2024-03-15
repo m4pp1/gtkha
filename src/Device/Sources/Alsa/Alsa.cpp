@@ -76,6 +76,12 @@ AlsaSource::AlsaSource(const ConfigFile::Section& configSection)
 	mDefs[Prop_Type]     = DevicePropertyDef("type",     DevicePropertyDef::EType::Enum);
 }
 
+AlsaSource::~AlsaSource()
+{
+	// https://stackoverflow.com/questions/13478861/alsa-mem-leak
+	snd_config_update_free_global();
+}
+
 void AlsaSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
 	int totalCards = 0;

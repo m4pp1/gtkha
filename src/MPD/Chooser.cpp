@@ -16,9 +16,9 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 {
 	// https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
 	mAttrList = pango_attr_list_new();
-	PangoFontDescription* font_desc = pango_font_description_new();
-	pango_font_description_set_size(font_desc, 24 * PANGO_SCALE); // eg. 36
-	PangoAttribute * attr = pango_attr_font_desc_new(font_desc);
+	mFontDesc = pango_font_description_new();
+	pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+	PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
 	pango_attr_list_insert(mAttrList, attr);
 
 	GtkIconSize iconSize = GTK_ICON_SIZE_DIALOG; // 48px
@@ -66,6 +66,12 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 
 		gtk_container_add(GTK_CONTAINER(parent), hbox);
 	}
+}
+
+void Chooser::Detach()
+{
+	pango_font_description_free(mFontDesc); mFontDesc = nullptr;
+	pango_attr_list_unref(mAttrList); mAttrList = nullptr;
 }
 
 void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)

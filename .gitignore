@@ -23,5 +23,5 @@ gtka
 mountodroid.sh
 tmp/
 scrap.txt
-*.sh
+#*.sh
 test.jpg
