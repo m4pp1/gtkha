@@ -15,7 +15,7 @@ public:
 class Selects : public Reader
 {
 public:
-    static constexpr int Max_Options = 4;
+	static constexpr int Max_Options = 4;
 
 	static constexpr int Prop_Selected   = 0;
 	static constexpr int Prop_EnumCmd    = 1;
@@ -33,7 +33,7 @@ public:
 	
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
-    virtual void Worker_UpdateState(Device* device) override;
+	virtual void Worker_UpdateState(Device* device) override;
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

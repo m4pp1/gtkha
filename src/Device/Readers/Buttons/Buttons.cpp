@@ -23,7 +23,7 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mDevice->mValid;
-    uiButton.mLabel = mDevice->mPrettyName;
+	uiButton.mLabel = mDevice->mPrettyName;
 }
 
 void ButtonDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -44,9 +44,9 @@ void ButtonDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage&
 Buttons::Buttons()
 	: Reader("button")
 {
-    mDefs.resize(Prop_Num);
-    mDefs[Prop_Enabled ] = DevicePropertyDef("enabled",  DevicePropertyDef::EType::Bool);
-    mDefs[Prop_ClickCmd] = DevicePropertyDef("clickCmd", DevicePropertyDef::EType::String);
+	mDefs.resize(Prop_Num);
+	mDefs[Prop_Enabled ] = DevicePropertyDef("enabled",  DevicePropertyDef::EType::Bool);
+	mDefs[Prop_ClickCmd] = DevicePropertyDef("clickCmd", DevicePropertyDef::EType::String);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)

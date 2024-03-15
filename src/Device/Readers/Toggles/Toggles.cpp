@@ -30,7 +30,7 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	uiButton.mVisible = true;
 	uiButton.mEnabled = mDevice->mValid;
 	uiButton.mPressed = deviceEnabled;
-    uiButton.mLabel = mDevice->mPrettyName;
+	uiButton.mLabel = mDevice->mPrettyName;
 }
 
 void ToggleDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -53,11 +53,11 @@ void ToggleDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage&
 Toggles::Toggles()
 	: Reader("toggle")
 {
-    mDefs.resize(Prop_Num);
-    mDefs[Prop_Enabled]    = DevicePropertyDef("enabled",    DevicePropertyDef::EType::Bool);
-    mDefs[Prop_CheckCmd]   = DevicePropertyDef("checkCmd",   DevicePropertyDef::EType::String);
-    mDefs[Prop_EnableCmd]  = DevicePropertyDef("enableCmd",  DevicePropertyDef::EType::String);
-    mDefs[Prop_DisableCmd] = DevicePropertyDef("disableCmd", DevicePropertyDef::EType::String);
+	mDefs.resize(Prop_Num);
+	mDefs[Prop_Enabled]    = DevicePropertyDef("enabled",    DevicePropertyDef::EType::Bool);
+	mDefs[Prop_CheckCmd]   = DevicePropertyDef("checkCmd",   DevicePropertyDef::EType::String);
+	mDefs[Prop_EnableCmd]  = DevicePropertyDef("enableCmd",  DevicePropertyDef::EType::String);
+	mDefs[Prop_DisableCmd] = DevicePropertyDef("disableCmd", DevicePropertyDef::EType::String);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)

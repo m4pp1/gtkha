@@ -15,7 +15,7 @@ public:
 class Sliders : public Reader
 {
 public:
-    static constexpr int Prop_Dummy      = 0; // TODO: i think i've assumed 1:1 controls:properties
+	static constexpr int Prop_Dummy      = 0; // TODO: i think i've assumed 1:1 controls:properties
 	static constexpr int Prop_Value      = 1;
 	static constexpr int Prop_GetCmd     = 2;
 	static constexpr int Prop_SetCmd     = 3;
@@ -30,7 +30,7 @@ public:
 	
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
-    virtual void Worker_UpdateState(Device* device) override;
+	virtual void Worker_UpdateState(Device* device) override;
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

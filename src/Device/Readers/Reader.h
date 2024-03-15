@@ -9,18 +9,18 @@ class Reader;
 class Reader : public DeviceFactory
 {
 public:
-    Reader(const char* sectionName)
-        : mSectionName(sectionName)
-    {
-    }
+	Reader(const char* sectionName)
+		: mSectionName(sectionName)
+	{
+	}
 
 	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
-    
+	
 protected:
 	friend class RefreshHandler;
 	virtual bool Read(const ConfigFile::Section& section, Device* device) = 0;
-    virtual void Worker_UpdateState(Device* device) = 0;
+	virtual void Worker_UpdateState(Device* device) = 0;
 
 private:
-    const char* mSectionName;
+	const char* mSectionName;
 };

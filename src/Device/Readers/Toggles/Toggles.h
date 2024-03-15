@@ -29,7 +29,7 @@ public:
 	
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
-    virtual void Worker_UpdateState(Device* device) override;
+	virtual void Worker_UpdateState(Device* device) override;
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;

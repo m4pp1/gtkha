@@ -12,7 +12,7 @@ const bool ImagesNoisy = false;
 //
 
 ImageDeviceUI::ImageDeviceUI(Device* device)
-    : DeviceUI(device)
+	: DeviceUI(device)
 {
 	std::string url = device->mPropertyData[Images::Prop_URL].GetString();
 	char* host = const_cast<char*>(url.c_str());
@@ -30,9 +30,9 @@ ImageDeviceUI::ImageDeviceUI(Device* device)
 	const bool hasAlpha = false;
 	const int bitsPerSample = 8;
 	mPixBuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, hasAlpha, bitsPerSample, w, h);
-    gdk_pixbuf_fill(mPixBuf, 0xffffffff);
+	gdk_pixbuf_fill(mPixBuf, 0xffffffff);
 
-    mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
+	mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
 }
 
 ImageDeviceUI::~ImageDeviceUI()
@@ -58,22 +58,22 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	UIImage& uiImage = uiState.Image(Images::Ctrl_Image);
 	uiImage.mVisible = true;
 	uiImage.mEnabled = mDevice->mValid;
-    //uiImage.mLabel = mDevice->mPrettyName;
-    uiImage.mPixBuf = mPixBuf;
+	//uiImage.mLabel = mDevice->mPrettyName;
+	uiImage.mPixBuf = mPixBuf;
 
-    mStreamer->Update();
-    size_t numBytes = 0;
-    if (const char* jpeg = mStreamer->GetFrame(numBytes))
-    {
-        if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
-        {
+	mStreamer->Update();
+	size_t numBytes = 0;
+	if (const char* jpeg = mStreamer->GetFrame(numBytes))
+	{
+		if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
+		{
 			gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL);
-            gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
+			gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
 
-            if (ok)
-            {
-                if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
-                {
+			if (ok)
+			{
+				if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
+				{
 					int srcw = gdk_pixbuf_get_width (GDK_PIXBUF(pixbuf));
 					int srch = gdk_pixbuf_get_height(GDK_PIXBUF(pixbuf));
 
@@ -100,17 +100,17 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 						scalex, scaley, 
 						GDK_INTERP_BILINEAR);
 
-                	//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
-                }
-            }
-	        g_object_unref(loader);
-        }
-    }
+					//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
+				}
+			}
+			g_object_unref(loader);
+		}
+	}
 }
 
 void ImageDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
 {
-    #if 0
+	#if 0
 	assert(propID == Images::Prop_Enabled);
 
 	// read ui
@@ -118,7 +118,7 @@ void ImageDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& 
 	// update other ui elements
 
 	// update device property
-    #endif
+	#endif
 }
 
 //
@@ -131,10 +131,10 @@ constexpr int DefaultHeight = 200;
 Images::Images()
 	: Reader("image")
 {
-    mDefs.resize(Prop_Num);
-    mDefs[Prop_URL]    = DevicePropertyDef("url",     DevicePropertyDef::EType::String);
-    mDefs[Prop_Width]  = DevicePropertyDef("width",   DevicePropertyDef::EType::Int);
-    mDefs[Prop_Height] = DevicePropertyDef("height",  DevicePropertyDef::EType::Int);
+	mDefs.resize(Prop_Num);
+	mDefs[Prop_URL]    = DevicePropertyDef("url",     DevicePropertyDef::EType::String);
+	mDefs[Prop_Width]  = DevicePropertyDef("width",   DevicePropertyDef::EType::Int);
+	mDefs[Prop_Height] = DevicePropertyDef("height",  DevicePropertyDef::EType::Int);
 }
 
 bool Images::Read(const ConfigFile::Section& section, Device* device)
@@ -171,7 +171,7 @@ void Images::Worker_UpdateState(Device* device)
 
 bool Images::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
-    #if 0    
+	#if 0
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
 	assert(deviceMessage.mChangedPropID == Prop_Enabled);
@@ -187,7 +187,7 @@ bool Images::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& 
 
 	if (ImagesNoisy)
 		printf("Images: click: %s returned %d\n", cmd.c_str(), ret);
-    #endif
+	#endif
 
 	return true;
 }

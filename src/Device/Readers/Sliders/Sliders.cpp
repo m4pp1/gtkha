@@ -24,11 +24,11 @@ void SliderDeviceUI::CreateUIControls(UIState& uiState)
 void SliderDeviceUI::GetUIState(UIState& uiState) const
 {
 	// read properties
-    float value = Property(Sliders::Prop_Value).GetFloat();
+	float value = Property(Sliders::Prop_Value).GetFloat();
 
 	// update ui
-    UILabel& uiLabel = uiState.Label(Sliders::Ctrl_Label);
-    uiLabel.mLabel = mDevice->mIniID;
+	UILabel& uiLabel = uiState.Label(Sliders::Ctrl_Label);
+	uiLabel.mLabel = mDevice->mIniID;
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
 	uiSlider.mValue = value;
@@ -42,7 +42,7 @@ void SliderDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage&
 	assert(propID == Sliders::Prop_Value);
 
 	// read ui
-    float value = uiState.Slider(propID).mValue;
+	float value = uiState.Slider(propID).mValue;
 
 	// update other ui elements
 
@@ -57,11 +57,11 @@ void SliderDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage&
 Sliders::Sliders()
 	: Reader("slider")
 {
-    mDefs.resize(Prop_Num);
-    mDefs[Prop_Dummy]  = DevicePropertyDef("dummy",  DevicePropertyDef::EType::Float);
-    mDefs[Prop_Value]  = DevicePropertyDef("value",  DevicePropertyDef::EType::Float);
-    mDefs[Prop_GetCmd] = DevicePropertyDef("getCmd", DevicePropertyDef::EType::String);
-    mDefs[Prop_SetCmd] = DevicePropertyDef("setCmd", DevicePropertyDef::EType::String);
+	mDefs.resize(Prop_Num);
+	mDefs[Prop_Dummy]  = DevicePropertyDef("dummy",  DevicePropertyDef::EType::Float);
+	mDefs[Prop_Value]  = DevicePropertyDef("value",  DevicePropertyDef::EType::Float);
+	mDefs[Prop_GetCmd] = DevicePropertyDef("getCmd", DevicePropertyDef::EType::String);
+	mDefs[Prop_SetCmd] = DevicePropertyDef("setCmd", DevicePropertyDef::EType::String);
 }
 
 bool Sliders::Read(const ConfigFile::Section& section, Device* device)
@@ -88,26 +88,26 @@ void Sliders::Worker_UpdateState(Device* device)
 {
 	std::string cmd = device->mPropertyData[Prop_GetCmd].GetString();
 
-    #if 0 // we need the output (but maybe it doesn't need to go to the console)
+	#if 0 // we need the output (but maybe it doesn't need to go to the console)
 	if (SlidersNoisy == false)
 		cmd += " > /dev/null";
-    #endif
+	#endif
 
-    if (FILE* pipe = popen(cmd.c_str(), "r"))
-    {
-        float value = 0;
-        if (fscanf(pipe, "%f", &value) == 1)
-        {
-            if (SlidersNoisy)
-                printf("Sliders: refresh: %s returned %.02f\n", cmd.c_str(), value);
+	if (FILE* pipe = popen(cmd.c_str(), "r"))
+	{
+		float value = 0;
+		if (fscanf(pipe, "%f", &value) == 1)
+		{
+			if (SlidersNoisy)
+				printf("Sliders: refresh: %s returned %.02f\n", cmd.c_str(), value);
 
-            device->Property(Prop_Value).SetFloat(value);
-        }
+			device->Property(Prop_Value).SetFloat(value);
+		}
 
-        pclose(pipe);
-    }
-    else
-        printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
+		pclose(pipe);
+	}
+	else
+		printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
 }
 
 bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
@@ -120,8 +120,8 @@ bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	Device* toggleDevice = deviceMessage.mDevice;
 	float value = toggleDevice->Property(propID).GetFloat();
 
-    char cmd[512];
-    sprintf(cmd, "%s %.02f", toggleDevice->mPropertyData[Prop_SetCmd].GetString(), value);
+	char cmd[512];
+	sprintf(cmd, "%s %.02f", toggleDevice->mPropertyData[Prop_SetCmd].GetString(), value);
 
 	if (SlidersNoisy == false)
 		strcat(cmd, " > /dev/null");

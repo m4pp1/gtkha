@@ -7,11 +7,11 @@
 class DeviceUI
 {
 public:
-    DeviceUI(Device* device)
-        : mDevice(device)
-        , mPropertyData(device->mPropertyData)
-    {
-    }
+	DeviceUI(Device* device)
+		: mDevice(device)
+		, mPropertyData(device->mPropertyData)
+	{
+	}
 	virtual ~DeviceUI() {}
 
 	//
@@ -28,11 +28,11 @@ public:
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
 
 protected:
-    // idk if these remain, but they're helpful for now
+	// idk if these remain, but they're helpful for now
 	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }
 	DevicePropertyData& Property(int propID) { return mPropertyData[propID]; }
 
 protected:
-    Device* mDevice;
+	Device* mDevice;
 	TDevicePropertyDataArray& mPropertyData;
 };

@@ -3,5 +3,5 @@
 
 Device* DeviceFactory::CreateDevice()
 {
-    return new Device(this, mDefs);
+	return new Device(this, mDefs);
 }

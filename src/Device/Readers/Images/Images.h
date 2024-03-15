@@ -11,15 +11,15 @@ class ImageDeviceUI : public DeviceUI
 {
 public:
 	ImageDeviceUI(Device* device);
-    ~ImageDeviceUI();
+	~ImageDeviceUI();
 
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 
 private:
-    BufferMJPEG* mStreamer;
-    GdkPixbuf* mPixBuf; // TODO: #pixbuf obviously not very portable
+	BufferMJPEG* mStreamer;
+	GdkPixbuf* mPixBuf; // TODO: #pixbuf obviously not very portable
 	mutable bool mReportedDimensions = false;
 };
 
@@ -39,7 +39,7 @@ public:
 
 protected:
 	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
-    virtual void Worker_UpdateState(Device* device) override;
+	virtual void Worker_UpdateState(Device* device) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 
 private:
