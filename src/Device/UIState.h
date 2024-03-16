@@ -46,4 +46,11 @@ struct UIState
 
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;
+	
+	// weird packing quirk; i want MPDMain (formerly created in CreatePage_MPD()) to be able to specify custom packing within its parent
+	// but i don't want to burden all UIControl's with packing information (this would be doable, ie. move it from UIContainer::Packing)
+	// but that would enforce box packing on everything, which seems restrictive and it would mean it's logically possible for different
+	// children within a parent to have different packing *types* which definitely isn't valid.
+	// i've gone for this compromise, which allows per UIDevice packing rules
+	bool mUseExpandPackingInParent = false;
 };

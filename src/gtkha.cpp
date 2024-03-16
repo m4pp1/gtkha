@@ -244,14 +244,25 @@ static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveD
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
-		liveDevice->CreateUI(globals);
+		bool useExpandPackingInParent = false;
+		liveDevice->CreateUI(globals, useExpandPackingInParent);
+
+		bool packExpand = false;
+		bool packFill = false;
+		int packPadding = 5; // previously we used grid, which assumed spacing 0
+		if (useExpandPackingInParent)
+		{
+			packExpand = true;
+			packFill = true;
+			packPadding = 0;
+		}
 
 		for(GtkUIControl* nativeControl : liveDevice->GetControls())
 			if (nativeControl->GetNeedsAdd())
 			{
 				GtkWidget* widget = nativeControl->GetWidget();
 
-				gtk_box_pack_start(GTK_BOX(globals.mParent), widget, false, false, 5); // previously we used grid, which assumed spacing 0
+				gtk_box_pack_start(GTK_BOX(globals.mParent), widget, packExpand, packFill, packPadding);
 			}
 	}
 }
@@ -270,7 +281,8 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 
 		int colIdx = device->mColumn;
 		int rowIdx = row[colIdx];
-		liveDevice->CreateUI(globals);
+		bool dummy;
+		liveDevice->CreateUI(globals, dummy);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
@@ -285,24 +297,6 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 		}
 
 		row[colIdx]++;
-	}
-}
-
-static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
-{
-	for(LiveDevice* liveDevice : liveDevices)
-	{
-		liveDevice->CreateUI(globals);
-
-		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
-
-		for(GtkUIControl* nativeControl : liveDevice->GetControls())
-			if (nativeControl->GetNeedsAdd())
-			{
-				GtkWidget* widget = nativeControl->GetWidget();
-
-				gtk_box_pack_start(GTK_BOX(globals.mParent), widget, true, true, 0); // this 'fill's the bulk of the space
-			}
 	}
 }
 
@@ -328,10 +322,8 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 		CreatePage_Grid(globals, pageDevices);
 		break;
 	case EPageLayout::Gutter:
-		CreatePage_Gutter(globals, pageDevices); 
-		break;
 	case EPageLayout::MPD:
-		CreatePage_MPD(globals, pageDevices);
+		CreatePage_Gutter(globals, pageDevices); 
 		break;
 	}
 }

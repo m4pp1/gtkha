@@ -71,7 +71,7 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::CreateUI(const GtkGlobals& globals)
+void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInParent)
 {
 	assert(mDevice);
 
@@ -125,6 +125,9 @@ void LiveDevice::CreateUI(const GtkGlobals& globals)
 
 	// Write UIState to native controls
 	WriteStateToUI(mUIState);
+
+	// Set output data
+	useExpandPackingInParent = mUIState.mUseExpandPackingInParent;
 }
 
 //

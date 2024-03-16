@@ -54,6 +54,8 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
             uiState.mControls[MPDMainSource::Ctrl_BotRow] = bot;
         }
     }
+
+    uiState.mUseExpandPackingInParent = true; // see comment in UIState
 }
 
 void MPDMainUI::GetUIState(UIState& uiState) const
