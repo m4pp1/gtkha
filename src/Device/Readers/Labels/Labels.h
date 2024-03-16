@@ -1,0 +1,38 @@
+#pragma once
+#include "common.h"
+#include "Device/Readers/Reader.h"
+#include "Device/DeviceFactory.h"
+#include "Device/BasicDeviceUI.h"
+
+class LabelDeviceUI : public DeviceUI
+{
+public:
+	LabelDeviceUI(Device* device) : DeviceUI(device) {}
+	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void GetUIState(UIState& uiState) const override;
+	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+};
+
+class Labels : public Reader
+{
+public:
+	static constexpr int Prop_Label    = 0;
+	static constexpr int Prop_Width    = 1;
+	static constexpr int Prop_GetCmd   = 2;
+	static constexpr int Prop_Num      = 3;
+
+	static constexpr int Ctrl_Label   = 0;
+	static constexpr int Ctrl_Num      = 1;
+
+	Labels();
+	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new LabelDeviceUI(device); }
+
+protected:
+	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+	virtual void Worker_UpdateState(Device* device) override;
+	virtual bool NeedsSyncUpdate() override { return true; }
+
+private:
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return "Labels"; }
+};

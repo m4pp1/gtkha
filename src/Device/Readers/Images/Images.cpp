@@ -162,9 +162,9 @@ bool Images::Read(const ConfigFile::Section& section, Device* device)
 
 		return true;
 	}
+    else assert(false);
 
 	return false;
-
 }
 
 void Images::Worker_UpdateState(Device* device)

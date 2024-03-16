@@ -33,6 +33,7 @@
 #include "Device/Readers/Selects/Selects.h"
 #include "Device/Readers/Images/Images.h"
 #include "Device/Readers/Sliders/Sliders.h"
+#include "Device/Readers/Labels/Labels.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
 #include "LiveDevice.h"
@@ -112,6 +113,7 @@ void AddSources(const ConfigFile& config)
 	gReaders.push_back(new Selects);
 	gReaders.push_back(new Images);
 	gReaders.push_back(new Sliders);
+	gReaders.push_back(new Labels);
 }
 
 void FreeSources()
@@ -536,7 +538,7 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	LiveDevice::Static_SyncUpdate();
 
-	if (gClockLabel)
+	if (gClockLabel) // this can be done with a "Labels" calling "date"
 	{
 		// alt, exec: date +"%a %d/%m/%Y %H:%M"
 		time_t rawTime;

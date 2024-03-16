@@ -63,6 +63,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 		return true;
 	}
+    else assert(false);
 
 	return false;
 

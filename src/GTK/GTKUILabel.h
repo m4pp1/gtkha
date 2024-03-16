@@ -36,9 +36,17 @@ public:
 	virtual void Write(const UIControl& control) override
 	{
 		const UILabel& label = ToLabel(control);
+		const char* text = label.mLabel.c_str();
 
 		GtkUIControl::Write(label);
 
-		gtk_label_set_label(GTK_LABEL(mWidget), label.mLabel.c_str());
+		bool usePango = false;
+		if (strchr(text, '<')) 
+			usePango = true; // TODO: probably we should use a property. needs a change to Labels to read it
+
+		if (usePango) 
+			gtk_label_set_markup(GTK_LABEL(mWidget), text); // https://docs.gtk.org/Pango/pango_markup.html
+		else
+			gtk_label_set_label(GTK_LABEL(mWidget), text);
 	}
 };
