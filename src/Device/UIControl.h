@@ -28,7 +28,7 @@ struct UIControl
 	bool mVisible = true;
 	bool mEnabled = true; // interactive
 
-	// only used during setup, no dynamic functionality
+	// only used during setup, no dynamic functionality (TODO: mSetup_ ?)
 	static constexpr int Auto = -1;
 	int mSizeX = Auto;
 	int mSizeY = Auto;
@@ -36,9 +36,14 @@ struct UIControl
 
 struct UILabel : UIControl
 {
-	UILabel() : UIControl(EControlType::Label) {}
+	enum class EEllipsize { Start, End, None };
+
+	UILabel(EEllipsize ellipsize = EEllipsize::None) : UIControl(EControlType::Label), mEllipsize(ellipsize) {}
 
 	std::string mLabel;
+
+	// only used during setup, no dynamic functionality
+	EEllipsize mEllipsize;
 };
 
 struct UIButton : UIControl

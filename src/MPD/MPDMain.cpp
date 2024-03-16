@@ -10,7 +10,7 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
 	uiState.mControls.resize(MPDMainSource::Ctrl_Num);
 
 	uiState.mControls[MPDMainSource::Ctrl_LabelPre  ] = new UILabel;
-	uiState.mControls[MPDMainSource::Ctrl_LabelMain ] = new UILabel;
+	uiState.mControls[MPDMainSource::Ctrl_LabelMain ] = new UILabel(UILabel::EEllipsize::Start);
 	uiState.mControls[MPDMainSource::Ctrl_LabelPost ] = new UILabel;
 
     uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = new UISlider(false);

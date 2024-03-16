@@ -294,7 +294,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 		liveDevice->CreateUI(globals, false);
 
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
-		const int spacing = 0;
+		/*const int spacing = 0;*/
 
 		if (GtkWidget* vertical = /*gtk_box_new(GTK_ORIENTATION_VERTICAL, 0)*/controls[MPDMainSource::Ctrl_Vertical]->GetWidget())
 		{
@@ -304,6 +304,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 			{
 				/*const int PrePostLabelWidth = 80;*/
 
+				#if 0
 				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
 				{
 					GtkWidget* widget = controls[i]->GetWidget();
@@ -321,6 +322,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 
 					/*gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);*/
 				}
+				#endif
 
 				/*gtk_container_add(GTK_CONTAINER(vertical), row);*/
 			}

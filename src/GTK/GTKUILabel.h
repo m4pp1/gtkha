@@ -7,9 +7,24 @@ public:
 	GtkUILabel(const GtkGlobals& globals, int propertyID, const UILabel& uiState)
 		: GtkUIControl(globals, uiState)
 	{
-		GtkWidget* slider = gtk_label_new("");
+		GtkWidget* widget = gtk_label_new("");
 
-		mWidget = slider;
+		// gtk also supports PANGO_ELLIPSIZE_MIDDLE
+		switch(uiState.mEllipsize)
+		{
+		case UILabel::EEllipsize::Start:
+			gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_START);
+			gtk_widget_set_hexpand(widget, false);
+			break;
+		case UILabel::EEllipsize::End:
+			gtk_label_set_ellipsize(GTK_LABEL(widget), PANGO_ELLIPSIZE_END);
+			gtk_widget_set_hexpand(widget, false);
+			break;
+		case UILabel::EEllipsize::None:
+			break;
+		}
+
+		mWidget = widget;
 	}
 
 	virtual void Read(UIControl& control) const override
