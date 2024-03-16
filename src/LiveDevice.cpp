@@ -71,7 +71,7 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
+void LiveDevice::CreateUI(const GtkGlobals& globals)
 {
 	assert(mDevice);
 
@@ -113,7 +113,7 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 	{
 		const UIControl* uiControl = mUIState.mControls[id];
 
-		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, id, gutterMode))
+		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, id))
 			mNativeControls.push_back(nativeControl);
 	}
 

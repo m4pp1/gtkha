@@ -27,7 +27,7 @@ public:
 
 	Device* GetDevice() { return mDevice; }
 	std::vector<GtkUIControl*>& GetControls() { return mNativeControls; }
-	void CreateUI(const GtkGlobals& globals, bool gutterMode);
+	void CreateUI(const GtkGlobals& globals);
 
 protected:
 	// these can be private, but are just the methods called by static functions,

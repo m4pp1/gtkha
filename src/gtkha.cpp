@@ -244,7 +244,7 @@ static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveD
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
-		liveDevice->CreateUI(globals, true);
+		liveDevice->CreateUI(globals);
 
 		for(GtkUIControl* nativeControl : liveDevice->GetControls())
 			if (nativeControl->GetNeedsAdd())
@@ -270,7 +270,7 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 
 		int colIdx = device->mColumn;
 		int rowIdx = row[colIdx];
-		liveDevice->CreateUI(globals, false);
+		liveDevice->CreateUI(globals);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
@@ -292,7 +292,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
-		liveDevice->CreateUI(globals, false);
+		liveDevice->CreateUI(globals);
 
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
 

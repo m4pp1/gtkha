@@ -6,7 +6,7 @@
 #include "GTK/GTKUIImage.h"
 #include "GTK/GTKUIContainer.h"
 
-GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID, bool gutterMode)
+GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID)
 {
 	GtkUIControl* nativeControl = nullptr;
 
@@ -25,8 +25,7 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
         break;
 
     case EControlType::Slider:
-        if (gutterMode == false) // TODO: shouldn't be necessary any more, but pi seems to overflow the window without it #nullslider
-            nativeControl = new GtkUISlider(globals, propertyID, ToSlider(*uiControl));
+        nativeControl = new GtkUISlider(globals, propertyID, ToSlider(*uiControl));
         break;
 
     case EControlType::Select:
