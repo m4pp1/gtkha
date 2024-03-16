@@ -120,6 +120,9 @@ void MPD::PopulateUI(UIState& uiState)
 			return;
 		}
 
+		for(int i = MPDMainSource::Ctrl_Vertical; i <= MPDMainSource::Ctrl_BotRow; ++i)
+			uiState.mControls[i]->mEnabled = true;
+
 		if (mpd_status* status = mpd_recv_status(conn))
 		{
 			// playback state

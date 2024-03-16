@@ -117,6 +117,12 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool gutterMode)
 			mNativeControls.push_back(nativeControl);
 	}
 
+	// Apply layout, now all controls have been created
+    for(int i = 0; i < mUIState.mControls.size(); ++i)
+    {
+        mNativeControls[i]->ApplyLayout(*mUIState.mControls[i], mNativeControls);
+    }
+
 	// Write UIState to native controls
 	WriteStateToUI(mUIState);
 }

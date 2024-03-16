@@ -15,6 +15,7 @@ enum class EControlType
 	Slider,
 	Select,
 	Image,
+	BoxContainer,
 };
 
 struct UIControl
@@ -105,6 +106,67 @@ struct UIImage : UIControl
 	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
 };
 
+struct UIContainer : UIControl
+{
+	UIContainer(EControlType type) : UIControl(type) {}
+	virtual ~UIContainer() override
+	{
+		// delete the children's data here, rather than in the Child struct, to avoid double-free issues with temporaries/resize
+		for(Child& child : mChildren)
+			delete child.mPacking;
+	}
+
+	struct Packing {};
+
+	struct Child
+	{
+		int        mControlIndex;
+		Packing*   mPacking;
+	};
+
+	std::vector<Child> mChildren;
+};
+
+struct UIBoxContainer : UIContainer
+{
+	enum EOrientation
+	{
+		Horizontal,
+		Vertical
+	};
+
+	UIBoxContainer(EOrientation orientation, int spacing = 0)
+		: UIContainer(EControlType::BoxContainer)
+		, mOrientation(orientation)
+		, mSpacing(spacing)
+	{
+	}
+
+	void AddChild(int controlIndex, bool expand = false, bool fill = false, int padding = 0)
+	{
+		BoxPacking* packing = new BoxPacking;
+		packing->mExpand = expand;
+		packing->mFill = fill;
+		packing->mPadding = padding;
+
+		Child child;
+		child.mControlIndex = controlIndex;
+		child.mPacking = packing;
+
+		mChildren.push_back(child);
+	}
+
+	struct BoxPacking : public Packing
+	{
+		bool mExpand;
+		bool mFill;
+		int mPadding;
+	};
+
+	EOrientation mOrientation;
+	int mSpacing;
+};
+
 // declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
 // note they aren't members, which avoids some of the const shenanigans
 inline UILabel& ToLabel(const UIControl& control)
@@ -141,4 +203,10 @@ inline UIImage& ToImage(const UIControl& control)
 {
 	assert(control.mType == EControlType::Image);
 	return (UIImage&)control;
+}
+
+inline UIBoxContainer& ToBoxContainer(const UIControl& control)
+{
+	assert(control.mType == EControlType::BoxContainer);
+	return (UIBoxContainer&)control;
 }

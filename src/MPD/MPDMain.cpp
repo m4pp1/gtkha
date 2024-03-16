@@ -18,6 +18,30 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
     uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = new UIButton(UIButton::EChildType::Icon, "media-skip-backward");
     uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIToggleButton(UIButton::EChildType::Icon, "media-playback-start");
     uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = new UIButton(UIButton::EChildType::Icon, "media-skip-forward");
+
+    if (UIBoxContainer* vertical = new UIBoxContainer(UIBoxContainer::EOrientation::Vertical))
+    {
+        vertical->AddChild(MPDMainSource::Ctrl_TopRow, false, false, 0);
+        vertical->AddChild(MPDMainSource::Ctrl_BotRow, false, false, 0);
+        uiState.mControls[MPDMainSource::Ctrl_Vertical] = vertical;
+
+        if (UIBoxContainer* top = new UIBoxContainer(UIBoxContainer::EOrientation::Horizontal))
+        {
+            top->AddChild(MPDMainSource::Ctrl_LabelPre , false, false, 5);
+            top->AddChild(MPDMainSource::Ctrl_LabelMain, true,  true,  5);
+            top->AddChild(MPDMainSource::Ctrl_LabelPost, false, false, 5);
+            uiState.mControls[MPDMainSource::Ctrl_TopRow] = top;
+        }
+
+        if (UIBoxContainer* bot = new UIBoxContainer(UIBoxContainer::EOrientation::Horizontal))
+        {
+            bot->AddChild(MPDMainSource::Ctrl_SeekBar   , true,  true,  5);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, 2);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, 2);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, 2);
+            uiState.mControls[MPDMainSource::Ctrl_BotRow] = bot;
+        }
+    }
 }
 
 void MPDMainUI::GetUIState(UIState& uiState) const

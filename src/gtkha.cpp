@@ -296,11 +296,11 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
 		const int spacing = 0;
 
-		if (GtkWidget* vertical = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+		if (GtkWidget* vertical = /*gtk_box_new(GTK_ORIENTATION_VERTICAL, 0)*/controls[MPDMainSource::Ctrl_Vertical]->GetWidget())
 		{
 			// first row: track details text
 			GtkWidget* row;
-			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			if (row = /*gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing)*/controls[MPDMainSource::Ctrl_TopRow]->GetWidget())
 			{
 				const int PrePostLabelWidth = 80;
 
@@ -319,14 +319,14 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 						gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);
 					}
 
-					gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);
+					/*gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);*/
 				}
 
-				gtk_container_add(GTK_CONTAINER(vertical), row);
+				/*gtk_container_add(GTK_CONTAINER(vertical), row);*/
 			}
 
 			// second row: seek & toolbar
-			if (row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing))
+			if (row = /*gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing)*/controls[MPDMainSource::Ctrl_BotRow]->GetWidget())
 			{
 				// seek bar
 				GtkWidget* trackPos = controls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
@@ -335,22 +335,22 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
 					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-				gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);
+				/*gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);*/
 
 				// controls (originally used to use toolbar, which tbh looked much nicer - no gaps, pressed state is cleaner)
 				const int ControlSize = 60;
-				const int ControlGap  = 2;
+				/*const int ControlGap  = 2;*/
 				for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
 				{
 					GtkWidget* widget = controls[i]->GetWidget();
 
 					gtk_widget_set_size_request(widget, ControlSize, ControlSize);
 
-					gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);
+					/*gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);*/
 				}
 
 				// add row to parent
-				gtk_container_add(GTK_CONTAINER(vertical), row);
+				/*gtk_container_add(GTK_CONTAINER(vertical), row);*/
 			}
 
 			gtk_box_pack_start(GTK_BOX(globals.mParent), vertical, true, true, 0); // this 'fill's the bulk of the space

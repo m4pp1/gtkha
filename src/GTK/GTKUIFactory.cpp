@@ -4,6 +4,7 @@
 #include "GTK/GTKUILabel.h"
 #include "GTK/GTKUISelect.h"
 #include "GTK/GTKUIImage.h"
+#include "GTK/GTKUIContainer.h"
 
 GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID, bool gutterMode)
 {
@@ -34,6 +35,10 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
 
     case EControlType::Image:
         nativeControl = new GtkUIImage(globals, propertyID, ToImage(*uiControl));
+        break;
+
+    case EControlType::BoxContainer:
+        nativeControl = new GtkUIBoxContainer(globals, propertyID, ToBoxContainer(*uiControl));
         break;
     }
 

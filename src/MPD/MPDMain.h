@@ -34,7 +34,12 @@ public:
 	static constexpr int Ctrl_ButtonPrev = 4;
 	static constexpr int Ctrl_ButtonPlay = 5;
 	static constexpr int Ctrl_ButtonNext = 6;
-	static constexpr int Ctrl_Num        = 7;
+
+	static constexpr int Ctrl_Vertical   = 7;
+	static constexpr int Ctrl_TopRow     = 8;
+	static constexpr int Ctrl_BotRow     = 9;
+
+	static constexpr int Ctrl_Num        = 10;
 
 	MPDMainSource(const ConfigFile::Section& configSection, MPD& mpd);
 
