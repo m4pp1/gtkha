@@ -304,7 +304,6 @@ enum class EPageLayout
 {
 	Default,
 	Gutter,
-	MPD,
 };
 
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
@@ -322,7 +321,6 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 		CreatePage_Grid(globals, pageDevices);
 		break;
 	case EPageLayout::Gutter:
-	case EPageLayout::MPD:
 		CreatePage_Gutter(globals, pageDevices); 
 		break;
 	}
@@ -432,25 +430,12 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
 	gtk_box_pack_start(GTK_BOX(vbox), separator, false, false, 0);
 
-	// add lower mp3 player
+	// add gutter
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		const int gutterPass = 1; // gutter first (useful for debugging screen saver, as is easier to keep onscreen with console window)
-
-		for(int pass = 0; pass < 2; ++pass)
-		{
-			if (pass == gutterPass)
-			{
-				// add gutter controls
-				if (const Page* page = Page::Static_Find("_gutter"))
-					InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
-			}
-			else
-			{
-				if (const Page* page = Page::Static_Find("_mpd"))
-					InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::MPD);
-			}
-		}
+		// add gutter controls
+		if (const Page* page = Page::Static_Find("_gutter"))
+			InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
