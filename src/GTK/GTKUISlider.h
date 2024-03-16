@@ -15,6 +15,9 @@ public:
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
 			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
+		if (uiState.mDrawValue == false)
+			gtk_scale_set_draw_value(GTK_SCALE(slider), false);
+
 		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(propertyID));
 		
 		mWidget = slider;

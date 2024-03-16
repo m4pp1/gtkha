@@ -39,8 +39,15 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
 
     case EControlType::BoxContainer:
         nativeControl = new GtkUIBoxContainer(globals, propertyID, ToBoxContainer(*uiControl));
-        break;
     }
+
+    // now the widget has definitely been created (isn't the case in the base constructor), we can apply some common properties
+    // - we could probably do this with a PostCreate() virtual, or similar
+    // - or the derived ctor could create the widget inline and pass it up to the base ctor
+    GtkWidget* widget = nativeControl->GetWidget();
+    static_assert(UIControl::Auto == -1); // sanity check Auto maps to gtk's auto-size
+    if (uiControl->mSizeX != -1 || uiControl->mSizeY != -1) // calling the function at all seems to have some layout consequences (eg. for grids)
+	    gtk_widget_set_size_request(widget, uiControl->mSizeX, uiControl->mSizeY);
 
     return nativeControl;
 }

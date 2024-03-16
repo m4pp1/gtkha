@@ -302,7 +302,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 			GtkWidget* row;
 			if (row = /*gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing)*/controls[MPDMainSource::Ctrl_TopRow]->GetWidget())
 			{
-				const int PrePostLabelWidth = 80;
+				/*const int PrePostLabelWidth = 80;*/
 
 				for(int i = MPDMainSource::Ctrl_LabelPre; i <= MPDMainSource::Ctrl_LabelPost; ++i)
 				{
@@ -316,7 +316,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 					}
 					else
 					{
-						gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);
+						/*gtk_widget_set_size_request(widget, PrePostLabelWidth, -1);*/
 					}
 
 					/*gtk_box_pack_start(GTK_BOX(row), widget, isMain, isMain, 5);*/
@@ -328,15 +328,18 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 			// second row: seek & toolbar
 			if (row = /*gtk_box_new(GTK_ORIENTATION_HORIZONTAL, spacing)*/controls[MPDMainSource::Ctrl_BotRow]->GetWidget())
 			{
+				#if 0
 				// seek bar
 				GtkWidget* trackPos = controls[MPDMainSource::Ctrl_SeekBar]->GetWidget();
 				gtk_scale_set_draw_value(GTK_SCALE(trackPos), false);
 
 				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(trackPos)))
 					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+				#endif
 
 				/*gtk_box_pack_start(GTK_BOX(row), trackPos, true, true, 5);*/
 
+				#if 0
 				// controls (originally used to use toolbar, which tbh looked much nicer - no gaps, pressed state is cleaner)
 				const int ControlSize = 60;
 				/*const int ControlGap  = 2;*/
@@ -348,6 +351,7 @@ static void CreatePage_MPD(const GtkGlobals& globals, const std::vector<LiveDevi
 
 					/*gtk_box_pack_start(GTK_BOX(row), widget, false, false, ControlGap);*/
 				}
+				#endif
 
 				// add row to parent
 				/*gtk_container_add(GTK_CONTAINER(vertical), row);*/

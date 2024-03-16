@@ -13,16 +13,28 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
 	uiState.mControls[MPDMainSource::Ctrl_LabelMain ] = new UILabel;
 	uiState.mControls[MPDMainSource::Ctrl_LabelPost ] = new UILabel;
 
-    uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = new UISlider;
+    uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = new UISlider(false);
 
     uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = new UIButton(UIButton::EChildType::Icon, "media-skip-backward");
     uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = new UIToggleButton(UIButton::EChildType::Icon, "media-playback-start");
     uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = new UIButton(UIButton::EChildType::Icon, "media-skip-forward");
 
+    const int PrePostLabelWidth = 80;
+    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX = PrePostLabelWidth;
+    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX = PrePostLabelWidth;
+
+    const int ControlSize = 60;
+    const int ControlGap = 2;
+    for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
+    {
+        uiState.mControls[i]->mSizeX = ControlSize;
+        uiState.mControls[i]->mSizeY = ControlSize;
+    }
+
     if (UIBoxContainer* vertical = new UIBoxContainer(UIBoxContainer::EOrientation::Vertical))
     {
-        vertical->AddChild(MPDMainSource::Ctrl_TopRow, false, false, 0);
-        vertical->AddChild(MPDMainSource::Ctrl_BotRow, false, false, 0);
+        vertical->AddChild(MPDMainSource::Ctrl_TopRow);
+        vertical->AddChild(MPDMainSource::Ctrl_BotRow);
         uiState.mControls[MPDMainSource::Ctrl_Vertical] = vertical;
 
         if (UIBoxContainer* top = new UIBoxContainer(UIBoxContainer::EOrientation::Horizontal))
@@ -36,9 +48,9 @@ void MPDMainUI::CreateUIControls(UIState& uiState)
         if (UIBoxContainer* bot = new UIBoxContainer(UIBoxContainer::EOrientation::Horizontal))
         {
             bot->AddChild(MPDMainSource::Ctrl_SeekBar   , true,  true,  5);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, 2);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, 2);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, 2);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, ControlGap);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, ControlGap);
+            bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, ControlGap);
             uiState.mControls[MPDMainSource::Ctrl_BotRow] = bot;
         }
     }
