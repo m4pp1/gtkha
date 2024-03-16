@@ -41,6 +41,8 @@ public:
                     parentWidget, childWidget, 
                     packing.mExpand, packing.mFill, packing.mPadding);
             }
+
+            childControl->SetNeedsAdd(false);
         }
     }
 

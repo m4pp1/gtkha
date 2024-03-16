@@ -36,6 +36,8 @@ public:
 	//
 	virtual void ApplyLayout(const UIControl& uiControl, std::vector<GtkUIControl*>& nativeControls) {}
 	virtual bool IsContainer() const { return false; }
+	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
+	bool GetNeedsAdd() const { return mNeedsAdd; }
 
 	// copy (our const) gtk state to the (non-const) UIControl
 	virtual void Read(UIControl& control) const;
@@ -53,4 +55,5 @@ protected:
 	}
 
 	GtkWidget* mWidget;
+	bool mNeedsAdd = true;
 };
