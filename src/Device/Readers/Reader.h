@@ -14,7 +14,12 @@ public:
 	{
 	}
 
+	virtual const char* GetName() const override { return mSectionName; }
+
 	void CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices);
+	
+	static void Static_SplitName(const std::string& sectionName, std::string& reader, int& column);
+	Device* CreateDeviceFromSection(const ConfigFile::Section& section, int column);
 	
 protected:
 	friend class RefreshHandler;

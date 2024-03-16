@@ -16,7 +16,7 @@ public:
 
 	void CreateDevicesFromConfig(std::vector<Device*>& outDevices);
 
-	const char* GetName() const { return mConfigSection.m_name.c_str(); } // sneakily reusing section name as a source name
+	virtual const char* GetName() const override { return mConfigSection.m_name.c_str(); } // sneakily reusing section name as a source name
 	const Page* GetPage() const { return mPage; }
 
 	// synchronously populate list and fill data

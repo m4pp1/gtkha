@@ -133,6 +133,8 @@ void CreateDevicesAndUI(const ConfigFile& config)
 	int badID = 100;
 
 	// Source-based devices
+	#if 0
+	// create sources then readers
 	for(Source* source : gSources)
 		source->CreateDevicesFromConfig(allDevices);
 	gRefreshHandler.mSources = &gSources;
@@ -149,6 +151,40 @@ void CreateDevicesAndUI(const ConfigFile& config)
 			gRefreshHandler.mReaderDevices.push_back(device);
 		}
 	}
+	#else
+	// iterate the sections in ini order
+	for(const ConfigFile::Section& section : config.GetSections())
+	{
+		size_t delimitIndex = section.m_name.find_last_of(':');
+		std::string sectionName = section.m_name.substr(0, delimitIndex);
+		int column = 0;
+		if (delimitIndex != std::string::npos)
+			column = atoi(section.m_name.c_str() + delimitIndex + 1);
+
+		// TODO: probably rework this so it get a DeviceFactory* from either gSources or gReaders
+		// then run something common instead
+		// - Source::CreateDevicesFromConfig()
+		// - Reader::CreateDevicesFromConfig()
+		// are very similar
+
+		for(Source* source : gSources)
+			if (source->GetName() == sectionName) // TODO: handle repeated sections in the .ini and complain (or improve this code)
+				source->CreateDevicesFromConfig(allDevices);
+
+		for(Reader* reader : gReaders)
+		{
+			if (reader->GetName() == sectionName)
+			{
+				Device* device = reader->CreateDeviceFromSection(section, column);
+
+				allDevices.push_back(device);
+
+				gRefreshHandler.mReaderDevices.push_back(device);
+			}
+		}
+	}
+	gRefreshHandler.mSources = &gSources;
+	#endif
 
 	// Create LiveDevices for all Devices
 	for(Device* device : allDevices)
