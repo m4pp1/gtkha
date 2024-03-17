@@ -15,6 +15,7 @@ public:
 		{
 		case UIButton::EChildType::Text:
 			mChild = gtk_label_new(uiState.mLabel.c_str());
+			gtk_label_set_justify(GTK_LABEL(mChild), GTK_JUSTIFY_CENTER); // useful for multi-line text
 			break;
 		case UIButton::EChildType::Icon:
 			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_LARGE_TOOLBAR
@@ -44,7 +45,7 @@ public:
 		if (button.mChildType == UIButton::EChildType::Text)
 		{
 			const char* text = button.mLabel.c_str();
-			gtk_button_set_label(GTK_BUTTON(mWidget), text);
+			gtk_label_set_text(GTK_LABEL(mChild), text); // set_text() doesn't allow markup, but set_label() does?
 		}
 		// possibly we could gtk_button_set_icon() here, if we early out if unchanged and ensure we free old image
 	}

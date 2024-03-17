@@ -2,6 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
 #include "Device/UIState.h"
+#include "Util/ParseText.h"
 #include <stdlib.h>
 
 //
@@ -72,7 +73,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 	{
 		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
 
-		device->mIniID = label;
+		device->mIniID = ParseText(label); // TODO: #IsItALabel
 		device->Property(Prop_CheckCmd  ).SetString(check);
 		device->Property(Prop_EnableCmd ).SetString(enable);
 		device->Property(Prop_DisableCmd).SetString(disable);

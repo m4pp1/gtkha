@@ -2,6 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
 #include "Device/UIState.h"
+#include "Util/ParseText.h"
 
 const bool ButtonsNoisy = false;
 
@@ -57,7 +58,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && click && page)
 	{
-		device->mIniID = label;
+		device->mIniID = ParseText(label); // TODO: #IsItALabel
 		device->mPropertyData[Prop_ClickCmd].SetString(click);
 		device->mPage = Page::Static_Find(page);
 
