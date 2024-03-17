@@ -22,7 +22,8 @@
             "program": "hue.py",
             "console": "integratedTerminal",
             //"args": "list"
-            "args": "set light_3 enable False"
+            //"args": "set light_3 enable False"
+            "args": "set light_3 value 1.0"
         },
         {
             "name": "C++ Launch",

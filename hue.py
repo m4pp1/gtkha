@@ -19,6 +19,16 @@ FAST = False
 def log(text):
     sys.stderr.write(text + "\n")
 
+#
+
+class LumRange:
+    def BriStrToFloat(bri): # will be passed a string
+        return bri / 255.0
+    def FloatToBriStr(f): # return a string
+        scaled = float(f)*255
+        i = int(scaled)
+        return str(i)
+
 # 
 
 json_headers = {"Content-Type": "application/json"}
@@ -35,7 +45,7 @@ def command(type, handle, key, value):
     elif key == VALUE_CMD:
         if type == LIGHT_TYPE:
             url = 'http://' + server + '/api/' + secret + '/lights/' + handle + '/state'
-            data = '{"bri": ' + value + '}'
+            data = '{"bri": ' + LumRange.FloatToBriStr(value) + '}'
             requests.put(url, data = data, headers = json_headers)
         return
     else:
@@ -57,7 +67,7 @@ class device:
     def output_format():
         print('#id:string,name:string,' + ENABLE_CMD + ':bool,' + VALUE_CMD + ':float')
     def output(self):
-        print(self.id, self.name, self.on, self.bri, sep=',')
+        print(self.id, self.name, self.on, "{:.2f}".format(self.bri) if self.bri else None, sep=',')
         return
 
 def add_groups(devices):
@@ -75,7 +85,7 @@ def add_groups(devices):
 
             if 'action' in light:
                 action = light['action']
-                d.bri = action['bri']
+                d.bri = LumRange.BriStrToFloat(action['bri'])
 
             devices.append(d)
     
@@ -94,7 +104,7 @@ def add_lights(devices):
             d.on = True
 
         if 'bri' in state:
-            d.bri = state['bri']
+            d.bri = LumRange.BriStrToFloat(state['bri'])
 
         devices.append(d)
     

@@ -138,7 +138,7 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 				else if (propertyIndex == mEnabledIndex)
 					enabled = !strcmp(token, "True");
 				else if (propertyIndex == mValueIndex)
-					value = atof(token) / 255.0f; // TODO: #255 this divide should be done in the script!
+					value = atof(token);
 
 				token = strtok(nullptr, delimit);
 				propertyIndex++;
@@ -180,7 +180,7 @@ bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, Worker
 		break;
 
 	case Prop_Value:
-		sprintf(cmd + strlen(cmd), "%d", (int)(scriptDevice->Property(propID).GetFloat() * 255.0f)); // TODO: #255 this divide should be done in the script! (also: %.02f)
+		sprintf(cmd + strlen(cmd), "%.02f", scriptDevice->Property(propID).GetFloat());
 		break;
 	}
 
