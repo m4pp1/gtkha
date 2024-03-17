@@ -14,6 +14,16 @@
 void ScriptDeviceUI::GetUIState(UIState& uiState) const
 {
 	BasicDeviceUI::GetUIState(uiState);
+
+	// read properties
+	const bool hasValue = Property(ScriptSource::Prop_HasValue).GetBool();
+
+	// update ui
+	if (mDevice->mValid)
+	{
+    	UISlider& uiSlider = GetUIValueSlider(uiState);
+		uiSlider.mVisible &= hasValue;
+	}
 }
 
 void ScriptDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -28,6 +38,9 @@ void ScriptDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage&
 ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
+ 	mDefs.resize(Prop_Num);
+	mDefs[Prop_HasValue] = DevicePropertyDef("hasValue", DevicePropertyDef::EType::Bool);
+
     // it's probably sane to know the available properties at this point, so we need to run the script
     // in practice we only need the first line; the comment line
 
@@ -41,7 +54,8 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 		// - possibly we should instead be trying to match ours against that?
 		//   if we just stored off property indices in this loop, then we can map them in the actual value read in Worker_Populate()
 		//   then they'll be available in our GetUIState() impl which calls the base version
-		//mDefs.clear();
+		//mDefs.clear(); << if we do create our own Defs, then HasValue is redundant
+		// we probably need some context as to whether we're being created in a grid or a gutter, ie. do we *need* two controls
 		
 		std::string list = mScript + " list"; // -list or list?
 		if (FILE* pipe = popen(list.c_str(), "r"))
@@ -126,6 +140,7 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 			const char* name = nullptr;
 			bool enabled = false;
 			float value = 0;
+			bool hasValue = true;
 
 			char* token = strtok(buf, delimit);
 			int propertyIndex = 0;
@@ -138,7 +153,10 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 				else if (propertyIndex == mEnabledIndex)
 					enabled = !strcmp(token, "True");
 				else if (propertyIndex == mValueIndex)
-					value = atof(token);
+					if (!strcmp(token, "None"))
+						hasValue = false;
+					else
+						value = atof(token);
 
 				token = strtok(nullptr, delimit);
 				propertyIndex++;
@@ -153,6 +171,7 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 			device->mPrettyName = name;
 			device->Property(Prop_Enabled).SetBool(enabled);
 			device->Property(Prop_Value).SetFloat(value);
+			device->Property(Prop_HasValue).SetBool(hasValue);
 
 			devices.push_back(device);
 		}
