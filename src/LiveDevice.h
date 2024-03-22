@@ -15,7 +15,7 @@ struct GtkGlobals;
 class LiveDevice
 {
 public:
-	static void Static_Init();
+	static void Static_Init(UIFactory* uiFactory);
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
 	static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
 	static void Static_PostCreate();
@@ -61,6 +61,7 @@ private:
 	bool mChangedSinceRefresh = false;
 
 	static std::vector<LiveDevice*> gLiveDevices;
+	static UIFactory* gUIFactory;
 
 protected:
 	friend class GtkUIControl;

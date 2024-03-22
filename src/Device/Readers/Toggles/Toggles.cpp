@@ -14,10 +14,10 @@ const bool TogglesNoisy = false;
 //
 //
 
-void ToggleDeviceUI::CreateUIControls(UIState& uiState)
+void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Toggles::Ctrl_Num);
-	uiState.mControls[Toggles::Ctrl_Button] = new UIToggleButton;
+	uiState.mControls[Toggles::Ctrl_Button] = factory->CreateToggleButton();
 }
 
 void ToggleDeviceUI::GetUIState(UIState& uiState) const

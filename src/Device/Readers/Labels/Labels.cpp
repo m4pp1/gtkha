@@ -9,13 +9,13 @@ const bool LabelsNoisy = false;
 //
 //
 
-void LabelDeviceUI::CreateUIControls(UIState& uiState)
+void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	int width = Property(Labels::Prop_Width).GetInt();
 
 	uiState.mControls.resize(Labels::Ctrl_Num);
 
-    UILabel* label = new UILabel;
+    UILabel* label = factory->CreateLabel();
     label->mSizeX = width;
 	uiState.mControls[Labels::Ctrl_Label] = label;
 }

@@ -50,3 +50,47 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
 
     return nativeControl;
 }
+
+class GtkUIFactory : public UIFactory
+{
+public:
+	GtkUIFactory()
+        : UIFactory()
+    {
+    }
+
+	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None)
+    {
+        return new UILabel(ellipsize);
+    }
+	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr)
+    {
+        return new UIButton(childType, initial);
+    }
+	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr)
+    {
+        return new UIToggleButton(childType, initial);
+    }
+	virtual UISlider* CreateSlider(const bool drawValue = true)
+    {
+        return new UISlider(drawValue);
+    }
+	virtual UISelect* CreateSelect()
+    {
+        return new UISelect;
+    }
+	virtual UIImage* CreateImage()
+    {
+        return new UIImage;
+    }
+	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0)
+    {
+        return new UIBoxContainer(orientation, spacing);
+    }
+};
+
+UIFactory* CreateGtkUIFactory()
+{
+    return new GtkUIFactory;
+}

@@ -17,11 +17,11 @@ public:
 		//assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 	}
 
-	virtual void CreateUIControls(UIState& uiState) override
+	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override
 	{
 		uiState.mControls.resize(Ctrl_Num);
-		uiState.mControls[Ctrl_Button] = new UIToggleButton;
-		uiState.mControls[Ctrl_Slider] = new UISlider;
+		uiState.mControls[Ctrl_Button] = factory->CreateToggleButton();
+		uiState.mControls[Ctrl_Slider] = factory->CreateSlider();
 	}
 
 	virtual void GetUIState(UIState& uiState) const override

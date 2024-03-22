@@ -7,7 +7,7 @@ class ToggleDeviceUI : public DeviceUI
 {
 public:
 	ToggleDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
 };

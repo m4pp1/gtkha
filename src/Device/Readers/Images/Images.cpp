@@ -41,10 +41,10 @@ ImageDeviceUI::~ImageDeviceUI()
   	g_object_unref(mPixBuf);
 }
 
-void ImageDeviceUI::CreateUIControls(UIState& uiState)
+void ImageDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Images::Ctrl_Num);
-	uiState.mControls[Images::Ctrl_Image] = new UIImage;
+	uiState.mControls[Images::Ctrl_Image] = factory->CreateImage();
 
 	//UIImage& uiImage = uiState.Image(Images::Ctrl_Image);
 }

@@ -43,6 +43,7 @@
 #include "MPD/MPDMain.h"
 #include "MPD/Chooser.h"
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIFactory.h"
 
 #define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER
@@ -673,9 +674,10 @@ int main(int argc,char** argv)
 	{
 		ConfigFile config("gtkha.ini");
 		Worker gWorker; // exposes several static functions
+		UIFactory* factory = CreateGtkUIFactory();
 
 		gLaggedScreenSaver.Init();
-		LiveDevice::Static_Init();
+		LiveDevice::Static_Init(factory);
 		AddSources(config);
 
 		for(int i = 1; i < argc; ++i)
@@ -705,7 +707,9 @@ int main(int argc,char** argv)
 
 		g_object_unref(app);
 		gApplicatonState.mApp = nullptr;
-		#endif	
+		#endif
+
+		delete factory;
 	}
 
 	// run this after Worker has gone out of scope, as it may read PropertyData/Defs

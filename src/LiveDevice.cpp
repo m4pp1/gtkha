@@ -8,14 +8,17 @@
 //
 
 std::vector<LiveDevice*> LiveDevice::gLiveDevices;
+UIFactory* LiveDevice::gUIFactory;
+
 bool LiveDevice::gInCallback;
 
 //
 // Creation
 //
 
-void LiveDevice::Static_Init()
+void LiveDevice::Static_Init(UIFactory* uiFactory)
 {
+	gUIFactory = uiFactory;
 	GtkUIControl::gCallback = Static_DeviceCommon;
 }
 
@@ -76,7 +79,7 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInPar
 	assert(mDevice);
 
 	// Create abstract controls
-	mDeviceUI->CreateUIControls(mUIState);
+	mDeviceUI->CreateUIControls(gUIFactory, mUIState);
 
 	// Get initial UIState
 

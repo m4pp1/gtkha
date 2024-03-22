@@ -13,11 +13,11 @@ const bool SlidersNoisy = false;
 //
 //
 
-void SliderDeviceUI::CreateUIControls(UIState& uiState)
+void SliderDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Sliders::Ctrl_Num);
-	uiState.mControls[Sliders::Ctrl_Label] = new UILabel;
-	uiState.mControls[Sliders::Ctrl_Slider] = new UISlider;
+	uiState.mControls[Sliders::Ctrl_Label] = factory->CreateLabel();
+	uiState.mControls[Sliders::Ctrl_Slider] = factory->CreateSlider();
 }
 
 void SliderDeviceUI::GetUIState(UIState& uiState) const

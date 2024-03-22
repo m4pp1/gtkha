@@ -6,7 +6,7 @@
 //
 //
 
-void MPDMainUI::CreateUIControls(UIState& uiState)
+void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(MPDMainSource::Ctrl_Num);
 

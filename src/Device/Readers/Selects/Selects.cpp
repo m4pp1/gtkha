@@ -13,10 +13,10 @@ const bool SelectsNoisy = true;
 //
 //
 
-void SelectDeviceUI::CreateUIControls(UIState& uiState)
+void SelectDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Selects::Ctrl_Num);
-	uiState.mControls[Selects::Ctrl_Select] = new UISelect;
+	uiState.mControls[Selects::Ctrl_Select] = factory->CreateSelect();
 }
 
 void SelectDeviceUI::GetUIState(UIState& uiState) const

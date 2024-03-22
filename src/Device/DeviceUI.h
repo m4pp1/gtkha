@@ -23,7 +23,7 @@ public:
 	//
 	
 	virtual void LogDescription() const {}
-	virtual void CreateUIControls(UIState& uiState) = 0;
+	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) = 0;
 

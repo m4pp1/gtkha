@@ -16,7 +16,7 @@ public:
 
 	MPD& mMPD;
 
-	virtual void CreateUIControls(UIState& uiState) override;
+	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
 };

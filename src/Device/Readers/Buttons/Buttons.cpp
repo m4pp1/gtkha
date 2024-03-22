@@ -9,10 +9,10 @@ const bool ButtonsNoisy = false;
 //
 //
 
-void ButtonDeviceUI::CreateUIControls(UIState& uiState)
+void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Buttons::Ctrl_Num);
-	uiState.mControls[Buttons::Ctrl_Button] = new UIButton;
+	uiState.mControls[Buttons::Ctrl_Button] = factory->CreateButton();
 }
 
 void ButtonDeviceUI::GetUIState(UIState& uiState) const

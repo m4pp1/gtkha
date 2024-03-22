@@ -33,6 +33,10 @@ struct UIControl
 	static constexpr int Auto = -1;
 	int mSizeX = Auto;
 	int mSizeY = Auto;
+
+	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
+	// store something platform specific here for the factory and internals to manage
+	void* mImpl = nullptr;
 };
 
 struct UILabel : UIControl
@@ -192,3 +196,21 @@ inline bool UIControl::IsA(const EControlType type) const
 
     return false;
 }
+
+// Use UIFactory from your DeviceUI::CreateUIControls() to create them,
+// then manipulate their data from within other DeviceUI methods
+class UIFactory
+{
+public:
+	UIFactory() {}
+	virtual ~UIFactory() {}
+
+	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) = 0;
+	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
+	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
+	virtual UISlider* CreateSlider(const bool drawValue = true) = 0;
+	virtual UISelect* CreateSelect() = 0;
+	virtual UIImage* CreateImage() = 0;
+	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0) = 0; // probably packing goes here
+};
