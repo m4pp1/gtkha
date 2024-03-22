@@ -112,5 +112,6 @@ void MPDMainSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>
 
 bool MPDMainSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
+	assert(false);
     return false;
 }
