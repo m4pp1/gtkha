@@ -110,10 +110,10 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	}
 }
 
-void ImageDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void ImageDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
 	#if 0
-	assert(propID == Images::Prop_Enabled);
+	assert(controlID == Images::Ctrl_Image);
 
 	// read ui
 

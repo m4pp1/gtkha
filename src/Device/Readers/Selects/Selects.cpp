@@ -41,17 +41,17 @@ void SelectDeviceUI::GetUIState(UIState& uiState) const
 	uiSelect.mSelected = selected;
 }
 
-void SelectDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void SelectDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	assert(propID == Selects::Prop_Selected);
+	assert(controlID == Selects::Ctrl_Select);
 
 	// read ui
-	int selected = uiState.Select(propID).mSelected;
+	int selected = uiState.Select(controlID).mSelected;
 
 	// update other ui elements
 
 	// update device property
-	Property(propID).SetInt(selected);
+	Property(Selects::Prop_Selected).SetInt(selected);
 }
 
 //

@@ -27,9 +27,9 @@ void HueDeviceUI::GetUIState(UIState& uiState) const
 		GetUIValueSlider(uiState).mVisible = false;
 }
 
-void HueDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void HueDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(propID, uiState, message);
+	BasicDeviceUI::UIStateChanged(controlID, uiState, message);
 
 	UpdateSliderEnabled(uiState);
 }

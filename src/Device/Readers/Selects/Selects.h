@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/Readers/Reader.h"
-#include "Device/BasicDeviceUI.h"
+#include "Device/DeviceUI.h"
 
 class SelectDeviceUI : public DeviceUI
 {
@@ -9,7 +9,7 @@ public:
 	SelectDeviceUI(Device* device) : DeviceUI(device) {}
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
 };
 
 class Selects : public Reader

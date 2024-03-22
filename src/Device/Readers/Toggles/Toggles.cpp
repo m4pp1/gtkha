@@ -33,17 +33,17 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	uiButton.mLabel = mDevice->mPrettyName;
 }
 
-void ToggleDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	assert(propID == Toggles::Prop_Enabled);
+	assert(controlID == Toggles::Ctrl_Button);
 
 	// read ui
-	bool pressed = uiState.ToggleButton(propID).mPressed;
+	bool pressed = uiState.ToggleButton(controlID).mPressed;
 
 	// update other ui elements
 
 	// update device property
-	Property(propID).SetBool(pressed);
+	Property(Toggles::Prop_Enabled).SetBool(pressed);
 }
 
 //

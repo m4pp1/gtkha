@@ -25,9 +25,9 @@ void ScriptDeviceUI::GetUIState(UIState& uiState) const
 	}
 }
 
-void ScriptDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(propID, uiState, message);
+	BasicDeviceUI::UIStateChanged(controlID, uiState, message);
 }
 
 //

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceFactory.h"
-#include "Device/BasicDeviceUI.h"
+#include "Device/DeviceUI.h"
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 class BufferMJPEG;
@@ -15,7 +15,7 @@ public:
 
 	virtual void CreateUIControls(UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
 
 private:
 	BufferMJPEG* mStreamer;

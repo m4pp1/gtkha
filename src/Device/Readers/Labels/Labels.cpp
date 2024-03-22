@@ -32,7 +32,7 @@ void LabelDeviceUI::GetUIState(UIState& uiState) const
 	uiLabel.mLabel = text;
 }
 
-void LabelDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
     assert(false);
 }

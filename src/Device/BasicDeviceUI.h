@@ -5,6 +5,7 @@
 class BasicDeviceUI : public DeviceUI
 {
 public:
+	// elsewhere we store the ControlIDs in the Factory, but this isn't necessary (the properties do need to go there though)
 	static constexpr int Ctrl_Button = 0;
 	static constexpr int Ctrl_Slider = 1;
 	static constexpr int Ctrl_Num    = 2;
@@ -47,31 +48,31 @@ public:
 		uiSlider.mValue = value;
 	}
 
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) override
+	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override
 	{
-		switch(propID)
+		switch(controlID)
 		{
-		case BasicDeviceFactory::Prop_Enabled:
+		case Ctrl_Button:
 			{
 				// read ui
-				bool pressed = uiState.ToggleButton(propID).mPressed;
+				bool pressed = GetUIEnabledButton(uiState).mPressed;
 
 				// update other ui elements
 
 				// update device property
-				Property(propID).SetBool(pressed);
+				Property(BasicDeviceFactory::Prop_Enabled).SetBool(pressed);
 			}
 			break;
 
-		case BasicDeviceFactory::Prop_Value:
+		case Ctrl_Slider:
 			{
 				// read ui
-				float value = uiState.Slider(propID).mValue;
+				float value = GetUIValueSlider(uiState).mValue;
 
 				// update other ui elements
 
 				// update device property
-				Property(propID).SetFloat(value);
+				Property(BasicDeviceFactory::Prop_Value).SetFloat(value);
 			}
 			break;
 		}

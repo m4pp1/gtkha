@@ -45,7 +45,7 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	uiSlider.mStep = TempStep;
 }
 
-void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
 	const float current = Property(NestSource::Prop_Current).GetFloat();
 
@@ -55,9 +55,9 @@ void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 	bool enabled;
 	float target;
 
-	switch(propID)
+	switch(controlID)
 	{
-	case BasicDeviceFactory::Prop_Enabled:
+	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
 			enabled = uiButton.mPressed;
@@ -75,7 +75,7 @@ void NestDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& m
 		}
 		break;
 
-	case BasicDeviceFactory::Prop_Value:
+	case BasicDeviceUI::Ctrl_Slider:
 		{
 			// read ui
 			target = uiSlider.mValue;

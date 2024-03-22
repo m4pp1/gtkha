@@ -36,17 +36,17 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 	uiLabel.mEnabled = uiSlider.mEnabled = mDevice->mValid;
 }
 
-void SliderDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	assert(propID == Sliders::Prop_Value);
+	assert(controlID == Sliders::Ctrl_Slider);
 
 	// read ui
-	float value = uiState.Slider(propID).mValue;
+	float value = uiState.Slider(controlID).mValue;
 
 	// update other ui elements
 
 	// update device property
-	Property(propID).SetFloat(value);
+	Property(Sliders::Prop_Value).SetFloat(value);
 }
 
 //

@@ -25,7 +25,7 @@ public:
 	virtual void LogDescription() const {}
 	virtual void CreateUIControls(UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
-	virtual void UIStateChanged(int propID, UIState& uiState, DeviceMessage& message) = 0;
+	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) = 0;
 
 protected:
 	// idk if these remain, but they're helpful for now

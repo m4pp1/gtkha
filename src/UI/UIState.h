@@ -17,10 +17,10 @@ struct UIState
 	}
 
 	// UIControl accessors for DeviceUI methods
-	const UIControl& Control(int propID) const
+	const UIControl& Control(int controlID) const
 	{
-		assert((int)propID < mControls.size());
-		UIControl* control = mControls[(int)propID];
+		assert(controlID < mControls.size());
+		UIControl* control = mControls[controlID];
 		assert(control);
 		return *control;
 	}

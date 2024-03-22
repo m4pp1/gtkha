@@ -26,9 +26,9 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 	uiButton.mLabel = mDevice->mPrettyName;
 }
 
-void ButtonDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	assert(propID == Buttons::Prop_Enabled);
+	assert(controlID == Buttons::Ctrl_Button);
 
 	// read ui
 
