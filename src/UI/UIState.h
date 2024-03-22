@@ -16,7 +16,7 @@ struct UIState
 			delete control;
 	}
 
-	// UIControl accessors for Device methods (deprecate?)
+	// UIControl accessors for DeviceUI methods
 	const UIControl& Control(int propID) const
 	{
 		assert((int)propID < mControls.size());
