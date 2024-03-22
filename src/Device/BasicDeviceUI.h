@@ -1,6 +1,7 @@
 #pragma once
 #include "Device/DeviceUI.h"
 #include "Device/BasicDeviceFactory.h" // Prop_Enabled etc
+#include "Device/DeviceMessage.h"
 
 class BasicDeviceUI : public DeviceUI
 {
@@ -60,7 +61,11 @@ public:
 				// update other ui elements
 
 				// update device property
-				Property(BasicDeviceFactory::Prop_Enabled).SetBool(pressed);
+				int propID = BasicDeviceFactory::Prop_Enabled;
+				Property(propID).SetBool(pressed);
+
+				// setup message
+				message.mChangedPropID = propID;
 			}
 			break;
 
@@ -72,11 +77,14 @@ public:
 				// update other ui elements
 
 				// update device property
-				Property(BasicDeviceFactory::Prop_Value).SetFloat(value);
+				int propID = BasicDeviceFactory::Prop_Value;
+				Property(propID).SetFloat(value);
+
+				// setup message
+				message.mChangedPropID = propID;
 			}
 			break;
 		}
-
 	}
 
 	virtual void LogDescription() const override

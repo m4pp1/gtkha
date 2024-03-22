@@ -34,6 +34,9 @@ struct DeviceMessage : public Message
 	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 
-	// conceptually private
+	// (at one point :P) conceptually private
 	int mChangedPropID = -1;
+
+	static constexpr int PropID_Unset = -2; // fatal default: UIStateChanged() did not set message.mChangedPropID
+	static constexpr int PropID_None  = -1; // no message is required
 };

@@ -43,7 +43,11 @@ void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	// update other ui elements
 
 	// update device property
-	Property(Toggles::Prop_Enabled).SetBool(pressed);
+	int propID = Toggles::Prop_Enabled;
+	Property(propID).SetBool(pressed);
+
+	// setup message
+	message.mChangedPropID = propID;
 }
 
 //

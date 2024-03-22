@@ -46,7 +46,11 @@ void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	// update other ui elements
 
 	// update device property
-	Property(Sliders::Prop_Value).SetFloat(value);
+	int propID = Sliders::Prop_Value;
+	Property(propID).SetFloat(value);
+
+	// setup message
+	message.mChangedPropID = propID;
 }
 
 //

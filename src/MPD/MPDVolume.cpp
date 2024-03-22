@@ -39,6 +39,9 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 		}
 		break;
 	}
+
+	// don't call Worker_HandleMessage()
+    message.mChangedPropID = DeviceMessage::PropID_None;
 }
 
 //
@@ -65,8 +68,5 @@ void MPDVolumeSource::Worker_Populate(WorkerData& workerData, std::vector<Device
 
 bool MPDVolumeSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
 {
-	// note: EnabledClicked/ValueChanged() will still cause this to be called
-	// but since we needed to update the ui from the result, payload is there instead
-
-	return true;
+	return false;
 }

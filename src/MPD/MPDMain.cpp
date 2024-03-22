@@ -1,5 +1,6 @@
 #include "MPD/MPDMain.h"
 #include "MPD/MPD.h"
+#include "Device/DeviceMessage.h"
 
 //
 //
@@ -80,6 +81,9 @@ void MPDMainUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
         mMPD.UI_ClickNext();
         break;
     }
+
+	// don't call Worker_HandleMessage()
+    message.mChangedPropID = DeviceMessage::PropID_None;
 }
 
 //

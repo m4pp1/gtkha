@@ -112,15 +112,7 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 
 void ImageDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	#if 0
-	assert(controlID == Images::Ctrl_Image);
-
-	// read ui
-
-	// update other ui elements
-
-	// update device property
-	#endif
+	assert(false);
 }
 
 //

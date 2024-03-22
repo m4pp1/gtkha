@@ -35,6 +35,9 @@ void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	// update other ui elements
 
 	// update device property
+
+	// setup message
+	message.mChangedPropID = Buttons::Prop_Enabled;
 }
 
 //

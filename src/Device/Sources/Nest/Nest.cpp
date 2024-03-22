@@ -47,6 +47,8 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 
 void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
+	// note: doesn't call baseclass BasicDeviceUI::UIStateChanged()
+
 	const float current = Property(NestSource::Prop_Current).GetFloat();
 
 	// read ui
@@ -67,11 +69,11 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 			uiSlider.mValue = target;
 			UpdateText(uiButton, current);
 
-			// curio: we change the event type
-			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
-
 			// update other device property
 			Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
+
+			// setup message (curio: we change the event type)
+			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
 		}
 		break;
 
@@ -87,6 +89,9 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 
 			// update other device property
 			Property(BasicDeviceFactory::Prop_Enabled).SetBool(enabled);
+
+			// setup message
+			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
 		}
 		break;
 	}

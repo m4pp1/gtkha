@@ -51,7 +51,11 @@ void SelectDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	// update other ui elements
 
 	// update device property
-	Property(Selects::Prop_Selected).SetInt(selected);
+	int propID = Selects::Prop_Selected;
+	Property(propID).SetInt(selected);
+
+	// setup message
+	message.mChangedPropID = propID;
 }
 
 //

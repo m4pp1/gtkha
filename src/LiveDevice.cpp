@@ -183,7 +183,7 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // Relay events from Gtk to a LiveDevice
 //
 
-void LiveDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID)
+void LiveDevice::Static_DeviceCommon(GtkWidget *widget, int ctrlID)
 {
 	if (gInCallback)
 		return;
@@ -191,7 +191,7 @@ void LiveDevice::Static_DeviceCommon(GtkWidget *widget, int propertyID)
 	for(LiveDevice* liveDevice : gLiveDevices)
 		if (liveDevice->OwnsWidget(widget))
 		{
-			liveDevice->ProcessEvent(propertyID);
+			liveDevice->ProcessEvent(ctrlID);
 			return;
 		}
 
@@ -207,15 +207,15 @@ bool LiveDevice::OwnsWidget(GtkWidget* widget) const
 	return false;
 }
 
-void LiveDevice::ProcessEvent(int propertyID)
+void LiveDevice::ProcessEvent(int ctrlID)
 {
 	MessageHandler* handler = mDevice->mOwner;
 
-	// prepare genenric message
+	// prepare generic message
 	DeviceMessage* message = new DeviceMessage;
 	message->mHandler = handler;
 	message->mDevice = mDevice;
-	message->mChangedPropID = propertyID;
+	message->mChangedPropID = DeviceMessage::PropID_Unset;
 
 	// read Gtk state into abstract UIState
 	ReadStateFromUI(mUIState);
@@ -225,13 +225,18 @@ void LiveDevice::ProcessEvent(int propertyID)
 	// - update any other elements as needed
 	// - update associatied properties
 	// - if required, change DeviceMessage
-	mDeviceUI->UIStateChanged(propertyID, mUIState, *message);
+	mDeviceUI->UIStateChanged(ctrlID, mUIState, *message);
+
+	// UIStateChanged() implementations are responsible for mapping its ControlIDs to PropertyIDs.
+	// 'Control's are a DeviceUI concept, handlers should only have to deal with 'Property's
+	assert(message->mChangedPropID != DeviceMessage::PropID_Unset);
 
 	// write updated UIState back to Gtk
 	WriteStateToUI(mUIState);
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
-	Worker::Static_QueueMessage(message);
+	if (message->mChangedPropID != DeviceMessage::PropID_None)
+		Worker::Static_QueueMessage(message);
 }
 
 //
