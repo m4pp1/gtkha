@@ -5,7 +5,7 @@
 class GtkUIBoxContainer : public GtkUIControl
 {
 public:
-	GtkUIBoxContainer(const GtkGlobals& globals, int propertyID, const UIBoxContainer& uiState)
+	GtkUIBoxContainer(const GtkGlobals& globals, const UIBoxContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
         GtkOrientation gtkOrient = 
@@ -18,22 +18,23 @@ public:
 		mWidget = box;
 	}
 
-	virtual void ApplyLayout(const UIControl& uiControl, std::vector<GtkUIControl*>& nativeControls) override
+	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) override
     {
         const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
         GtkBox* parentWidget = GTK_BOX(mWidget);
 
         for(const UIContainer::Child& child : uiState.mChildren)
         {
-            GtkUIControl* childControl = nativeControls[child.mControlIndex];
-            GtkWidget* childWidget = childControl->GetWidget();
+            UIControl* childControl = controls[child.mControlIndex];
+            GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
+            GtkWidget* childWidget = childNative->GetWidget();
 
             UIBoxContainer::BoxPacking& packing = *((UIBoxContainer::BoxPacking*)child.mPacking);
 
-            if (childControl->IsContainer())
+            if (childNative->IsContainer())
             {
                 // Note: packing parameters will be ignored
-                gtk_container_add(GTK_CONTAINER(mWidget), childControl->GetWidget());
+                gtk_container_add(GTK_CONTAINER(mWidget), childNative->GetWidget());
             }
             else
             {
@@ -42,7 +43,7 @@ public:
                     packing.mExpand, packing.mFill, packing.mPadding);
             }
 
-            childControl->SetNeedsAdd(false);
+            childNative->SetNeedsAdd(false);
         }
     }
 

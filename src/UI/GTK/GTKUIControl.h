@@ -24,7 +24,7 @@ public:
     const int SliderHeight = -1;
 
     //
-    typedef void (*TCallback)(GtkWidget* widget, int propertyID);
+    typedef void (*TCallback)(GtkWidget* widget, void* data);
     static TCallback gCallback;
 
 	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
@@ -34,7 +34,7 @@ public:
 	virtual ~GtkUIControl() {}
 
 	//
-	virtual void ApplyLayout(const UIControl& uiControl, std::vector<GtkUIControl*>& nativeControls) {}
+	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) {}
 	virtual bool IsContainer() const { return false; }
 	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
 	bool GetNeedsAdd() const { return mNeedsAdd; }
@@ -48,7 +48,7 @@ public:
 	GtkWidget* GetWidget() { return mWidget; }
 
 protected:
-	static void Static_SendMessage(GtkWidget* widget, int data)
+	static void Static_SendMessage(GtkWidget* widget, void* data)
 	{
         assert(gCallback);
         gCallback(widget, data);

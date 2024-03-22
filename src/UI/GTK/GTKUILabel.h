@@ -5,7 +5,7 @@
 class GtkUILabel : public GtkUIControl
 {
 public:
-	GtkUILabel(const GtkGlobals& globals, int propertyID, const UILabel& uiState)
+	GtkUILabel(const GtkGlobals& globals, const UILabel& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* widget = gtk_label_new("");

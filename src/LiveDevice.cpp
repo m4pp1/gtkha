@@ -51,11 +51,6 @@ void LiveDevice::Static_CleanUp()
 LiveDevice::~LiveDevice()
 {
 	delete mDeviceUI;
-
-	for(GtkUIControl* control : mNativeControls)
-		delete control;
-	mNativeControls.clear();
-
 	delete mDevice;
 }
 
@@ -77,6 +72,9 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInParent)
 {
 	assert(mDevice);
+
+	// hack: copy globals to factory
+	SetUIFactoryGlobals(gUIFactory, globals);
 
 	// Create abstract controls
 	mDeviceUI->CreateUIControls(gUIFactory, mUIState);
@@ -110,20 +108,11 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInPar
 		}
 	}
 
-	// Create native controls
-	assert(mNativeControls.size() == 0);
-	for(size_t id = 0; id < mUIState.mControls.size(); ++id)
-	{
-		const UIControl* uiControl = mUIState.mControls[id];
-
-		if (GtkUIControl* nativeControl = CreateForUIControl(uiControl, globals, id))
-			mNativeControls.push_back(nativeControl);
-	}
-
 	// Apply layout, now all controls have been created
     for(int i = 0; i < mUIState.mControls.size(); ++i)
     {
-        mNativeControls[i]->ApplyLayout(*mUIState.mControls[i], mNativeControls);
+		GtkUIControl* native = (GtkUIControl*)mUIState.mControls[i]->mImpl;
+		native->ApplyLayout(*mUIState.mControls[i], mUIState.mControls);
     }
 
 	// Write UIState to native controls
@@ -155,10 +144,10 @@ void LiveDevice::PostCreate()
 
 void LiveDevice::ReadStateFromUI(UIState& uiState)
 {
-	for(size_t id = 0; id < mNativeControls.size(); ++id)
+	for(size_t id = 0; id < uiState.mControls.size(); ++id)
 	{
 		UIControl* control = uiState.mControls[id];
-		const GtkUIControl* nativeControl = mNativeControls[id];
+		const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
 
 		nativeControl->Read(*control);
 	}
@@ -170,10 +159,10 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		for(size_t id = 0; id < mNativeControls.size(); ++id)
+		for(size_t id = 0; id < uiState.mControls.size(); ++id)
 		{
 			const UIControl* control = uiState.mControls[id];
-			GtkUIControl* nativeControl = mNativeControls[id];
+			GtkUIControl* nativeControl = (GtkUIControl*)control->mImpl;
 
 			nativeControl->Write(*control);
 		}
@@ -185,29 +174,41 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 //
 // Relay events from Gtk to a LiveDevice
 //
+// - when our Gtk types call g_signal_connect() they pass their 'this' pointer, but we don't need it here
+// - this is a fairly awful brute force search, hopefully we could improve on that (e.g. at least pass the LiveDevice)
+//
 
-void LiveDevice::Static_DeviceCommon(GtkWidget *widget, int ctrlID)
+void LiveDevice::Static_DeviceCommon(GtkWidget *widget, void* data)
 {
 	if (gInCallback)
 		return;
 
 	for(LiveDevice* liveDevice : gLiveDevices)
-		if (liveDevice->OwnsWidget(widget))
+	{
+		int widgetIndex = liveDevice->GetWidgetIndex(widget);
+		if (widgetIndex != -1)
 		{
-			liveDevice->ProcessEvent(ctrlID);
+			liveDevice->ProcessEvent(widgetIndex);
 			return;
 		}
+	}
 
 	assert(false); // failed to find a device to process event
 }
 
-bool LiveDevice::OwnsWidget(GtkWidget* widget) const
+int LiveDevice::GetWidgetIndex(GtkWidget* widget) const
 {
-	for(GtkUIControl* control : mNativeControls)
-		if (control->GetWidget() == widget)
-			return true;
+	int index = 0;
+	for(int index = 0; index < mUIState.mControls.size(); ++index)
+	{
+		UIControl* control = mUIState.mControls[index];
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
 
-	return false;
+		if (native->GetWidget() == widget)
+			return index;
+	}
+
+	return -1;
 }
 
 void LiveDevice::ProcessEvent(int ctrlID)

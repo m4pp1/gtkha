@@ -5,12 +5,12 @@
 class GtkUISelect : public GtkUIControl
 {
 public:
-	GtkUISelect(const GtkGlobals& globals, int propertyID, const UISelect& uiState)
+	GtkUISelect(const GtkGlobals& globals, const UISelect& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* select = gtk_combo_box_text_new();
 
-		g_signal_connect(select, "changed", G_CALLBACK(Static_DeviceChanged), GINT_TO_POINTER(propertyID));
+		g_signal_connect(select, "changed", G_CALLBACK(Static_DeviceChanged), this);
 
 		mWidget = select;
 	}
@@ -41,6 +41,6 @@ public:
 private:
 	static void Static_DeviceChanged(GtkWidget *widget, gpointer data)
 	{
-		Static_SendMessage(widget, GPOINTER_TO_INT(data));
+		Static_SendMessage(widget, data);
 	}
 };

@@ -5,7 +5,7 @@
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(const GtkGlobals& globals, int propertyID, const UISlider& uiState)
+	GtkUISlider(const GtkGlobals& globals, const UISlider& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
@@ -18,7 +18,7 @@ public:
 		if (uiState.mDrawValue == false)
 			gtk_scale_set_draw_value(GTK_SCALE(slider), false);
 
-		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), GINT_TO_POINTER(propertyID));
+		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), this);
 		
 		mWidget = slider;
 	}
@@ -62,6 +62,6 @@ public:
 private:
 	static void Static_DeviceSetValue(GtkWidget* widget, gpointer data)
 	{
-		Static_SendMessage(widget, GPOINTER_TO_INT(data));
+		Static_SendMessage(widget, data);
 	}
 };

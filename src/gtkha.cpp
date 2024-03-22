@@ -296,13 +296,17 @@ static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveD
 			packPadding = 0;
 		}
 
-		for(GtkUIControl* nativeControl : liveDevice->GetControls())
-			if (nativeControl->GetNeedsAdd())
+		for(UIControl* control : liveDevice->GetControls())
+		{
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
+			if (native->GetNeedsAdd())
 			{
-				GtkWidget* widget = nativeControl->GetWidget();
+				GtkWidget* widget = native->GetWidget();
 
 				gtk_box_pack_start(GTK_BOX(globals.mParent), widget, packExpand, packFill, packPadding);
 			}
+		}
 	}
 }
 
@@ -324,12 +328,14 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 		liveDevice->CreateUI(globals, dummy);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-		std::vector<GtkUIControl*>& controls = liveDevice->GetControls();
+		std::vector<UIControl*>& controls = liveDevice->GetControls();
 		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
 		{
-			if (GtkUIControl* nativeControl = controls[x])
+			UIControl* control = controls[x];
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
 			{
-				GtkWidget* widget = nativeControl->GetWidget();
+				GtkWidget* widget = native->GetWidget();
 
 				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
 			}

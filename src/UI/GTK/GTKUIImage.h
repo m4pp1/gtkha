@@ -5,7 +5,7 @@
 class GtkUIImage : public GtkUIControl
 {
 public:
-	GtkUIImage(const GtkGlobals& globals, int propertyID, const UIImage& uiState)
+	GtkUIImage(const GtkGlobals& globals, const UIImage& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* image = gtk_image_new();

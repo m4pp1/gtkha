@@ -25,7 +25,7 @@ public:
 	static void Static_CleanUp();
 
 	Device* GetDevice() { return mDevice; }
-	std::vector<GtkUIControl*>& GetControls() { return mNativeControls; }
+	std::vector<UIControl*>& GetControls() { return mUIState.mControls; }
 	void CreateUI(const GtkGlobals& globals, bool& useExpandPackingInParent);
 
 protected:
@@ -45,14 +45,12 @@ private:
 	UIState mUIState;
 	bool mSyncUpdate;
 
-	std::vector<GtkUIControl*> mNativeControls;
-
 	void ReadStateFromUI(UIState& uiState);
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void RefreshUIFromDevice();
 
 	void ProcessEvent(int ctrlID);
-	bool OwnsWidget(GtkWidget* widget) const;
+	int GetWidgetIndex(GtkWidget* widget) const;
 	void UninitFillUIState(UIState& uiState);
 
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);
@@ -65,6 +63,6 @@ private:
 
 protected:
 	friend class GtkUIControl;
-	static void Static_DeviceCommon(GtkWidget *widget, int ctrlID);
+	static void Static_DeviceCommon(GtkWidget *widget, void* data);
 	static bool gInCallback;
 };
