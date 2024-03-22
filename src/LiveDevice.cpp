@@ -1,7 +1,7 @@
 #include "LiveDevice.h"
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
-#include "GTK/GTKUIFactory.h"
+#include "UI/GTK/GTKUIFactory.h"
 
 //
 //
@@ -29,7 +29,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mFriendlyName(friendlyName)
 	, mPage(page)
 	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
-	, mUIState(device->mPropertyDefs)
+	, mUIState()
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
 }

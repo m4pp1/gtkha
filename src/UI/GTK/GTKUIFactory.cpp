@@ -1,10 +1,10 @@
-#include "GTK/GTKUIFactory.h"
-#include "GTK/GTKUISlider.h"
-#include "GTK/GTKUIButton.h"
-#include "GTK/GTKUILabel.h"
-#include "GTK/GTKUISelect.h"
-#include "GTK/GTKUIImage.h"
-#include "GTK/GTKUIContainer.h"
+#include "UI/GTK/GTKUIFactory.h"
+#include "UI/GTK/GTKUISlider.h"
+#include "UI/GTK/GTKUIButton.h"
+#include "UI/GTK/GTKUILabel.h"
+#include "UI/GTK/GTKUISelect.h"
+#include "UI/GTK/GTKUIImage.h"
+#include "UI/GTK/GTKUIContainer.h"
 
 GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& globals, int propertyID)
 {

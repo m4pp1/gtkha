@@ -1,4 +1,4 @@
-#include "GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIControl.h"
 #include <gtk/gtk.h>
 
 GtkUIControl::TCallback GtkUIControl::gCallback;

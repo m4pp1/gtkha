@@ -1,5 +1,6 @@
 #pragma once
-#include "GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIControl.h"
+#include <gtk/gtk.h>
 
 // don't new this, use one of the concrete types below instead
 class GtkUIButtonAbstractBase : public GtkUIControl

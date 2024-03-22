@@ -42,7 +42,7 @@
 #include "MPD/MPDVolume.h"
 #include "MPD/MPDMain.h"
 #include "MPD/Chooser.h"
-#include "GTK/GTKUIControl.h" // for GtkGlobals
+#include "UI/GTK/GTKUIControl.h"
 
 #define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER

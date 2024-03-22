@@ -6,7 +6,7 @@
 // it is owned by a LiveDevice, which calls methods on it to interact with the Device
 struct UIState
 {
-	UIState(const TDevicePropertyDefArray& defs)
+	UIState()
 	{
 	}
 

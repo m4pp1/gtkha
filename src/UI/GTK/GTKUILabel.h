@@ -1,5 +1,6 @@
 #pragma once
-#include "GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIControl.h"
+#include <gtk/gtk.h>
 
 class GtkUILabel : public GtkUIControl
 {

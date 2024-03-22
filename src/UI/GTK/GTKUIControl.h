@@ -1,6 +1,5 @@
 #pragma once
 #include "common.h"
-#include "Device/Device.h"
 #include "UI/UIControl.h"
 #include "UI/UIState.h"
 
