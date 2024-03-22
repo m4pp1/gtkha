@@ -1,9 +1,8 @@
 #pragma once
 #include "common.h"
-#include "Device/UIControl.h"
-#include "Device/DeviceProperty.h"
+#include "UI/UIControl.h"
 
-// UIState contains UIControl of each DeviceProperty of a Device (ie. parallel arrays).
+// UIState contains numerous UIControls, populated from contents of DeviceProperty of a Device.
 // it is owned by a LiveDevice, which calls methods on it to interact with the Device
 struct UIState
 {

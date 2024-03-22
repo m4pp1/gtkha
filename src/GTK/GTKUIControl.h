@@ -1,8 +1,8 @@
 #pragma once
 #include "common.h"
 #include "Device/Device.h"
-#include "Device/UIControl.h"
-#include "Device/UIState.h"
+#include "UI/UIControl.h"
+#include "UI/UIState.h"
 
 // avoid including gtk.h
 typedef struct _GtkWidget      GtkWidget;

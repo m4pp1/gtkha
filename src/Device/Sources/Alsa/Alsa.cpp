@@ -37,7 +37,6 @@
 
 #include "Device/Sources/Alsa/Alsa.h"
 #include "Device/DeviceMessage.h"
-#include "Device/UIState.h"
 #include "Util/ConfigFile.h"
 #include <alsa/asoundlib.h>
 

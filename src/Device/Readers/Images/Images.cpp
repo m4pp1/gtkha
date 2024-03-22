@@ -1,7 +1,6 @@
 #include "Device/Readers/Images/Images.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
-#include "Device/UIState.h"
 #include "Util/MJPEG.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 

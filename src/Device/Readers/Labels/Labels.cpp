@@ -1,7 +1,6 @@
 #include "Device/Readers/Labels/Labels.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
-#include "Device/UIState.h"
 #include "Util/ParseText.h"
 
 const bool LabelsNoisy = false;

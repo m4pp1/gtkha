@@ -2,7 +2,6 @@
 #include "common.h"
 #include "Worker.h"
 #include "Device/DeviceUI.h"
-#include "Device/UIState.h"
 
 typedef struct _GtkWidget GtkWidget;
 

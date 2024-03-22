@@ -5,7 +5,6 @@
 
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/DeviceMessage.h"
-#include "Device/UIState.h"
 #include "Util/ConfigFile.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"

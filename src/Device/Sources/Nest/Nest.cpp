@@ -1,6 +1,5 @@
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/DeviceMessage.h"
-#include "Device/UIState.h"
 #include "Util/Curl.h"
 #include "Util/ConfigFile.h"
 #include "Util/JsonBuf.h"
