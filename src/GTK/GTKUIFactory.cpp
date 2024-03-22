@@ -13,31 +13,31 @@ GtkUIControl* CreateForUIControl(const UIControl* uiControl, const GtkGlobals& g
     switch(uiControl->mType)
     {
     case EControlType::Label:
-        nativeControl = new GtkUILabel(globals, propertyID, ToLabel(*uiControl));
+        nativeControl = new GtkUILabel(globals, propertyID, UIState::ToLabel(*uiControl));
         break;
 
     case EControlType::ToggleButton:
-        nativeControl = new GtkUIToggleButton(globals, propertyID, ToButton(*uiControl));
+        nativeControl = new GtkUIToggleButton(globals, propertyID, UIState::ToButton(*uiControl));
         break;
 
     case EControlType::Button:
-        nativeControl = new GtkUIButton(globals, propertyID, ToButton(*uiControl));
+        nativeControl = new GtkUIButton(globals, propertyID, UIState::ToButton(*uiControl));
         break;
 
     case EControlType::Slider:
-        nativeControl = new GtkUISlider(globals, propertyID, ToSlider(*uiControl));
+        nativeControl = new GtkUISlider(globals, propertyID, UIState::ToSlider(*uiControl));
         break;
 
     case EControlType::Select:
-        nativeControl = new GtkUISelect(globals, propertyID, ToSelect(*uiControl));
+        nativeControl = new GtkUISelect(globals, propertyID, UIState::ToSelect(*uiControl));
         break;
 
     case EControlType::Image:
-        nativeControl = new GtkUIImage(globals, propertyID, ToImage(*uiControl));
+        nativeControl = new GtkUIImage(globals, propertyID, UIState::ToImage(*uiControl));
         break;
 
     case EControlType::BoxContainer:
-        nativeControl = new GtkUIBoxContainer(globals, propertyID, ToBoxContainer(*uiControl));
+        nativeControl = new GtkUIBoxContainer(globals, propertyID, UIState::ToBoxContainer(*uiControl));
     }
 
     // now the widget has definitely been created (isn't the case in the base constructor), we can apply some common properties

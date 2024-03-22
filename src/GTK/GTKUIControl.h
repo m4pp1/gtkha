@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Device/Device.h"
 #include "Device/UIControl.h"
+#include "Device/UIState.h"
 
 // avoid including gtk.h
 typedef struct _GtkWidget      GtkWidget;

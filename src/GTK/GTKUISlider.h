@@ -25,7 +25,7 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UISlider& slider = ToSlider(control);
+		UISlider& slider = UIState::ToSlider(control);
 
 		GtkUIControl::Read(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
@@ -41,7 +41,7 @@ public:
 	}
 	virtual void Write(const UIControl& control) override
 	{
-		const UISlider& slider = ToSlider(control);
+		const UISlider& slider = UIState::ToSlider(control);
 
 		GtkUIControl::Write(slider);
 		GtkRange* range = GTK_RANGE(mWidget);

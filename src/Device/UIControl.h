@@ -24,6 +24,7 @@ struct UIControl
 	virtual ~UIControl() {}
 	
 	EControlType mType;
+    bool IsA(const EControlType type) const;
 
 	bool mVisible = true;
 	bool mEnabled = true; // interactive
@@ -180,46 +181,14 @@ struct UIBoxContainer : UIContainer
 	int mSpacing;
 };
 
-// declare these helpers afterwards to reduce duplicated code in GtkUIControl derived clases
-// note they aren't members, which avoids some of the const shenanigans
-inline UILabel& ToLabel(const UIControl& control)
+// clunky explicit polymorphism. note: IsA() is only called in asserts
+inline bool UIControl::IsA(const EControlType type) const
 {
-	assert(control.mType == EControlType::Label);
-	return (UILabel&)control;
-}
+    if (type == mType)
+        return true;
 
-inline UIButton& ToButton(const UIControl& control)
-{
-	assert(control.mType == EControlType::Button || control.mType == EControlType::ToggleButton);
-	return (UIButton&)control;
-}
+    if (mType == EControlType::ToggleButton && type == EControlType::Button)
+        return true;
 
-inline UIToggleButton& ToToggleButton(const UIControl& control)
-{
-	assert(control.mType == EControlType::ToggleButton);
-	return (UIToggleButton&)control;
-}
-
-inline UISlider& ToSlider(const UIControl& control)
-{
-	assert(control.mType == EControlType::Slider);
-	return (UISlider&)control;
-}
-
-inline UISelect& ToSelect(const UIControl& control)
-{
-	assert(control.mType == EControlType::Select);
-	return (UISelect&)control;
-}
-
-inline UIImage& ToImage(const UIControl& control)
-{
-	assert(control.mType == EControlType::Image);
-	return (UIImage&)control;
-}
-
-inline UIBoxContainer& ToBoxContainer(const UIControl& control)
-{
-	assert(control.mType == EControlType::BoxContainer);
-	return (UIBoxContainer&)control;
+    return false;
 }

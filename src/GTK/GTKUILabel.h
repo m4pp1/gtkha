@@ -29,13 +29,13 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UILabel& label = ToLabel(control);
+		UILabel& label = UIState::ToLabel(control);
 
 		GtkUIControl::Read(label);
 	}
 	virtual void Write(const UIControl& control) override
 	{
-		const UILabel& label = ToLabel(control);
+		const UILabel& label = UIState::ToLabel(control);
 		const char* text = label.mLabel.c_str();
 
 		GtkUIControl::Write(label);

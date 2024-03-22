@@ -26,23 +26,46 @@ struct UIState
 		return *control;
 	}
 
-	const UIToggleButton& ToggleButton(int propID) const { return ToToggleButton(Control(propID)); }
-	UIToggleButton& ToggleButton(int propID) { return (UIToggleButton&) ((const UIState*)this)->ToggleButton(propID); }
+	// eg. DEFINE_CONTROL_FIDDLY(UIToggleButton, ToggleButton, ToggleButton)
+	#define DEFINE_CONTROL_FIDDLY(CONTROL_CLASS, CONTROL_TYPE, METHOD_NAME) \
+		/* eg. static const UIButton& ToButton(const UIControl& control) */ \
+		static const CONTROL_CLASS& To##METHOD_NAME(const UIControl& control) \
+		{ \
+			assert(control.IsA(EControlType::CONTROL_TYPE)); \
+			return (const CONTROL_CLASS&)control; \
+		} \
+		/* eg. static UIButton& ToButton(UIControl& control) */ \
+		static CONTROL_CLASS& To##METHOD_NAME(UIControl& control) \
+		{ \
+			assert(control.IsA(EControlType::CONTROL_TYPE)); \
+			return (CONTROL_CLASS&)control; \
+		} \
+		/* eg. const UIButton& Button(int controlID) const */ \
+		const CONTROL_CLASS& METHOD_NAME(int controlID) const \
+		{ \
+			const UIControl& baseControl = Control(controlID); \
+			const CONTROL_CLASS& control = To##METHOD_NAME(baseControl); \
+			return (CONTROL_CLASS&)control; \
+		} \
+		/* eg. UIButton& Button(int controlID) */ \
+		CONTROL_CLASS& METHOD_NAME(int controlID) \
+		{ \
+			const UIState* ConstThis = (const UIState*)this; \
+			const CONTROL_CLASS& ConstControl = ConstThis->METHOD_NAME(controlID); \
+			return const_cast<CONTROL_CLASS&>(ConstControl); \
+		}
+	#define DEFINE_CONTROL(X) DEFINE_CONTROL_FIDDLY(UI##X, X, X)
 
-	const UIButton& Button(int propID) const { return ToButton(Control(propID)); }
-	UIButton& Button(int propID) { return (UIButton&) ((const UIState*)this)->Button(propID); }
+		DEFINE_CONTROL(ToggleButton)
+		DEFINE_CONTROL(Button)
+		DEFINE_CONTROL(Slider)
+		DEFINE_CONTROL(Label)
+		DEFINE_CONTROL(Select)
+		DEFINE_CONTROL(Image)
+		DEFINE_CONTROL(BoxContainer)
 
-	const UISlider& Slider(int propID) const { return ToSlider(Control(propID)); }
-	UISlider& Slider(int propID) { return (UISlider&) ((const UIState*)this)->Slider(propID); }
-
-	const UILabel& Label(int propID) const { return ToLabel(Control(propID)); }
-	UILabel& Label(int propID) { return (UILabel&) ((const UIState*)this)->Label(propID); }
-
-	const UISelect& Select(int propID) const { return ToSelect(Control(propID)); }
-	UISelect& Select(int propID) { return (UISelect&) ((const UIState*)this)->Select(propID); }
-
-	const UIImage& Image(int propID) const { return ToImage(Control(propID)); }
-	UIImage& Image(int propID) { return (UIImage&) ((const UIState*)this)->Image(propID); }
+	#undef DEFINE_CONTROL
+	#undef DEFINE_CONTROL_FIDDLY
 
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;

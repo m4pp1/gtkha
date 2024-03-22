@@ -16,7 +16,7 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UISelect& select = ToSelect(control);
+		UISelect& select = UIState::ToSelect(control);
 
 		GtkUIControl::Read(control);
 
@@ -24,7 +24,7 @@ public:
 	}
 	virtual void Write(const UIControl& control) override
 	{
-		const UISelect& select = ToSelect(control);
+		const UISelect& select = UIState::ToSelect(control);
 
 		GtkUIControl::Write(control);
 

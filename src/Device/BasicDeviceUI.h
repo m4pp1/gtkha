@@ -89,12 +89,10 @@ public:
 	// conceptually 'protected:' methods
 	UIToggleButton& GetUIEnabledButton(UIState& uiState) const
 	{
-		UIControl* control = uiState.mControls[Ctrl_Button];
-		return ToToggleButton(*control);
+		return uiState.ToggleButton(Ctrl_Button);
 	}
 	UISlider& GetUIValueSlider(UIState& uiState) const
 	{
-		UIControl* control = uiState.mControls[Ctrl_Slider];
-		return ToSlider(*control);
+		return uiState.Slider(Ctrl_Slider);
 	}
 };

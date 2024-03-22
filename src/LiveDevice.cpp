@@ -99,10 +99,10 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInPar
 			control->mEnabled = true; // doesn't seem any point disabling these
 			break;
 		case EControlType::ToggleButton:
-			ToToggleButton(*control).mPressed = false;
+			UIState::ToToggleButton(*control).mPressed = false;
 			break;
 		case EControlType::Slider:
-			ToSlider(*control).mValue = 0;
+			UIState::ToSlider(*control).mValue = 0;
 			break;
 		}
 	}
