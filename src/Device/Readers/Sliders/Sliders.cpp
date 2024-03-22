@@ -61,7 +61,6 @@ Sliders::Sliders()
 	: Reader("slider")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Dummy]  = DevicePropertyDef("dummy",  DevicePropertyDef::EType::Float);
 	mDefs[Prop_Value]  = DevicePropertyDef("value",  DevicePropertyDef::EType::Float);
 	mDefs[Prop_GetCmd] = DevicePropertyDef("getCmd", DevicePropertyDef::EType::String);
 	mDefs[Prop_SetCmd] = DevicePropertyDef("setCmd", DevicePropertyDef::EType::String);

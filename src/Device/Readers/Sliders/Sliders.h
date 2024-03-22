@@ -15,11 +15,10 @@ public:
 class Sliders : public Reader
 {
 public:
-	static constexpr int Prop_Dummy      = 0; // TODO: i think i've assumed 1:1 controls:properties
-	static constexpr int Prop_Value      = 1;
-	static constexpr int Prop_GetCmd     = 2;
-	static constexpr int Prop_SetCmd     = 3;
-	static constexpr int Prop_Num        = 4;
+	static constexpr int Prop_Value      = 0;
+	static constexpr int Prop_GetCmd     = 1;
+	static constexpr int Prop_SetCmd     = 2;
+	static constexpr int Prop_Num        = 3;
 
 	static constexpr int Ctrl_Label   = 0;
 	static constexpr int Ctrl_Slider  = 1;
