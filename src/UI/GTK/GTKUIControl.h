@@ -8,13 +8,6 @@ struct GtkUIFactoryState;
 class GtkUIControl
 {
 public:
-    // TODO: move me
-    const int ButtonWidth = 100;
-    const int ButtonHeight = 80;
-
-    const int SliderWidth = 200;
-    const int SliderHeight = -1;
-
 	GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState);
 	virtual ~GtkUIControl() {}
 

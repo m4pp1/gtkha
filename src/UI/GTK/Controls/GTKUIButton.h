@@ -9,8 +9,6 @@ public:
 		: GtkUIControl(globals, uiState)
 		, mChildType(childType)
 	{
-		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
-		
 		mChild = nullptr;
 		switch(mChildType)
 		{

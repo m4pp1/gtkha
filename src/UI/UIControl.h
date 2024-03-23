@@ -58,7 +58,11 @@ struct UIButton : UIControl
 		Icon,
 	};
 
-	UIButton() : UIControl(EControlType::Button) {}
+	UIButton() : UIControl(EControlType::Button) 
+	{
+		mSizeX = 100; // fka ButtonWidth
+		mSizeY = 80;  // fka ButtonHeight
+	}
 
 	std::string mLabel; // EChildType::Text
 	std::string mIcon;  // EChildType::Icon
@@ -77,7 +81,10 @@ struct UIToggleButton : UIButton
 
 struct UISlider : UIControl
 {
-	UISlider() : UIControl(EControlType::Slider) {}
+	UISlider() : UIControl(EControlType::Slider)
+	{
+		mSizeX = 200; // fka SliderWidth
+	}
 
 	float mValue = 0;
 

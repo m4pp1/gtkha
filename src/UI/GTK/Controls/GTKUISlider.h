@@ -9,7 +9,6 @@ public:
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
-		gtk_widget_set_size_request(slider, SliderWidth, SliderHeight);
 
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
 			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
