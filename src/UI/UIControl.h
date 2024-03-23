@@ -43,12 +43,9 @@ struct UILabel : UIControl
 {
 	enum class EEllipsize { Start, End, None };
 
-	UILabel(EEllipsize ellipsize = EEllipsize::None) : UIControl(EControlType::Label), mEllipsize(ellipsize) {}
+	UILabel() : UIControl(EControlType::Label) {}
 
 	std::string mLabel;
-
-	// only used during setup, no dynamic functionality
-	EEllipsize mEllipsize;
 };
 
 struct UIButton : UIControl

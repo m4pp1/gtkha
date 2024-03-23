@@ -22,8 +22,8 @@ public:
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) override
     {
-        UILabel* control = new UILabel(ellipsize);
-        GtkUILabel* native = new GtkUILabel(*mGlobals, *control);
+        UILabel* control = new UILabel;
+        GtkUILabel* native = new GtkUILabel(*mGlobals, *control, ellipsize);
         SetupControl(control, native);
         return control;
     }
