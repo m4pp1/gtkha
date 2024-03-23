@@ -1,15 +1,14 @@
 #pragma once
 #include "common.h"
 #include "Worker.h"
-#include "Device/DeviceUI.h"
+#include "UI/UIState.h"
 
 struct UIState;
 class  Device;
 class  DeviceUI;
 struct Page;
-class  GtkUIControl;
-struct GtkGlobals;
 class  UIMain;
+struct UIFactoryState;
 
 class LiveDevice
 {
@@ -30,7 +29,6 @@ public:
 protected:
 	// these can be private, but are just the methods called by static functions,
 	// separating from methods called interally
-
 	LiveDevice(Device* device, const std::string& friendlyName, const Page* page);
 	~LiveDevice();
 
