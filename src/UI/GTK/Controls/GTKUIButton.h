@@ -5,19 +5,24 @@
 class GtkUIButtonAbstractBase : public GtkUIControl
 {
 public:
-	GtkUIButtonAbstractBase(const GtkUIFactoryState& globals, const UIButton& uiState, GtkWidget* button)
+	GtkUIButtonAbstractBase(const GtkUIFactoryState& globals, UIButton& uiState, GtkWidget* button, UIButton::EChildType childType, const char* initial)
 		: GtkUIControl(globals, uiState)
+		, mChildType(childType)
 	{
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
 		
 		mChild = nullptr;
-		switch(uiState.mChildType)
+		switch(mChildType)
 		{
 		case UIButton::EChildType::Text:
+			if (initial)
+				uiState.mLabel = initial;
 			mChild = gtk_label_new(uiState.mLabel.c_str());
 			gtk_label_set_justify(GTK_LABEL(mChild), GTK_JUSTIFY_CENTER); // useful for multi-line text
 			break;
 		case UIButton::EChildType::Icon:
+			if (initial) 
+				uiState.mIcon = initial;
 			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_LARGE_TOOLBAR
 			mChild = gtk_image_new_from_icon_name(uiState.mIcon.c_str(), GTK_ICON_SIZE_DIALOG);
 			break;
@@ -45,7 +50,7 @@ public:
 
 		GtkUIControl::Write(button);
 
-		if (button.mChildType == UIButton::EChildType::Text)
+		if (mChildType == UIButton::EChildType::Text)
 		{
 			const char* text = button.mLabel.c_str();
 			gtk_label_set_text(GTK_LABEL(mChild), text); // set_text() doesn't allow markup, but set_label() does?
@@ -60,13 +65,14 @@ private:
 	}
 
 	GtkWidget* mChild;
+	UIButton::EChildType mChildType;
 };
 
 class GtkUIButton : public GtkUIButtonAbstractBase
 {
 public:
-	GtkUIButton(const GtkUIFactoryState& globals, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, uiState, gtk_button_new())
+	GtkUIButton(const GtkUIFactoryState& globals, UIButton& uiState, UIButton::EChildType childType, const char* initial)
+		: GtkUIButtonAbstractBase(globals, uiState, gtk_button_new(), childType, initial)
 	{
 	}
 };
@@ -74,8 +80,8 @@ public:
 class GtkUIToggleButton : public GtkUIButtonAbstractBase
 {
 public:	
-	GtkUIToggleButton(const GtkUIFactoryState& globals, const UIButton& uiState)
-		: GtkUIButtonAbstractBase(globals, uiState, gtk_toggle_button_new())
+	GtkUIToggleButton(const GtkUIFactoryState& globals, UIButton& uiState, UIButton::EChildType childType, const char* initial)
+		: GtkUIButtonAbstractBase(globals, uiState, gtk_toggle_button_new(), childType, initial)
 	{
 	}
 

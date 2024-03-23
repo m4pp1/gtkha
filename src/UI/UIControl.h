@@ -56,29 +56,16 @@ struct UIButton : UIControl
 		Icon,
 	};
 
-	UIButton(EChildType childType = EChildType::Text, const char* initial = nullptr)
-		: UIControl(EControlType::Button)
-		, mChildType(childType) 
-	{
-		if (initial)
-		{
-			switch(childType)
-			{
-			case EChildType::Text: mLabel = initial; break;
-			case EChildType::Icon: mIcon = initial; break;
-			}
-		}
-	}
+	UIButton() : UIControl(EControlType::Button) {}
 
-	EChildType mChildType;
 	std::string mLabel; // EChildType::Text
 	std::string mIcon;  // EChildType::Icon
 };
 
 struct UIToggleButton : UIButton
 {
-	UIToggleButton(EChildType childType = EChildType::Text, const char* initial = nullptr) 
-		: UIButton(childType, initial)
+	UIToggleButton()
+		: UIButton()
 	{
 		mType = EControlType::ToggleButton;
 	}

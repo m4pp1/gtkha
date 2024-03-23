@@ -29,15 +29,15 @@ public:
     }
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
     {
-        UIButton* control = new UIButton(childType, initial);
-        GtkUIButton* native = new GtkUIButton(*mGlobals, *control);
+        UIButton* control = new UIButton;
+        GtkUIButton* native = new GtkUIButton(*mGlobals, *control, childType, initial);
         SetupControl(control, native);
         return control;
     }
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
     {
-        UIToggleButton* control = new UIToggleButton(childType, initial);
-        GtkUIToggleButton* native = new GtkUIToggleButton(*mGlobals, *control);
+        UIToggleButton* control = new UIToggleButton;
+        GtkUIToggleButton* native = new GtkUIToggleButton(*mGlobals, *control, childType, initial);
         SetupControl(control, native);
         return control;
     }
