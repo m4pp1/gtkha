@@ -1,7 +1,6 @@
 #pragma once
 #include "common.h"
-#include "UI/UIControl.h"
-#include "UI/UIState.h"
+#include "UI/UIFactory.h"
 #include <gtk/gtk.h>
 
 struct GtkUIFactoryState;

@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/Device.h"
-#include "UI/UIState.h"
+#include "UI/UIFactory.h"
 
 // UI associated with a Device: deliberately not a part of the Device interface itself
 class DeviceUI

@@ -1,5 +1,5 @@
 #pragma once
-#include "UI/UIControl.h"
+#include "UI/UIFactory.h"
 
 // avoid including gtk.h
 typedef struct _GtkWidget      GtkWidget;
