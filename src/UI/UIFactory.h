@@ -23,5 +23,5 @@ public:
 	virtual UISlider* CreateSlider(const bool drawValue = true) = 0;
 	virtual UISelect* CreateSelect() = 0;
 	virtual UIImage* CreateImage() = 0;
-	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0) = 0; // probably packing goes here
+	virtual UIBoxContainer* CreateBoxContainer(const UIBoxContainer::Setup* setup) = 0; // note: setup will be deleted once layout is complete
 };

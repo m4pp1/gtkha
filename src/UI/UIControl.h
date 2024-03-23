@@ -110,62 +110,65 @@ struct UIImage : UIControl
 struct UIContainer : UIControl
 {
 	UIContainer(EControlType type) : UIControl(type) {}
-	virtual ~UIContainer() override
-	{
-		// delete the children's data here, rather than in the Child struct, to avoid double-free issues with temporaries/resize
-		for(Child& child : mChildren)
-			delete child.mPacking;
-	}
 
-	struct Packing {};
-
-	struct Child
+	struct Setup
 	{
-		int        mControlIndex;
-		Packing*   mPacking;
+		~Setup()
+		{
+			for(Child& child : mChildren)
+				delete child.mPacking;
+		}
+
+		struct Packing {};
+
+		struct Child
+		{
+			int        mControlIndex;
+			Packing*   mPacking;
+		};
+
+		std::vector<Child> mChildren;
 	};
-
-	std::vector<Child> mChildren;
 };
 
 struct UIBoxContainer : UIContainer
 {
-	enum EOrientation
+	UIBoxContainer() : UIContainer(EControlType::BoxContainer) {}
+
+	struct Setup : UIContainer::Setup
 	{
-		Horizontal,
-		Vertical
+		enum EOrientation { Horizontal, Vertical };
+
+		Setup(EOrientation orientation, int spacing = 0)
+			: mOrientation(orientation)
+			, mSpacing(spacing)
+		{
+		}
+
+		void AddChild(int controlIndex, bool expand = false, bool fill = false, int padding = 0)
+		{
+			BoxPacking* packing = new BoxPacking;
+			packing->mExpand = expand;
+			packing->mFill = fill;
+			packing->mPadding = padding;
+
+			Child child;
+			child.mControlIndex = controlIndex;
+			child.mPacking = packing;
+
+			mChildren.push_back(child);
+		}
+
+		EOrientation mOrientation;
+		int mSpacing;
+
+		struct BoxPacking : public Packing
+		{
+			bool mExpand;
+			bool mFill;
+			int mPadding;
+		};
 	};
-
-	UIBoxContainer(EOrientation orientation, int spacing = 0)
-		: UIContainer(EControlType::BoxContainer)
-		, mOrientation(orientation)
-		, mSpacing(spacing)
-	{
-	}
-
-	void AddChild(int controlIndex, bool expand = false, bool fill = false, int padding = 0)
-	{
-		BoxPacking* packing = new BoxPacking;
-		packing->mExpand = expand;
-		packing->mFill = fill;
-		packing->mPadding = padding;
-
-		Child child;
-		child.mControlIndex = controlIndex;
-		child.mPacking = packing;
-
-		mChildren.push_back(child);
-	}
-
-	struct BoxPacking : public Packing
-	{
-		bool mExpand;
-		bool mFill;
-		int mPadding;
-	};
-
-	EOrientation mOrientation;
-	int mSpacing;
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts

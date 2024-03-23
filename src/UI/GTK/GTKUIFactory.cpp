@@ -62,10 +62,10 @@ public:
         SetupControl(control, native);
         return control;
     }
-	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0) override
+	virtual UIBoxContainer* CreateBoxContainer(const UIBoxContainer::Setup* setup) override
     {
-        UIBoxContainer* control = new UIBoxContainer(orientation, spacing);
-        GtkUIBoxContainer* native = new GtkUIBoxContainer(*mGlobals, *control);
+        UIBoxContainer* control = new UIBoxContainer;
+        GtkUIBoxContainer* native = new GtkUIBoxContainer(*mGlobals, *control, setup);
         SetupControl(control, native);
         return control;
     }

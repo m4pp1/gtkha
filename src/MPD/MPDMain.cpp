@@ -32,28 +32,31 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
         uiState.mControls[i]->mSizeY = ControlSize;
     }
 
-    if (UIBoxContainer* vertical = factory->CreateBoxContainer(UIBoxContainer::EOrientation::Vertical))
+    // i suspect technically there's no longer any need to create layout as a deferred process, 
+    // as the newer design means components are created on the fly.
+    // we could probably just create our setup on the stack and pass it in directly.
+    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Vertical))
     {
-        vertical->AddChild(MPDMainSource::Ctrl_TopRow);
-        vertical->AddChild(MPDMainSource::Ctrl_BotRow);
-        uiState.mControls[MPDMainSource::Ctrl_Vertical] = vertical;
-
-        if (UIBoxContainer* top = factory->CreateBoxContainer(UIBoxContainer::EOrientation::Horizontal))
+        if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Horizontal))
         {
             top->AddChild(MPDMainSource::Ctrl_LabelPre , false, false, 5);
             top->AddChild(MPDMainSource::Ctrl_LabelMain, true,  true,  5);
             top->AddChild(MPDMainSource::Ctrl_LabelPost, false, false, 5);
-            uiState.mControls[MPDMainSource::Ctrl_TopRow] = top;
+            uiState.mControls[MPDMainSource::Ctrl_TopRow] = factory->CreateBoxContainer(top);
         }
 
-        if (UIBoxContainer* bot = factory->CreateBoxContainer(UIBoxContainer::EOrientation::Horizontal))
+        if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Horizontal))
         {
             bot->AddChild(MPDMainSource::Ctrl_SeekBar   , true,  true,  5);
             bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, ControlGap);
             bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, ControlGap);
             bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, ControlGap);
-            uiState.mControls[MPDMainSource::Ctrl_BotRow] = bot;
+            uiState.mControls[MPDMainSource::Ctrl_BotRow] = factory->CreateBoxContainer(bot);
         }
+
+        vertical->AddChild(MPDMainSource::Ctrl_TopRow);
+        vertical->AddChild(MPDMainSource::Ctrl_BotRow);
+        uiState.mControls[MPDMainSource::Ctrl_Vertical] = factory->CreateBoxContainer(vertical);
     }
 
     uiState.mUseExpandPackingInParent = true; // see comment in UIState
