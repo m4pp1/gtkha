@@ -29,7 +29,9 @@ struct UIControl
 	bool mVisible = true;
 	bool mEnabled = true; // interactive
 
-	// only used during setup, no dynamic functionality (TODO: mSetup_ ?)
+	// painted myself into a corner here - there's no simple way of getting these to a constructor for derived types,
+	// which is when setup is normally applied. so instead, we let the DeviceUI create the UIControl from the factory,
+	// then set size parameters as before, and they are applied when we apply layout.
 	static constexpr int Auto = -1;
 	int mSizeX = Auto;
 	int mSizeY = Auto;

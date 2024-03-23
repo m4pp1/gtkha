@@ -78,11 +78,6 @@ private:
         // - or the derived ctor could create the widget inline and pass it up to the base ctor
         native->AttachSignals(&native->mCallbackData);
 
-        GtkWidget* widget = native->GetWidget();
-        static_assert(UIControl::Auto == -1); // sanity check Auto maps to gtk's auto-size
-        if (control->mSizeX != -1 || control->mSizeY != -1) // calling the function at all seems to have some layout consequences (eg. for grids)
-            gtk_widget_set_size_request(widget, control->mSizeX, control->mSizeY);
-
         control->mImpl = native;
     }
 

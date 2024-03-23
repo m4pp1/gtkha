@@ -19,6 +19,8 @@ public:
 
 	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) override
     {
+        GtkUIControl::ApplyLayout(uiControl, controls);
+
         const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
         GtkBox* parentWidget = GTK_BOX(mWidget);
 
