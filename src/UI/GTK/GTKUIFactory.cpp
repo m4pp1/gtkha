@@ -1,10 +1,10 @@
 #include "UI/GTK/GTKUIFactory.h"
-#include "UI/GTK/GTKUISlider.h"
-#include "UI/GTK/GTKUIButton.h"
-#include "UI/GTK/GTKUILabel.h"
-#include "UI/GTK/GTKUISelect.h"
-#include "UI/GTK/GTKUIImage.h"
-#include "UI/GTK/GTKUIContainer.h"
+#include "UI/GTK/Controls/GTKUISlider.h"
+#include "UI/GTK/Controls/GTKUIButton.h"
+#include "UI/GTK/Controls/GTKUILabel.h"
+#include "UI/GTK/Controls/GTKUISelect.h"
+#include "UI/GTK/Controls/GTKUIImage.h"
+#include "UI/GTK/Controls/GTKUIContainer.h"
 
 class GtkUIFactory : public UIFactory
 {
