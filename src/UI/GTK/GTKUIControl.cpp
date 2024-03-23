@@ -1,7 +1,12 @@
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIFactory.h"
 #include <gtk/gtk.h>
 
-GtkUIControl::TCallback GtkUIControl::gCallback;
+GtkUIControl::GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState)
+{
+    mCallbackData.mFactoryState = globals;
+    mCallbackData.mUIControl = (UIControl*)&uiState;
+}
 
 void GtkUIControl::Read(UIControl& control) const // copy (our const) gtk state to the (non-const) UIControl
 {

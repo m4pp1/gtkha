@@ -1,0 +1,62 @@
+#include "UI/GTK/GTKUIMain.h"
+#include "UI/GTK/GTKUIFactory.h"
+#include "UI/GTK/GTKUIControl.h"
+
+class GtkUIMain : public UIMain
+{
+public:
+	GtkUIMain()
+        : UIMain()
+    {
+        mFactory = CreateGtkUIFactory();
+    }
+
+    ~GtkUIMain()
+    {
+        delete mFactory;
+    }
+
+	virtual void ReadStateFromNative(TControlArray& Controls) override
+    {
+        for(size_t id = 0; id < Controls.size(); ++id)
+        {
+            UIControl* control = Controls[id];
+            const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
+
+            nativeControl->Read(*control);
+        }
+    }
+
+	virtual void WriteStateToNative(const TControlArray& Controls) override
+    {
+		for(size_t id = 0; id < Controls.size(); ++id)
+		{
+			const UIControl* control = Controls[id];
+			GtkUIControl* nativeControl = (GtkUIControl*)control->mImpl;
+
+			nativeControl->Write(*control);
+		}
+    }
+
+	virtual void ApplyLayout(TControlArray& Controls) override
+    {
+        for(int i = 0; i < Controls.size(); ++i)
+        {
+            GtkUIControl* native = (GtkUIControl*)Controls[i]->mImpl;
+            native->ApplyLayout(*Controls[i], Controls);
+        }
+    }
+
+	virtual UIFactory* GetFactory() override
+    {
+        return mFactory;
+    }
+
+private:
+    UIFactory* mFactory;
+};
+
+UIMain* CreateUIMain()
+{
+    return new GtkUIMain;
+}

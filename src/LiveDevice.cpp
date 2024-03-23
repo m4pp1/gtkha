@@ -1,14 +1,14 @@
 #include "LiveDevice.h"
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
-#include "UI/GTK/GTKUIFactory.h"
+#include "UI/UIMain.h"
 
 //
 //
 //
 
 std::vector<LiveDevice*> LiveDevice::gLiveDevices;
-UIFactory* LiveDevice::gUIFactory;
+UIMain* LiveDevice::gUIMain;
 
 bool LiveDevice::gInCallback;
 
@@ -16,10 +16,9 @@ bool LiveDevice::gInCallback;
 // Creation
 //
 
-void LiveDevice::Static_Init(UIFactory* uiFactory)
+void LiveDevice::Static_Init(UIMain* uiMain)
 {
-	gUIFactory = uiFactory;
-	GtkUIControl::gCallback = Static_DeviceCommon;
+	gUIMain = uiMain;
 }
 
 void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
@@ -69,15 +68,18 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInParent)
+void LiveDevice::CreateUI(UIFactoryState* globals, bool& useExpandPackingInParent)
 {
 	assert(mDevice);
 
-	// hack: copy globals to factory
-	SetUIFactoryGlobals(gUIFactory, globals);
+	// hack: globals setup
+	globals->mCallbackFunction = Static_DeviceCommon;
+	globals->mCallbackParam = this;
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(globals);
 
-	// Create abstract controls
-	mDeviceUI->CreateUIControls(gUIFactory, mUIState);
+	// Create controls
+	mDeviceUI->CreateUIControls(uiFactory, mUIState);
 
 	// Get initial UIState
 
@@ -109,11 +111,7 @@ void LiveDevice::CreateUI(const GtkGlobals& globals, bool& useExpandPackingInPar
 	}
 
 	// Apply layout, now all controls have been created
-    for(int i = 0; i < mUIState.mControls.size(); ++i)
-    {
-		GtkUIControl* native = (GtkUIControl*)mUIState.mControls[i]->mImpl;
-		native->ApplyLayout(*mUIState.mControls[i], mUIState.mControls);
-    }
+	gUIMain->ApplyLayout(mUIState.mControls);
 
 	// Write UIState to native controls
 	WriteStateToUI(mUIState);
@@ -144,13 +142,7 @@ void LiveDevice::PostCreate()
 
 void LiveDevice::ReadStateFromUI(UIState& uiState)
 {
-	for(size_t id = 0; id < uiState.mControls.size(); ++id)
-	{
-		UIControl* control = uiState.mControls[id];
-		const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
-
-		nativeControl->Read(*control);
-	}
+	gUIMain->ReadStateFromNative(uiState.mControls);
 }
 
 void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -159,13 +151,7 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		for(size_t id = 0; id < uiState.mControls.size(); ++id)
-		{
-			const UIControl* control = uiState.mControls[id];
-			GtkUIControl* nativeControl = (GtkUIControl*)control->mImpl;
-
-			nativeControl->Write(*control);
-		}
+		gUIMain->WriteStateToNative(uiState.mControls);
 
 		gInCallback = false;
 	}
@@ -178,37 +164,26 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 // - this is a fairly awful brute force search, hopefully we could improve on that (e.g. at least pass the LiveDevice)
 //
 
-void LiveDevice::Static_DeviceCommon(GtkWidget *widget, void* data)
+void LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 {
 	if (gInCallback)
 		return;
 
-	for(LiveDevice* liveDevice : gLiveDevices)
+	LiveDevice* liveDevice = (LiveDevice*)param;
+	assert(liveDevice);
+
+	for(int index = 0; index < liveDevice->mUIState.mControls.size(); ++index)
 	{
-		int widgetIndex = liveDevice->GetWidgetIndex(widget);
-		if (widgetIndex != -1)
+		UIControl* deviceControl = liveDevice->mUIState.mControls[index];
+
+		if (deviceControl == control)
 		{
-			liveDevice->ProcessEvent(widgetIndex);
+			liveDevice->ProcessEvent(index);
 			return;
 		}
 	}
 
 	assert(false); // failed to find a device to process event
-}
-
-int LiveDevice::GetWidgetIndex(GtkWidget* widget) const
-{
-	int index = 0;
-	for(int index = 0; index < mUIState.mControls.size(); ++index)
-	{
-		UIControl* control = mUIState.mControls[index];
-		GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-		if (native->GetWidget() == widget)
-			return index;
-	}
-
-	return -1;
 }
 
 void LiveDevice::ProcessEvent(int ctrlID)

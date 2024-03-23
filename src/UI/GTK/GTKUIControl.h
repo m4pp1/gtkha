@@ -2,16 +2,9 @@
 #include "common.h"
 #include "UI/UIControl.h"
 #include "UI/UIState.h"
+#include <gtk/gtk.h>
 
-// avoid including gtk.h
-typedef struct _GtkWidget      GtkWidget;
-typedef struct _GtkCssProvider GtkCssProvider;
-
-struct GtkGlobals
-{
-	GtkWidget* mParent;
-	GtkCssProvider* mProvider;
-};
+struct GtkUIFactoryState;
 
 class GtkUIControl
 {
@@ -23,17 +16,11 @@ public:
     const int SliderWidth = 200;
     const int SliderHeight = -1;
 
-    //
-    typedef void (*TCallback)(GtkWidget* widget, void* data);
-    static TCallback gCallback;
-
-	GtkUIControl(const GtkGlobals& globals, const UIControl& uiState)
-	{
-	}
-
+	GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState);
 	virtual ~GtkUIControl() {}
 
 	//
+	virtual void AttachSignals(void* callbackData) {}
 	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) {}
 	virtual bool IsContainer() const { return false; }
 	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
@@ -47,11 +34,17 @@ public:
 
 	GtkWidget* GetWidget() { return mWidget; }
 
-protected:
-	static void Static_SendMessage(GtkWidget* widget, void* data)
+	struct CallbackData
 	{
-        assert(gCallback);
-        gCallback(widget, data);
+		UIFactoryState mFactoryState;
+		UIControl* mUIControl;
+	} mCallbackData;
+
+protected:
+	static void Static_SendMessage(GtkWidget* widget, gpointer data)
+	{
+		const CallbackData* callbackData = (const CallbackData*)data;
+		callbackData->mFactoryState.mCallbackFunction(callbackData->mFactoryState.mCallbackParam, callbackData->mUIControl);
 	}
 
 	GtkWidget* mWidget;

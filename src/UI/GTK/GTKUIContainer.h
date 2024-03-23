@@ -1,11 +1,10 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include <gtk/gtk.h>
 
 class GtkUIBoxContainer : public GtkUIControl
 {
 public:
-	GtkUIBoxContainer(const GtkGlobals& globals, const UIBoxContainer& uiState)
+	GtkUIBoxContainer(const GtkUIFactoryState& globals, const UIBoxContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
         GtkOrientation gtkOrient = 

@@ -1,18 +1,20 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include <gtk/gtk.h>
 
 class GtkUISelect : public GtkUIControl
 {
 public:
-	GtkUISelect(const GtkGlobals& globals, const UISelect& uiState)
+	GtkUISelect(const GtkUIFactoryState& globals, const UISelect& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* select = gtk_combo_box_text_new();
 
-		g_signal_connect(select, "changed", G_CALLBACK(Static_DeviceChanged), this);
-
 		mWidget = select;
+	}
+
+	virtual void AttachSignals(void* callbackData) override
+	{
+		g_signal_connect(mWidget, "changed", G_CALLBACK(Static_DeviceChanged), callbackData);
 	}
 
 	virtual void Read(UIControl& control) const override

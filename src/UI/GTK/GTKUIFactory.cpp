@@ -14,58 +14,58 @@ public:
     {
     }
 
-    void SetGlobals(const GtkGlobals& globals)
+	virtual void SetState(const UIFactoryState* FactoryState) override
     {
-        mGlobals = globals;
+        mGlobals = (GtkUIFactoryState*)FactoryState;
     }
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
-	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None)
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) override
     {
         UILabel* control = new UILabel(ellipsize);
-        GtkUILabel* native = new GtkUILabel(mGlobals, *control);
+        GtkUILabel* native = new GtkUILabel(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr)
+	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
     {
         UIButton* control = new UIButton(childType, initial);
-        GtkUIButton* native = new GtkUIButton(mGlobals, *control);
+        GtkUIButton* native = new GtkUIButton(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr)
+	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
     {
         UIToggleButton* control = new UIToggleButton(childType, initial);
-        GtkUIToggleButton* native = new GtkUIToggleButton(mGlobals, *control);
+        GtkUIToggleButton* native = new GtkUIToggleButton(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UISlider* CreateSlider(const bool drawValue = true)
+	virtual UISlider* CreateSlider(const bool drawValue = true) override
     {
         UISlider* control = new UISlider(drawValue);
-        GtkUISlider* native = new GtkUISlider(mGlobals, *control);
+        GtkUISlider* native = new GtkUISlider(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UISelect* CreateSelect()
+	virtual UISelect* CreateSelect() override
     {
         UISelect* control = new UISelect();
-        GtkUISelect* native = new GtkUISelect(mGlobals, *control);
+        GtkUISelect* native = new GtkUISelect(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UIImage* CreateImage()
+	virtual UIImage* CreateImage() override
     {
         UIImage* control = new UIImage();
-        GtkUIImage* native = new GtkUIImage(mGlobals, *control);
+        GtkUIImage* native = new GtkUIImage(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
-	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0)
+	virtual UIBoxContainer* CreateBoxContainer(UIBoxContainer::EOrientation orientation, int spacing = 0) override
     {
         UIBoxContainer* control = new UIBoxContainer(orientation, spacing);
-        GtkUIBoxContainer* native = new GtkUIBoxContainer(mGlobals, *control);
+        GtkUIBoxContainer* native = new GtkUIBoxContainer(*mGlobals, *control);
         SetupControl(control, native);
         return control;
     }
@@ -76,6 +76,8 @@ private:
         // now the widget has definitely been created (isn't the case in the base constructor), we can apply some common properties
         // - we could probably do this with a PostCreate() virtual, or similar
         // - or the derived ctor could create the widget inline and pass it up to the base ctor
+        native->AttachSignals(&native->mCallbackData);
+
         GtkWidget* widget = native->GetWidget();
         static_assert(UIControl::Auto == -1); // sanity check Auto maps to gtk's auto-size
         if (control->mSizeX != -1 || control->mSizeY != -1) // calling the function at all seems to have some layout consequences (eg. for grids)
@@ -85,15 +87,10 @@ private:
     }
 
 private:
-    GtkGlobals mGlobals;
+    GtkUIFactoryState* mGlobals;
 };
 
 UIFactory* CreateGtkUIFactory()
 {
     return new GtkUIFactory;
-}
-
-void SetUIFactoryGlobals(UIFactory* uiFactory, const GtkGlobals& globals)
-{
-    ((GtkUIFactory*)uiFactory)->SetGlobals(globals);
 }

@@ -1,11 +1,10 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include <gtk/gtk.h>
 
 class GtkUILabel : public GtkUIControl
 {
 public:
-	GtkUILabel(const GtkGlobals& globals, const UILabel& uiState)
+	GtkUILabel(const GtkUIFactoryState& globals, const UILabel& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* widget = gtk_label_new("");

@@ -1,12 +1,11 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include <gtk/gtk.h>
 
 // don't new this, use one of the concrete types below instead
 class GtkUIButtonAbstractBase : public GtkUIControl
 {
 public:
-	GtkUIButtonAbstractBase(const GtkGlobals& globals, const UIButton& uiState, GtkWidget* button)
+	GtkUIButtonAbstractBase(const GtkUIFactoryState& globals, const UIButton& uiState, GtkWidget* button)
 		: GtkUIControl(globals, uiState)
 	{
 		gtk_widget_set_size_request(button, ButtonWidth, ButtonHeight);
@@ -26,9 +25,12 @@ public:
 		assert(mChild);
 		gtk_container_add(GTK_CONTAINER(button), mChild);
 
-		g_signal_connect(button, "clicked", G_CALLBACK(Static_DeviceToggle), this);
-		
 		mWidget = button;
+	}
+
+	virtual void AttachSignals(void* callbackData) override
+	{
+		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceToggle), callbackData);
 	}
 
 	virtual void Read(UIControl& control) const override
@@ -63,7 +65,7 @@ private:
 class GtkUIButton : public GtkUIButtonAbstractBase
 {
 public:
-	GtkUIButton(const GtkGlobals& globals, const UIButton& uiState)
+	GtkUIButton(const GtkUIFactoryState& globals, const UIButton& uiState)
 		: GtkUIButtonAbstractBase(globals, uiState, gtk_button_new())
 	{
 	}
@@ -72,7 +74,7 @@ public:
 class GtkUIToggleButton : public GtkUIButtonAbstractBase
 {
 public:	
-	GtkUIToggleButton(const GtkGlobals& globals, const UIButton& uiState)
+	GtkUIToggleButton(const GtkUIFactoryState& globals, const UIButton& uiState)
 		: GtkUIButtonAbstractBase(globals, uiState, gtk_toggle_button_new())
 	{
 	}

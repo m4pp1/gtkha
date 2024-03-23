@@ -1,11 +1,10 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include <gtk/gtk.h>
 
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(const GtkGlobals& globals, const UISlider& uiState)
+	GtkUISlider(const GtkUIFactoryState& globals, const UISlider& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
@@ -18,9 +17,12 @@ public:
 		if (uiState.mDrawValue == false)
 			gtk_scale_set_draw_value(GTK_SCALE(slider), false);
 
-		g_signal_connect(slider, "value-changed", G_CALLBACK(Static_DeviceSetValue), this);
-		
 		mWidget = slider;
+	}
+
+	virtual void AttachSignals(void* callbackData) override
+	{
+		g_signal_connect(mWidget, "value-changed", G_CALLBACK(Static_DeviceSetValue), callbackData);
 	}
 
 	virtual void Read(UIControl& control) const override

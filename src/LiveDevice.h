@@ -3,19 +3,18 @@
 #include "Worker.h"
 #include "Device/DeviceUI.h"
 
-typedef struct _GtkWidget GtkWidget;
-
 struct UIState;
 class  Device;
 class  DeviceUI;
 struct Page;
 class  GtkUIControl;
 struct GtkGlobals;
+class  UIMain;
 
 class LiveDevice
 {
 public:
-	static void Static_Init(UIFactory* uiFactory);
+	static void Static_Init(UIMain* uiMain);
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
 	static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
 	static void Static_PostCreate();
@@ -26,7 +25,7 @@ public:
 
 	Device* GetDevice() { return mDevice; }
 	std::vector<UIControl*>& GetControls() { return mUIState.mControls; }
-	void CreateUI(const GtkGlobals& globals, bool& useExpandPackingInParent);
+	void CreateUI(UIFactoryState* globals, bool& useExpandPackingInParent);
 
 protected:
 	// these can be private, but are just the methods called by static functions,
@@ -50,7 +49,6 @@ private:
 	void RefreshUIFromDevice();
 
 	void ProcessEvent(int ctrlID);
-	int GetWidgetIndex(GtkWidget* widget) const;
 	void UninitFillUIState(UIState& uiState);
 
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);
@@ -59,10 +57,10 @@ private:
 	bool mChangedSinceRefresh = false;
 
 	static std::vector<LiveDevice*> gLiveDevices;
-	static UIFactory* gUIFactory;
+	static UIMain* gUIMain;
 
 protected:
 	friend class GtkUIControl;
-	static void Static_DeviceCommon(GtkWidget *widget, void* data);
+	static void Static_DeviceCommon(void* param, UIControl* control);
 	static bool gInCallback;
 };

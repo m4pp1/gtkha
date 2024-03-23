@@ -43,7 +43,7 @@
 #include "MPD/MPDMain.h"
 #include "MPD/Chooser.h"
 #include "UI/GTK/GTKUIControl.h"
-#include "UI/GTK/GTKUIFactory.h"
+#include "UI/GTK/GTKUIMain.h"
 
 #define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER
@@ -279,12 +279,12 @@ struct Sidebar
 //
 //
 
-static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
 		bool useExpandPackingInParent = false;
-		liveDevice->CreateUI(globals, useExpandPackingInParent);
+		liveDevice->CreateUI(&globals, useExpandPackingInParent);
 
 		bool packExpand = false;
 		bool packFill = false;
@@ -304,16 +304,16 @@ static void CreatePage_Gutter(const GtkGlobals& globals, const std::vector<LiveD
 			{
 				GtkWidget* widget = native->GetWidget();
 
-				gtk_box_pack_start(GTK_BOX(globals.mParent), widget, packExpand, packFill, packPadding);
+				gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
 			}
 		}
 	}
 }
 
-static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDevice*>& liveDevices)
+static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(globals.mParent), grid);
+	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
 
 	int row[Device::MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
@@ -325,7 +325,7 @@ static void CreatePage_Grid(const GtkGlobals& globals, const std::vector<LiveDev
 		int colIdx = device->mColumn;
 		int rowIdx = row[colIdx];
 		bool dummy;
-		liveDevice->CreateUI(globals, dummy);
+		liveDevice->CreateUI(&globals, dummy);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
 		std::vector<UIControl*>& controls = liveDevice->GetControls();
@@ -353,9 +353,10 @@ enum class EPageLayout
 
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
 {
-	GtkGlobals globals;
-	globals.mParent = box;
+	GtkUIFactoryState globals;
+	globals.mAttachParent = box;
 	globals.mProvider = provider;
+	// globals.mCallbackParam will be set later
 
 	std::vector<LiveDevice*> pageDevices;
 	LiveDevice::Static_GetDevicesForPage(&page, pageDevices);
@@ -680,10 +681,10 @@ int main(int argc,char** argv)
 	{
 		ConfigFile config("gtkha.ini");
 		Worker gWorker; // exposes several static functions
-		UIFactory* factory = CreateGtkUIFactory();
+		UIMain* uiMain = CreateUIMain();
 
 		gLaggedScreenSaver.Init();
-		LiveDevice::Static_Init(factory);
+		LiveDevice::Static_Init(uiMain);
 		AddSources(config);
 
 		for(int i = 1; i < argc; ++i)
@@ -715,7 +716,7 @@ int main(int argc,char** argv)
 		gApplicatonState.mApp = nullptr;
 		#endif
 
-		delete factory;
+		delete uiMain;
 	}
 
 	// run this after Worker has gone out of scope, as it may read PropertyData/Defs
