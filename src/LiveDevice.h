@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Worker.h"
+#include "UI/UIFactory.h"
 #include "UI/UIState.h"
 
 struct UIState;
@@ -8,7 +9,6 @@ class  Device;
 class  DeviceUI;
 struct Page;
 class  UIMain;
-struct UIFactoryState;
 
 class LiveDevice
 {
@@ -24,7 +24,7 @@ public:
 
 	Device* GetDevice() { return mDevice; }
 	std::vector<UIControl*>& GetControls() { return mUIState.mControls; }
-	void CreateUI(UIFactoryState* globals, bool& useExpandPackingInParent);
+	void CreateUI(UIFactory::State* globals, bool& useExpandPackingInParent);
 
 protected:
 	// these can be private, but are just the methods called by static functions,

@@ -69,7 +69,7 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::CreateUI(UIFactoryState* globals, bool& useExpandPackingInParent)
+void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInParent)
 {
 	assert(mDevice);
 

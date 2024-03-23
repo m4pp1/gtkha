@@ -35,7 +35,7 @@ public:
 
 	struct CallbackData
 	{
-		UIFactoryState mFactoryState;
+		UIFactory::State mFactoryState;
 		UIControl* mUIControl;
 	} mCallbackData;
 

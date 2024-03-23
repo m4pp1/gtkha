@@ -14,9 +14,9 @@ public:
     {
     }
 
-	virtual void SetState(const UIFactoryState* FactoryState) override
+	virtual void SetState(const UIFactory::State* state) override
     {
-        mGlobals = (GtkUIFactoryState*)FactoryState;
+        mGlobals = (GtkUIFactoryState*)state;
     }
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations

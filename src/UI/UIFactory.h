@@ -2,15 +2,6 @@
 #include "common.h"
 #include "UI/UIState.h"
 
-// Use UIFactory from your DeviceUI::CreateUIControls() to create them,
-// then manipulate their data from within other DeviceUI methods
-typedef void (*TUICallback)(void* param, UIControl* control);
-struct UIFactoryState
-{
-	TUICallback mCallbackFunction;
-	void* mCallbackParam;
-};
-
 class UIFactory
 {
 public:
@@ -18,7 +9,12 @@ public:
 	virtual ~UIFactory() {}
 
 	// state which persists accross several Create* calls()
-	virtual void SetState(const UIFactoryState* FactoryState) = 0;
+	struct State
+	{
+		void (*mCallbackFunction)(void* param, UIControl* control);
+		void* mCallbackParam;
+	};
+	virtual void SetState(const State* state) = 0;
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) = 0;
