@@ -43,8 +43,8 @@ public:
     }
 	virtual UISlider* CreateSlider(const bool drawValue = true) override
     {
-        UISlider* control = new UISlider(drawValue);
-        GtkUISlider* native = new GtkUISlider(*mGlobals, *control);
+        UISlider* control = new UISlider;
+        GtkUISlider* native = new GtkUISlider(*mGlobals, *control, drawValue);
         SetupControl(control, native);
         return control;
     }

@@ -75,7 +75,7 @@ struct UIToggleButton : UIButton
 
 struct UISlider : UIControl
 {
-	UISlider(const bool drawValue = true) : UIControl(EControlType::Slider), mDrawValue(drawValue) {}
+	UISlider() : UIControl(EControlType::Slider) {}
 
 	float mValue = 0;
 
@@ -83,9 +83,6 @@ struct UISlider : UIControl
 	float mMin = 0;
 	float mMax = 1;
 	float mStep = 0.1f; 
-
-	// only used during setup, no dynamic functionality
-	bool mDrawValue;
 };
 
 struct UISelect : UIControl

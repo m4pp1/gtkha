@@ -4,7 +4,7 @@
 class GtkUISlider : public GtkUIControl
 {
 public:
-	GtkUISlider(const GtkUIFactoryState& globals, const UISlider& uiState)
+	GtkUISlider(const GtkUIFactoryState& globals, const UISlider& uiState, bool drawValue)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
@@ -14,7 +14,7 @@ public:
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
 			gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(globals.mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-		if (uiState.mDrawValue == false)
+		if (drawValue == false)
 			gtk_scale_set_draw_value(GTK_SCALE(slider), false);
 
 		mWidget = slider;
