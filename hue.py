@@ -1,8 +1,9 @@
-#!/usr/bin/env python 
+#!/usr/bin/env python3
 import sys
 #sys.stderr.write("importing configparser\n")
 import configparser
 #sys.stderr.write("importing requests\n")
+# apt-get install python3-requests
 import requests # requests is a fairly slow import, consider https://docs.python.org/3/library/urllib.request.html#module-urllib.request
 #sys.stderr.write("finished imports\n")
 
