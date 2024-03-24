@@ -53,6 +53,7 @@ private:
 
 	bool mRefreshing = false;
 	bool mChangedSinceRefresh = false;
+	bool mHadCreateUI = false;
 
 	static std::vector<LiveDevice*> gLiveDevices;
 	static UIMain* gUIMain;

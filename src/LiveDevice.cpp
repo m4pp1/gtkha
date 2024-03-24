@@ -2,6 +2,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/DeviceMessage.h"
 #include "Device/DeviceUI.h"
+#include "Device/Page.h"
 #include "UI/UIMain.h"
 
 //
@@ -119,6 +120,9 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 
 	// Set output data
 	useExpandPackingInParent = mUIState.mUseExpandPackingInParent;
+
+	// mark inited
+	mHadCreateUI = true;
 }
 
 //
@@ -133,6 +137,10 @@ void LiveDevice::Static_PostCreate()
 
 void LiveDevice::PostCreate()
 {
+	assertm(mHadCreateUI, "%s: LiveDevice has not had CreateUI(), eg. no PageCreate_() call for page %s\n",
+		mFriendlyName.c_str(), 
+		mPage->mName.c_str());
+
 	// no point updating the state, just re-apply it
 	WriteStateToUI(mUIState);
 }
