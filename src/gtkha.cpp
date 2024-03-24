@@ -34,6 +34,7 @@
 #include "Device/Readers/Images/Images.h"
 #include "Device/Readers/Sliders/Sliders.h"
 #include "Device/Readers/Labels/Labels.h"
+#include "Device/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
 #include "LiveDevice.h"
@@ -115,6 +116,7 @@ void AddSources(const ConfigFile& config)
 	gReaders.push_back(new Images);
 	gReaders.push_back(new Sliders);
 	gReaders.push_back(new Labels);
+	gReaders.push_back(new Separators);
 }
 
 void FreeSources()
@@ -168,14 +170,24 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		// - Reader::CreateDevicesFromConfig()
 		// are very similar
 
+		DeviceFactory* prevFactory = nullptr;
+
 		for(Source* source : gSources)
-			if (source->GetName() == sectionName) // TODO: handle repeated sections in the .ini and complain (or improve this code)
+			if (source->GetName() == sectionName)
+			{
+				assertm(!prevFactory, "section %s has already been handled by %s (or duplicate handler name)\n", sectionName.c_str(), prevFactory->GetName());
+				prevFactory = source;
+
 				source->CreateDevicesFromConfig(allDevices);
+			}
 
 		for(Reader* reader : gReaders)
 		{
 			if (reader->GetName() == sectionName)
 			{
+				assertm(!prevFactory, "section %s has already been handled by %s (or duplicate handler name)\n", sectionName.c_str(), prevFactory->GetName());
+				prevFactory = reader;
+
 				Device* device = reader->CreateDeviceFromSection(section, column);
 
 				allDevices.push_back(device);

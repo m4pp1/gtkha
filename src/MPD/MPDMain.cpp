@@ -35,9 +35,9 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     // i suspect technically there's no longer any need to create layout as a deferred process, 
     // as the newer design means components are created on the fly.
     // we could probably just create our setup on the stack and pass it in directly.
-    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Vertical))
+    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(EOrientation::Vertical))
     {
-        if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Horizontal))
+        if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
         {
             top->AddChild(MPDMainSource::Ctrl_LabelPre , false, false, 5);
             top->AddChild(MPDMainSource::Ctrl_LabelMain, true,  true,  5);
@@ -45,7 +45,7 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
             uiState.mControls[MPDMainSource::Ctrl_TopRow] = factory->CreateBoxContainer(top);
         }
 
-        if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(UIBoxContainer::Setup::EOrientation::Horizontal))
+        if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
         {
             bot->AddChild(MPDMainSource::Ctrl_SeekBar   , true,  true,  5);
             bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, ControlGap);

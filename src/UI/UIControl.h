@@ -16,6 +16,13 @@ enum class EControlType
 	Select,
 	Image,
 	BoxContainer,
+	Separator,
+};
+
+enum EOrientation
+{
+	Horizontal,
+	Vertical,
 };
 
 struct UIControl
@@ -144,8 +151,6 @@ struct UIBoxContainer : UIContainer
 
 	struct Setup : UIContainer::Setup
 	{
-		enum EOrientation { Horizontal, Vertical };
-
 		Setup(EOrientation orientation, int spacing = 0)
 			: mOrientation(orientation)
 			, mSpacing(spacing)
@@ -176,6 +181,11 @@ struct UIBoxContainer : UIContainer
 			int mPadding;
 		};
 	};
+};
+
+struct UISeparator : UIControl
+{
+	UISeparator() : UIControl(EControlType::Separator) {}
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts

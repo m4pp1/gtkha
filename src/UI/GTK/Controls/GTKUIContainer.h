@@ -9,7 +9,7 @@ public:
         , mSetup(setup)
 	{
         GtkOrientation gtkOrient = 
-            mSetup->mOrientation == UIBoxContainer::Setup::EOrientation::Horizontal ?
+            mSetup->mOrientation == EOrientation::Horizontal ?
             GTK_ORIENTATION_HORIZONTAL :
             GTK_ORIENTATION_VERTICAL;
 
