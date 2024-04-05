@@ -133,19 +133,17 @@ Images::Images()
 
 bool Images::Read(const ConfigFile::Section& section, Device* device)
 {
-	const char* label = section.GetValue("label");
 	const char* url = section.GetValue("url");
 	const char* width = section.GetValue("width");
 	const char* height = section.GetValue("height");
 
 	const char* page = section.GetValue("page");
 
-	if (label && url && page)
+	if (url && page)
 	{
 		int w = width ? atoi(width) : DefaultWidth;
 		int h = height ? atoi(height) : DefaultHeight;
 
-		device->mIniID = label; // is actually serving any purpose?
 		device->mPropertyData[Prop_URL].SetString(url);
 		device->mPropertyData[Prop_Width].SetInt(w);
 		device->mPropertyData[Prop_Height].SetInt(h);

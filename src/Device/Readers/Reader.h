@@ -28,4 +28,5 @@ protected:
 
 private:
 	const char* mSectionName;
+	int mNextID = 0;
 };

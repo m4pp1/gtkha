@@ -28,13 +28,11 @@ Separators::Separators()
 
 bool Separators::Read(const ConfigFile::Section& section, Device* device)
 {
-	const char* label = section.GetValue("label");
 	const char* page = section.GetValue("page");
 	const char* orient = section.GetValue("orient");
 
-	if (label && page)
+	if (page)
 	{
-		device->mIniID = label; // TODO: this is needlessly confusing, this is an id, not a label #IsItALabel
 		device->mPage = Page::Static_Find(page);
 
         if (orient && !strcmp(orient, "horizontal"))

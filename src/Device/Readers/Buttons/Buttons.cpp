@@ -60,7 +60,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && click && page)
 	{
-		device->mIniID = ParseText(label); // TODO: #IsItALabel
+		device->mPrettyName = ParseText(label);
 		device->mPropertyData[Prop_ClickCmd].SetString(click);
 		device->mPage = Page::Static_Find(page);
 

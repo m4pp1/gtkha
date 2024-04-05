@@ -30,10 +30,16 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, int 
 
 	device->mColumn = column;
 
+	// unlike Source classes, where the device ids coming back from populate are not known in advance
+	// (eg. a Light doesn't exist, or we have get more lights back than we explicitly requested),
+	// we know a Reader class will always have some data, so we can assign the mIniIDs automatically
+	device->mIniID = mSectionName + std::string("#") + std::to_string(mNextID);
+	device->mPrettyName = device->mIniID;
+
 	if (Read(section, device))
 	{
-		device->mPrettyName = device->mIniID;
 		assert(device->mPage != nullptr);
+		mNextID++;
 	}
 	else
 	{

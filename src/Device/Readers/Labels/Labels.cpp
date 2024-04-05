@@ -59,8 +59,7 @@ bool Labels::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && get && page)
 	{
-		device->mIniID = label; // TODO: this is needlessly confusing, this is an id, not a label #IsItALabel
-		device->mPropertyData[Prop_Label].SetString(ParseText(label).c_str()); // TODO: or is it?!
+		device->mPropertyData[Prop_Label].SetString(ParseText(label).c_str());
 		device->mPropertyData[Prop_GetCmd].SetString(get);
         device->mPropertyData[Prop_Width].SetInt(width ? atoi(width) : UIControl::Auto);
 		device->mPage = Page::Static_Find(page);

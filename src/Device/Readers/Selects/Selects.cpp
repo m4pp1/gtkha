@@ -85,14 +85,12 @@ Selects::Selects()
 
 bool Selects::Read(const ConfigFile::Section& section, Device* device)
 {
-	const char* label =   section.GetValue("label");
 	const char* enumCmd = section.GetValue("enum");
 	const char* setCmd =  section.GetValue("set");
 	const char* page =    section.GetValue("page");
 
-	if (label && enumCmd && setCmd)
+	if (enumCmd && setCmd)
 	{
-		device->mIniID = label;
 		device->Property(Prop_Selected).SetInt(-1);
 		device->Property(Prop_NumOptions).SetInt(0);
 		device->Property(Prop_EnumCmd).SetString(enumCmd);
