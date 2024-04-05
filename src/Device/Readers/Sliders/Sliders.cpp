@@ -91,11 +91,6 @@ void Sliders::Worker_UpdateState(Device* device)
 {
 	std::string cmd = device->mPropertyData[Prop_GetCmd].GetString();
 
-	#if 0 // we need the output (but maybe it doesn't need to go to the console)
-	if (SlidersNoisy == false)
-		cmd += " > /dev/null";
-	#endif
-
 	if (FILE* pipe = popen(cmd.c_str(), "r"))
 	{
 		float value = 0;
