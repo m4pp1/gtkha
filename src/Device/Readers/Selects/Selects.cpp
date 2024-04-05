@@ -1,6 +1,7 @@
 #include "Device/Readers/Selects/Selects.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Page.h"
+#include "Util/ParseText.h"
 #include <stdlib.h>
 
 //
@@ -16,6 +17,7 @@ const bool SelectsNoisy = true;
 void SelectDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Selects::Ctrl_Num);
+	uiState.mControls[Selects::Ctrl_Label] = factory->CreateLabel();
 	uiState.mControls[Selects::Ctrl_Select] = factory->CreateSelect();
 }
 
@@ -26,6 +28,11 @@ void SelectDeviceUI::GetUIState(UIState& uiState) const
 	int num = Property(Selects::Prop_NumOptions).GetInt();
 
 	// update ui
+	UILabel& uiLabel = uiState.Label(Selects::Ctrl_Label);
+	uiLabel.mVisible = true;
+	uiLabel.mEnabled = mDevice->mValid;
+	uiLabel.mLabel = mDevice->mPrettyName;
+
 	UISelect& uiSelect = uiState.Select(Selects::Ctrl_Select);
 	uiSelect.mVisible = true;
 	uiSelect.mEnabled = mDevice->mValid;
@@ -85,12 +92,14 @@ Selects::Selects()
 
 bool Selects::Read(const ConfigFile::Section& section, Device* device)
 {
+	const char* label   = section.GetValue("label");
 	const char* enumCmd = section.GetValue("enum");
 	const char* setCmd =  section.GetValue("set");
 	const char* page =    section.GetValue("page");
 
-	if (enumCmd && setCmd)
+	if (label && enumCmd && setCmd)
 	{
+		device->mPrettyName = ParseText(label);
 		device->Property(Prop_Selected).SetInt(-1);
 		device->Property(Prop_NumOptions).SetInt(0);
 		device->Property(Prop_EnumCmd).SetString(enumCmd);

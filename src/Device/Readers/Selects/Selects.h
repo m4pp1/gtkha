@@ -25,8 +25,9 @@ public:
 	static constexpr int Prop_ID0        = Prop_Text0 + Max_Options;
 	static constexpr int Prop_Num        = Prop_ID0 + Max_Options;
 
-	static constexpr int Ctrl_Select  = 0;
-	static constexpr int Ctrl_Num     = 1;
+	static constexpr int Ctrl_Label   = 0;
+	static constexpr int Ctrl_Select  = 1;
+	static constexpr int Ctrl_Num     = 2;
 
 	Selects();
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SelectDeviceUI(device); }
