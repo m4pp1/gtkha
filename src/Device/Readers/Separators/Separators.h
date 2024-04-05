@@ -31,5 +31,4 @@ protected:
 
 private:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override { return true; }
-	virtual std::string Worker_Describe() const override { return "Separators"; }
 };

@@ -26,6 +26,7 @@ public:
 
 protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }
 
 private:
     std::string mScript;

@@ -19,6 +19,8 @@ public:
 	virtual const char* GetName() const = 0;
 	virtual bool NeedsSyncUpdate() { return false; } // possibly a hack, if we could update factories at different frequencies we could improve this
 
+	virtual std::string Worker_Describe() const override { return GetName(); }
+
 protected:
 	TDevicePropertyDefArray mDefs;
 };

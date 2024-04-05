@@ -26,8 +26,6 @@ public:
 protected:
 	friend class Worker;
 
-	virtual std::string Worker_Describe() const override { return GetName(); }
-
 	const ConfigFile::Section& mConfigSection;
 	const Page* mPage;
 };
