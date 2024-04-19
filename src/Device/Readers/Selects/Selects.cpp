@@ -17,7 +17,9 @@ const bool SelectsNoisy = true;
 void SelectDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	uiState.mControls.resize(Selects::Ctrl_Num);
+	#ifdef SELECT_HAS_LABEL
 	uiState.mControls[Selects::Ctrl_Label] = factory->CreateLabel();
+	#endif
 	uiState.mControls[Selects::Ctrl_Select] = factory->CreateSelect();
 }
 
@@ -28,10 +30,12 @@ void SelectDeviceUI::GetUIState(UIState& uiState) const
 	int num = Property(Selects::Prop_NumOptions).GetInt();
 
 	// update ui
+	#ifdef SELECT_HAS_LABEL
 	UILabel& uiLabel = uiState.Label(Selects::Ctrl_Label);
 	uiLabel.mVisible = true;
 	uiLabel.mEnabled = mDevice->mValid;
 	uiLabel.mLabel = mDevice->mPrettyName;
+	#endif
 
 	UISelect& uiSelect = uiState.Select(Selects::Ctrl_Select);
 	uiSelect.mVisible = true;
