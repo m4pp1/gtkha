@@ -12,11 +12,12 @@ public:
 	virtual ~GtkUIControl() {}
 
 	//
-	virtual void AttachSignals(void* callbackData) {}
+	virtual void ConnectSignals(void* callbackData) {}
 	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls);
 	virtual bool IsContainer() const { return false; }
 	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
 	bool GetNeedsAdd() const { return mNeedsAdd; }
+	virtual void PostAttach() {}
 
 	// copy (our const) gtk state to the (non-const) UIControl
 	virtual void Read(UIControl& control) const;

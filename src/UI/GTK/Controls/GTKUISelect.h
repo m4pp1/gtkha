@@ -12,9 +12,61 @@ public:
 		mWidget = select;
 	}
 
-	virtual void AttachSignals(void* callbackData) override
+	virtual void ConnectSignals(void* callbackData) override
 	{
 		g_signal_connect(mWidget, "changed", G_CALLBACK(Static_DeviceChanged), callbackData);
+	}
+
+	virtual void PostAttach() override
+	{
+		// gtk3 combobox doesn't work well on touchscreens, apparently any slight movement breaks it.
+		// - gtk patches have been proposed (clunky), but this seems a tolerable workaround:
+		//   https://mail.gnome.org/archives/gtk-app-devel-list/2017-June/msg00056.html
+		// - the *mouse* behaviour isn't as nice (we can't hold the button down and drag select), 
+		//   but having touchscreen is more important to me
+		// - a very clunky port from the python provided follows
+
+		GtkWidget* parent = gtk_widget_get_parent(mWidget);
+
+		// get attachment point (somewhat clumsily, using gvalue)
+		int left, top;
+		{
+			GValue leftv = G_VALUE_INIT;
+			GValue topv = G_VALUE_INIT;
+			g_value_init(&leftv, G_TYPE_INT);
+			g_value_init(&topv, G_TYPE_INT);
+			gtk_container_child_get_property(GTK_CONTAINER(parent), mWidget, "left-attach", &leftv);
+			gtk_container_child_get_property(GTK_CONTAINER(parent), mWidget, "top-attach",  &topv);
+			left = g_value_get_int(&leftv);
+			top  = g_value_get_int(&topv);
+			g_value_unset(&leftv);
+			g_value_unset(&topv);
+		}
+
+		// create button and hook its clicked callback
+		GtkWidget* button = gtk_button_new();
+		gtk_button_set_label(GTK_BUTTON(button), "");
+		gtk_widget_set_opacity(button, 0);
+		g_signal_connect(button, "clicked", G_CALLBACK(Static_Clicked), this);
+
+		// take a reference, so that gtk_container_remove() doesn't delete the object
+		// possibly we should hold a reference to our widgets anyway
+		{
+			g_object_ref(mWidget);
+
+			// remove combobox & reattach with button first
+			gtk_container_remove(GTK_CONTAINER(parent), mWidget);
+
+			// TODO: 
+			// - shouldn't assume parent is a grid
+			//   (possibly python abstraction is more tolerant, or maybe it only works because python isn't statically typed)
+			// - possible solution would be to wrap both controls inside another grid container, 
+			//   as i don't imagine a box container supports overlapping controls
+			gtk_grid_attach(GTK_GRID(parent), button,  left, top, 1, 1);
+			gtk_grid_attach(GTK_GRID(parent), mWidget, left, top, 1, 1);
+
+			g_object_unref(mWidget);
+		}
 	}
 
 	virtual void Read(UIControl& control) const override
@@ -44,5 +96,12 @@ private:
 	static void Static_DeviceChanged(GtkWidget *widget, gpointer data)
 	{
 		Static_SendMessage(widget, data);
+	}
+
+	static void Static_Clicked(GtkWidget* widget, gpointer data)
+	{
+		// widget will be a pointer to the button we clicked
+		GtkUISelect* pThis = (GtkUISelect*)data;
+		gtk_combo_box_popup(GTK_COMBO_BOX(pThis->mWidget));
 	}
 };

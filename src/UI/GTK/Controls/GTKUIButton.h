@@ -31,7 +31,7 @@ public:
 		mWidget = button;
 	}
 
-	virtual void AttachSignals(void* callbackData) override
+	virtual void ConnectSignals(void* callbackData) override
 	{
 		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceToggle), callbackData);
 	}

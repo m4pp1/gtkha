@@ -85,7 +85,7 @@ private:
         // now the widget has definitely been created (isn't the case in the base constructor), we can apply some common properties
         // - we could probably do this with a PostCreate() virtual, or similar
         // - or the derived ctor could create the widget inline and pass it up to the base ctor
-        native->AttachSignals(&native->mCallbackData);
+        native->ConnectSignals(&native->mCallbackData);
 
         control->mImpl = native;
     }

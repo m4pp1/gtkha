@@ -312,7 +312,7 @@ static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<Live
 		{
 			GtkUIControl* native = (GtkUIControl*)control->mImpl;
 
-			if (native->GetNeedsAdd())
+			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
 			{
 				GtkWidget* widget = native->GetWidget();
 
@@ -326,6 +326,12 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
+
+	// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
+	// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
+	// it can only be assumed actually attached in GtkUIControl::PostAttach() later.
+	GtkWidget* oldParent = globals.mAttachParent;
+	globals.mAttachParent = grid;
 
 	int row[Device::MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
@@ -355,6 +361,8 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 
 		row[colIdx]++;
 	}
+
+	globals.mAttachParent = oldParent;
 }
 
 enum class EPageLayout
@@ -381,6 +389,16 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 	case EPageLayout::Gutter:
 		CreatePage_Gutter(globals, pageDevices); 
 		break;
+	}
+
+	for(LiveDevice* liveDevice : pageDevices)
+	{
+		for(UIControl* control : liveDevice->GetControls())
+		{
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
+			native->PostAttach();
+		}
 	}
 }
 

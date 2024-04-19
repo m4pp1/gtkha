@@ -19,7 +19,7 @@ public:
 		mWidget = slider;
 	}
 
-	virtual void AttachSignals(void* callbackData) override
+	virtual void ConnectSignals(void* callbackData) override
 	{
 		g_signal_connect(mWidget, "value-changed", G_CALLBACK(Static_DeviceSetValue), callbackData);
 	}
