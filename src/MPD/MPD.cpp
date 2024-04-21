@@ -384,29 +384,81 @@ void MPD::PlayDirectory(const char* dirname)
 {
 	if (DIR* dir = opendir(dirname))
 	{
+		const char* extPlaylist = "m3u";
+		const char* extAllowList[] = 
+		{
+			"mp3",
+			"ogg",
+		};
+
 		std::vector<std::string> files;
+		std::vector<std::string> playlists;
 		while(dirent* dirent = readdir(dir))
 		{
 			if ((dirent->d_type & DT_DIR) == 0)
 			{
 				const char* filename = dirent->d_name;
 				const char* ext = strrchr(filename, '.');
-				if (ext && (!strcasecmp(ext, ".mp3") || !strcasecmp(ext, ".ogg")) ) // TODO: extension whitelist (tbh we just need to blacklist m3u etc)
-					;
-				else
+				bool skip = true;
+
+				if (ext++)
 				{
-					printf("x %s\n", filename);
-					continue;
+					std::string pathedFilename = dirname + std::string("/") + std::string(filename);
+
+					if (!strcasecmp(ext, extPlaylist))
+					{
+						playlists.push_back(pathedFilename);
+						skip = false;
+					}
+					else
+					{
+						for(size_t i = 0; i < sizeof(extAllowList) / sizeof(extAllowList[0]); ++i)
+							if (!strcasecmp(ext, extAllowList[i]))
+							{
+								files.push_back(pathedFilename);
+								skip = false;
+							}
+					}
 				}
 
-				std::string pathedFilename = dirname + std::string("/") + std::string(filename);
-				files.push_back(pathedFilename);
-				printf("- %s\n", filename);
+				if (skip)
+					printf("x %s\n", filename);
+				else
+					printf("- %s\n", filename);
 			}
 		}
 		closedir(dir);
 
 		std::sort(files.begin(), files.end());
+
+		if (playlists.size())
+		{
+			files.clear();
+			for(const std::string& playlist : playlists)
+			{
+				if (FILE* fin = fopen(playlist.c_str(), "rt"))
+				{
+					char buf[512];
+					while(fgets(buf, sizeof(buf), fin))
+					{
+						if (strlen(buf))
+						{
+							// some of my m3u files have line termination \0\r\n
+							for(char* c = buf + strlen(buf) - 1; c > buf; --c)
+							{
+								if (*c != '\r' && *c != '\n')
+									break;
+								*c = 0;
+							}
+
+							std::string pathedFilename = dirname + std::string("/") + std::string(buf);
+							files.push_back(pathedFilename);
+						}
+					}
+					fclose(fin);
+				}
+			}
+		}
 
 		if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 		{
