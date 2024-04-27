@@ -1,0 +1,10 @@
+PAGE_Lights:
+  COLUMN_0:
+    icon: "dialog-information"
+    Main light: { type: LIGHT, id: office main }
+    PC Backlight: { type: LIGHT, id: pc backlight }
+GUTTER:
+  Clock:
+    type: LABEL
+    width: 80
+    get: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"

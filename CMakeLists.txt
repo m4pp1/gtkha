@@ -12,6 +12,7 @@ pkg_check_modules(PLAP REQUIRED
 	x11
 	xscrnsaver
 	xext
+	#yaml-cpp # libyaml-cpp-dev
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 

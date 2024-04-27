@@ -51,6 +51,7 @@
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
 #define USE_SCRIPTS
+//#define YAML_TEST // needs yaml-cpp in cmake
 
 const char* WindowTitle = "Another Home Assistant";
 
@@ -64,6 +65,46 @@ int gTimerHandle;
 
 gboolean GtkTimerUpdate(gpointer data);
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
+
+//
+//
+//
+
+#ifdef YAML_TEST
+#include <yaml-cpp/yaml.h>
+void YamlNode(const YAML::Node& node, int indent)
+{
+	for(YAML::const_iterator it = node.begin(); it != node.end(); ++it) // is modern iteration possible instead?
+	{
+		const std::string key = it->first.as<std::string>();
+
+		for(int i = 0; i < indent; ++i)
+			printf("  ");
+
+		YAML::NodeType::value type = it->second.Type();
+		if (type == YAML::NodeType::Scalar)
+		{
+			const std::string& valueAsString = it->second.as<std::string>();
+			printf("%s: %s\n", key.c_str(), valueAsString.c_str());
+		}
+		else
+		{
+			printf("%s\n", key.c_str());
+
+			const YAML::Node& valueAsNode = it->second.as<YAML::Node>();
+			if (!valueAsNode.IsNull())
+				YamlNode(valueAsNode, indent + 1);
+		}
+	}
+}
+
+void YamlTest()
+{
+	YAML::Node config = YAML::LoadFile("layout.yaml"); // i think this throw()s on error or something mad
+	YamlNode(config, 0);
+	printf("YamlTest()\n");
+}
+#endif
 
 //
 //
@@ -698,6 +739,10 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
+	#ifdef YAML_TEST
+	YamlTest();
+	#endif
+
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
 
 	#if 0
