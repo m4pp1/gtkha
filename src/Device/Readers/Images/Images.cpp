@@ -1,6 +1,5 @@
 #include "Device/Readers/Images/Images.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/MJPEG.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 
@@ -137,9 +136,7 @@ bool Images::Read(const ConfigFile::Section& section, Device* device)
 	const char* width = section.GetValue("width");
 	const char* height = section.GetValue("height");
 
-	const char* page = section.GetValue("page");
-
-	if (url && page)
+	if (url)
 	{
 		int w = width ? atoi(width) : DefaultWidth;
 		int h = height ? atoi(height) : DefaultHeight;
@@ -147,7 +144,6 @@ bool Images::Read(const ConfigFile::Section& section, Device* device)
 		device->mPropertyData[Prop_URL].SetString(url);
 		device->mPropertyData[Prop_Width].SetInt(w);
 		device->mPropertyData[Prop_Height].SetInt(h);
-		device->mPage = Page::Static_Find(page);
 
 		return true;
 	}

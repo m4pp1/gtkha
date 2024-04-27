@@ -1,6 +1,5 @@
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/ParseText.h"
 
 const bool ButtonsNoisy = false;
@@ -56,13 +55,11 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 {
 	const char* label = section.GetValue("label");
 	const char* click = section.GetValue("click");
-	const char* page = section.GetValue("page");
 
-	if (label && click && page)
+	if (label && click)
 	{
 		device->mPrettyName = ParseText(label);
 		device->mPropertyData[Prop_ClickCmd].SetString(click);
-		device->mPage = Page::Static_Find(page);
 
 		return true;
 	}

@@ -1,6 +1,5 @@
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/ParseText.h"
 #include <stdlib.h>
 
@@ -70,7 +69,6 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 	const char* check = section.GetValue("check");
 	const char* enable = section.GetValue("enable");
 	const char* disable = section.GetValue("disable");
-	const char* page = section.GetValue("page");
 
 	if (label && check && enable && disable)
 	{
@@ -80,7 +78,6 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 		device->Property(Prop_CheckCmd  ).SetString(check);
 		device->Property(Prop_EnableCmd ).SetString(enable);
 		device->Property(Prop_DisableCmd).SetString(disable);
-		device->mPage = Page::Static_Find(page);
 		
 		return true;
 	}

@@ -1,6 +1,5 @@
 #include "Device/Readers/Selects/Selects.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/ParseText.h"
 #include <stdlib.h>
 
@@ -99,7 +98,6 @@ bool Selects::Read(const ConfigFile::Section& section, Device* device)
 	const char* label   = section.GetValue("label");
 	const char* enumCmd = section.GetValue("enum");
 	const char* setCmd =  section.GetValue("set");
-	const char* page =    section.GetValue("page");
 
 	if (label && enumCmd && setCmd)
 	{
@@ -108,7 +106,6 @@ bool Selects::Read(const ConfigFile::Section& section, Device* device)
 		device->Property(Prop_NumOptions).SetInt(0);
 		device->Property(Prop_EnumCmd).SetString(enumCmd);
 		device->Property(Prop_SetCmd).SetString(setCmd);
-		device->mPage = Page::Static_Find(page);
 		
 		return true;
 	}

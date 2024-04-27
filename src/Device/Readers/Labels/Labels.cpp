@@ -1,6 +1,5 @@
 #include "Device/Readers/Labels/Labels.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/ParseText.h"
 
 const bool LabelsNoisy = false;
@@ -54,15 +53,13 @@ bool Labels::Read(const ConfigFile::Section& section, Device* device)
 {
 	const char* label = section.GetValue("label");
 	const char* get = section.GetValue("get");
-	const char* page = section.GetValue("page");
     const char* width = section.GetValue("width");
 
-	if (label && get && page)
+	if (label && get)
 	{
 		device->mPropertyData[Prop_Label].SetString(ParseText(label).c_str());
 		device->mPropertyData[Prop_GetCmd].SetString(get);
         device->mPropertyData[Prop_Width].SetInt(width ? atoi(width) : UIControl::Auto);
-		device->mPage = Page::Static_Find(page);
 
 		return true;
 	}

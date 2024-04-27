@@ -60,6 +60,7 @@
         "typeinfo": "cpp",
         "chrono": "cpp",
         "optional": "cpp",
-        "ranges": "cpp"
+        "ranges": "cpp",
+        "list": "cpp"
     },
 }

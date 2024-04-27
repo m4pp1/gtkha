@@ -1,6 +1,5 @@
 #include "Device/Readers/Separators/Separators.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include "Util/ParseText.h"
 
 //
@@ -28,27 +27,17 @@ Separators::Separators()
 
 bool Separators::Read(const ConfigFile::Section& section, Device* device)
 {
-	const char* page = section.GetValue("page");
 	const char* orient = section.GetValue("orient");
 
-	if (page)
+	if (orient && !strcmp(orient, "horizontal"))
 	{
-		device->mPage = Page::Static_Find(page);
-
-        if (orient && !strcmp(orient, "horizontal"))
-        {
-            device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Horizontal);
-        }
-        else
-        {
-            assertm(orient && !strcmp(orient, "vertical"), "%s: orientation not specified for invalid\n", orient);
-            device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Vertical);
-        }
-
-		return true;
+		device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Horizontal);
 	}
-    else
-        assert(false);
+	else
+	{
+		assertm(orient && !strcmp(orient, "vertical"), "%s: orientation not specified for invalid\n", orient);
+		device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Vertical);
+	}
 
-	return false;
+	return true;
 }

@@ -1,0 +1,32 @@
+[page]
+name=_gutter
+
+[label]
+label=
+width=80
+#get=date +%H:%M:%S
+#get=echo "<big>$(date +%H:%M:%S)</big>"
+get=echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+
+[separator]
+label=dummy3
+orient=horizontal
+
+[mpdmain]
+id=mpdmain
+label=MPD
+
+[separator]
+label=dummy4
+orient=horizontal
+
+# https://wiki.archlinux.org/title/Display_Power_Management_Signaling
+[toggle:1]
+label=Screen\nsaver
+check=xset q | grep -c "DPMS is Enabled"
+enable=xset s on +dpms
+disable=xset s off -dpms
+
+[button:1]
+label=Blank\nnow
+click=xset dpms force off

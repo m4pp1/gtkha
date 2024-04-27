@@ -24,6 +24,7 @@
 #include "Util/ConfigFile.h"
 #include "Util/ScreenSaver.h"
 #include "Util/MJPEG.h"
+#include "Util/DirIter.h"
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
@@ -50,7 +51,7 @@
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
-#define USE_SCRIPTS
+//#define USE_SCRIPTS // use builtin hue
 //#define YAML_TEST // needs yaml-cpp in cmake
 
 const char* WindowTitle = "Another Home Assistant";
@@ -121,7 +122,7 @@ const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name
 
 void AddSources(const ConfigFile& config)
 {
-	Page::Static_Init(config);
+	Page::Static_Init(config); // TODO: redundant
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
@@ -195,7 +196,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 			gRefreshHandler.mReaderDevices.push_back(device);
 		}
 	}
-	#else
+	#elif 0
 	// iterate the sections in ini order
 	for(const ConfigFile::Section& section : config.GetSections())
 	{
@@ -234,6 +235,74 @@ void CreateDevicesAndUI(const ConfigFile& config)
 				allDevices.push_back(device);
 
 				gRefreshHandler.mReaderDevices.push_back(device);
+			}
+		}
+	}
+	gRefreshHandler.mSources = &gSources;
+	#else
+	// gather page files
+	std::vector<std::string> pageFiles;
+	if (chdir("data") == 0)
+	{
+		DirIter dirIter;
+		DirIter::File file;
+		while(dirIter.Next(file))
+		{
+			if (file.m_isDir == false)
+				pageFiles.push_back(std::string("data/") + file.m_name);
+		}
+
+		chdir("..");
+	}
+	std::sort(pageFiles.begin(), pageFiles.end());
+
+	Page::gPages.reserve(pageFiles.size()); // horrible workaround for not storing pointers, so pointers change on resize()
+	for(std::string& filename : pageFiles)
+	{
+		// setup page
+		const Page* page = nullptr;
+		ConfigFile config(filename.c_str());
+		if (const ConfigFile::Section* pageSection = config.GetSection("page"))
+		{
+			Page newPage;
+			newPage.mName = pageSection->GetValue("name");
+			if (const char* icon = pageSection->GetValue("icon"))
+				newPage.mIcon = icon; // gutter won't have an icon, but probably everything else should
+			Page::gPages.push_back(newPage);
+
+			page = Page::Static_Find(newPage.mName.c_str());
+		}
+		else
+			continue;
+
+		// setup devices on page
+		for(const ConfigFile::Section& section : config.GetSections())
+		{
+			// parse into section[:column]
+			size_t delimitIndex = section.m_name.find_last_of(':');
+			std::string sectionName = section.m_name.substr(0, delimitIndex);
+			int column = 0;
+			if (delimitIndex != std::string::npos)
+				column = atoi(section.m_name.c_str() + delimitIndex + 1);
+
+			//
+			for(Source* source : gSources)
+				if (source->GetName() == sectionName)
+				{
+					if (Device* device = source->CreateDeviceFromSection(section, page, column))
+						allDevices.push_back(device);
+				}
+
+			for(Reader* reader : gReaders)
+			{
+				if (reader->GetName() == sectionName)
+				{
+					if (Device* device = reader->CreateDeviceFromSection(section, page, column))
+					{
+						allDevices.push_back(device);
+						gRefreshHandler.mReaderDevices.push_back(device);
+					}
+				}
 			}
 		}
 	}

@@ -1,0 +1,11 @@
+[page]
+name=Camera
+icon=camera-web # camera-photo
+
+[image:0]
+#label=dummy1
+url=192.168.86.204:8081 # pizero-cam
+
+[image:1]
+#label=dummy2
+url=192.168.86.26:8081 # pi2-ir

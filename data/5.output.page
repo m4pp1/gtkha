@@ -1,0 +1,17 @@
+[page]
+name=Output
+icon=audio-card
+
+# list connected sinks: pactl list sinks short
+# list bluetooth devices (paired or otherwise): bluetoothctl paired-devices
+[button]
+label=WF-1000XM4 # AC:80:0A:1F:54:85
+click=bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+
+[button]
+label=WH-1000XM3 # 38:18:4C:F8:E7:36
+click=bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+
+[button]
+label=Speakers
+click=bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo

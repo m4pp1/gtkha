@@ -1,0 +1,43 @@
+[page]
+name=Light
+icon=dialog-information
+
+[hue:0]
+id=office main light
+label=Main light
+
+[hue:0]
+id=pc backlight
+label=PC Backlight
+
+[hue:0]
+id=tv backlight
+label=TV Backlight
+
+[hue:1]
+id=Fridge
+
+[hue]
++office main light:0=Main light
++pc backlight:0=PC Backlight
++tv backlight:0=TV Backlight
++Fridge:1=
+
+# duplicate of [hue] above, script version
+# note: both cannot be defined as the ids clash :P
+[huescript]
++office main light:0=Main light
++pc backlight:0=PC Backlight
++tv backlight:0=TV Backlight
++Fridge:1=
+
+[nest:1]
+id=Kitchen
+label=Thermostat
+
+# note: xrandr can't list devices when running over a remote shell
+[slider]
+page=Light
+label=Backlight
+getcmd=./backlight.py get DSI-1
+setcmd=./backlight.py set DSI-1

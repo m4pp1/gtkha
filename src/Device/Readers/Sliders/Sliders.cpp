@@ -1,6 +1,5 @@
 #include "Device/Readers/Sliders/Sliders.h"
 #include "Device/DeviceMessage.h"
-#include "Device/Page.h"
 #include <stdlib.h>
 
 //
@@ -71,14 +70,12 @@ bool Sliders::Read(const ConfigFile::Section& section, Device* device)
 	const char* label = section.GetValue("label");
 	const char* getCmd = section.GetValue("getcmd");
 	const char* setCmd = section.GetValue("setcmd");
-	const char* page = section.GetValue("page");
 
 	if (label && getCmd && setCmd)
 	{
 		device->mPrettyName = label;
 		device->Property(Prop_GetCmd).SetString(getCmd);
 		device->Property(Prop_SetCmd).SetString(setCmd);
-		device->mPage = Page::Static_Find(page);
 		
 		return true;
 	}

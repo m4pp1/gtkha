@@ -14,10 +14,9 @@ class Source : public BasicDeviceFactory
 public:
 	Source(const ConfigFile::Section& configSection);
 
-	void CreateDevicesFromConfig(std::vector<Device*>& outDevices);
+	Device* CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column);
 
 	virtual const char* GetName() const override { return mConfigSection.m_name.c_str(); } // sneakily reusing section name as a source name
-	const Page* GetPage() const { return mPage; }
 
 	// synchronously populate list and fill data
 	// Devices will be created using derived types CreateDevice() method
@@ -27,5 +26,4 @@ protected:
 	friend class Worker;
 
 	const ConfigFile::Section& mConfigSection;
-	const Page* mPage;
 };

@@ -1,19 +1,5 @@
 #include "Device/Readers/Reader.h"
 
-void Reader::CreateDevicesFromConfig(const ConfigFile& config, std::vector<Device*>& outDevices)
-{
-	for(const ConfigFile::Section& section : config.GetSections())
-	{
-		std::string sectionName;
-		int column;
-		Static_SplitName(section.m_name, sectionName, column);
-		
-		if (sectionName == mSectionName)
-			if (Device* device = CreateDeviceFromSection(section, column))
-				outDevices.push_back(device);
-	}
-}
-
 void Reader::Static_SplitName(const std::string& sectionName, std::string& reader, int& column)
 {
 	size_t delimitIndex = sectionName.find_last_of(':');
@@ -24,7 +10,7 @@ void Reader::Static_SplitName(const std::string& sectionName, std::string& reade
 		column = atoi(sectionName.c_str() + delimitIndex + 1);
 }
 
-Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, int column)
+Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column)
 {
 	Device* device = CreateDevice();
 
@@ -35,10 +21,10 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, int 
 	// we know a Reader class will always have some data, so we can assign the mIniIDs automatically
 	device->mIniID = mSectionName + std::string("#") + std::to_string(mNextID);
 	device->mPrettyName = device->mIniID;
+	device->mPage = page;
 
 	if (Read(section, device))
 	{
-		assert(device->mPage != nullptr);
 		mNextID++;
 	}
 	else

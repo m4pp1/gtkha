@@ -1,0 +1,58 @@
+[page]
+name=Audio
+icon=audio-headphones
+
+# +Master-PulseAudio-playback:1=Master Output # master output
+[alsa:0]
+id=Capture-PulseAudio-capture
+label=Master Input # master loopback (just leave this on, loudish without clipping)
+
+# +Capture-PulseAudio-capture:0=Master Input # master loopback (just leave this on, loudish without clipping)
+[alsa:1]
+id=Master-PulseAudio-playback
+label=Master Output
+
+# USB 1 (looks like this relates to which port it is plugged into, rather than a consistent device name)
+
+# +Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-capture:0=Play PC In
+[alsa:0]
+id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-capture
+label=Play PC In
+
+# +Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-playback:1=Speakers
+[alsa:1]
+id=Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-playback
+label=Speakers
+
+# USB 2 (idk why but input seems to also come through usb1, maybe loopback is getting confused)
+
+# +Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.3, full s-capture:0=Work PC In
+[alsa:0]
+id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.3, full s-capture
+label=Work PC In
+
+#+Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.3, full s-playback=USB Out 2
+#...
+
+# USB 3
+#+Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-3f980000.usb-1.2, full spe-capture:0=Blaster In
+#+hw:1-Speaker-playback=USB Out # usb headphone output
+#+hw:0-PCM-playback= # (default pi jack output)
+#+hw:2-Mic-playback= # usb line-in
+
+[mpd:1]
+id=mpd
+label=MP3
+
+[toggle:0]
+label=Loopback
+check=pactl list | grep -c module-loopback
+enable=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
+disable=pactl unload-module module-loopback
+
+[select:1]
+label=Current output
+#enum=printf "one,Option 1\ntwo,Option 2\nthree,Option 3*\n"
+#set=printf
+enum=./audio_output.py list
+set=./audio_output.py set
