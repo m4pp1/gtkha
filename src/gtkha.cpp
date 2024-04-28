@@ -122,7 +122,7 @@ const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name
 
 void AddSources(const ConfigFile& config)
 {
-	Page::Static_Init(config); // TODO: redundant
+	Page::Static_Init();
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
@@ -256,24 +256,19 @@ void CreateDevicesAndUI(const ConfigFile& config)
 	}
 	std::sort(pageFiles.begin(), pageFiles.end());
 
-	Page::gPages.reserve(pageFiles.size()); // horrible workaround for not storing pointers, so pointers change on resize()
 	for(std::string& filename : pageFiles)
 	{
+		ConfigFile config(filename.c_str());
+
 		// setup page
 		const Page* page = nullptr;
-		ConfigFile config(filename.c_str());
 		if (const ConfigFile::Section* pageSection = config.GetSection("page"))
-		{
-			Page newPage;
-			newPage.mName = pageSection->GetValue("name");
-			if (const char* icon = pageSection->GetValue("icon"))
-				newPage.mIcon = icon; // gutter won't have an icon, but probably everything else should
-			Page::gPages.push_back(newPage);
-
-			page = Page::Static_Find(newPage.mName.c_str());
-		}
+			page = Page::Static_Add(*pageSection);
 		else
+		{
+			printf("%s: page file missing [page]\n", filename.c_str());
 			continue;
+		}
 
 		// setup devices on page
 		for(const ConfigFile::Section& section : config.GetSections())
@@ -596,9 +591,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		assert(stack);
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
-		for(const Page& page : Page::gPages)
+		for(const Page* page : Page::gPages)
 		{
-			ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, page);
+			ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, *page);
 		}
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
@@ -866,6 +861,7 @@ int main(int argc,char** argv)
 	// run this after Worker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
 	FreeSources();
+	Page::Static_Done();
 
 	return status;
 }
