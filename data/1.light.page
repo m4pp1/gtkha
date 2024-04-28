@@ -17,20 +17,6 @@ label=TV Backlight
 [hue:1]
 id=Fridge
 
-[hue]
-+office main light:0=Main light
-+pc backlight:0=PC Backlight
-+tv backlight:0=TV Backlight
-+Fridge:1=
-
-# duplicate of [hue] above, script version
-# note: both cannot be defined as the ids clash :P
-[huescript]
-+office main light:0=Main light
-+pc backlight:0=PC Backlight
-+tv backlight:0=TV Backlight
-+Fridge:1=
-
 [nest:1]
 id=Kitchen
 label=Thermostat

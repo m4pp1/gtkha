@@ -51,7 +51,7 @@
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
-//#define USE_SCRIPTS // use builtin hue
+#define USE_SCRIPTS // use builtin hue when disabled
 //#define YAML_TEST // needs yaml-cpp in cmake
 
 const char* WindowTitle = "Another Home Assistant";

@@ -21,6 +21,7 @@ public:
 
 	ScriptSource(const ConfigFile::Section& configSection);
 
+	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
@@ -30,6 +31,7 @@ protected:
 
 private:
     std::string mScript;
+	std::string mAlias;
 	int mIDIndex = -1;
 	int mNameIndex = -1;
 	int mEnabledIndex = -1;

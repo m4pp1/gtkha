@@ -112,10 +112,15 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 			pclose(pipe);
 		}
 		else
-			printf("%s: failed to execute: %s\n", GetName(), list.c_str());
+			printf("failed to execute: %s\n", list.c_str());
 	}
 	else
-		printf("%s: section doesn't specify script\n", GetName());
+		printf("section doesn't specify script\n");
+
+	if (const char* alias = configSection.GetValue("alias"))
+		mAlias = alias;
+	else
+		printf("section doesn't specify an alias\n");
 }
 
 void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
