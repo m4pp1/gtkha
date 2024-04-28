@@ -20,8 +20,6 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
-	uiButton.mVisible = true;
-	uiButton.mEnabled = mDevice->mValid;
 	uiButton.mLabel = mDevice->mPrettyName;
 }
 

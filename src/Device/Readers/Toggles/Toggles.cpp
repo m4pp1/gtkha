@@ -26,8 +26,6 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UIToggleButton& uiButton = uiState.ToggleButton(Toggles::Ctrl_Button);
-	uiButton.mVisible = true;
-	uiButton.mEnabled = mDevice->mValid;
 	uiButton.mPressed = deviceEnabled;
 	uiButton.mLabel = mDevice->mPrettyName;
 }

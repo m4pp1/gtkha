@@ -30,9 +30,6 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
 	uiSlider.mValue = value;
-
-	uiLabel.mVisible = uiSlider.mVisible = true;
-	uiLabel.mEnabled = uiSlider.mEnabled = mDevice->mValid;
 }
 
 void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)

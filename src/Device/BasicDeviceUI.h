@@ -33,12 +33,6 @@ public:
 		UIToggleButton& uiButton = uiState.ToggleButton(Ctrl_Button);
 		UISlider& uiSlider = GetUIValueSlider(uiState);
 
-		uiButton.mVisible = true;
-		uiSlider.mVisible = true;
-
-		uiButton.mEnabled = mDevice->mValid;
-		uiSlider.mEnabled = mDevice->mValid;
-
 		// set a sensible default, so the caller doesn't need to do that first.
 		// by initializing it in the base class, derived types have the opportunity of adding suffixes etc
 		// ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead

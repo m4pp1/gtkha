@@ -54,8 +54,6 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UIImage& uiImage = uiState.Image(Images::Ctrl_Image);
-	uiImage.mVisible = true;
-	uiImage.mEnabled = mDevice->mValid;
 	//uiImage.mLabel = mDevice->mPrettyName;
 	uiImage.mPixBuf = mPixBuf;
 

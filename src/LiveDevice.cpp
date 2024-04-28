@@ -297,6 +297,10 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool i
 
 void LiveDevice::RefreshUIFromDevice()
 {
+	// removes some logic from GetUIState()
+	for(UIControl* control : mUIState.mControls)
+		control->mEnabled = mDevice->mValid;
+
 	// re-fetch the ui state from the device
 	mDeviceUI->GetUIState(mUIState);
 

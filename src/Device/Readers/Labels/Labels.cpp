@@ -26,8 +26,6 @@ void LabelDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UILabel& uiLabel = uiState.Label(Labels::Ctrl_Label);
-	uiLabel.mVisible = true;
-	uiLabel.mEnabled = mDevice->mValid;
 	uiLabel.mLabel = text;
 }
 
