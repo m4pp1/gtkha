@@ -1,4 +1,4 @@
-#include "MPD/MPDVolume.h"
+#include "Device/Sources/MPD/MPDVolume.h"
 #include "MPD/MPD.h"
 
 //
@@ -56,14 +56,12 @@ MPDVolumeSource::MPDVolumeSource(const ConfigFile::Section& configSection, MPD& 
 
 void MPDVolumeSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
 {
-#ifdef SOURCE_VOLUME
 	Device* device = CreateDevice();
 
 	//device->mIDInt = 6060842;
 	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
 
 	devices.push_back(device);
-#endif
 }
 
 bool MPDVolumeSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)

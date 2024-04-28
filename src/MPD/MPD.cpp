@@ -32,8 +32,7 @@
 // 
 
 #include "MPD/MPD.h"
-#include "MPD/MPDVolume.h" // for SOURCE_VOLUME ifdef
-#include "MPD/MPDMain.h"
+#include "Device/Sources/MPD/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Util/ConfigFile.h"
 #include <mpd/connection.h>
 #include <mpd/player.h>

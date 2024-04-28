@@ -3,9 +3,6 @@
 #include "Device/Sources/Source.h"
 #include "Device/BasicDeviceUI.h"
 
-// volume comes from 'Source', rather than embedding it within the player
-#define SOURCE_VOLUME
-
 class MPD;
 
 class MPDVolumeDeviceUI : public BasicDeviceUI
