@@ -19,26 +19,21 @@ Page* Page::Static_Add(const ConfigFile::Section& section)
 {
 	Page* page = nullptr;
 
-	if (section.m_name == "page")
+	if (const char* name = section.GetValue("name"))
 	{
-		if (const char* name = section.GetValue("name"))
-		{
-			page = new Page;
-			page->mName = name;
+		page = new Page;
+		page->mName = name;
 
-			if (const char* value = section.GetValue("icon"))
-				page->mIcon = value; // gutter won't have an icon, but probably everything else should
+		if (const char* value = section.GetValue("icon"))
+			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
-			gPages.push_back(page);
-		}
-		else
-		{
-			printf("page section declared without a name\n");
-			assert(false);
-		}
+		gPages.push_back(page);
 	}
 	else
+	{
+		printf("page section declared without a name\n");
 		assert(false);
+	}
 
 	return page;
 }

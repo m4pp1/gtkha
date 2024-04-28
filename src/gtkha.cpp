@@ -177,70 +177,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
-	// Source-based devices
-	#if 0
-	// create sources then readers
-	for(Source* source : gSources)
-		source->CreateDevicesFromConfig(allDevices);
-	gRefreshHandler.mSources = &gSources;
-
-	// Reader-based devices
-	for(Reader* reader : gReaders)
-	{
-		std::vector<Device*> devices;
-		reader->CreateDevicesFromConfig(config, devices);
-
-		for(Device* device : devices)
-		{
-			allDevices.push_back(device);
-			gRefreshHandler.mReaderDevices.push_back(device);
-		}
-	}
-	#elif 0
-	// iterate the sections in ini order
-	for(const ConfigFile::Section& section : config.GetSections())
-	{
-		size_t delimitIndex = section.m_name.find_last_of(':');
-		std::string sectionName = section.m_name.substr(0, delimitIndex);
-		int column = 0;
-		if (delimitIndex != std::string::npos)
-			column = atoi(section.m_name.c_str() + delimitIndex + 1);
-
-		// TODO: probably rework this so it get a DeviceFactory* from either gSources or gReaders
-		// then run something common instead
-		// - Source::CreateDevicesFromConfig()
-		// - Reader::CreateDevicesFromConfig()
-		// are very similar
-
-		DeviceFactory* prevFactory = nullptr;
-
-		for(Source* source : gSources)
-			if (source->GetName() == sectionName)
-			{
-				assertm(!prevFactory, "section %s has already been handled by %s (or duplicate handler name)\n", sectionName.c_str(), prevFactory->GetName());
-				prevFactory = source;
-
-				source->CreateDevicesFromConfig(allDevices);
-			}
-
-		for(Reader* reader : gReaders)
-		{
-			if (reader->GetName() == sectionName)
-			{
-				assertm(!prevFactory, "section %s has already been handled by %s (or duplicate handler name)\n", sectionName.c_str(), prevFactory->GetName());
-				prevFactory = reader;
-
-				Device* device = reader->CreateDeviceFromSection(section, column);
-
-				allDevices.push_back(device);
-
-				gRefreshHandler.mReaderDevices.push_back(device);
-			}
-		}
-	}
-	gRefreshHandler.mSources = &gSources;
-	#else
-	// gather page files
+	// Gather .page files
 	std::vector<std::string> pageFiles;
 	if (chdir("data") == 0)
 	{
@@ -248,7 +185,9 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		DirIter::File file;
 		while(dirIter.Next(file))
 		{
-			if (file.m_isDir == false)
+			const char* ext = strrchr(file.m_name.c_str(), '.');
+
+			if (file.m_isDir == false && ext && !strcmp(ext, ".page"))
 				pageFiles.push_back(std::string("data/") + file.m_name);
 		}
 
@@ -256,11 +195,12 @@ void CreateDevicesAndUI(const ConfigFile& config)
 	}
 	std::sort(pageFiles.begin(), pageFiles.end());
 
+	// Load Devices from .page files (for Sources, the actual data will be filed in later)
 	for(std::string& filename : pageFiles)
 	{
 		ConfigFile config(filename.c_str());
 
-		// setup page
+		// Setup page
 		const Page* page = nullptr;
 		if (const ConfigFile::Section* pageSection = config.GetSection("page"))
 			page = Page::Static_Add(*pageSection);
@@ -270,7 +210,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 			continue;
 		}
 
-		// setup devices on page
+		// Setup devices on page
 		for(const ConfigFile::Section& section : config.GetSections())
 		{
 			// parse into section[:column]
@@ -280,29 +220,23 @@ void CreateDevicesAndUI(const ConfigFile& config)
 			if (delimitIndex != std::string::npos)
 				column = atoi(section.m_name.c_str() + delimitIndex + 1);
 
-			//
+			// create device (from either Source or Reader)
 			for(Source* source : gSources)
 				if (source->GetName() == sectionName)
 				{
 					if (Device* device = source->CreateDeviceFromSection(section, page, column))
 						allDevices.push_back(device);
 				}
-
 			for(Reader* reader : gReaders)
-			{
 				if (reader->GetName() == sectionName)
-				{
 					if (Device* device = reader->CreateDeviceFromSection(section, page, column))
 					{
 						allDevices.push_back(device);
 						gRefreshHandler.mReaderDevices.push_back(device);
 					}
-				}
-			}
 		}
 	}
 	gRefreshHandler.mSources = &gSources;
-	#endif
 
 	// Create LiveDevices for all Devices
 	for(Device* device : allDevices)
