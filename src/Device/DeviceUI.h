@@ -29,8 +29,8 @@ public:
 
 protected:
 	// idk if these remain, but they're helpful for now
-	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }
-	DevicePropertyData& Property(int propID) { return mPropertyData[propID]; }
+	const PropertyData& Property(int propID) const { return mPropertyData[propID]; }
+	PropertyData& Property(int propID) { return mPropertyData[propID]; }
 
 protected:
 	Device* mDevice;

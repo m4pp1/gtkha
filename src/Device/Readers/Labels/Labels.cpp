@@ -42,9 +42,9 @@ Labels::Labels()
 	: Reader("label")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Label ] = DevicePropertyDef("label",  DevicePropertyDef::EType::String);
-	mDefs[Prop_Width ] = DevicePropertyDef("width",  DevicePropertyDef::EType::Int);
-	mDefs[Prop_GetCmd] = DevicePropertyDef("getCmd", DevicePropertyDef::EType::String);
+	mDefs[Prop_Label ] = PropertyDef("label",  PropertyDef::EType::String);
+	mDefs[Prop_Width ] = PropertyDef("width",  PropertyDef::EType::Int);
+	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String);
 }
 
 bool Labels::Read(const ConfigFile::Section& section, Device* device)

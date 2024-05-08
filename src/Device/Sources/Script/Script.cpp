@@ -38,7 +38,7 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
  	mDefs.resize(Prop_Num);
-	mDefs[Prop_HasValue] = DevicePropertyDef("hasValue", DevicePropertyDef::EType::Bool);
+	mDefs[Prop_HasValue] = PropertyDef("hasValue", PropertyDef::EType::Bool);
 
     // it's probably sane to know the available properties at this point, so we need to run the script
     // in practice we only need the first line; the comment line
@@ -71,7 +71,7 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 				int propertyIndex = 0;
 				while(token)
 				{
-					DevicePropertyDef::EType type = DevicePropertyDef::EType::Num;
+					PropertyDef::EType type = PropertyDef::EType::Num;
 					char* name = token;
 					char* typeString = strchr(name, ':');
 					if (typeString)
@@ -79,20 +79,20 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 						*typeString++ = 0;
 
 						if (!strcmp(typeString, "bool"))
-							type = DevicePropertyDef::EType::Bool;
+							type = PropertyDef::EType::Bool;
 						else if (!strcmp(typeString, "int"))
-							type = DevicePropertyDef::EType::Int;
+							type = PropertyDef::EType::Int;
 						else if (!strcmp(typeString, "float"))
-							type = DevicePropertyDef::EType::Float;
+							type = PropertyDef::EType::Float;
 						else if (!strcmp(typeString, "string"))
-							type = DevicePropertyDef::EType::String;
+							type = PropertyDef::EType::String;
 						else
 							assert(false); // unrecognised type
 					}
 					else
 						assert(false); // no type specifier
 
-					//mDefs.push_back(DevicePropertyDef(name, type));
+					//mDefs.push_back(PropertyDef(name, type));
 					// match against the values in BasicDeviceFactory ctor for now
 					if (!strcmp(name, "id"))
 						mIDIndex = propertyIndex;

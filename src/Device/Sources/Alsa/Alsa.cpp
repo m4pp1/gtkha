@@ -68,11 +68,11 @@ AlsaSource::AlsaSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Min]      = DevicePropertyDef("min",      DevicePropertyDef::EType::Float);
-	mDefs[Prop_Max]      = DevicePropertyDef("max",      DevicePropertyDef::EType::Float);
-	mDefs[Prop_CardID]   = DevicePropertyDef("cardID",   DevicePropertyDef::EType::String);
-	mDefs[Prop_ElemName] = DevicePropertyDef("elemName", DevicePropertyDef::EType::String);
-	mDefs[Prop_Type]     = DevicePropertyDef("type",     DevicePropertyDef::EType::Enum);
+	mDefs[Prop_Min]      = PropertyDef("min",      PropertyDef::EType::Float);
+	mDefs[Prop_Max]      = PropertyDef("max",      PropertyDef::EType::Float);
+	mDefs[Prop_CardID]   = PropertyDef("cardID",   PropertyDef::EType::String);
+	mDefs[Prop_ElemName] = PropertyDef("elemName", PropertyDef::EType::String);
+	mDefs[Prop_Type]     = PropertyDef("type",     PropertyDef::EType::Enum);
 }
 
 AlsaSource::~AlsaSource()

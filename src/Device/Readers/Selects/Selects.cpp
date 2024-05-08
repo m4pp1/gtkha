@@ -76,20 +76,20 @@ Selects::Selects()
 	: Reader("select")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Selected]   = DevicePropertyDef("selected",   DevicePropertyDef::EType::Int);
-	mDefs[Prop_EnumCmd]    = DevicePropertyDef("enumCmd",    DevicePropertyDef::EType::String);
-	mDefs[Prop_SetCmd]     = DevicePropertyDef("setCmd",     DevicePropertyDef::EType::String);
-	mDefs[Prop_NumOptions] = DevicePropertyDef("numOptions", DevicePropertyDef::EType::Int);
+	mDefs[Prop_Selected]   = PropertyDef("selected",   PropertyDef::EType::Int);
+	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    PropertyDef::EType::String);
+	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     PropertyDef::EType::String);
+	mDefs[Prop_NumOptions] = PropertyDef("numOptions", PropertyDef::EType::Int);
 
 	for(int i = 0; i < Max_Options; ++i)
 	{
 		char optName[256];
 
 		sprintf(optName, "id%d", i);
-		mDefs[i + Prop_ID0] = DevicePropertyDef(optName, DevicePropertyDef::EType::String);
+		mDefs[i + Prop_ID0] = PropertyDef(optName, PropertyDef::EType::String);
 
 		sprintf(optName, "text%d", i);
-		mDefs[i + Prop_Text0] = DevicePropertyDef(optName, DevicePropertyDef::EType::String);
+		mDefs[i + Prop_Text0] = PropertyDef(optName, PropertyDef::EType::String);
 	}
 }
 

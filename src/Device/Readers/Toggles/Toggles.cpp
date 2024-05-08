@@ -55,10 +55,10 @@ Toggles::Toggles()
 	: Reader("toggle")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Enabled]    = DevicePropertyDef("enabled",    DevicePropertyDef::EType::Bool);
-	mDefs[Prop_CheckCmd]   = DevicePropertyDef("checkCmd",   DevicePropertyDef::EType::String);
-	mDefs[Prop_EnableCmd]  = DevicePropertyDef("enableCmd",  DevicePropertyDef::EType::String);
-	mDefs[Prop_DisableCmd] = DevicePropertyDef("disableCmd", DevicePropertyDef::EType::String);
+	mDefs[Prop_Enabled]    = PropertyDef("enabled",    PropertyDef::EType::Bool);
+	mDefs[Prop_CheckCmd]   = PropertyDef("checkCmd",   PropertyDef::EType::String);
+	mDefs[Prop_EnableCmd]  = PropertyDef("enableCmd",  PropertyDef::EType::String);
+	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", PropertyDef::EType::String);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)

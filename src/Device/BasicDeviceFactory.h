@@ -12,7 +12,7 @@ public:
 	BasicDeviceFactory()
 	{
 		mDefs.resize(BasicProp_Num);
-		mDefs[Prop_Enabled] = DevicePropertyDef("enabled", DevicePropertyDef::EType::Bool);
-		mDefs[Prop_Value]   = DevicePropertyDef("value",   DevicePropertyDef::EType::Float);
+		mDefs[Prop_Enabled] = PropertyDef("enabled", PropertyDef::EType::Bool);
+		mDefs[Prop_Value]   = PropertyDef("value",   PropertyDef::EType::Float);
 	}
 };

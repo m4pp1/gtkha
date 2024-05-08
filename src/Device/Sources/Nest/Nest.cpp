@@ -115,7 +115,7 @@ NestSource::NestSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Current] = DevicePropertyDef("current", DevicePropertyDef::EType::Float);
+	mDefs[Prop_Current] = PropertyDef("current", PropertyDef::EType::Float);
 
 	mClientID = configSection.GetValue("ClientID");
 	mClientSecret = configSection.GetValue("ClientSecret");

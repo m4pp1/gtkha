@@ -123,9 +123,9 @@ Images::Images()
 	: Reader("image")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_URL]    = DevicePropertyDef("url",     DevicePropertyDef::EType::String);
-	mDefs[Prop_Width]  = DevicePropertyDef("width",   DevicePropertyDef::EType::Int);
-	mDefs[Prop_Height] = DevicePropertyDef("height",  DevicePropertyDef::EType::Int);
+	mDefs[Prop_URL]    = PropertyDef("url",     PropertyDef::EType::String);
+	mDefs[Prop_Width]  = PropertyDef("width",   PropertyDef::EType::Int);
+	mDefs[Prop_Height] = PropertyDef("height",  PropertyDef::EType::Int);
 }
 
 bool Images::Read(const ConfigFile::Section& section, Device* device)

@@ -45,8 +45,8 @@ Buttons::Buttons()
 	: Reader("button")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Enabled ] = DevicePropertyDef("enabled",  DevicePropertyDef::EType::Bool);
-	mDefs[Prop_ClickCmd] = DevicePropertyDef("clickCmd", DevicePropertyDef::EType::String);
+	mDefs[Prop_Enabled ] = PropertyDef("enabled",  PropertyDef::EType::Bool);
+	mDefs[Prop_ClickCmd] = PropertyDef("clickCmd", PropertyDef::EType::String);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)

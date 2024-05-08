@@ -42,9 +42,9 @@ struct Device
 		: mOwner(owner)
 		, mPropertyDefs(defs)
 	{
-		for(const DevicePropertyDef& def : defs)
+		for(const PropertyDef& def : defs)
 		{
-			DevicePropertyData data(&def); // ideally we wouldn't have a temporary here
+			PropertyData data(&def); // ideally we wouldn't have a temporary here
 			mPropertyData.push_back(data);
 		}
 	}
@@ -75,6 +75,6 @@ struct Device
 	// helper functions (useful in derived Device and DeviceFactory classes)
 	//
 
-	const DevicePropertyData& Property(int propID) const { return mPropertyData[propID]; }
-	DevicePropertyData& Property(int propID) { return mPropertyData[propID]; }
+	const PropertyData& Property(int propID) const { return mPropertyData[propID]; }
+	PropertyData& Property(int propID) { return mPropertyData[propID]; }
 };
