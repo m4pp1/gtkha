@@ -1,27 +1,6 @@
 #pragma once
 #include "common.h"
-
-// Source will define DevicePropertyDef[], to reduce duplication
-class DevicePropertyDef
-{
-public:
-	enum class EType { Bool, Int, Float, String, Enum, Num };
-
-	DevicePropertyDef() : mType(EType::Num) {}
-	DevicePropertyDef(const char* name, const EType type)
-		: mName(name)
-		, mType(type)
-	{
-	}
-
-	const char* GetName() const { return mName; }
-	EType GetType() const { return mType; }
-
-private:
-	const char* mName;
-	EType mType;
-};
-typedef std::vector<DevicePropertyDef> TDevicePropertyDefArray;
+#include "Property/PropertyDef.h"
 
 // Device instances will contain DevicePropertyData[], the specific Data for the Def
 // (hopefully ultimately we can avoid having to keep the Def pointer in the Data)
@@ -60,16 +39,16 @@ public:
 	}
 
 	void SetBool(bool enabled) { assert(GetType()==DevicePropertyDef::EType::Bool); mData.mEnabled = enabled; }
-	bool GetBool() const { assert(GetType()==DevicePropertyDef::EType::Bool); return mData.mEnabled; }
+	bool GetBool() const       { assert(GetType()==DevicePropertyDef::EType::Bool); return mData.mEnabled; }
 
-	void SetInt(int value) { assert(GetType()==DevicePropertyDef::EType::Int); mData.mIntValue = value; }
-	float GetInt() const { assert(GetType()==DevicePropertyDef::EType::Int); return mData.mIntValue; }
+	void  SetInt(int value) { assert(GetType()==DevicePropertyDef::EType::Int); mData.mIntValue = value; }
+	float GetInt() const    { assert(GetType()==DevicePropertyDef::EType::Int); return mData.mIntValue; }
 
-	void SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mFloatValue = value; }
-	float GetFloat() const { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mFloatValue; }
+	void  SetFloat(float value) { assert(GetType()==DevicePropertyDef::EType::Float); mData.mFloatValue = value; }
+	float GetFloat() const      { assert(GetType()==DevicePropertyDef::EType::Float); return mData.mFloatValue; }
 
 	template<typename T> void SetEnum(T value) { assert(GetType()==DevicePropertyDef::EType::Enum); mData.mIntValue = (int)value; }
-	template<typename T> T GetEnum() const { assert(GetType()==DevicePropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
+	template<typename T> T    GetEnum() const  { assert(GetType()==DevicePropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
 
 	void SetString(const char* string)
 	{

@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/DeviceProperty.h"
+#include "Property/PropertyDef.h"
 #include "Worker.h"
 
 class  Device;
