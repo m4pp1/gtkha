@@ -27,6 +27,12 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 
 void BasicDeviceUI::GetUIState(UIState& uiState) const
 {
+    #ifdef USE_BINDING // label set here is not a great fit for bindings (tbh PrettyName isn't a property (yet!) anyway)
+    // set a sensible default, so the caller doesn't need to do that first.
+    // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
+    // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
+    uiState.ToggleButton(Ctrl_Button).mLabel.SetString(mDevice->mPrettyName);
+    #else
     // property read
     bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
     float value        = Property(BasicDeviceFactory::Prop_Value).GetFloat();
@@ -40,9 +46,6 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
     uiButton.mLabel.SetString(mDevice->mPrettyName);
 
     // default property apply
-    #ifdef USE_BINDING    
-    // already copied (we still needed the notify though)
-    #else
     uiButton.mPressed.SetBool(deviceEnabled);
     uiSlider.mValue.SetFloat(value);
     #endif
@@ -54,6 +57,9 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
     {
     case Ctrl_Button:
         {
+            #ifdef USE_BINDING_BIDIRECTIONAL
+            message.mChangedPropID = BasicDeviceFactory::Prop_Enabled;
+            #else
             // read ui
             bool pressed = GetUIEnabledButton(uiState).mPressed.GetBool();
 
@@ -61,19 +67,19 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 
             // update device property
             int propID = BasicDeviceFactory::Prop_Enabled;
-            #ifdef USE_BINDING_BIDIRECTIONAL
-            // already copied
-            #else
-            Property(propID).SetBool(pressed); // USE_BINDING note: this is called on the main thread
-            #endif
+            Property(propID).SetBool(pressed);
 
             // setup message
             message.mChangedPropID = propID;
+            #endif
         }
         break;
 
     case Ctrl_Slider:
         {
+            #ifdef USE_BINDING_BIDIRECTIONAL
+            message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+            #else
             // read ui
             float value = GetUIValueSlider(uiState).mValue.GetFloat();
 
@@ -81,14 +87,11 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 
             // update device property
             int propID = BasicDeviceFactory::Prop_Value;
-            #ifdef USE_BINDING_BIDIRECTIONAL
-            // already copied
-            #else
             Property(propID).SetFloat(value);
-            #endif
 
             // setup message
             message.mChangedPropID = propID;
+            #endif
         }
         break;
     }
