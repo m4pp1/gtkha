@@ -50,6 +50,7 @@ public:
 	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; }
 	template<typename T> T    GetEnum() const  { assert(GetType()==PropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
 
+	void SetString(const std::string& string) { SetString(string.c_str()); }
 	void SetString(const char* string)
 	{
 		assert(GetType()==PropertyDef::EType::String);

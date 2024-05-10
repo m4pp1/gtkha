@@ -36,7 +36,7 @@ public:
 		// set a sensible default, so the caller doesn't need to do that first.
 		// by initializing it in the base class, derived types have the opportunity of adding suffixes etc
 		// ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
-		uiButton.mLabel = mDevice->mPrettyName;
+		uiButton.mLabel.SetString(mDevice->mPrettyName);
 
 		// default property apply
 		uiButton.mPressed = deviceEnabled;

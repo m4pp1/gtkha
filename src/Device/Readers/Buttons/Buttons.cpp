@@ -20,7 +20,7 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
-	uiButton.mLabel = mDevice->mPrettyName;
+	uiButton.mLabel.SetString(mDevice->mPrettyName);
 }
 
 void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)

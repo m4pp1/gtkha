@@ -27,7 +27,7 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	// update ui
 	UIToggleButton& uiButton = uiState.ToggleButton(Toggles::Ctrl_Button);
 	uiButton.mPressed = deviceEnabled;
-	uiButton.mLabel = mDevice->mPrettyName;
+	uiButton.mLabel.SetString(mDevice->mPrettyName);
 }
 
 void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)

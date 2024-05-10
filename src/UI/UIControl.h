@@ -79,8 +79,8 @@ struct UIButton : UIControl
 		mSizeY = 80;  // fka ButtonHeight
 	}
 
-	std::string mLabel; // EChildType::Text
-	std::string mIcon;  // EChildType::Icon
+	DECLARE_PROPERTY(Label) // EChildType::Text
+	DECLARE_PROPERTY(Icon)  // EChildType::Icon
 };
 
 struct UIToggleButton : UIButton

@@ -103,7 +103,7 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 	{
 		char text[256];
 		sprintf(text, "%s (%d)", mDevice->mPrettyName.c_str(), (int)current);
-		uiButton.mLabel = text;
+		uiButton.mLabel.SetString(text);
 	}
 }
 
