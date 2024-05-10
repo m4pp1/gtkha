@@ -36,7 +36,7 @@ public:
 	virtual void Write(const UIControl& control) override
 	{
 		const UILabel& label = UIState::ToLabel(control);
-		const char* text = label.mLabel.c_str();
+		const char* text = label.mLabel.GetString();
 
 		GtkUIControl::Write(label);
 

@@ -26,7 +26,7 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UILabel& uiLabel = uiState.Label(Sliders::Ctrl_Label);
-	uiLabel.mLabel = mDevice->mPrettyName;
+	uiLabel.mLabel.SetString(mDevice->mPrettyName.c_str());
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
 	uiSlider.mValue = value;

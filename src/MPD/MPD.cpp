@@ -145,11 +145,11 @@ void MPD::PopulateUI(UIState& uiState)
 				sprintf(text, "%02d/%02d %dm%02ds", 
 					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 					curr / 60, curr % 60);
-				uiLabelPre.mLabel = text;
+				uiLabelPre.mLabel.SetString(text);
 
 				unsigned negativecurr = leng - curr;
 				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
-				uiLabelPost.mLabel = text;
+				uiLabelPost.mLabel.SetString(text);
 
 				mpd_status_free(status);
 			}
@@ -189,7 +189,7 @@ void MPD::PopulateUI(UIState& uiState)
 				mpd_song_free(song);
 			}
 
-			uiLabelMain.mLabel = detail;
+			uiLabelMain.mLabel.SetString(detail);
 		}
 		else
 			printf("mpd_run_status() failed\n");

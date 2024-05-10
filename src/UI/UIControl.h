@@ -1,5 +1,13 @@
 #pragma once
 #include "common.h"
+#include "Property/PropertyData.h"
+
+#define DECLARE_PROPERTY(ID) \
+	static PropertyDef mDef##ID; \
+	PropertyData m##ID { &mDef##ID };
+
+#define DEFINE_PROPERTY(CLASS, ID, NAME, TYPE)	\
+	PropertyDef CLASS::mDef##ID (NAME, TYPE);
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 
@@ -54,7 +62,7 @@ struct UILabel : UIControl
 
 	UILabel() : UIControl(EControlType::Label) {}
 
-	std::string mLabel;
+	DECLARE_PROPERTY(Label);
 };
 
 struct UIButton : UIControl

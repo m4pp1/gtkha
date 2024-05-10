@@ -26,7 +26,7 @@ void LabelDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UILabel& uiLabel = uiState.Label(Labels::Ctrl_Label);
-	uiLabel.mLabel = text;
+	uiLabel.mLabel.SetString(text);
 }
 
 void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)

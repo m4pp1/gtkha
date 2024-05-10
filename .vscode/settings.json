@@ -61,6 +61,7 @@
         "chrono": "cpp",
         "optional": "cpp",
         "ranges": "cpp",
-        "list": "cpp"
+        "list": "cpp",
+        "istream": "cpp"
     },
 }
