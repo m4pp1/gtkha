@@ -6,6 +6,10 @@
 	static PropertyDef mDef##ID; \
 	PropertyData m##ID { &mDef##ID };
 
+#define DECLARE_PROPERTY_WITH_DEFAULT(ID, DEFAULT) \
+	static PropertyDef mDef##ID; \
+	PropertyData m##ID { &mDef##ID, DEFAULT };
+
 #define DEFINE_PROPERTY(CLASS, ID, NAME, TYPE)	\
 	PropertyDef CLASS::mDef##ID (NAME, TYPE);
 
@@ -91,7 +95,7 @@ struct UIToggleButton : UIButton
 		mType = EControlType::ToggleButton;
 	}
 
-	bool mPressed = false;
+	DECLARE_PROPERTY_WITH_DEFAULT(Pressed, false);
 };
 
 struct UISlider : UIControl

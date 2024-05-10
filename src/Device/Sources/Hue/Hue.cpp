@@ -36,7 +36,7 @@ void HueDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage&
 
 void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 {
-	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed;
+	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed.GetBool();
 }
 
 //

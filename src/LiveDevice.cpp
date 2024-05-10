@@ -104,7 +104,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 			control->mEnabled = true; // doesn't seem any point disabling these
 			break;
 		case EControlType::ToggleButton:
-			UIState::ToToggleButton(*control).mPressed = false;
+			UIState::ToToggleButton(*control).mPressed.SetBool(false);
 			break;
 		case EControlType::Slider:
 			UIState::ToSlider(*control).mValue = 0;

@@ -39,7 +39,7 @@ public:
 		uiButton.mLabel.SetString(mDevice->mPrettyName);
 
 		// default property apply
-		uiButton.mPressed = deviceEnabled;
+		uiButton.mPressed.SetBool(deviceEnabled);
 		uiSlider.mValue = value;
 	}
 
@@ -50,7 +50,7 @@ public:
 		case Ctrl_Button:
 			{
 				// read ui
-				bool pressed = GetUIEnabledButton(uiState).mPressed;
+				bool pressed = GetUIEnabledButton(uiState).mPressed.GetBool();
 
 				// update other ui elements
 

@@ -87,7 +87,7 @@ public:
 	{
 		UIToggleButton& button = UIState::ToToggleButton(control);
 
-		button.mPressed = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget));
+		button.mPressed.SetBool(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget)));
 
 		GtkUIButtonAbstractBase::Read(control);
 	}
@@ -96,7 +96,7 @@ public:
 	{
 		const UIToggleButton& button = UIState::ToToggleButton(control);
 
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed);
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed.GetBool());
 
 		GtkUIButtonAbstractBase::Write(control);
 	}

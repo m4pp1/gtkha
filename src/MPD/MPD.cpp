@@ -129,7 +129,7 @@ void MPD::PopulateUI(UIState& uiState)
 				mpd_state state = mpd_status_get_state(status);
 
 				uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = true;
-				uiButtonPlay.mPressed = (state == MPD_STATE_PLAY);
+				uiButtonPlay.mPressed.SetBool(state == MPD_STATE_PLAY);
 
 				int curr_track = mpd_status_get_song_pos(status);
 				int num_tracks = mpd_status_get_queue_length(status);

@@ -37,7 +37,7 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
     UIToggleButton& uiButton = GetUIEnabledButton(uiState);
     UISlider& uiSlider = GetUIValueSlider(uiState);
 
-	uiButton.mPressed = mDevice->mValid ? (target > current) : false;
+	uiButton.mPressed.SetBool(mDevice->mValid ? (target > current) : false);
 	UpdateText(uiButton, current);
 
 	uiSlider.mMin = TempMin;
@@ -62,7 +62,7 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
-			enabled = uiButton.mPressed;
+			enabled = uiButton.mPressed.GetBool();
 			target = enabled ? TempMax : TempMin;
 
 			// update other ui elements
@@ -84,7 +84,7 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 			enabled = (target > current);
 
 			// update other ui elements
-			uiButton.mPressed = enabled;
+			uiButton.mPressed.SetBool(enabled);
 			UpdateText(uiButton, current);
 
 			// update other device property

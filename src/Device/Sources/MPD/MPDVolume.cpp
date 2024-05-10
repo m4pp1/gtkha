@@ -10,7 +10,7 @@ void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
 	BasicDeviceUI::GetUIState(uiState);
 
 	// nothing is currently updating our properties, so update the ui directly
-	GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying();
+	GetUIEnabledButton(uiState).mPressed.SetBool(mMPD.IsPlaying());
 	GetUIValueSlider(uiState).mValue = mMPD.GetVolume();
 }
 
@@ -21,13 +21,13 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 	case BasicDeviceFactory::Prop_Enabled:
 		{
 			// read ui
-			bool pressed = uiState.ToggleButton(propID).mPressed;
+			bool pressed = uiState.ToggleButton(propID).mPressed.GetBool();
 
 			// unusual: apply payload here directly
 			mMPD.SetPlaying(pressed);
 
 			// update other ui elements
-			GetUIEnabledButton(uiState).mPressed = mMPD.IsPlaying(); // not strictly necessary, but feels right
+			GetUIEnabledButton(uiState).mPressed.SetBool(mMPD.IsPlaying()); // not strictly necessary, but feels right
 		}
 		break;
 
