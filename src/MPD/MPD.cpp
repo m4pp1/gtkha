@@ -95,7 +95,7 @@ void MPD::PopulateUI(UIState& uiState)
     UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
 
 	uiSeekBar.mEnabled = false;
-	uiSeekBar.mStep = 0.05f;
+	uiSeekBar.mStep.SetFloat(0.05f);
 
 	uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = false;
 
@@ -138,7 +138,7 @@ void MPD::PopulateUI(UIState& uiState)
 				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
 				unsigned leng = mpd_status_get_total_time(status);
 				float progress = float(curr) / float(leng);
-				uiSeekBar.mValue = progress;
+				uiSeekBar.mValue.SetFloat(progress);
 				uiSeekBar.mEnabled = true;
 
 				char text[256];

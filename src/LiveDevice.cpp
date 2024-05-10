@@ -107,7 +107,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 			UIState::ToToggleButton(*control).mPressed.SetBool(false);
 			break;
 		case EControlType::Slider:
-			UIState::ToSlider(*control).mValue = 0;
+			UIState::ToSlider(*control).mValue.SetFloat(0);
 			break;
 		}
 	}

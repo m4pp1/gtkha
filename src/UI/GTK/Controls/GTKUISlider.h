@@ -7,7 +7,11 @@ public:
 	GtkUISlider(const GtkUIFactoryState& globals, const UISlider& uiState, bool drawValue)
 		: GtkUIControl(globals, uiState)
 	{
-		GtkWidget* slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, uiState.mMin, uiState.mMax, uiState.mStep);
+		GtkWidget* slider = gtk_scale_new_with_range(
+			GTK_ORIENTATION_HORIZONTAL, 
+			uiState.mMin.GetFloat(),
+			uiState.mMax.GetFloat(),
+			uiState.mStep.GetFloat());
 		gtk_scale_set_value_pos(GTK_SCALE(slider), GTK_POS_RIGHT);
 
 		if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(slider)))
@@ -31,14 +35,14 @@ public:
 		GtkUIControl::Read(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
-		slider.mValue = gtk_range_get_value(range);
+		slider.mValue.SetFloat(gtk_range_get_value(range));
 
 		// since WriteStateToUI() is now using gtk_set_range, 
 		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		slider.mMin = gtk_adjustment_get_lower(adjustment);
-		slider.mMax = gtk_adjustment_get_upper(adjustment);
-		slider.mStep = gtk_adjustment_get_step_increment(adjustment);
+		slider.mMin.SetFloat( gtk_adjustment_get_lower(adjustment));
+		slider.mMax.SetFloat( gtk_adjustment_get_upper(adjustment));
+		slider.mStep.SetFloat(gtk_adjustment_get_step_increment(adjustment));
 	}
 	virtual void Write(const UIControl& control) override
 	{
@@ -47,13 +51,13 @@ public:
 		GtkUIControl::Write(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
-		gtk_range_set_value(range, slider.mValue);
+		gtk_range_set_value(range, slider.mValue.GetFloat());
 
 		#if 1
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
-		gtk_adjustment_set_lower(adjustment, slider.mMin);
-		gtk_adjustment_set_upper(adjustment, slider.mMax);
-		gtk_adjustment_set_step_increment(adjustment, slider.mStep); // isn't working
+		gtk_adjustment_set_lower(adjustment, slider.mMin.GetFloat());
+		gtk_adjustment_set_upper(adjustment, slider.mMax.GetFloat());
+		gtk_adjustment_set_step_increment(adjustment, slider.mStep.GetFloat()); // isn't working
 		#else
 		// TODO: step
 		gtk_range_set_range(GTK_RANGE(mSlider), uiState.mMin, uiState.mMax);

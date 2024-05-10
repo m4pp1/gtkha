@@ -29,7 +29,7 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 	uiLabel.mLabel.SetString(mDevice->mPrettyName);
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
-	uiSlider.mValue = value;
+	uiSlider.mValue.SetFloat(value);
 }
 
 void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
@@ -37,7 +37,7 @@ void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	assert(controlID == Sliders::Ctrl_Slider);
 
 	// read ui
-	float value = uiState.Slider(controlID).mValue;
+	float value = uiState.Slider(controlID).mValue.GetFloat();
 
 	// update other ui elements
 

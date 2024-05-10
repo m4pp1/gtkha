@@ -105,12 +105,12 @@ struct UISlider : UIControl
 		mSizeX = 200; // fka SliderWidth
 	}
 
-	float mValue = 0;
+	DECLARE_PROPERTY_WITH_DEFAULT(Value, 0.0f);
 
 	// only valid for UI_GetState
-	float mMin = 0;
-	float mMax = 1;
-	float mStep = 0.1f; 
+	DECLARE_PROPERTY_WITH_DEFAULT(Min,  0.0f);
+	DECLARE_PROPERTY_WITH_DEFAULT(Max,  1.0f);
+	DECLARE_PROPERTY_WITH_DEFAULT(Step, 0.1f);
 };
 
 struct UISelect : UIControl

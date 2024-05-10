@@ -11,7 +11,7 @@ void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
 
 	// nothing is currently updating our properties, so update the ui directly
 	GetUIEnabledButton(uiState).mPressed.SetBool(mMPD.IsPlaying());
-	GetUIValueSlider(uiState).mValue = mMPD.GetVolume();
+	GetUIValueSlider(uiState).mValue.SetFloat(mMPD.GetVolume());
 }
 
 void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
@@ -33,7 +33,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 
 	case BasicDeviceFactory::Prop_Value:
 		{
-			float value = uiState.Slider(propID).mValue;
+			float value = uiState.Slider(propID).mValue.GetFloat();
 
 			mMPD.SetVolume(value);
 		}

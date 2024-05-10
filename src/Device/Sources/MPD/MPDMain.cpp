@@ -72,7 +72,7 @@ void MPDMainUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& mess
     switch(propID)
     {
     case MPDMainSource::Ctrl_SeekBar:
-        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue);
+        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue.GetFloat());
         break;
     case MPDMainSource::Ctrl_ButtonPrev:
         mMPD.UI_ClickPrev();

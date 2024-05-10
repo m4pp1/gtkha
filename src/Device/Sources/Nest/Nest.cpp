@@ -40,9 +40,9 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	uiButton.mPressed.SetBool(mDevice->mValid ? (target > current) : false);
 	UpdateText(uiButton, current);
 
-	uiSlider.mMin = TempMin;
-	uiSlider.mMax = TempMax;
-	uiSlider.mStep = TempStep;
+	uiSlider.mMin.SetFloat(TempMin);
+	uiSlider.mMax.SetFloat(TempMax);
+	uiSlider.mStep.SetFloat(TempStep);
 }
 
 void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
@@ -66,7 +66,7 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 			target = enabled ? TempMax : TempMin;
 
 			// update other ui elements
-			uiSlider.mValue = target;
+			uiSlider.mValue.SetFloat(target);
 			UpdateText(uiButton, current);
 
 			// update other device property
@@ -80,7 +80,7 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 	case BasicDeviceUI::Ctrl_Slider:
 		{
 			// read ui
-			target = uiSlider.mValue;
+			target = uiSlider.mValue.GetFloat();
 			enabled = (target > current);
 
 			// update other ui elements

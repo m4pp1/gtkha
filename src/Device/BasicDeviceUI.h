@@ -40,7 +40,7 @@ public:
 
 		// default property apply
 		uiButton.mPressed.SetBool(deviceEnabled);
-		uiSlider.mValue = value;
+		uiSlider.mValue.SetFloat(value);
 	}
 
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override
@@ -66,7 +66,7 @@ public:
 		case Ctrl_Slider:
 			{
 				// read ui
-				float value = GetUIValueSlider(uiState).mValue;
+				float value = GetUIValueSlider(uiState).mValue.GetFloat();
 
 				// update other ui elements
 
