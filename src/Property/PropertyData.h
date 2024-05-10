@@ -35,27 +35,32 @@ public:
 	{
 		if (GetType() == PropertyDef::EType::String)
 			delete[] mData.mString;
+
+		Deleted();
 	}
 
-	void CopyDataFrom(const PropertyData& other)
+	void CopyDataFrom(const PropertyData& other, bool triggerUpdate = true)
 	{
 		assert(GetType() == other.GetType());
 		if (GetType() == PropertyDef::EType::String)
 			strcpy(mData.mString, other.mData.mString);
 		else
 			mData = other.mData;
+
+		if (triggerUpdate)
+			Updated();
 	}
 
-	void SetBool(bool enabled) { assert(GetType()==PropertyDef::EType::Bool); mData.mEnabled = enabled; }
+	void SetBool(bool enabled) { assert(GetType()==PropertyDef::EType::Bool); mData.mEnabled = enabled; Updated(); }
 	bool GetBool() const       { assert(GetType()==PropertyDef::EType::Bool); return mData.mEnabled; }
 
-	void  SetInt(int value) { assert(GetType()==PropertyDef::EType::Int); mData.mIntValue = value; }
+	void  SetInt(int value) { assert(GetType()==PropertyDef::EType::Int); mData.mIntValue = value; Updated(); }
 	float GetInt() const    { assert(GetType()==PropertyDef::EType::Int); return mData.mIntValue; }
 
-	void  SetFloat(float value) { assert(GetType()==PropertyDef::EType::Float); mData.mFloatValue = value; }
+	void  SetFloat(float value) { assert(GetType()==PropertyDef::EType::Float); mData.mFloatValue = value; Updated(); }
 	float GetFloat() const      { assert(GetType()==PropertyDef::EType::Float); return mData.mFloatValue; }
 
-	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; }
+	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; Updated(); }
 	template<typename T> T    GetEnum() const  { assert(GetType()==PropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
 
 	void SetString(const std::string& string) { SetString(string.c_str()); }
@@ -73,6 +78,8 @@ public:
 			strncpy(mData.mString, string, len);
 			mData.mString[len] = 0;
 		}
+
+		Updated();
 	}
 	const char* GetString() const { assert(GetType()==PropertyDef::EType::String); return mData.mString; }
 
@@ -85,6 +92,9 @@ private:
 
 	const PropertyDef* mDef;
 	PropertyDef::EType GetType() const { return mDef->GetType(); }
+
+	void Updated();
+	void Deleted();
 
 	static const size_t FixedStringLength = 512;
 

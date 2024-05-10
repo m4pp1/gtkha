@@ -1,4 +1,8 @@
 #include "Device/BasicDeviceUI.h"
+#include "Property/PropertyBinding.h"
+
+#define USE_BINDING
+#define USE_BINDING_BIDIRECTIONAL true
 
 BasicDeviceUI::BasicDeviceUI(Device* device)
     : DeviceUI(device)
@@ -8,9 +12,19 @@ BasicDeviceUI::BasicDeviceUI(Device* device)
 
 void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
+    UIToggleButton* button = factory->CreateToggleButton();
+    UISlider* slider = factory->CreateSlider();
+
     uiState.mControls.resize(Ctrl_Num);
-    uiState.mControls[Ctrl_Button] = factory->CreateToggleButton();
-    uiState.mControls[Ctrl_Slider] = factory->CreateSlider();
+    uiState.mControls[Ctrl_Button] = button;
+    uiState.mControls[Ctrl_Slider] = slider;
+
+    #ifdef USE_BINDING
+    assert(mDevice);
+    PropertyData* deviceEnabled = &mDevice->Property(BasicDeviceFactory::Prop_Enabled);
+    PropertyData* buttonPressed = &button->mPressed;
+    PropertyBinding::Bind(deviceEnabled, buttonPressed, USE_BINDING_BIDIRECTIONAL);
+    #endif
 }
 
 void BasicDeviceUI::GetUIState(UIState& uiState) const
@@ -28,7 +42,11 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
     uiButton.mLabel.SetString(mDevice->mPrettyName);
 
     // default property apply
+    #ifdef USE_BINDING    
+    // already copied (we still needed the notify though)
+    #else
     uiButton.mPressed.SetBool(deviceEnabled);
+    #endif
     uiSlider.mValue.SetFloat(value);
 }
 
@@ -45,7 +63,11 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 
             // update device property
             int propID = BasicDeviceFactory::Prop_Enabled;
-            Property(propID).SetBool(pressed);
+            #ifdef USE_BINDING_BIDIRECTIONAL
+            // already copied
+            #else
+            Property(propID).SetBool(pressed); // USE_BINDING note: this is called on the main thread
+            #endif
 
             // setup message
             message.mChangedPropID = propID;

@@ -41,6 +41,7 @@
 #include "Device/Refresh.h"
 #include "Device/Page.h"
 #include "LiveDevice.h"
+#include "Property/PropertyBinding.h"
 #include "Worker.h"
 #include "MPD/MPD.h"
 #include "MPD/Chooser.h"
@@ -796,6 +797,7 @@ int main(int argc,char** argv)
 	LiveDevice::Static_CleanUp();
 	FreeSources();
 	Page::Static_Done();
+	PropertyBinding::Done();
 
 	return status;
 }
