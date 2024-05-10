@@ -15,12 +15,21 @@ const bool TogglesNoisy = false;
 
 void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
+	UIToggleButton* button = factory->CreateToggleButton();
+
 	uiState.mControls.resize(Toggles::Ctrl_Num);
-	uiState.mControls[Toggles::Ctrl_Button] = factory->CreateToggleButton();
+	uiState.mControls[Toggles::Ctrl_Button] = button;
+
+    #ifdef USE_BINDING
+    BindDeviceProperty(DeviceFactory::Prop_Name,    &button->mLabel,   false);
+    BindDeviceProperty(Toggles::Prop_Enabled,       &button->mPressed, USE_BINDING_BIDIRECTIONAL);
+	#endif
 }
 
 void ToggleDeviceUI::GetUIState(UIState& uiState) const
 {
+    #ifdef USE_BINDING
+	#else
 	// read properties
 	bool deviceEnabled = Property(Toggles::Prop_Enabled).GetBool();
 
@@ -28,12 +37,16 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	UIToggleButton& uiButton = uiState.ToggleButton(Toggles::Ctrl_Button);
 	uiButton.mPressed.SetBool(deviceEnabled);
 	uiButton.mLabel.SetString(Property(DeviceFactory::Prop_Name).GetString());
+	#endif
 }
 
 void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
 	assert(controlID == Toggles::Ctrl_Button);
 
+    #ifdef USE_BINDING
+	message.mChangedPropID = Toggles::Prop_Enabled;
+	#else
 	// read ui
 	bool pressed = uiState.ToggleButton(controlID).mPressed.GetBool();
 
@@ -45,6 +58,7 @@ void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 
 	// setup message
 	message.mChangedPropID = propID;
+	#endif
 }
 
 //

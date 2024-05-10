@@ -14,13 +14,23 @@ const bool SlidersNoisy = false;
 
 void SliderDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
+	UILabel*  label  = factory->CreateLabel();
+	UISlider* slider = factory->CreateSlider();
+
 	uiState.mControls.resize(Sliders::Ctrl_Num);
-	uiState.mControls[Sliders::Ctrl_Label] = factory->CreateLabel();
-	uiState.mControls[Sliders::Ctrl_Slider] = factory->CreateSlider();
+	uiState.mControls[Sliders::Ctrl_Label]  = label;
+	uiState.mControls[Sliders::Ctrl_Slider] = slider;
+
+    #ifdef USE_BINDING
+    BindDeviceProperty(DeviceFactory::Prop_Name,  &label->mLabel,  false);
+    BindDeviceProperty(Sliders::Prop_Value,       &slider->mValue, USE_BINDING_BIDIRECTIONAL);
+	#endif
 }
 
 void SliderDeviceUI::GetUIState(UIState& uiState) const
 {
+    #ifdef USE_BINDING
+	#else
 	// read properties
 	float value = Property(Sliders::Prop_Value).GetFloat();
 
@@ -30,12 +40,16 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
 	uiSlider.mValue.SetFloat(value);
+	#endif
 }
 
 void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
 	assert(controlID == Sliders::Ctrl_Slider);
 
+    #ifdef USE_BINDING
+	message.mChangedPropID = Sliders::Prop_Value;
+	#else
 	// read ui
 	float value = uiState.Slider(controlID).mValue.GetFloat();
 
@@ -47,6 +61,7 @@ void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 
 	// setup message
 	message.mChangedPropID = propID;
+	#endif
 }
 
 //
