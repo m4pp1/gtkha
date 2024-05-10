@@ -10,18 +10,26 @@ const bool ButtonsNoisy = false;
 
 void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
+    UIButton* button = factory->CreateButton();
+
 	uiState.mControls.resize(Buttons::Ctrl_Num);
-	uiState.mControls[Buttons::Ctrl_Button] = factory->CreateButton();
+	uiState.mControls[Buttons::Ctrl_Button] = button;
+
+    #ifdef USE_BINDING
+    BindDeviceProperty(DeviceFactory::Prop_Name, &button->mLabel,   false);
+	#endif
 }
 
 void ButtonDeviceUI::GetUIState(UIState& uiState) const
 {
+    #ifdef USE_BINDING
+	#else
 	// read properties
 
 	// update ui
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
 	uiButton.mLabel.SetString(mDevice->Property(DeviceFactory::Prop_Name).GetString());
-
+	#endif
 }
 
 void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
@@ -46,8 +54,9 @@ Buttons::Buttons()
 	: Reader("button")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Enabled ] = PropertyDef("enabled",  PropertyDef::EType::Bool);
-	mDefs[Prop_ClickCmd] = PropertyDef("clickCmd", PropertyDef::EType::String);
+	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", PropertyDef::EType::String);
+	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     PropertyDef::EType::Bool);
+	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    PropertyDef::EType::String);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)
@@ -58,6 +67,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 	if (label && click)
 	{
 		device->mPropertyData[Prop_Name].SetString(ParseText(label)); // ensure we ParseText()
+		device->mPropertyData[Prop_LabelSuffix].SetString("");
 		device->mPropertyData[Prop_ClickCmd].SetString(click);
 
 		return true;

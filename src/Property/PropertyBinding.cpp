@@ -18,6 +18,8 @@ namespace PropertyBinding
         assert(From);
         assert(To);
 
+        To->CopyDataFrom(*From, false);
+
         mMap[From] = To;
 
         if (biDirectional)

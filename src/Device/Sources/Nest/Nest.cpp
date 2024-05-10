@@ -102,8 +102,8 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 	if (mDevice->mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", Property(DeviceFactory::Prop_Name).GetString(), (int)current);
-		uiButton.mLabel.SetString(text);
+		sprintf(text, " (%d)", (int)current);
+		uiButton.mLabelSuffix.SetString(text);
 	}
 }
 

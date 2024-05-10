@@ -50,8 +50,10 @@ public:
 
 		if (mChildType == UIButton::EChildType::Text)
 		{
-			const char* text = button.mLabel.GetString();
-			gtk_label_set_text(GTK_LABEL(mChild), text); // set_text() doesn't allow markup, but set_label() does?
+			std::string text = button.mLabel.GetString();
+			text += button.mLabelSuffix.GetString();
+
+			gtk_label_set_text(GTK_LABEL(mChild), text.c_str()); // set_text() doesn't allow markup, but set_label() does?
 		}
 		// possibly we could gtk_button_set_icon() here, if we early out if unchanged and ensure we free old image
 	}

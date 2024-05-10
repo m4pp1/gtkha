@@ -17,6 +17,7 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     uiState.mControls[Ctrl_Slider] = slider;
 
     #ifdef USE_BINDING
+    BindDeviceProperty(BasicDeviceFactory::Prop_Name,    &button->mLabel,   false);
     BindDeviceProperty(BasicDeviceFactory::Prop_Enabled, &button->mPressed, USE_BINDING_BIDIRECTIONAL);
     BindDeviceProperty(BasicDeviceFactory::Prop_Value,   &slider->mValue,   USE_BINDING_BIDIRECTIONAL);
     #endif
@@ -24,11 +25,7 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 
 void BasicDeviceUI::GetUIState(UIState& uiState) const
 {
-    #ifdef USE_BINDING // label set here is not a great fit for bindings (tbh PrettyName isn't a property (yet!) anyway)
-    // set a sensible default, so the caller doesn't need to do that first.
-    // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
-    // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
-    uiState.ToggleButton(Ctrl_Button).mLabel.SetString(mDevice->Property(DeviceFactory::Prop_Name).GetString());
+    #ifdef USE_BINDING
     #else
     // property read
     bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
