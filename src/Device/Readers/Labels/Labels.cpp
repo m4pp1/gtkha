@@ -17,16 +17,22 @@ void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     UILabel* label = factory->CreateLabel();
     label->mSizeX = width;
 	uiState.mControls[Labels::Ctrl_Label] = label;
+	#ifdef USE_BINDING
+	BindDeviceProperty(Labels::Prop_Label, &label->mLabel, USE_BINDING_BIDIRECTIONAL);
+	#endif
 }
 
 void LabelDeviceUI::GetUIState(UIState& uiState) const
 {
+	#ifdef USE_BINDING
+	#else
 	// read properties
 	const char* text = Property(Labels::Prop_Label).GetString();
 
 	// update ui
 	UILabel& uiLabel = uiState.Label(Labels::Ctrl_Label);
 	uiLabel.mLabel.SetString(text);
+	#endif
 }
 
 void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)

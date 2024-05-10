@@ -3,6 +3,9 @@
 
 class PropertyData;
 
+#define USE_BINDING
+#define USE_BINDING_BIDIRECTIONAL true
+
 namespace PropertyBinding
 {
     void Done();

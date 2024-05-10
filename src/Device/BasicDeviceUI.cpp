@@ -1,9 +1,6 @@
 #include "Device/BasicDeviceUI.h"
 #include "Property/PropertyBinding.h"
 
-#define USE_BINDING
-#define USE_BINDING_BIDIRECTIONAL true
-
 BasicDeviceUI::BasicDeviceUI(Device* device)
     : DeviceUI(device)
 {

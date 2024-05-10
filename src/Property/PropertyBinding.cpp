@@ -37,6 +37,9 @@ namespace PropertyBinding
         }
     }
 
+    // Note: this will also be called from worker threads (eg. Labels::Worker_UpdateState())
+    // but since Readers/Sources all created cloned Properties, and none of them have been bound via a DeviceUI (as they have no UI)
+    // it should just be (hopefully) harmless reads and no triggers
     void Updated(PropertyData* From)
     {
         assert(From);
