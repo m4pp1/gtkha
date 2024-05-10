@@ -20,7 +20,7 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, cons
 	// (eg. a Light doesn't exist, or we have get more lights back than we explicitly requested),
 	// we know a Reader class will always have some data, so we can assign the mIniIDs automatically
 	device->mIniID = mSectionName + std::string("#") + std::to_string(mNextID);
-	device->mPrettyName = device->mIniID;
+	device->mPropertyData[Prop_Name].SetString(device->mIniID);
 	device->mPage = page;
 
 	if (Read(section, device))

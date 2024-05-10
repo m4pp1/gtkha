@@ -245,7 +245,10 @@ void CreateDevicesAndUI(const ConfigFile& config)
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
-		LiveDevice::Static_AddUninitDevice(device, device->mPrettyName, device->mPage);
+		LiveDevice::Static_AddUninitDevice(
+			device, 
+			device->Property(DeviceFactory::Prop_Name).GetString(),
+			device->mPage);
 	}
 }
 

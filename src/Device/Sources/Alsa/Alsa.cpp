@@ -256,7 +256,7 @@ void AlsaSource::Worker_AddDevice(
 	sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
 	device->mIniID = fmtName;
 
-	device->mPrettyName = fmtName;
+	device->Property(Prop_Name).SetString(fmtName);
 
 	device->Property(Prop_CardID).SetString(cardID);
 	device->Property(Prop_ElemName).SetString(sname);

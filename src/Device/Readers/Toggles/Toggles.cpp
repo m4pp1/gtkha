@@ -27,7 +27,7 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	// update ui
 	UIToggleButton& uiButton = uiState.ToggleButton(Toggles::Ctrl_Button);
 	uiButton.mPressed.SetBool(deviceEnabled);
-	uiButton.mLabel.SetString(mDevice->mPrettyName);
+	uiButton.mLabel.SetString(Property(DeviceFactory::Prop_Name).GetString());
 }
 
 void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
@@ -72,7 +72,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 	{
 		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
 
-		device->mPrettyName = ParseText(label);
+		device->Property(Prop_Name      ).SetString(label);
 		device->Property(Prop_CheckCmd  ).SetString(check);
 		device->Property(Prop_EnableCmd ).SetString(enable);
 		device->Property(Prop_DisableCmd).SetString(disable);

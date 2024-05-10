@@ -20,7 +20,8 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UIButton& uiButton = uiState.Button(Buttons::Ctrl_Button);
-	uiButton.mLabel.SetString(mDevice->mPrettyName);
+	uiButton.mLabel.SetString(mDevice->Property(DeviceFactory::Prop_Name).GetString());
+
 }
 
 void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
@@ -56,7 +57,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && click)
 	{
-		device->mPrettyName = ParseText(label);
+		device->mPropertyData[Prop_Name].SetString(ParseText(label)); // ensure we ParseText()
 		device->mPropertyData[Prop_ClickCmd].SetString(click);
 
 		return true;

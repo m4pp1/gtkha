@@ -59,7 +59,8 @@ void MPDVolumeSource::Worker_Populate(WorkerData& workerData, std::vector<Device
 	Device* device = CreateDevice();
 
 	//device->mIDInt = 6060842;
-	device->mIniID = device->mSourceID = device->mPrettyName = "mpd";
+	device->mIniID = device->mSourceID = "mpd";
+	device->Property(DeviceFactory::Prop_Name).SetString("mpd");
 
 	devices.push_back(device);
 }

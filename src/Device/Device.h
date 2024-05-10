@@ -21,8 +21,6 @@ struct Device
 	std::string mIniID;		// identifier used in ini file, populate matches against this
 	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 
-	std::string mPrettyName;// human readable name from device
-
 	const Page* mPage = nullptr;
 	static const int MaxColumns = 2;
 	int mColumn = 0;
@@ -58,16 +56,14 @@ struct Device
 		mIDInt = srcDevice.mIDInt;
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
-		#if 0 
-		// always retain the original mPrettyName, changing it just confuses matters
-		// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
-		mPrettyName = srcDevice.mPrettyName;
-		#endif
 		mPage = srcDevice.mPage;
 		mColumn = srcDevice.mColumn;
 		mValid = true;
 
-		for(size_t i = 0; i < mPropertyData.size(); ++i)
+		// start at 1, to retain the original Prop_Name, changing it just confuses matters
+		// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
+		const int FirstProperty = 1;
+		for(size_t i = FirstProperty; i < mPropertyData.size(); ++i)
 			mPropertyData[i].CopyDataFrom(srcDevice.mPropertyData[i]);
 	}
 

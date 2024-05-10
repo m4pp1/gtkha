@@ -107,7 +107,7 @@ void MPDMainSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>
     	device->mIDInt = 0;
         device->mSourceID = "mpdmain";   // handle to identify Device (unused here)
         device->mIniID = "mpdmain";      // we'll match against this in the ini file
-    	device->mPrettyName = "mpdmain"; // label (unused here)
+    	device->Property(Prop_Name).SetString("mpdmain"); // label (unused here)
 
         devices.push_back(device);
     }

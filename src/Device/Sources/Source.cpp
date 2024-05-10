@@ -18,7 +18,7 @@ Device* Source::CreateDeviceFromSection(const ConfigFile::Section& section, cons
 	{
 		Device* device = CreateDevice();
 		device->mIniID = id;
-		device->mPrettyName = label ? label : id;
+		device->Property(Prop_Name).SetString(label ? label : id);
 		device->mPage = page;
 		device->mColumn = column;
 		return device;

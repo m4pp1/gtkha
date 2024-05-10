@@ -12,7 +12,7 @@ class  DeviceUI;
 class DeviceFactory : public MessageHandler
 {
 public:
-	static constexpr int Prop_Name = 0;
+	static constexpr int Prop_Name    = 0;
 	static constexpr int BaseProp_Num = 1; // tbh easily confused with BasicProp_Num
 
 	DeviceFactory()

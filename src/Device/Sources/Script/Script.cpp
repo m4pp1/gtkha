@@ -172,7 +172,7 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 			Device* device = CreateDevice();
 			device->mIniID = name; // following HueSource design, copy name here
 			device->mSourceID = id;
-			device->mPrettyName = name;
+			device->Property(Prop_Name).SetString(name);
 			device->Property(Prop_Enabled).SetBool(enabled);
 			device->Property(Prop_Value).SetFloat(value);
 			device->Property(Prop_HasValue).SetBool(hasValue);

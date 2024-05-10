@@ -101,7 +101,7 @@ bool Selects::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && enumCmd && setCmd)
 	{
-		device->mPrettyName = ParseText(label);
+		device->Property(Prop_Name).SetString(ParseText(label));
 		device->Property(Prop_Selected).SetInt(-1);
 		device->Property(Prop_NumOptions).SetInt(0);
 		device->Property(Prop_EnumCmd).SetString(enumCmd);

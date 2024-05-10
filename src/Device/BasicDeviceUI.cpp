@@ -28,7 +28,7 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
     // set a sensible default, so the caller doesn't need to do that first.
     // by initializing it in the base class, derived types have the opportunity of adding suffixes etc
     // ultiamtely: the first Button or Label (should that become a thing) should be auto-initialized instead
-    uiState.ToggleButton(Ctrl_Button).mLabel.SetString(mDevice->mPrettyName);
+    uiState.ToggleButton(Ctrl_Button).mLabel.SetString(mDevice->Property(DeviceFactory::Prop_Name).GetString());
     #else
     // property read
     bool deviceEnabled = Property(BasicDeviceFactory::Prop_Enabled).GetBool();
@@ -97,7 +97,7 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 void BasicDeviceUI::LogDescription() const
 {
     printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-        mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->mPrettyName.c_str(), 
+        mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->Property(DeviceFactory::Prop_Name).GetString(), 
         mDevice->Property(BasicDeviceFactory::Prop_Enabled).GetBool(),
         mDevice->Property(BasicDeviceFactory::Prop_Value).GetFloat());
 }

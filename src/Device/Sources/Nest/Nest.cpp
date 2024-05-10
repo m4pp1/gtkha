@@ -102,7 +102,7 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 	if (mDevice->mValid)
 	{
 		char text[256];
-		sprintf(text, "%s (%d)", mDevice->mPrettyName.c_str(), (int)current);
+		sprintf(text, "%s (%d)", Property(DeviceFactory::Prop_Name).GetString(), (int)current);
 		uiButton.mLabel.SetString(text);
 	}
 }
@@ -226,7 +226,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 							//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
 							device->mIniID = humanName;
 							device->mSourceID = deviceID;
-							device->mPrettyName = humanName;
+							device->Property(Prop_Name).SetString(humanName);
 
 							device->Property(Prop_Current).SetFloat(currTempFloat);
 							device->Property(Prop_Value).SetFloat(targetTempFloat);

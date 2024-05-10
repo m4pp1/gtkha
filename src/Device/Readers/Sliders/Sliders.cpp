@@ -26,7 +26,7 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 
 	// update ui
 	UILabel& uiLabel = uiState.Label(Sliders::Ctrl_Label);
-	uiLabel.mLabel.SetString(mDevice->mPrettyName);
+	uiLabel.mLabel.SetString(Property(DeviceFactory::Prop_Name).GetString());
 
 	UISlider& uiSlider = uiState.Slider(Sliders::Ctrl_Slider);
 	uiSlider.mValue.SetFloat(value);
@@ -70,7 +70,7 @@ bool Sliders::Read(const ConfigFile::Section& section, Device* device)
 
 	if (label && getCmd && setCmd)
 	{
-		device->mPrettyName = label;
+		device->Property(Prop_Name  ).SetString(label);
 		device->Property(Prop_GetCmd).SetString(getCmd);
 		device->Property(Prop_SetCmd).SetString(setCmd);
 		
