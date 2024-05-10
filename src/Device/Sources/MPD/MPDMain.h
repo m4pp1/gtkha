@@ -24,8 +24,8 @@ public:
 class MPDMainSource : public Source
 {
 public:
-	static constexpr int Prop_Playing    = 0;
-	static constexpr int Prop_Num        = 1;
+	static constexpr int Prop_Playing    = BasicProp_Num + 0;
+	static constexpr int Prop_Num        = BasicProp_Num + 1;
 
 	static constexpr int Ctrl_LabelPre   = 0;
 	static constexpr int Ctrl_LabelMain  = 1;

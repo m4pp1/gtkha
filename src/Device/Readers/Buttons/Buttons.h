@@ -16,9 +16,9 @@ public:
 class Buttons : public Reader
 {
 public:
-	static constexpr int Prop_Enabled  = 0;
-	static constexpr int Prop_ClickCmd = 1;
-	static constexpr int Prop_Num      = 2;
+	static constexpr int Prop_Enabled  = BaseProp_Num + 0;
+	static constexpr int Prop_ClickCmd = BaseProp_Num + 1;
+	static constexpr int Prop_Num      = BaseProp_Num + 2;
 
 	static constexpr int Ctrl_Button   = 0;
 	static constexpr int Ctrl_Num      = 1;

@@ -21,7 +21,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 	case BasicDeviceFactory::Prop_Enabled:
 		{
 			// read ui
-			bool pressed = uiState.ToggleButton(propID).mPressed.GetBool();
+			bool pressed = uiState.ToggleButton(BasicDeviceUI::Ctrl_Button).mPressed.GetBool();
 
 			// unusual: apply payload here directly
 			mMPD.SetPlaying(pressed);
@@ -33,7 +33,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 
 	case BasicDeviceFactory::Prop_Value:
 		{
-			float value = uiState.Slider(propID).mValue.GetFloat();
+			float value = uiState.Slider(BasicDeviceUI::Ctrl_Slider).mValue.GetFloat();
 
 			mMPD.SetVolume(value);
 		}

@@ -26,10 +26,10 @@ private:
 class Images : public Reader
 {
 public:
-	static constexpr int Prop_URL      = 0;
-	static constexpr int Prop_Width    = 1;
-	static constexpr int Prop_Height   = 2;
-	static constexpr int Prop_Num      = 3;
+	static constexpr int Prop_URL      = BaseProp_Num + 0;
+	static constexpr int Prop_Width    = BaseProp_Num + 1;
+	static constexpr int Prop_Height   = BaseProp_Num + 2;
+	static constexpr int Prop_Num      = BaseProp_Num + 3;
 
 	static constexpr int Ctrl_Image    = 0;
 	static constexpr int Ctrl_Num      = 1;

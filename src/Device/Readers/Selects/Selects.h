@@ -19,11 +19,11 @@ class Selects : public Reader
 public:
 	static constexpr int Max_Options = 4;
 
-	static constexpr int Prop_Selected   = 0;
-	static constexpr int Prop_EnumCmd    = 1;
-	static constexpr int Prop_SetCmd     = 2;
-	static constexpr int Prop_NumOptions = 3;
-	static constexpr int Prop_Text0      = 4;
+	static constexpr int Prop_Selected   = BaseProp_Num + 0;
+	static constexpr int Prop_EnumCmd    = BaseProp_Num + 1;
+	static constexpr int Prop_SetCmd     = BaseProp_Num + 2;
+	static constexpr int Prop_NumOptions = BaseProp_Num + 3;
+	static constexpr int Prop_Text0      = BaseProp_Num + 4;
 	static constexpr int Prop_ID0        = Prop_Text0 + Max_Options;
 	static constexpr int Prop_Num        = Prop_ID0 + Max_Options;
 

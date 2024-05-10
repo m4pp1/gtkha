@@ -22,7 +22,7 @@ Separators::Separators()
 	: Reader("separator")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Ctrl_Separator] = PropertyDef("orient",  PropertyDef::EType::Enum);
+	mDefs[Prop_Orient] = PropertyDef("orient",  PropertyDef::EType::Enum);
 }
 
 bool Separators::Read(const ConfigFile::Section& section, Device* device)

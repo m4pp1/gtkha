@@ -12,7 +12,16 @@ class  DeviceUI;
 class DeviceFactory : public MessageHandler
 {
 public:
-	DeviceFactory() {}
+	static constexpr int Prop_Name = 0;
+	static constexpr int BaseProp_Num = 1; // tbh easily confused with BasicProp_Num
+
+	DeviceFactory()
+	{
+		mDefs.resize(BaseProp_Num);
+		mDefs[Prop_Name] = PropertyDef("name", PropertyDef::EType::String);
+
+		// note: derived classes will resize() and add properties after, but ours will remain in the array
+	}
 
 	Device* CreateDevice();
 	virtual DeviceUI* CreateDeviceUI(Device* device) = 0; // i don't like this, but something needs to couple the classes for now

@@ -15,11 +15,11 @@ public:
 class Toggles : public Reader
 {
 public:
-	static constexpr int Prop_Enabled    = 0;
-	static constexpr int Prop_CheckCmd   = 1;
-	static constexpr int Prop_EnableCmd  = 2;
-	static constexpr int Prop_DisableCmd = 3;
-	static constexpr int Prop_Num        = 4;
+	static constexpr int Prop_Enabled    = BaseProp_Num + 0;
+	static constexpr int Prop_CheckCmd   = BaseProp_Num + 1;
+	static constexpr int Prop_EnableCmd  = BaseProp_Num + 2;
+	static constexpr int Prop_DisableCmd = BaseProp_Num + 3;
+	static constexpr int Prop_Num        = BaseProp_Num + 4;
 
 	static constexpr int Ctrl_Button  = 0;
 	static constexpr int Ctrl_Num     = 1;

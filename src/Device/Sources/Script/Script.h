@@ -16,7 +16,7 @@ public:
 class ScriptSource : public Source
 {
 public:
-	static constexpr int Prop_HasValue= BasicProp_Num;
+	static constexpr int Prop_HasValue= BasicProp_Num + 0;
 	static constexpr int Prop_Num     = BasicProp_Num + 1;
 
 	ScriptSource(const ConfigFile::Section& configSection);

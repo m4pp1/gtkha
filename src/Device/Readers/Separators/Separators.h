@@ -16,8 +16,8 @@ public:
 class Separators : public Reader
 {
 public:
-	static constexpr int Prop_Orient   = 0;
-	static constexpr int Prop_Num      = 1;
+	static constexpr int Prop_Orient   = BaseProp_Num + 0;
+	static constexpr int Prop_Num      = BaseProp_Num + 1;
 
 	static constexpr int Ctrl_Separator= 0;
 	static constexpr int Ctrl_Num      = 1;

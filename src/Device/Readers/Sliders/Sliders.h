@@ -15,10 +15,10 @@ public:
 class Sliders : public Reader
 {
 public:
-	static constexpr int Prop_Value      = 0;
-	static constexpr int Prop_GetCmd     = 1;
-	static constexpr int Prop_SetCmd     = 2;
-	static constexpr int Prop_Num        = 3;
+	static constexpr int Prop_Value      = BaseProp_Num + 0;
+	static constexpr int Prop_GetCmd     = BaseProp_Num + 1;
+	static constexpr int Prop_SetCmd     = BaseProp_Num + 2;
+	static constexpr int Prop_Num        = BaseProp_Num + 3;
 
 	static constexpr int Ctrl_Label   = 0;
 	static constexpr int Ctrl_Slider  = 1;

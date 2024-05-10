@@ -16,10 +16,10 @@ public:
 class Labels : public Reader
 {
 public:
-	static constexpr int Prop_Label    = 0;
-	static constexpr int Prop_Width    = 1;
-	static constexpr int Prop_GetCmd   = 2;
-	static constexpr int Prop_Num      = 3;
+	static constexpr int Prop_Label    = BaseProp_Num + 0;
+	static constexpr int Prop_Width    = BaseProp_Num + 1;
+	static constexpr int Prop_GetCmd   = BaseProp_Num + 2;
+	static constexpr int Prop_Num      = BaseProp_Num + 3;
 
 	static constexpr int Ctrl_Label   = 0;
 	static constexpr int Ctrl_Num      = 1;
