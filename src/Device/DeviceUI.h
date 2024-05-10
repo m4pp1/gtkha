@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Device/Device.h"
 #include "UI/UIFactory.h"
+#include "Property/PropertyBinding.h"
 
 // UI associated with a Device: deliberately not a part of the Device interface itself
 class DeviceUI
@@ -28,6 +29,13 @@ public:
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) = 0;
 
 protected:
+	void BindDeviceProperty(int propID, PropertyData* uiProperty, const bool biDirectional)
+	{
+	    PropertyData* deviceProperty = &mDevice->Property(propID);
+
+		PropertyBinding::Bind(deviceProperty, uiProperty, biDirectional);
+	}
+
 	// idk if these remain, but they're helpful for now
 	const PropertyData& Property(int propID) const { return mPropertyData[propID]; }
 	PropertyData& Property(int propID) { return mPropertyData[propID]; }

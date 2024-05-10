@@ -20,15 +20,8 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     uiState.mControls[Ctrl_Slider] = slider;
 
     #ifdef USE_BINDING
-    assert(mDevice);
-
-    PropertyData* deviceEnabled = &mDevice->Property(BasicDeviceFactory::Prop_Enabled);
-    PropertyData* buttonPressed = &button->mPressed;
-    PropertyBinding::Bind(deviceEnabled, buttonPressed, USE_BINDING_BIDIRECTIONAL);
-
-    PropertyData* deviceValue = &mDevice->Property(BasicDeviceFactory::Prop_Value);
-    PropertyData* sliderValue = &slider->mValue;
-    PropertyBinding::Bind(deviceValue, sliderValue, USE_BINDING_BIDIRECTIONAL);
+    BindDeviceProperty(BasicDeviceFactory::Prop_Enabled, &button->mPressed, USE_BINDING_BIDIRECTIONAL);
+    BindDeviceProperty(BasicDeviceFactory::Prop_Value,   &slider->mValue,   USE_BINDING_BIDIRECTIONAL);
     #endif
 }
 

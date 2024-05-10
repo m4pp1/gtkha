@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Property/PropertyDef.h"
+#include "Property/PropertyBinding.h"
 
 // Device instances will contain PropertyData[], the specific Data for the Def
 // (hopefully ultimately we can avoid having to keep the Def pointer in the Data)
@@ -93,8 +94,15 @@ private:
 	const PropertyDef* mDef;
 	PropertyDef::EType GetType() const { return mDef->GetType(); }
 
-	void Updated();
-	void Deleted();
+	void Updated()
+	{
+	    PropertyBinding::Updated(this);
+	}
+
+	void Deleted()
+	{
+	    PropertyBinding::Remove(this);
+	}
 
 	static const size_t FixedStringLength = 512;
 

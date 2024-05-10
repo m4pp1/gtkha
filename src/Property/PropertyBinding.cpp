@@ -15,6 +15,9 @@ namespace PropertyBinding
 
     void Bind(PropertyData* From, PropertyData* To, const bool biDirectional)
     {
+        assert(From);
+        assert(To);
+
         mMap[From] = To;
 
         if (biDirectional)
@@ -23,6 +26,8 @@ namespace PropertyBinding
 
     void Remove(PropertyData* From)
     {
+        assert(From);
+
         for(TMap::iterator iter = mMap.begin(); iter != mMap.end(); )
         {
             if (iter->first == From || iter->second == From)
@@ -34,8 +39,9 @@ namespace PropertyBinding
 
     void Updated(PropertyData* From)
     {
-        TMap::iterator iter = mMap.find(From);
+        assert(From);
 
+        TMap::iterator iter = mMap.find(From);
         if (iter != mMap.end())
         {
             bool triggerUpdate = false; // Don't recurse!
