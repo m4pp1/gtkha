@@ -46,9 +46,9 @@ label=MP3
 
 [toggle:0]
 label=Loopback
-check=pactl list | grep -c module-loopback
-enable=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
-disable=pactl unload-module module-loopback
+checkCmd=pactl list | grep -c module-loopback
+enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
+disableCmd=pactl unload-module module-loopback
 
 [select:1]
 label=Current output

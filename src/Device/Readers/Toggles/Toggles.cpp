@@ -70,23 +70,26 @@ Toggles::Toggles()
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Enabled]    = PropertyDef("enabled",    PropertyDef::EType::Bool);
-	mDefs[Prop_CheckCmd]   = PropertyDef("checkCmd",   PropertyDef::EType::String);
-	mDefs[Prop_EnableCmd]  = PropertyDef("enableCmd",  PropertyDef::EType::String);
-	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", PropertyDef::EType::String);
+	mDefs[Prop_CheckCmd]   = PropertyDef("checkCmd",   PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_EnableCmd]  = PropertyDef("enableCmd",  PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
 }
 
 bool Toggles::Read(const ConfigFile::Section& section, Device* device)
 {
+	#ifdef READER_SERIALIZE_PROPERTIES
+	return true;
+	#else
 	const char* label = section.GetValue("label");
-	const char* check = section.GetValue("check");
-	const char* enable = section.GetValue("enable");
-	const char* disable = section.GetValue("disable");
+	const char* check = section.GetValue("checkCmd");
+	const char* enable = section.GetValue("enableCmd");
+	const char* disable = section.GetValue("disableCmd");
 
 	if (label && check && enable && disable)
 	{
 		// note: by storing 'check' in a property, it will be auto-copied during RefreshFrom(), ready to be used in Worker_Execute()
 
-		device->Property(Prop_Name      ).SetString(label);
+		device->Property(Prop_Name      ).SetString(label); // note: missing ParseText()
 		device->Property(Prop_CheckCmd  ).SetString(check);
 		device->Property(Prop_EnableCmd ).SetString(enable);
 		device->Property(Prop_DisableCmd).SetString(disable);
@@ -96,7 +99,7 @@ bool Toggles::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
-
+	#endif
 }
 
 void Toggles::Worker_UpdateState(Device* device)

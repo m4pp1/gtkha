@@ -18,7 +18,7 @@ void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     label->mSizeX = width;
 	uiState.mControls[Labels::Ctrl_Label] = label;
 	#ifdef USE_BINDING
-	BindDeviceProperty(Labels::Prop_Label, &label->mLabel, USE_BINDING_BIDIRECTIONAL);
+	BindDeviceProperty(Labels::Prop_Text, &label->mLabel, USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
@@ -47,21 +47,29 @@ void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 Labels::Labels()
 	: Reader("label")
 {
+	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory); // see Prop_Text declaration
+
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Label ] = PropertyDef("label",  PropertyDef::EType::String);
+	mDefs[Prop_Text  ] = PropertyDef("text",   PropertyDef::EType::String, PropertyDef::Flag_ParseText);
 	mDefs[Prop_Width ] = PropertyDef("width",  PropertyDef::EType::Int);
-	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String);
+	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
 }
 
 bool Labels::Read(const ConfigFile::Section& section, Device* device)
 {
-	const char* label = section.GetValue("label");
-	const char* get = section.GetValue("get");
+	#ifdef READER_SERIALIZE_PROPERTIES
+	// TODO: add a defaults mechanism
+	if (device->Property(Prop_Width ).GetInt() == 0)
+		device->Property(Prop_Width ).SetInt(UIControl::Auto);
+	return true;
+	#else
+	const char* label = section.GetValue("text");
+	const char* get = section.GetValue("getCmd");
     const char* width = section.GetValue("width");
 
 	if (label && get)
 	{
-		device->mPropertyData[Prop_Label].SetString(ParseText(label).c_str());
+		device->mPropertyData[Prop_Text].SetString(ParseText(label).c_str());
 		device->mPropertyData[Prop_GetCmd].SetString(get);
         device->mPropertyData[Prop_Width].SetInt(width ? atoi(width) : UIControl::Auto);
 
@@ -70,7 +78,7 @@ bool Labels::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
-
+	#endif
 }
 
 void Labels::Worker_UpdateState(Device* device)
@@ -84,7 +92,7 @@ void Labels::Worker_UpdateState(Device* device)
         {
             buf[strlen(buf)-1] = 0; // remove \n
 
-            device->Property(Prop_Label).SetString(ParseText(buf).c_str());
+            device->Property(Prop_Text).SetString(ParseText(buf).c_str());
         }
 		pclose(pipe);
     }

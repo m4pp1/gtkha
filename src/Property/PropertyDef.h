@@ -8,6 +8,7 @@ public:
 
 	static constexpr int Flag_Ignore    = 0x0001; // if we're loading from config, don't attempt to read this
 	static constexpr int Flag_Mandatory = 0x0002; // if we're loading from config, error if this property was undefined
+	static constexpr int Flag_ParseText = 0x0004; // if we're loading from config, run string through ParseText()
 
 	PropertyDef() : mType(EType::Num) {}
 	PropertyDef(const char* name, const EType type, const int flags = 0)

@@ -73,15 +73,18 @@ Sliders::Sliders()
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Value]  = PropertyDef("value",  PropertyDef::EType::Float);
-	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String);
-	mDefs[Prop_SetCmd] = PropertyDef("setCmd", PropertyDef::EType::String);
+	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_SetCmd] = PropertyDef("setCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
 }
 
 bool Sliders::Read(const ConfigFile::Section& section, Device* device)
 {
+	#ifdef READER_SERIALIZE_PROPERTIES
+	return true;
+	#else
 	const char* label = section.GetValue("label");
-	const char* getCmd = section.GetValue("getcmd");
-	const char* setCmd = section.GetValue("setcmd");
+	const char* getCmd = section.GetValue("getCmd");
+	const char* setCmd = section.GetValue("setCmd");
 
 	if (label && getCmd && setCmd)
 	{
@@ -94,6 +97,7 @@ bool Sliders::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
+	#endif
 }
 
 void Sliders::Worker_UpdateState(Device* device)

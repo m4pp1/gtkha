@@ -25,5 +25,5 @@ label=Thermostat
 [slider]
 page=Light
 label=Backlight
-getcmd=./backlight.py get DSI-1
-setcmd=./backlight.py set DSI-1
+getCmd=./backlight.py get DSI-1
+setCmd=./backlight.py set DSI-1

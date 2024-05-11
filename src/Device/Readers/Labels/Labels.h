@@ -16,7 +16,7 @@ public:
 class Labels : public Reader
 {
 public:
-	static constexpr int Prop_Label    = BaseProp_Num + 0;
+	static constexpr int Prop_Text     = BaseProp_Num + 0; // normally using 'label' would suffice, but we change it, which isn't supported
 	static constexpr int Prop_Width    = BaseProp_Num + 1;
 	static constexpr int Prop_GetCmd   = BaseProp_Num + 2;
 	static constexpr int Prop_Num      = BaseProp_Num + 3;
