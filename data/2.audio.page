@@ -52,7 +52,7 @@ disableCmd=pactl unload-module module-loopback
 
 [select:1]
 label=Current output
-#enum=printf "one,Option 1\ntwo,Option 2\nthree,Option 3*\n"
-#set=printf
-enum=./audio_output.py list
-set=./audio_output.py set
+#enumCmd=printf "one,Option 1\ntwo,Option 2\nthree,Option 3*\n"
+#setCmd=printf
+enumCmd=./audio_output.py list
+setCmd=./audio_output.py set

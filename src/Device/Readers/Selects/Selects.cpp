@@ -76,10 +76,10 @@ Selects::Selects()
 	: Reader("select")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Selected]   = PropertyDef("selected",   PropertyDef::EType::Int);
-	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    PropertyDef::EType::String);
-	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     PropertyDef::EType::String);
-	mDefs[Prop_NumOptions] = PropertyDef("numOptions", PropertyDef::EType::Int);
+	mDefs[Prop_Selected]   = PropertyDef("selected",   PropertyDef::EType::Int,    PropertyDef::Flag_Ignore);
+	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_NumOptions] = PropertyDef("numOptions", PropertyDef::EType::Int,    PropertyDef::Flag_Ignore);
 
 	for(int i = 0; i < Max_Options; ++i)
 	{
@@ -95,9 +95,15 @@ Selects::Selects()
 
 bool Selects::Read(const ConfigFile::Section& section, Device* device)
 {
+	#ifdef READER_SERIALIZE_PROPERTIES
+	// TODO: support defaults
+	device->Property(Prop_Selected).SetInt(-1);
+	device->Property(Prop_NumOptions).SetInt(0);
+	return true;
+	#else
 	const char* label   = section.GetValue("label");
-	const char* enumCmd = section.GetValue("enum");
-	const char* setCmd =  section.GetValue("set");
+	const char* enumCmd = section.GetValue("enumCmd");
+	const char* setCmd =  section.GetValue("setCmd");
 
 	if (label && enumCmd && setCmd)
 	{
@@ -112,7 +118,7 @@ bool Selects::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
-
+	#endif
 }
 
 void Selects::Worker_UpdateState(Device* device)
