@@ -14,11 +14,11 @@ void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
 	GetUIValueSlider(uiState).mValue.SetFloat(mMPD.GetVolume());
 }
 
-void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-	switch(propID)
+	switch(controlID)
 	{
-	case BasicDeviceFactory::Prop_Enabled:
+	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
 			bool pressed = uiState.ToggleButton(BasicDeviceUI::Ctrl_Button).mPressed.GetBool();
@@ -31,7 +31,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int propID, UIState& uiState, DeviceMessa
 		}
 		break;
 
-	case BasicDeviceFactory::Prop_Value:
+	case BasicDeviceUI::Ctrl_Slider:
 		{
 			float value = uiState.Slider(BasicDeviceUI::Ctrl_Slider).mValue.GetFloat();
 

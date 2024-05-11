@@ -67,9 +67,9 @@ void MPDMainUI::GetUIState(UIState& uiState) const
     mMPD.PopulateUI(uiState);
 }
 
-void MPDMainUI::UIStateChanged(int propID, UIState& uiState, DeviceMessage& message)
+void MPDMainUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
-    switch(propID)
+    switch(controlID)
     {
     case MPDMainSource::Ctrl_SeekBar:
         mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue.GetFloat());
