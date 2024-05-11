@@ -122,14 +122,25 @@ constexpr int DefaultHeight = 200;
 Images::Images()
 	: Reader("image")
 {
+	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
+	
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_URL]    = PropertyDef("url",     PropertyDef::EType::String);
+	mDefs[Prop_URL]    = PropertyDef("url",     PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
 	mDefs[Prop_Width]  = PropertyDef("width",   PropertyDef::EType::Int);
 	mDefs[Prop_Height] = PropertyDef("height",  PropertyDef::EType::Int);
 }
 
 bool Images::Read(const ConfigFile::Section& section, Device* device)
 {
+	#ifdef READER_SERIALIZE_PROPERTIES
+	// TODO: add a defaults mechanism
+	if (device->Property(Prop_Width ).GetInt() == 0)
+		device->Property(Prop_Width ).SetInt(DefaultWidth );
+	if (device->Property(Prop_Height).GetInt() == 0)
+		device->Property(Prop_Height).SetInt(DefaultHeight);
+
+	return true;
+	#else
 	const char* url = section.GetValue("url");
 	const char* width = section.GetValue("width");
 	const char* height = section.GetValue("height");
@@ -148,6 +159,7 @@ bool Images::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
+	#endif
 }
 
 void Images::Worker_UpdateState(Device* device)

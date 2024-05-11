@@ -18,7 +18,7 @@ public:
 	DeviceFactory()
 	{
 		mDefs.resize(BaseProp_Num);
-		mDefs[Prop_Name] = PropertyDef("name", PropertyDef::EType::String);
+		mDefs[Prop_Name] = PropertyDef("label", PropertyDef::EType::String, PropertyDef::Flag_Mandatory); // TODO: text is 'label' for legacy reasons. decide on either Name or label
 
 		// note: derived classes will resize() and add properties after, but ours will remain in the array
 	}

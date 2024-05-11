@@ -54,15 +54,19 @@ Buttons::Buttons()
 	: Reader("button")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", PropertyDef::EType::String);
-	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     PropertyDef::EType::Bool);
-	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    PropertyDef::EType::String);
+	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", PropertyDef::EType::String, PropertyDef::Flag_Ignore);
+	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     PropertyDef::EType::Bool,   PropertyDef::Flag_Ignore);
+	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 {
+	#ifdef READER_SERIALIZE_PROPERTIES	
+	device->mPropertyData[Prop_LabelSuffix].SetString("");
+	return true;
+	#else
 	const char* label = section.GetValue("label");
-	const char* click = section.GetValue("click");
+	const char* click = section.GetValue("clickCmd");
 
 	if (label && click)
 	{
@@ -75,7 +79,7 @@ bool Buttons::Read(const ConfigFile::Section& section, Device* device)
     else assert(false);
 
 	return false;
-
+	#endif
 }
 
 void Buttons::Worker_UpdateState(Device* device)

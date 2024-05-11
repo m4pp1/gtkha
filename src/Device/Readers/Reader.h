@@ -3,6 +3,8 @@
 #include "Device/DeviceFactory.h"
 #include "Util/ConfigFile.h"
 
+#define READER_SERIALIZE_PROPERTIES
+
 class Reader;
 
 // Reader: produces devices from ConfigFile

@@ -21,8 +21,10 @@ void SeparatorDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 Separators::Separators()
 	: Reader("separator")
 {
+	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
+
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Orient] = PropertyDef("orient",  PropertyDef::EType::Enum);
+	mDefs[Prop_Orient] = PropertyDef("orient",  PropertyDef::EType::Enum, PropertyDef::Flag_Ignore); // ignore until we can read enums
 }
 
 bool Separators::Read(const ConfigFile::Section& section, Device* device)

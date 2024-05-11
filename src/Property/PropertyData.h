@@ -84,6 +84,8 @@ public:
 	}
 	const char* GetString() const { assert(GetType()==PropertyDef::EType::String); return mData.mString; }
 
+	const PropertyDef* GetDef() const { return mDef; }
+
 private:
 	char* AllocString()
 	{
