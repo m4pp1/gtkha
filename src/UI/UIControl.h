@@ -6,12 +6,8 @@
 	static PropertyDef mDef##ID; \
 	PropertyData m##ID { &mDef##ID };
 
-#define DECLARE_PROPERTY_WITH_DEFAULT(ID, DEFAULT) \
-	static PropertyDef mDef##ID; \
-	PropertyData m##ID { &mDef##ID, DEFAULT };
-
-#define DEFINE_PROPERTY(CLASS, ID, NAME, TYPE)	\
-	PropertyDef CLASS::mDef##ID (NAME, TYPE);
+#define DEFINE_PROPERTY(CLASS, ID, NAME, DEFAULT) \
+	PropertyDef CLASS::mDef##ID (NAME, DEFAULT);
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 
@@ -83,9 +79,9 @@ struct UIButton : UIControl
 		mSizeY = 80;  // fka ButtonHeight
 	}
 
-	DECLARE_PROPERTY(Label)                        // EChildType::Text
-	DECLARE_PROPERTY_WITH_DEFAULT(LabelSuffix, "") // EChildType::Text
-	DECLARE_PROPERTY(Icon)                         // EChildType::Icon
+	DECLARE_PROPERTY(Label)       // EChildType::Text
+	DECLARE_PROPERTY(LabelSuffix) // EChildType::Text
+	DECLARE_PROPERTY(Icon)        // EChildType::Icon
 };
 
 struct UIToggleButton : UIButton
@@ -96,7 +92,7 @@ struct UIToggleButton : UIButton
 		mType = EControlType::ToggleButton;
 	}
 
-	DECLARE_PROPERTY_WITH_DEFAULT(Pressed, false);
+	DECLARE_PROPERTY(Pressed);
 };
 
 struct UISlider : UIControl
@@ -106,12 +102,12 @@ struct UISlider : UIControl
 		mSizeX = 200; // fka SliderWidth
 	}
 
-	DECLARE_PROPERTY_WITH_DEFAULT(Value, 0.0f);
+	DECLARE_PROPERTY(Value);
 
 	// only valid for UI_GetState
-	DECLARE_PROPERTY_WITH_DEFAULT(Min,  0.0f);
-	DECLARE_PROPERTY_WITH_DEFAULT(Max,  1.0f);
-	DECLARE_PROPERTY_WITH_DEFAULT(Step, 0.1f);
+	DECLARE_PROPERTY(Min);
+	DECLARE_PROPERTY(Max);
+	DECLARE_PROPERTY(Step);
 };
 
 struct UISelect : UIControl

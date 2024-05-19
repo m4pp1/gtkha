@@ -24,7 +24,7 @@ Separators::Separators()
 	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
 
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Orient] = PropertyDef("orient",  PropertyDef::EType::Enum, PropertyDef::Flag_Ignore); // ignore until we can read enums
+	mDefs[Prop_Orient] = PropertyDef("orient",  EOrientation::Horizontal, PropertyDef::Flag_Ignore); // ignore until we can read enums
 }
 
 bool Separators::Read(const ConfigFile::Section& section, Device* device)

@@ -54,15 +54,15 @@ Buttons::Buttons()
 	: Reader("button")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", PropertyDef::EType::String, PropertyDef::Flag_Ignore);
-	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     PropertyDef::EType::Bool,   PropertyDef::Flag_Ignore);
-	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", "",    PropertyDef::Flag_Ignore);
+	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     false, PropertyDef::Flag_Ignore);
+	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    "",    PropertyDef::Flag_Mandatory);
 }
 
 bool Buttons::Read(const ConfigFile::Section& section, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES	
-	device->mPropertyData[Prop_LabelSuffix].SetString("");
+	//DEFAULTS_IN_DEFS:device->mPropertyData[Prop_LabelSuffix].SetString("");
 	return true;
 	#else
 	const char* label = section.GetValue("label");

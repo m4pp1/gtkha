@@ -125,19 +125,19 @@ Images::Images()
 	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
 	
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_URL]    = PropertyDef("url",     PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
-	mDefs[Prop_Width]  = PropertyDef("width",   PropertyDef::EType::Int);
-	mDefs[Prop_Height] = PropertyDef("height",  PropertyDef::EType::Int);
+	mDefs[Prop_URL]    = PropertyDef("url",     "",            PropertyDef::Flag_Mandatory);
+	mDefs[Prop_Width]  = PropertyDef("width",   DefaultWidth);
+	mDefs[Prop_Height] = PropertyDef("height",  DefaultHeight);
 }
 
 bool Images::Read(const ConfigFile::Section& section, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism
-	if (device->Property(Prop_Width ).GetInt() == 0)
-		device->Property(Prop_Width ).SetInt(DefaultWidth );
-	if (device->Property(Prop_Height).GetInt() == 0)
-		device->Property(Prop_Height).SetInt(DefaultHeight);
+	//DEFAULTS_IN_DEFS:if (device->Property(Prop_Width ).GetInt() == 0)
+	//DEFAULTS_IN_DEFS:	device->Property(Prop_Width ).SetInt(DefaultWidth );
+	//DEFAULTS_IN_DEFS:if (device->Property(Prop_Height).GetInt() == 0)
+	//DEFAULTS_IN_DEFS:	device->Property(Prop_Height).SetInt(DefaultHeight);
 
 	return true;
 	#else

@@ -68,11 +68,11 @@ AlsaSource::AlsaSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Min]      = PropertyDef("min",      PropertyDef::EType::Float);
-	mDefs[Prop_Max]      = PropertyDef("max",      PropertyDef::EType::Float);
-	mDefs[Prop_CardID]   = PropertyDef("cardID",   PropertyDef::EType::String);
-	mDefs[Prop_ElemName] = PropertyDef("elemName", PropertyDef::EType::String);
-	mDefs[Prop_Type]     = PropertyDef("type",     PropertyDef::EType::Enum);
+	mDefs[Prop_Min]      = PropertyDef("min",      0.0f);
+	mDefs[Prop_Max]      = PropertyDef("max",      0.0f); // odd default, but tbh it should always be initialized
+	mDefs[Prop_CardID]   = PropertyDef("cardID",   "");
+	mDefs[Prop_ElemName] = PropertyDef("elemName", "");
+	mDefs[Prop_Type]     = PropertyDef("type",     EType::None);
 }
 
 AlsaSource::~AlsaSource()

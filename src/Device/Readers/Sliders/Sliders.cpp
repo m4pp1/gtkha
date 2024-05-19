@@ -72,9 +72,9 @@ Sliders::Sliders()
 	: Reader("slider")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Value]  = PropertyDef("value",  PropertyDef::EType::Float);
-	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
-	mDefs[Prop_SetCmd] = PropertyDef("setCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_Value]  = PropertyDef("value",  0.0f);
+	mDefs[Prop_GetCmd] = PropertyDef("getCmd", "",   PropertyDef::Flag_Mandatory);
+	mDefs[Prop_SetCmd] = PropertyDef("setCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
 bool Sliders::Read(const ConfigFile::Section& section, Device* device)

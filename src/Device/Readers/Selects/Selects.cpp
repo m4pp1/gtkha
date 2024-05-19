@@ -76,20 +76,20 @@ Selects::Selects()
 	: Reader("select")
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Selected]   = PropertyDef("selected",   PropertyDef::EType::Int,    PropertyDef::Flag_Ignore);
-	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
-	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
-	mDefs[Prop_NumOptions] = PropertyDef("numOptions", PropertyDef::EType::Int,    PropertyDef::Flag_Ignore);
+	mDefs[Prop_Selected]   = PropertyDef("selected",   -1, PropertyDef::Flag_Ignore);
+	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    "", PropertyDef::Flag_Mandatory);
+	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     "", PropertyDef::Flag_Mandatory);
+	mDefs[Prop_NumOptions] = PropertyDef("numOptions", 0,  PropertyDef::Flag_Ignore);
 
 	for(int i = 0; i < Max_Options; ++i)
 	{
 		char optName[256];
 
 		sprintf(optName, "id%d", i);
-		mDefs[i + Prop_ID0] = PropertyDef(optName, PropertyDef::EType::String);
+		mDefs[i + Prop_ID0]   = PropertyDef(optName, "");
 
 		sprintf(optName, "text%d", i);
-		mDefs[i + Prop_Text0] = PropertyDef(optName, PropertyDef::EType::String);
+		mDefs[i + Prop_Text0] = PropertyDef(optName, "");
 	}
 }
 
@@ -97,8 +97,8 @@ bool Selects::Read(const ConfigFile::Section& section, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: support defaults
-	device->Property(Prop_Selected).SetInt(-1);
-	device->Property(Prop_NumOptions).SetInt(0);
+	//DEFAULTS_IN_DEFS:device->Property(Prop_Selected).SetInt(-1);
+	//DEFAULTS_IN_DEFS:device->Property(Prop_NumOptions).SetInt(0);
 	return true;
 	#else
 	const char* label   = section.GetValue("label");

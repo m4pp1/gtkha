@@ -26,6 +26,8 @@ public:
 	{
 		Playback,
 		Capture,
+		
+		None
 	};
 
 	AlsaSource(const ConfigFile::Section& configSection);

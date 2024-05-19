@@ -47,8 +47,8 @@ HueSource::HueSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Type]          = PropertyDef("lightType",     PropertyDef::EType::Enum);
-	mDefs[Prop_HasBrightness] = PropertyDef("hasBrightness", PropertyDef::EType::Bool);
+	mDefs[Prop_Type]          = PropertyDef("lightType",     EType::Num);
+	mDefs[Prop_HasBrightness] = PropertyDef("hasBrightness", false);
 
 	mHeaders.Add("Content-Type: application/json");
 

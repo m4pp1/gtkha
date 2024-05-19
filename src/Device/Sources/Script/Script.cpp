@@ -38,7 +38,7 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 	: Source(configSection)
 {
  	mDefs.resize(Prop_Num);
-	mDefs[Prop_HasValue] = PropertyDef("hasValue", PropertyDef::EType::Bool);
+	mDefs[Prop_HasValue] = PropertyDef("hasValue", true);
 
     // it's probably sane to know the available properties at this point, so we need to run the script
     // in practice we only need the first line; the comment line

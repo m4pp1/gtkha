@@ -50,17 +50,17 @@ Labels::Labels()
 	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory); // see Prop_Text declaration
 
 	mDefs.resize(Prop_Num);
-	mDefs[Prop_Text  ] = PropertyDef("text",   PropertyDef::EType::String, PropertyDef::Flag_ParseText);
-	mDefs[Prop_Width ] = PropertyDef("width",  PropertyDef::EType::Int);
-	mDefs[Prop_GetCmd] = PropertyDef("getCmd", PropertyDef::EType::String, PropertyDef::Flag_Mandatory);
+	mDefs[Prop_Text  ] = PropertyDef("text",   "",              PropertyDef::Flag_ParseText);
+	mDefs[Prop_Width ] = PropertyDef("width",  UIControl::Auto);
+	mDefs[Prop_GetCmd] = PropertyDef("getCmd", "",              PropertyDef::Flag_Mandatory);
 }
 
 bool Labels::Read(const ConfigFile::Section& section, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism
-	if (device->Property(Prop_Width ).GetInt() == 0)
-		device->Property(Prop_Width ).SetInt(UIControl::Auto);
+	//DEFAULTS_IN_DEFS:if (device->Property(Prop_Width ).GetInt() == 0)
+	//DEFAULTS_IN_DEFS:	device->Property(Prop_Width ).SetInt(UIControl::Auto);
 	return true;
 	#else
 	const char* label = section.GetValue("text");
