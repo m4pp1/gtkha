@@ -440,7 +440,7 @@ void MPD::PlayDirectory(const char* dirname)
 					char buf[512];
 					while(fgets(buf, sizeof(buf), fin))
 					{
-						if (strlen(buf))
+						if (strlen(buf) && buf[0] != '#')
 						{
 							// some of my m3u files have line termination \0\r\n
 							for(char* c = buf + strlen(buf) - 1; c > buf; --c)
