@@ -2,15 +2,15 @@ cmake_minimum_required(VERSION 3.12)
 
 project(gtkha C CXX)
 
-# libs
+# libs (apt packages in comments, if not in a reasonable default set)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PLAP REQUIRED 
-	gtk+-3.0 
-	libcurl 
-	alsa 
-	libmpdclient
+	gtk+-3.0     # libgtk-3-dev
+	libcurl      # libcurl4-openssl-dev
+	alsa         # libasound2-dev
+	libmpdclient # libmpdclient-dev
 	x11
-	xscrnsaver
+	xscrnsaver   # libxss-dev
 	xext
 	#yaml-cpp # libyaml-cpp-dev
 )
