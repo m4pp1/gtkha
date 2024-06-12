@@ -15,17 +15,22 @@ label=Master Output
 # USB 1 (looks like this relates to which port it is plugged into, rather than a consistent device name)
 
 [alsa:0]
-id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-capture
+#id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-capture # pi3
+#id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.1-1, full speed-capture  # pi5
+id=Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture   # pi5
 label=Play PC In
 
 [alsa:1]
-id=Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-playback
+#id=Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.2, full s-playback # pi3
+#id=Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.1-1, full speed-playback # pi5
+id=Speaker-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-playback  # pi5
 label=Speakers
 
 # USB 2 (idk why but input seems to also come through usb1, maybe loopback is getting confused)
 
 [alsa:0]
-id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.3, full spe-capture
+#id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.3, full spe-capture
+id=Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.0-2, full speed-capture
 label=Amp In
 
 #+Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.1.3, full s-playback=USB Out 2
@@ -44,7 +49,9 @@ label=MP3
 [toggle:0]
 label=Loopback
 checkCmd=pactl list | grep -c module-loopback
-enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
+# source list from: pactl list sources | grep "alsa_input"
+#enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
+enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.analog-mono
 disableCmd=pactl unload-module module-loopback
 
 [select:1]
