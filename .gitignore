@@ -31,3 +31,7 @@ foo.sh
 saver.sh
 set_audio.sh
 test.sh
+
+.ninja_deps
+.ninja_log
+build.ninja
