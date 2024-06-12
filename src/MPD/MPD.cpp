@@ -1,4 +1,8 @@
 //
+// speaker-test -t wav -c 2 -D default
+// on pi5, set your default audio device to pulseaudio
+// 	sudo raspi-config
+//  advanced options -> audio config -> PulseAudio
 // sudo apt-get install
 //   mpd   # the daemon
 //   mpc   # command line player (optional)
