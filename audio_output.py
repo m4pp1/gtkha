@@ -11,6 +11,8 @@ def log(text):
 def run_command(params):
     result = subprocess.run(params, capture_output = True)
     if result.returncode:
+        text = result.stderr.decode('utf-8')
+        log("run_command(" + str(params) + ") error: " + text)
         exit(result.returncode)
 
     text = result.stdout.decode('utf-8')
@@ -31,7 +33,7 @@ def run_command_and_log(params):
     result = subprocess.run(params, capture_output = True)
     if result.returncode:
         text = result.stderr.decode('utf-8')
-        log("error: " + text)
+        log("run_command_and_log() error: " + text)
         exit(result.returncode)
     
     text = result.stdout.decode('utf-8')
@@ -164,7 +166,18 @@ def create_bluetooth_sink(id, name):
     return None
 
 def add_bluetooth_sinks(sinks):
-    lines = run_command(['bluetoothctl', 'paired-devices'])
+    # version check, thanks: https://superuser.com/questions/1500383/bluetoothctl-list-connected-devices
+    lines = run_command(['bluetoothctl', '--version'])
+    version = 0
+    for line in lines:
+        result = line.split(' ', 1)
+        if len(result) == 2:
+            version = float(result[1])
+
+    if version >= 5.65:
+        lines = run_command(['bluetoothctl', 'devices', 'Paired'])
+    else:
+        lines = run_command(['bluetoothctl', 'paired-devices'])
 
     for line in lines:
         result = line.split(' ', 2) # max 2 splits, ie. 3 results
