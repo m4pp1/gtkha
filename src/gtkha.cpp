@@ -481,6 +481,7 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 struct GtkState
 {
 	GtkApplication* mApp = nullptr;
+	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
 	Sidebar* mSidebar = nullptr;
 } gApplicatonState;
@@ -489,23 +490,42 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
 	printf("GtkActivate\n");
 
-	// create window to fill workspace
-	GdkRectangle workarea = {0};
-	GdkMonitor* monitor = gdk_display_get_primary_monitor(gdk_display_get_default());
-	if (monitor)
-		gdk_monitor_get_workarea(monitor, &workarea);
+	// match pi dimensions for testing
+	int width = 800, height = 444;
+	bool fullscreen = false;
 
-	// for pc development, clamp sizes to what i see on pi
-	workarea.width = std::min(workarea.width, 800);
-	workarea.height = std::min(workarea.height, 444);
+	// create window to fill workspace
+	// note: workarea is just fullscreen area under wayland
+	GdkDisplay* display = gdk_display_get_default();
+	GdkMonitor* monitor = gdk_display_get_primary_monitor(display);
+	if (!monitor)
+	{
+		// running from console i currently don't get a primary, but there are still monitors
+		// find the first..
+		for(int i = 0; i < gdk_display_get_n_monitors(display) && !monitor; ++i)
+			monitor = gdk_display_get_monitor(display, i);
+	}
+
+	if (monitor)
+	{
+		GdkRectangle rect;
+		gdk_monitor_get_geometry(monitor, &rect);
+
+		if (rect.width == 800 && rect.height == 480)
+			fullscreen = true;
+	}
 
 	#ifdef DEBUG_NARROW_WINDOW
-	workarea.width -= 400;
+	width -= 400;
 	#endif
 
 	GtkWidget* window = gtk_application_window_new(app);
+	gApplicatonState.mWindow = GTK_WINDOW(window);
 	gtk_window_set_title(GTK_WINDOW(window), WindowTitle);
-	gtk_window_set_default_size(GTK_WINDOW(window), workarea.width, workarea.height);
+	if (fullscreen)
+		gtk_window_maximize(GTK_WINDOW(window));
+	else
+		gtk_window_set_default_size(GTK_WINDOW(window), width, height);
 
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 
@@ -674,6 +694,13 @@ gboolean GtkTimerUpdate(gpointer data)
 	rusage r_usage;
 	getrusage(RUSAGE_SELF,&r_usage);
 	printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
+	#endif
+
+	#if 0
+	gint wx, wy, ww, wh;
+	gtk_window_get_position(gApplicatonState.mWindow, &wx, &wy);
+	gtk_window_get_size(gApplicatonState.mWindow, &ww, &wh);
+	printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
 	#endif
 
 	bool continueTimer = true;
