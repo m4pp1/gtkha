@@ -51,7 +51,8 @@ label=Loopback
 checkCmd=pactl list | grep -c module-loopback
 # source list from: pactl list sources | grep "alsa_input"
 #enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.multichannel-input.2
-enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.analog-mono
+#enableCmd=pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo && pactl load-module module-loopback latency_msec=1 source=alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.analog-mono
+enableCmd=pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={}
 disableCmd=pactl unload-module module-loopback
 
 [select:1]
