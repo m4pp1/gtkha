@@ -8,5 +8,12 @@
 #   cmake .
 #   copy config: scp homeassistant:/home/mappy/gtkha/gtkha.ini .
 #   see header comment MPD.cpp for how to configure a local mpd server, database, share
+# vscode
+#   extensions: 
+#      c/c++, c/c++ extension pack
+#      cmake, cmake tools (may already be installed)
+#      hex editor (not necessary, but nice)
+#      python, python debugger, pylance (last two come with python afaics)
+#   connect to remote ssh host, remember to pass -Y along with the host name to get x11 forwarding
 
 cmake --build .
