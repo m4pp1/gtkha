@@ -125,7 +125,7 @@ def add_pulse_sinks(sinks):
             state.is_selected = is_selected
         elif key == 'name':
             state.id = value.lstrip('<').rstrip('>')
-        elif key == 'alsa.name': # may not be unique, but it's nice and short
+        elif key == 'alsa.card_name': # may not be unique, but it's nice and short
             # favour the alsa name, if present
             state.name = value
         elif key == 'device.description':

@@ -65,6 +65,10 @@ struct UILabel : UIControl
 	DECLARE_PROPERTY(Label);
 };
 
+static constexpr int ButtonWidth  = 100;
+static constexpr int ButtonHeight = 80;
+static constexpr int SliderWidth  = 200;
+
 struct UIButton : UIControl
 {
 	enum class EChildType
@@ -75,8 +79,8 @@ struct UIButton : UIControl
 
 	UIButton() : UIControl(EControlType::Button) 
 	{
-		mSizeX = 100; // fka ButtonWidth
-		mSizeY = 80;  // fka ButtonHeight
+		mSizeX = ButtonWidth;
+		mSizeY = ButtonHeight;
 	}
 
 	DECLARE_PROPERTY(Label)       // EChildType::Text
@@ -99,7 +103,7 @@ struct UISlider : UIControl
 {
 	UISlider() : UIControl(EControlType::Slider)
 	{
-		mSizeX = 200; // fka SliderWidth
+		mSizeX = SliderWidth;
 	}
 
 	DECLARE_PROPERTY(Value);
@@ -112,7 +116,11 @@ struct UISlider : UIControl
 
 struct UISelect : UIControl
 {
-	UISelect() : UIControl(EControlType::Select) {}
+	UISelect()
+		: UIControl(EControlType::Select) 
+	{
+		mSizeX = ButtonWidth;
+	}
 
 	int mSelected = -1;
 	struct Pair

@@ -1,6 +1,8 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
 
+#define GTK3_FIX_COMBO // useful to turn this off for debugging sometimes
+
 class GtkUISelect : public GtkUIControl
 {
 public:
@@ -8,6 +10,18 @@ public:
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* select = gtk_combo_box_text_new();
+
+		// thanks: https://stackoverflow.com/questions/43414163/gtk-mm-limit-width-of-combobox
+		if (GtkCellLayout* layout = GTK_CELL_LAYOUT(select))
+		{
+			GList* list = gtk_cell_layout_get_cells(layout);
+			for(; list; list = list->next)
+			{
+				GtkCellRenderer* renderer = GTK_CELL_RENDERER(list->data);
+				gtk_cell_renderer_set_fixed_size(renderer, uiState.mSizeX, -1);
+			}
+			g_list_free(list);
+		}
 
 		mWidget = select;
 	}
@@ -17,6 +31,7 @@ public:
 		g_signal_connect(mWidget, "changed", G_CALLBACK(Static_DeviceChanged), callbackData);
 	}
 
+	#ifdef GTK3_FIX_COMBO
 	virtual void PostAttach() override
 	{
 		// gtk3 combobox doesn't work well on touchscreens, apparently any slight movement breaks it.
@@ -68,6 +83,7 @@ public:
 			g_object_unref(mWidget);
 		}
 	}
+	#endif
 
 	virtual void Read(UIControl& control) const override
 	{
