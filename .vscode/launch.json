@@ -41,6 +41,11 @@
                 {
                     "name": "G_DEBUG",
                     "value": "fatal-warnings"
+                },
+                // run on remote display, rather than using x11 forwarding
+                {
+                    "name": "DISPLAY",
+                    "value": ":0"
                 }
             ],
             "cwd": "${workspaceFolder}",
