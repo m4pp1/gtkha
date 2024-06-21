@@ -27,6 +27,12 @@ checkCmd=xset q | grep -c "DPMS is Enabled"
 enableCmd=xset s on +dpms
 disableCmd=xset s off -dpms
 
+# note \x23 is hash character, my ini loader truncates the lines at hashes
+# for whatever reason, wayland doesn't pickup the change, likely due to the gawk update mechanism, i didn't want to use redirect as i feared a stomp
+#checkCmd=grep -c "^dpms_timeout" ~/.config/wayfire.ini
+#enableCmd=gawk -i inplace -v INPLACE_SUFFIX=.bak '{sub(/^\x23dpms_timeout/,"dpms_timeout",$0)}1' ~/.config/wayfire.ini
+#disableCmd=gawk -i inplace -v INPLACE_SUFFIX=.bak '{sub(/^dpms_timeout/,"\x23dpms_timeout",$0)}1' ~/.config/wayfire.ini
+
 [button:1]
 label=Blank\nnow
 clickCmd=xset dpms force off
