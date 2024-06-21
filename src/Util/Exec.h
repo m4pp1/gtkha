@@ -1,0 +1,18 @@
+#pragma once
+#include "common.h"
+
+namespace Exec
+{
+    typedef int (*Bang)();
+
+    // anyone old enough to remember https://en.wikipedia.org/wiki/LiteStep
+    void RegisterBang(const char* name, Bang bang);
+
+    // designed as a drop in replacement for system() calls
+    // - with the weird return value quirks that implies
+    //   ie. 0 = no error, else = some kind of error
+    //   rather than returning 'true' if it passed
+    // - mute means redirect to /dev/null
+    //   which we don't want to embed into the command :S
+    int Run(const char* cmd, bool mute);
+}

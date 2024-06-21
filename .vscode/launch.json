@@ -46,6 +46,11 @@
                 {
                     "name": "DISPLAY",
                     "value": ":0"
+                },
+                // even better (if available), set wayland
+                {
+                    "name": "WAYLAND_DISPLAY",
+                    "value": "wayland-1"
                 }
             ],
             "cwd": "${workspaceFolder}",

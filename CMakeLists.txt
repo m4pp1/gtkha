@@ -13,6 +13,7 @@ pkg_check_modules(PLAP REQUIRED
 	xscrnsaver   # libxss-dev
 	xext
 	#yaml-cpp # libyaml-cpp-dev
+	wayland-client   # libwayland-dev
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 

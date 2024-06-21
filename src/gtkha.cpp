@@ -25,6 +25,7 @@
 #include "Util/ScreenSaver.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
+#include "Util/Wayland.h"
 #include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
@@ -589,6 +590,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	// add tick
 	gTimerHandle = g_timeout_add_seconds(1, GtkTimerUpdate, nullptr);
 
+	// Wayland init
+	Wayland::Init(gApplicatonState.mWindow);
+
 	printf("end of GtkActivate\n");
 }
 
@@ -828,6 +832,7 @@ int main(int argc,char** argv)
 	FreeSources();
 	Page::Static_Done();
 	PropertyBinding::Done();
+	Wayland::Done();
 
 	return status;
 }

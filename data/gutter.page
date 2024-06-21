@@ -23,9 +23,13 @@ orient=horizontal
 # https://wiki.archlinux.org/title/Display_Power_Management_Signaling
 [toggle:1]
 label=Screen\nsaver
-checkCmd=xset q | grep -c "DPMS is Enabled"
-enableCmd=xset s on +dpms
-disableCmd=xset s off -dpms
+#checkCmd=xset q | grep -c "DPMS is Enabled"
+#enableCmd=xset s on +dpms
+#disableCmd=xset s off -dpms
+
+checkCmd=!ss_is_enabled
+enableCmd=!ss_enable
+disableCmd=!ss_disable
 
 # note \x23 is hash character, my ini loader truncates the lines at hashes
 # for whatever reason, wayland doesn't pickup the change, likely due to the gawk update mechanism, i didn't want to use redirect as i feared a stomp

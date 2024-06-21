@@ -1,7 +1,7 @@
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
-#include <stdlib.h>
+#include "Util/Exec.h"
 
 //
 //
@@ -106,10 +106,7 @@ void Toggles::Worker_UpdateState(Device* device)
 {
 	std::string cmd = device->mPropertyData[Prop_CheckCmd].GetString();
 
-	if (TogglesNoisy == false)
-		cmd += " > /dev/null";
-
-	int ret = system(cmd.c_str());
+	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
 	// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
 	// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
 	bool enabled = (ret == 0);
@@ -133,10 +130,7 @@ bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	int cmdProp = pressed ? Prop_EnableCmd : Prop_DisableCmd;
 	std::string cmd = toggleDevice->mPropertyData[cmdProp].GetString();
 
-	if (TogglesNoisy == false)
-		cmd += " > /dev/null";
-
-	int ret = system(cmd.c_str());
+	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
 
 	if (TogglesNoisy)
 		printf("Toggles: click: %s returned %d\n", cmd.c_str(), ret);
