@@ -119,6 +119,10 @@ namespace Horrible
     
     bool gScreenSaverEnabled = true;
     bool gRestoreTimeout = false;
+    bool gBlanked = false;
+
+    org_kde_kwin_idle_timeout* gDefaultTimer = nullptr;
+    org_kde_kwin_idle_timeout* gInstaTimer = nullptr;
 
     void WriteWayfireDPMSFromGlobals()
     {
@@ -162,8 +166,39 @@ namespace Horrible
         Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
     }
 
-    void Unblanked()
+    bool IsRelevantTimeout(org_kde_kwin_idle_timeout* raisedTimeout)
     {
+        org_kde_kwin_idle_timeout* watchTimeout = nullptr;
+        if (gScreenSaverEnabled)
+            if (gRestoreTimeout)
+                watchTimeout = gInstaTimer;
+            else
+                watchTimeout = gDefaultTimer;
+        
+        return (raisedTimeout == watchTimeout);
+    }
+
+    void OnIdle(org_kde_kwin_idle_timeout* raisedTimeout)
+    {
+        //printf("OnIdle(%p)\n", raisedTimeout);
+
+        if (IsRelevantTimeout(raisedTimeout))
+        {
+            printf("blanked\n");
+            gBlanked = true;
+        }
+    }
+
+    void OnUnblanked(org_kde_kwin_idle_timeout* raisedTimeout)
+    {
+        //printf("OnUnblanked(%p)\n", raisedTimeout);
+
+        if (IsRelevantTimeout(raisedTimeout))
+        {
+            printf("unblanked\n");
+            gBlanked = false;
+        }
+
         if (gRestoreTimeout)
         {
             gRestoreTimeout = false;
@@ -237,20 +272,24 @@ namespace Wayland
     org_kde_kwin_idle* idle = nullptr;
     wl_seat* seat = nullptr;
 
+    #ifdef HORRIBLE
+    #else
     org_kde_kwin_idle_timeout* timer = nullptr;
+    #endif
 
     static void on_idle(void* data, struct org_kde_kwin_idle_timeout* org_kde_kwin_idle_timeout)
     {
         #ifdef HORRIBLE
+        Horrible::OnIdle(org_kde_kwin_idle_timeout);
         #else
         printf("idle\n");
         #endif
     }
 
-    static void on_resumed(void *data, struct org_kde_kwin_idle_timeout *org_kde_kwin_idle_timeout)
+    static void on_resumed(void* data, struct org_kde_kwin_idle_timeout* org_kde_kwin_idle_timeout)
     {
         #ifdef HORRIBLE
-        Horrible::Unblanked();
+        Horrible::OnUnblanked(org_kde_kwin_idle_timeout);
         #else
         printf("resumed\n");
         #endif
@@ -430,10 +469,18 @@ void Wayland::Init(GtkWindow* window)
             printf("idle:%p seat=%p\n", idle, seat);
             if (idle && seat)
             {
+                #ifdef HORRIBLE
+                Horrible::gDefaultTimer = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Default * 1000);
+                Horrible::gInstaTimer   = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Insta   * 1000);
+
+                org_kde_kwin_idle_timeout_add_listener(Horrible::gDefaultTimer, &idle_listener, nullptr);
+                org_kde_kwin_idle_timeout_add_listener(Horrible::gInstaTimer,   &idle_listener, nullptr);
+                #else
                 uint32_t timer_secs = Horrible::Timeout_Insta;
                 timer = org_kde_kwin_idle_get_idle_timeout(idle, seat, timer_secs * 1000);
                 if (timer)
                     org_kde_kwin_idle_timeout_add_listener(timer, &idle_listener, &timer);
+                #endif
             }
             #endif
         }
