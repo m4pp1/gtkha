@@ -113,7 +113,7 @@ namespace Horrible
         }
     }
 
-    const int Timeout_Default  = 5;
+    const int Timeout_Default  = 15;
     const int Timeout_Insta    = 1;
     const int Timeout_Disabled = 0;
     
@@ -405,6 +405,8 @@ namespace Wayland
         return ret;
     }
     #endif
+
+    API gAPI = API::Num;
 }
 
 void Wayland::Init(GtkWindow* window)
@@ -418,6 +420,8 @@ void Wayland::Init(GtkWindow* window)
 
     if (is_wayland)
     {
+        gAPI = API::Wayland;
+
         if (wl_display = gdk_wayland_display_get_wl_display(gdk_display))
         {
             #ifdef USE_OUTPUT_POWER_MANAGEMENT
@@ -489,6 +493,16 @@ void Wayland::Init(GtkWindow* window)
         Horrible::Init();
         #endif
     }
+    else
+    {
+        assert(is_x11);
+        gAPI = API::X11;
+    }
+}
+
+Wayland::API Wayland::GetAPI()
+{
+    return gAPI;
 }
 
 void Wayland::Done()
@@ -499,6 +513,7 @@ void Wayland::Done()
     #endif
 }
 
+/* we didn't actually need this api as we used bangs
 void Wayland::SetScreenSaverEnabled(bool screenSaverEnable)
 {
     #ifdef USE_IDLE_INHIBIT
@@ -515,5 +530,20 @@ bool Wayland::IsScreenSaverEnabled()
     return IsInhibitorEnabled() == false;
     #else
     return true;
+    #endif
+}
+*/
+
+bool Wayland::IsScreenSaverActive()
+{
+    #ifdef HORRIBLE
+    return Horrible::gBlanked;
+    #endif
+}
+
+void Wayland::ActivateScreenSaver()
+{
+    #ifdef HORRIBLE
+    Horrible::Bang_BlankNow();
     #endif
 }
