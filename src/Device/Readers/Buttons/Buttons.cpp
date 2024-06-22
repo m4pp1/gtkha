@@ -1,6 +1,7 @@
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
+#include "Util/Exec.h"
 
 const bool ButtonsNoisy = false;
 
@@ -97,10 +98,7 @@ bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 
 	std::string cmd = buttonDevice->mPropertyData[Prop_ClickCmd].GetString();
 
-	if (ButtonsNoisy == false)
-		cmd += " > /dev/null";
-
-	int ret = system(cmd.c_str());
+	int ret = Exec::Run(cmd.c_str(), !ButtonsNoisy);
 
 	if (ButtonsNoisy)
 		printf("Buttons: click: %s returned %d\n", cmd.c_str(), ret);

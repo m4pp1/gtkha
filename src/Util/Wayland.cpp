@@ -8,8 +8,14 @@
 #include <gtk/gtk.h>
 #include "Util/Exec.h"
 
+//#define USE_IDLE_INHIBIT
 //#define USE_OUTPUT_POWER_MANAGEMENT // unusable: pi5 bookworm just returns .failed (see wlr-output-power-management-unstable-v1.xml failed event reasons)
 //#define USE_KDE_IDLE // allows us to add custom timeouts (per swayidle) with event callbacks. since we cant trigger dpms, this doesn't seem much use
+
+#define HORRIBLE
+#ifdef HORRIBLE
+    #define USE_KDE_IDLE
+#endif
 
 // spec
 // - https://wayland.app/protocols/idle-inhibit-unstable-v1
@@ -39,6 +45,134 @@
 #include "Wayland/org_kde_kwin_idle_timeout.h"
 #endif
 
+#ifdef HORRIBLE
+namespace Horrible
+{
+    bool FileExists(const std::string& filename)
+    {
+        if (FILE* fin = fopen(filename.c_str(), "rt"))
+        {
+            fclose(fin);
+            return true;
+        }
+
+        return false;
+    }
+
+    bool FileRead(const std::string& filename, std::vector<std::string>& lines)
+    {
+        if (FILE* fin = fopen(filename.c_str(), "rt"))
+        {
+            char buf[512];
+            while(fgets(buf, sizeof(buf), fin))
+                lines.push_back(std::string(buf));
+            fclose(fin);
+            return true;
+        }
+
+        return false;
+    }
+
+    bool FileWrite(const std::string& filename, const std::vector<std::string>& lines)
+    {
+        if (FILE* fout = fopen(filename.c_str(), "wt"))
+        {
+            for(const std::string& line : lines)
+                fprintf(fout, "%s", line.c_str());
+            fclose(fout);
+            return true;
+        }
+        return false;
+    }
+
+    void SetWayfireDPMS(const int value)
+    {
+        std::string homeDir = getenv("HOME");
+        std::string newIni = homeDir + "/.config/wayfire.ini";
+        std::string oldIni = homeDir + "/.config/wayfire.bak";
+        std::vector<std::string> lines;
+
+        if (FileRead(newIni, lines))
+        {
+            // only write .bak if it doesn't exist, reduces chances of us trashing it
+            bool ok = true;
+            if (FileExists(oldIni))
+                ok = true;
+            else
+                ok = FileWrite(oldIni, lines);
+
+            if (ok)
+            {
+                const char* dpms_string = "dpms_timeout";
+                for(std::string& line : lines)
+                    if (!line.compare(0, strlen(dpms_string), dpms_string))
+                        line = std::string(dpms_string) + std::string(" = ") + std::to_string(value) + std::string("\n");
+
+                FileWrite(newIni, lines);
+            }
+        }
+    }
+
+    const int Timeout_Default  = 5;
+    const int Timeout_Insta    = 1;
+    const int Timeout_Disabled = 0;
+    
+    bool gScreenSaverEnabled = true;
+    bool gRestoreTimeout = false;
+
+    void WriteWayfireDPMSFromGlobals()
+    {
+        SetWayfireDPMS(gScreenSaverEnabled ? Timeout_Default : Timeout_Disabled);
+    }
+
+    int Bang_DisableScreenSaver()
+    {
+        gScreenSaverEnabled = false;
+        WriteWayfireDPMSFromGlobals();
+        return 0;
+    }
+
+    int Bang_EnableScreenSaver()
+    {
+        gScreenSaverEnabled = true;
+        WriteWayfireDPMSFromGlobals();
+        return 0;
+    }
+
+    int Bang_IsScreenSaverEnabled()
+    {
+        int ret = gScreenSaverEnabled ? 0 : 1;
+        return ret;
+    }
+
+    int Bang_BlankNow()
+    {
+        gRestoreTimeout = true;
+        SetWayfireDPMS(1);
+        return 0;
+    }
+
+    void Init()
+    {
+        WriteWayfireDPMSFromGlobals();
+
+        Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
+        Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
+        Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
+        Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
+    }
+
+    void Unblanked()
+    {
+        if (gRestoreTimeout)
+        {
+            gRestoreTimeout = false;
+            WriteWayfireDPMSFromGlobals();
+        }
+    }
+}
+#endif
+
 namespace Wayland
 {
     wl_surface* surface;
@@ -46,12 +180,14 @@ namespace Wayland
     struct wl_display* wl_display;
     struct wl_registry* registry;
 
+    #ifdef USE_IDLE_INHIBIT
     struct State
     {
         zwp_idle_inhibit_manager_v1* idle_inhibit_manager = nullptr;
     } gState;
 
     zwp_idle_inhibitor_v1* idle_inhibitor = nullptr;
+    #endif
 
     #ifdef USE_OUTPUT_POWER_MANAGEMENT
     //
@@ -105,12 +241,19 @@ namespace Wayland
 
     static void on_idle(void* data, struct org_kde_kwin_idle_timeout* org_kde_kwin_idle_timeout)
     {
+        #ifdef HORRIBLE
+        #else
         printf("idle\n");
+        #endif
     }
 
     static void on_resumed(void *data, struct org_kde_kwin_idle_timeout *org_kde_kwin_idle_timeout)
     {
+        #ifdef HORRIBLE
+        Horrible::Unblanked();
+        #else
         printf("resumed\n");
+        #endif
     }
 
     static org_kde_kwin_idle_timeout_listener idle_listener = 
@@ -126,12 +269,14 @@ namespace Wayland
     {
         //printf("handleGlobal() got interface %s\n", interface);
 
+        #ifdef USE_IDLE_INHIBIT
         if (strcmp(interface, zwp_idle_inhibit_manager_v1_interface.name) == 0)
         {
             State* state = static_cast<State*>(data);
             state->idle_inhibit_manager = static_cast<zwp_idle_inhibit_manager_v1 *>(
                 wl_registry_bind(registry, name, &zwp_idle_inhibit_manager_v1_interface, 1));
         }
+        #endif
         #ifdef USE_OUTPUT_POWER_MANAGEMENT
         else if (strcmp(interface, wl_output_interface.name) == 0)
         {
@@ -172,6 +317,7 @@ namespace Wayland
         .global_remove = handleGlobalRemove,
     };
 
+    #ifdef USE_IDLE_INHIBIT
     // waybar::modules::IdleInhibitor::update()
     void SetInhibitorEnabled(bool enabled)
     {
@@ -219,6 +365,7 @@ namespace Wayland
 
         return ret;
     }
+    #endif
 }
 
 void Wayland::Init(GtkWindow* window)
@@ -243,7 +390,12 @@ void Wayland::Init(GtkWindow* window)
             // registry_listener contains callbacks, so should call handleGlobal()
             registry = wl_display_get_registry(wl_display);
 
-            wl_registry_add_listener(registry, &registry_listener, &gState);
+            #ifdef USE_IDLE_INHIBIT
+            void* data = gState;
+            #else
+            void* data = nullptr;
+            #endif
+            wl_registry_add_listener(registry, &registry_listener, data);
             wl_display_roundtrip(wl_display);
 
             // waybar::Bar::onMap()
@@ -254,11 +406,13 @@ void Wayland::Init(GtkWindow* window)
             assert(surface);
 
             // idle
+            #ifdef USE_IDLE_INHIBIT
             printf("idle_inhibit_manager=%p\n", gState.idle_inhibit_manager);
 
             Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
             Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
             Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);
+            #endif
 
             // power
             #ifdef USE_OUTPUT_POWER_MANAGEMENT
@@ -276,31 +430,43 @@ void Wayland::Init(GtkWindow* window)
             printf("idle:%p seat=%p\n", idle, seat);
             if (idle && seat)
             {
-                uint32_t timer_secs = 1;
+                uint32_t timer_secs = Horrible::Timeout_Insta;
                 timer = org_kde_kwin_idle_get_idle_timeout(idle, seat, timer_secs * 1000);
                 if (timer)
                     org_kde_kwin_idle_timeout_add_listener(timer, &idle_listener, &timer);
             }
             #endif
         }
+
+        #ifdef HORRIBLE
+        Horrible::Init();
+        #endif
     }
 }
 
 void Wayland::Done()
 {
+    #ifdef USE_IDLE_INHIBIT
     // kill inhibitor if we created one
     SetInhibitorEnabled(false);
+    #endif
 }
 
 void Wayland::SetScreenSaverEnabled(bool screenSaverEnable)
 {
+    #ifdef USE_IDLE_INHIBIT
     // tbh this is a bit of a flaky assumption, but if we didn't enable the inhibitor, it's likely the screen saver is enabled
     bool inhibitorEnable = !screenSaverEnable;
 
     SetInhibitorEnabled(inhibitorEnable);
+    #endif
 }
 
 bool Wayland::IsScreenSaverEnabled()
 {
+    #ifdef USE_IDLE_INHIBIT
     return IsInhibitorEnabled() == false;
+    #else
+    return true;
+    #endif
 }

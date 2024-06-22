@@ -39,4 +39,5 @@ disableCmd=!ss_disable
 
 [button:1]
 label=Blank\nnow
-clickCmd=xset dpms force off
+#clickCmd=xset dpms force off
+clickCmd=!ss_blanknow
