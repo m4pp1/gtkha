@@ -9,6 +9,7 @@
 #include "Util/Exec.h"
 
 //#define USE_OUTPUT_POWER_MANAGEMENT // unusable: pi5 bookworm just returns .failed (see wlr-output-power-management-unstable-v1.xml failed event reasons)
+//#define USE_KDE_IDLE // allows us to add custom timeouts (per swayidle) with event callbacks. since we cant trigger dpms, this doesn't seem much use
 
 // spec
 // - https://wayland.app/protocols/idle-inhibit-unstable-v1
@@ -24,6 +25,18 @@
 
 #ifdef USE_OUTPUT_POWER_MANAGEMENT
 #include "Wayland/wlr-output-power-management-unstable-v1.h"
+#endif
+
+#ifdef USE_KDE_IDLE
+// examples
+// - https://github.com/swaywm/wlroots/blob/master/examples/idle.c
+// - https://codeberg.org/dnkl/fnott/src/branch/master/wayland.c
+// this has been replaced by ext_idle_notification_v1, but pi doesn't support that yet
+// we can see this similar functionality in 
+// - https://github.com/lilydjwg/dpms-off (rust)
+// - older versions support the older protocol
+// - the timeout 'before' comes in on the commandline in ms
+#include "Wayland/org_kde_kwin_idle_timeout.h"
 #endif
 
 namespace Wayland
@@ -84,6 +97,29 @@ namespace Wayland
     };
     #endif
 
+    #ifdef USE_KDE_IDLE
+    org_kde_kwin_idle* idle = nullptr;
+    wl_seat* seat = nullptr;
+
+    org_kde_kwin_idle_timeout* timer = nullptr;
+
+    static void on_idle(void* data, struct org_kde_kwin_idle_timeout* org_kde_kwin_idle_timeout)
+    {
+        printf("idle\n");
+    }
+
+    static void on_resumed(void *data, struct org_kde_kwin_idle_timeout *org_kde_kwin_idle_timeout)
+    {
+        printf("resumed\n");
+    }
+
+    static org_kde_kwin_idle_timeout_listener idle_listener = 
+    {
+        .idle = on_idle,
+        .resumed = on_resumed,
+    };
+    #endif
+
     // wl_registry
 
     void handleGlobal(void* data, wl_registry* registry, uint32_t name, const char* interface, uint32_t version)
@@ -110,6 +146,18 @@ namespace Wayland
             output_power_manager = static_cast<zwlr_output_power_manager_v1*>(
                 wl_registry_bind(registry, name, &zwlr_output_power_manager_v1_interface, 1));
     	}
+        #endif
+        #ifdef USE_KDE_IDLE
+        if (strcmp(interface, org_kde_kwin_idle_interface.name) == 0)
+        {
+            idle = static_cast<org_kde_kwin_idle*>(
+                wl_registry_bind(registry, name, &org_kde_kwin_idle_interface, 1));
+        }
+        else if (strcmp(interface, "wl_seat") == 0)
+        {
+            seat = static_cast<wl_seat*>(
+                wl_registry_bind(registry, name, &wl_seat_interface, 1));
+        }        
         #endif
     }
 
@@ -221,6 +269,18 @@ void Wayland::Init(GtkWindow* window)
 		        zwlr_output_power_v1_add_listener(output->output_power, &output_power_listener, output);
             }
             wl_display_roundtrip(wl_display);
+            #endif
+
+            // timeout
+            #ifdef USE_KDE_IDLE
+            printf("idle:%p seat=%p\n", idle, seat);
+            if (idle && seat)
+            {
+                uint32_t timer_secs = 1;
+                timer = org_kde_kwin_idle_get_idle_timeout(idle, seat, timer_secs * 1000);
+                if (timer)
+                    org_kde_kwin_idle_timeout_add_listener(timer, &idle_listener, &timer);
+            }
             #endif
         }
     }
