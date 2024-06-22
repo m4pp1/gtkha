@@ -18,7 +18,7 @@
 // - https://raw.githubusercontent.com/go-gl/glfw/master/v3.2/glfw/glfw/src/wayland-idle-inhibit-unstable-v1-client-protocol.h
 // - it looks like it can be generated with "wayland-scanner++" from apt, providing you have the appopriate xml
 //   which is presumably what wlr-dpms does
-#include "wayland-idle-inhibit-unstable-v1-client-protocol.h"
+#include "Wayland/idle-inhibit-unstable-v1.h"
 
 namespace Wayland
 {
