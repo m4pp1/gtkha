@@ -1,7 +1,7 @@
 // Hopefully can refactor this into something in ScreenSaver.h and have that use more DPMS methods rather than shelling out to xset
 // copy DISPLAY and WAYLAND_DISPLAY settings into environment in .vscode/launch.json
 
-#include "Util/Wayland.h"
+#include "Util/ScreenSaverWayland.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>
@@ -405,104 +405,85 @@ namespace Wayland
         return ret;
     }
     #endif
-
-    API gAPI = API::Num;
 }
 
 void Wayland::Init(GtkWindow* window)
 {
     // waybar::Client::main()
     GdkDisplay* gdk_display = gdk_display_get_default();
-    bool is_wayland = GDK_IS_WAYLAND_DISPLAY(gdk_display);
-    bool is_x11 = GDK_IS_X11_DISPLAY(gdk_display);
 
-    printf("is_wayland=%d is_x11=%d\n", is_wayland, is_x11);
+    assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
 
-    if (is_wayland)
+    if (wl_display = gdk_wayland_display_get_wl_display(gdk_display))
     {
-        gAPI = API::Wayland;
+        #ifdef USE_OUTPUT_POWER_MANAGEMENT
+        // output-power-management
+        wl_list_init(&outputs);
+        #endif
 
-        if (wl_display = gdk_wayland_display_get_wl_display(gdk_display))
+        // waybar::Client::bindInterfaces()
+        // registry_listener contains callbacks, so should call handleGlobal()
+        registry = wl_display_get_registry(wl_display);
+
+        #ifdef USE_IDLE_INHIBIT
+        void* data = gState;
+        #else
+        void* data = nullptr;
+        #endif
+        wl_registry_add_listener(registry, &registry_listener, data);
+        wl_display_roundtrip(wl_display);
+
+        // waybar::Bar::onMap()
+        GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+        assert(gdk_window);
+
+        surface = gdk_wayland_window_get_wl_surface(gdk_window);
+        assert(surface);
+
+        // idle
+        #ifdef USE_IDLE_INHIBIT
+        printf("idle_inhibit_manager=%p\n", gState.idle_inhibit_manager);
+
+        Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
+        Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
+        Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);
+        #endif
+
+        // power
+        #ifdef USE_OUTPUT_POWER_MANAGEMENT
+        Output *output;
+        wl_list_for_each(output, &outputs, link)
         {
-            #ifdef USE_OUTPUT_POWER_MANAGEMENT
-            // output-power-management
-            wl_list_init(&outputs);
-            #endif
+            output->output_power = zwlr_output_power_manager_v1_get_output_power(output_power_manager, output->wl_output);
+            zwlr_output_power_v1_add_listener(output->output_power, &output_power_listener, output);
+        }
+        wl_display_roundtrip(wl_display);
+        #endif
 
-            // waybar::Client::bindInterfaces()
-            // registry_listener contains callbacks, so should call handleGlobal()
-            registry = wl_display_get_registry(wl_display);
+        // timeout
+        #ifdef USE_KDE_IDLE
+        printf("idle:%p seat=%p\n", idle, seat);
+        if (idle && seat)
+        {
+            #ifdef HORRIBLE
+            Horrible::gDefaultTimer = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Default * 1000);
+            Horrible::gInstaTimer   = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Insta   * 1000);
 
-            #ifdef USE_IDLE_INHIBIT
-            void* data = gState;
+            org_kde_kwin_idle_timeout_add_listener(Horrible::gDefaultTimer, &idle_listener, nullptr);
+            org_kde_kwin_idle_timeout_add_listener(Horrible::gInstaTimer,   &idle_listener, nullptr);
             #else
-            void* data = nullptr;
-            #endif
-            wl_registry_add_listener(registry, &registry_listener, data);
-            wl_display_roundtrip(wl_display);
-
-            // waybar::Bar::onMap()
-            GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
-            assert(gdk_window);
-
-            surface = gdk_wayland_window_get_wl_surface(gdk_window);
-            assert(surface);
-
-            // idle
-            #ifdef USE_IDLE_INHIBIT
-            printf("idle_inhibit_manager=%p\n", gState.idle_inhibit_manager);
-
-            Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
-            Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
-            Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);
-            #endif
-
-            // power
-            #ifdef USE_OUTPUT_POWER_MANAGEMENT
-            Output *output;
-            wl_list_for_each(output, &outputs, link)
-            {
-		        output->output_power = zwlr_output_power_manager_v1_get_output_power(output_power_manager, output->wl_output);
-		        zwlr_output_power_v1_add_listener(output->output_power, &output_power_listener, output);
-            }
-            wl_display_roundtrip(wl_display);
-            #endif
-
-            // timeout
-            #ifdef USE_KDE_IDLE
-            printf("idle:%p seat=%p\n", idle, seat);
-            if (idle && seat)
-            {
-                #ifdef HORRIBLE
-                Horrible::gDefaultTimer = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Default * 1000);
-                Horrible::gInstaTimer   = org_kde_kwin_idle_get_idle_timeout(idle, seat, Horrible::Timeout_Insta   * 1000);
-
-                org_kde_kwin_idle_timeout_add_listener(Horrible::gDefaultTimer, &idle_listener, nullptr);
-                org_kde_kwin_idle_timeout_add_listener(Horrible::gInstaTimer,   &idle_listener, nullptr);
-                #else
-                uint32_t timer_secs = Horrible::Timeout_Insta;
-                timer = org_kde_kwin_idle_get_idle_timeout(idle, seat, timer_secs * 1000);
-                if (timer)
-                    org_kde_kwin_idle_timeout_add_listener(timer, &idle_listener, &timer);
-                #endif
-            }
+            uint32_t timer_secs = Horrible::Timeout_Insta;
+            timer = org_kde_kwin_idle_get_idle_timeout(idle, seat, timer_secs * 1000);
+            if (timer)
+                org_kde_kwin_idle_timeout_add_listener(timer, &idle_listener, &timer);
             #endif
         }
-
-        #ifdef HORRIBLE
-        Horrible::Init();
         #endif
     }
-    else
-    {
-        assert(is_x11);
-        gAPI = API::X11;
-    }
-}
 
-Wayland::API Wayland::GetAPI()
-{
-    return gAPI;
+    #ifdef HORRIBLE
+    Horrible::Init();
+    #endif
 }
 
 void Wayland::Done()
@@ -512,27 +493,6 @@ void Wayland::Done()
     SetInhibitorEnabled(false);
     #endif
 }
-
-/* we didn't actually need this api as we used bangs
-void Wayland::SetScreenSaverEnabled(bool screenSaverEnable)
-{
-    #ifdef USE_IDLE_INHIBIT
-    // tbh this is a bit of a flaky assumption, but if we didn't enable the inhibitor, it's likely the screen saver is enabled
-    bool inhibitorEnable = !screenSaverEnable;
-
-    SetInhibitorEnabled(inhibitorEnable);
-    #endif
-}
-
-bool Wayland::IsScreenSaverEnabled()
-{
-    #ifdef USE_IDLE_INHIBIT
-    return IsInhibitorEnabled() == false;
-    #else
-    return true;
-    #endif
-}
-*/
 
 bool Wayland::IsScreenSaverActive()
 {
