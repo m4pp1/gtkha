@@ -8,6 +8,8 @@
 #include <gtk/gtk.h>
 #include "Util/Exec.h"
 
+//#define USE_OUTPUT_POWER_MANAGEMENT // unusable: pi5 bookworm just returns .failed (see wlr-output-power-management-unstable-v1.xml failed event reasons)
+
 // spec
 // - https://wayland.app/protocols/idle-inhibit-unstable-v1
 // implementation reference:
@@ -19,6 +21,10 @@
 // - it looks like it can be generated with "wayland-scanner++" from apt, providing you have the appopriate xml
 //   which is presumably what wlr-dpms does
 #include "Wayland/idle-inhibit-unstable-v1.h"
+
+#ifdef USE_OUTPUT_POWER_MANAGEMENT
+#include "Wayland/wlr-output-power-management-unstable-v1.h"
+#endif
 
 namespace Wayland
 {
@@ -34,25 +40,77 @@ namespace Wayland
 
     zwp_idle_inhibitor_v1* idle_inhibitor = nullptr;
 
+    #ifdef USE_OUTPUT_POWER_MANAGEMENT
+    //
+    // output_power
+    // https://code.hyprland.org/hyprwm/wlroots-hyprland/src/commit/46a686ce6b02724f42b8d9ab8b7aeed958d4c7f6/examples/output-power-management.c
+    //
+
+    struct Output
+    {
+        struct wl_output* wl_output;
+        zwlr_output_power_v1* output_power;
+        wl_list link;
+    };
+
+    static wl_list outputs;
+    static zwlr_output_power_manager_v1* output_power_manager = NULL;
+
+    void output_power_handle_mode(void* data, struct zwlr_output_power_v1* output_power, /*enum zwlr_output_power_v1_mode*/uint32_t mode)
+    {
+        struct Output* output = static_cast<Output*>(data);
+
+        switch (mode)
+        {
+        case ZWLR_OUTPUT_POWER_V1_MODE_OFF:
+            printf("Output %p disabled\n", output);
+            break;
+        case ZWLR_OUTPUT_POWER_V1_MODE_ON:
+            printf("Output %p enabled\n", output);
+            break;
+        }
+
+    }
+
+    void output_power_handle_failed(void* data, struct zwlr_output_power_v1* output_power)
+    {
+	    fprintf(stderr, "failed to set output power mode\n");
+	    //exit(EXIT_FAILURE);
+    }
+
+    static const struct zwlr_output_power_v1_listener output_power_listener = {
+        .mode = output_power_handle_mode,
+        .failed = output_power_handle_failed,
+    };
+    #endif
+
+    // wl_registry
+
     void handleGlobal(void* data, wl_registry* registry, uint32_t name, const char* interface, uint32_t version)
     {
-        State* state = static_cast<State*>(data);
         //printf("handleGlobal() got interface %s\n", interface);
 
-        #if 0
-        if (strcmp(interface, zxdg_output_manager_v1_interface.name) == 0 &&
-            version >= ZXDG_OUTPUT_V1_NAME_SINCE_VERSION)
-        {
-            state->xdg_output_manager = static_cast<struct zxdg_output_manager_v1 *>(wl_registry_bind(
-                registry, name, &zxdg_output_manager_v1_interface, ZXDG_OUTPUT_V1_NAME_SINCE_VERSION));
-        }
-        else 
-        #endif
         if (strcmp(interface, zwp_idle_inhibit_manager_v1_interface.name) == 0)
         {
+            State* state = static_cast<State*>(data);
             state->idle_inhibit_manager = static_cast<zwp_idle_inhibit_manager_v1 *>(
                 wl_registry_bind(registry, name, &zwp_idle_inhibit_manager_v1_interface, 1));
         }
+        #ifdef USE_OUTPUT_POWER_MANAGEMENT
+        else if (strcmp(interface, wl_output_interface.name) == 0)
+        {
+            Output* output = static_cast<Output*>(calloc(1, sizeof(Output)));
+            output->wl_output = static_cast<wl_output*>(
+                wl_registry_bind(registry, name, &wl_output_interface, 1));
+
+            wl_list_insert(&outputs, &output->link);
+        }
+        else if (strcmp(interface, zwlr_output_power_manager_v1_interface.name) == 0)
+        {
+            output_power_manager = static_cast<zwlr_output_power_manager_v1*>(
+                wl_registry_bind(registry, name, &zwlr_output_power_manager_v1_interface, 1));
+    	}
+        #endif
     }
 
     void handleGlobalRemove(void *data, wl_registry* registry, uint32_t name)
@@ -128,7 +186,12 @@ void Wayland::Init(GtkWindow* window)
     {
         if (wl_display = gdk_wayland_display_get_wl_display(gdk_display))
         {
-            // FROM waybar::Client::bindInterfaces()
+            #ifdef USE_OUTPUT_POWER_MANAGEMENT
+            // output-power-management
+            wl_list_init(&outputs);
+            #endif
+
+            // waybar::Client::bindInterfaces()
             // registry_listener contains callbacks, so should call handleGlobal()
             registry = wl_display_get_registry(wl_display);
 
@@ -142,11 +205,23 @@ void Wayland::Init(GtkWindow* window)
             surface = gdk_wayland_window_get_wl_surface(gdk_window);
             assert(surface);
 
+            // idle
             printf("idle_inhibit_manager=%p\n", gState.idle_inhibit_manager);
 
             Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
             Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
             Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);
+
+            // power
+            #ifdef USE_OUTPUT_POWER_MANAGEMENT
+            Output *output;
+            wl_list_for_each(output, &outputs, link)
+            {
+		        output->output_power = zwlr_output_power_manager_v1_get_output_power(output_power_manager, output->wl_output);
+		        zwlr_output_power_v1_add_listener(output->output_power, &output_power_listener, output);
+            }
+            wl_display_roundtrip(wl_display);
+            #endif
         }
     }
 }
