@@ -24,8 +24,8 @@ namespace Wayland
 {
     wl_surface* surface;
 
-    wl_display* wl_display;
-    wl_registry* registry;
+    struct wl_display* wl_display;
+    struct wl_registry* registry;
 
     struct State
     {
