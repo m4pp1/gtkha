@@ -27,7 +27,7 @@
 //      name "My PULSE Device"
 //      server "127.0.0.1"
 // - as per https://mpd.readthedocs.io/en/stable/user.html#listeners
-//   - uncomment this in /etc/mpc.conf
+//   - uncomment this in /etc/mpd.conf
 //     bind_to_address "/var/run/mpd/socket"
 // - possibly you have to wait on an library update
 //   - mpc update
@@ -42,10 +42,10 @@
 // - in /etc/mpd.conf
 //		music_directory "/home/mappy/Music" # actually directly into /mnt/music is simpler, and avoids having to make your home directory go+rx for 'mpd' user
 // - you can cifs mount it with (obvs create /mnt/music first and ensure /mnt and /mnt/music are go+rx)
-//	 mkdir /mnt/music # make a mount point
+//	 sudo mkdir /mnt/music # make a mount point
 //	 sudo apt-get install cifs-utils # install cifs support
 //	 sudo mount -t cifs //odroid/music /mnt/music # mount remote share into /mnt/music (or: scp homeassistant:/home/mappy/mountmusic.sh ~)
-//	 ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point
+//	 ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point (if you didn't just set music_directory to /mnt/music)
 // - you can test adding with 'mpc add PATH' 'mpc status' 'mpc stop' etc
 //
 // https://www.musicpd.org/doc/libmpdclient/structmpd__connection.html
