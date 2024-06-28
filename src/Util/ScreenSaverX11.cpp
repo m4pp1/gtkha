@@ -1,4 +1,5 @@
 //
+// largely redundant grump preserved for posterity:
 // this is sufficient for my needs on pi, but tbh this is pretty disgraceful state of affairs
 // - i couldn't find any command line which reliably reports screen saver state on pi
 //   - "xset q" generally says "Monitor is Off"
@@ -25,16 +26,91 @@
 //         "DPMSForceLevel(display, DPMSModeOff);" fails with "Xlib:  extension "DPMS" missing on display ":0"" and returns 0
 // - my chromebook doesn't report dpms either, so i'm assuming that would be as virtualbox
 
+// less grumpy update
+// - dpms funtions work well on pi and can also get screen state (eg. enabled/off - though maybe not the magic numbers) in addition to dpms state
+// - obviously dpms isn't necessarily supported by all devices
+//   for pi, remember to set DISPLAY=:0 or similar to ensure you're working on the remote device
+//   x11 dpms isn't implemeted under wayland, see (clunky) wayland implementation elsewhere
+// - definitely take care to always call XCloseDisplay(), as this flushes the command queue, otherwise nothing happens
+
 #include "Util/ScreenSaverX11.h"
 #include <X11/Xlib.h>
 #include <X11/extensions/scrnsaver.h>
 #include <X11/extensions/dpms.h>
+#include "Util/Exec.h"
 
 //#define DEBUG_SCREEN_SAVER
 
+static const char* DisplayName = nullptr;
+
+// xset s off -dpms
+static int Bang_DisableScreenSaver()
+{
+	Status status;
+	if (Display* display = XOpenDisplay(DisplayName))
+	{
+		status = DPMSDisable(display); // clearly this enables DPMS not the screensaver
+		XCloseDisplay(display);
+	}
+
+	return 0;
+}
+
+// xset s on +dpms
+static int Bang_EnableScreenSaver()
+{
+	Status status;
+	if (Display* display = XOpenDisplay(DisplayName))
+	{
+		status = DPMSEnable(display);
+		XCloseDisplay(display);
+	}
+
+	return 0;
+}
+
+// xset q | grep -c "DPMS is Enabled"
+static int Bang_IsScreenSaverEnabled()
+{
+	Status status;
+	bool screenSaverEnabled = true;
+	if (Display* display = XOpenDisplay(DisplayName))
+	{
+		CARD16 powerLevel;
+		BOOL state;
+		status = DPMSInfo(display, &powerLevel, &state);
+
+		if (status)
+		{
+			screenSaverEnabled = (state == 1);
+		}
+
+		XCloseDisplay(display);
+	}
+
+	int ret = screenSaverEnabled ? 0 : 1;
+	return ret;
+}
+
+// xset dpms force off
+static int Bang_BlankNow()
+{
+	Status status;
+	if (Display* display = XOpenDisplay(DisplayName))
+	{
+		status = DPMSForceLevel(display, DPMSModeOff);
+
+		XCloseDisplay(display);
+	};
+	return 0;
+}
+
 void X11::Static_Init()
 {
-	// TODO: bind 'bangs' per ScreenSaverWayland.cpp
+	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
+	Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
+	Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
+	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 }
 
 void X11::Static_Done()
@@ -50,7 +126,7 @@ bool X11::Static_IsActive(unsigned long& idle)
 	// info.state is a value from saver.h (ScreenSaverOff, ScreenSaverOn, ScreenSaverCycle, ScreenSaverDisabled)
 	// info.kind                          (ScreenSaverBlanked, ScreenSaverInternal, ScreenSaverExternal)
 
-	if (Display* display = XOpenDisplay(0))
+	if (Display* display = XOpenDisplay(DisplayName))
 	{
 		int event_base, error_base;
 		int ret = XScreenSaverQueryExtension(display, &event_base, &error_base);
@@ -99,20 +175,5 @@ bool X11::Static_IsActive(unsigned long& idle)
 
 void X11::Static_Activate()
 {
-	#if 1
-	if (Display* display = XOpenDisplay(0))
-	{
-		// https://stackoverflow.com/questions/60477195/turning-off-monitor-in-c
-		int ret = DPMSForceLevel(display, DPMSModeOff);
-
-		#ifdef DEBUG_SCREEN_SAVER
-		printf("DPMSForceLevel() returned %d\n", ret); // >0 is good
-		#endif
-
-		XCloseDisplay(display); // essential: seems to 'flush'
-	}
-	else printf("XOpenDisplay() failed\n");
-	#else
-	system("xset dpms force off");
-	#endif
+	Bang_BlankNow();
 }
