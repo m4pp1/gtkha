@@ -153,7 +153,11 @@ bool X11::Static_IsActive(unsigned long& idle)
 					printf("til_or_since: %lu\n", info->til_or_since);
 					#endif
 
-					active = (info->state != ScreenSaverBlanked);
+					#if 0
+					active = (info->state != ScreenSaverBlanked); // Blanked is a value for 'kind'
+					#else
+					active = (info->state == ScreenSaverOn);
+					#endif
 					idle = info->idle;
 
 					gotState = true;
