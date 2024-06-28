@@ -152,7 +152,7 @@ def create_bluetooth_sink(id, name):
     for line in lines:
         line = line.strip()
 
-        if line == "Icon: audio-card":
+        if line == "Icon: audio-card" or line == "Icon: audio-headset":
             is_audio = True;
         elif line == "Paired: yes":
             is_paired = True
