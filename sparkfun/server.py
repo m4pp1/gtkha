@@ -1,0 +1,75 @@
+#!/home/mappy/sparkenv/bin/python
+import qwiic_serlcd, qwiic_icm20948
+import time, sys
+import socket
+
+noisy = False
+port = 60242
+lum = 0.1 # there is no api for getitng the current luminance, so this will have to do
+
+def setLum(lcd, flum):
+    ilum = int( flum * 255.0 )
+    lcd.setBacklight(ilum, ilum, ilum)
+
+def run(lcd, command, params):
+    global lum
+    if noisy:
+        print("command", command)
+        print("params", params)
+        print("executing command=", str(command), "params=", str(params))
+    match command:
+        case "set_lum":
+            try:
+                lum = float(params)
+                if noisy:
+                    print("lum now", lum)
+                setLum(lcd, lum)
+            except:
+                print(lum, ": not an int")
+            return
+        case "get_lum":
+            return str(lum)
+        case "text":
+            lcd.clearScreen()
+            lcd.print(params)
+            return
+        case _:
+            print("unrecognised")
+            return
+        
+
+myLCD = qwiic_serlcd.QwiicSerlcd()
+if myLCD.connected == False:
+    print("The Qwiic SerLCD device isn't connected to the system. Please check your connection", file=sys.stderr)
+    exit(1)
+
+# by default when we set the backlight it'll tediously display r,g,b it's setting, we don't want that
+myLCD.disableSystemMessages()
+
+# apply the default
+setLum(myLCD, lum)
+
+# https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
+serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+serversocket.bind(('localhost', port))
+serversocket.listen(5) # become a server socket, maximum 5 connections
+
+while True:
+    connection, address = serversocket.accept()
+    bytes = connection.recv(256)
+    text = bytes.decode('utf8')
+    if len(text) > 0:
+        if noisy:
+            print("received", text)
+        try:
+            all = text.split(' ', 1)
+            if len(all) > 1:
+                (command,params) = all
+            else:
+                command = text
+                params = []
+            reply = run(myLCD, command, params)
+            if reply:
+                connection.send(reply.encode('utf8'))
+        except Exception as error:
+            print("error: ", error)

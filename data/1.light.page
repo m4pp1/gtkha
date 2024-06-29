@@ -22,8 +22,12 @@ id=Kitchen
 label=Thermostat
 
 # note: xrandr can't list devices when running over a remote shell
-[slider]
-page=Light
+[slider:1]
 label=Backlight
 getCmd=./backlight.py get DSI-1
 setCmd=./backlight.py set DSI-1
+
+[slider:1]
+label=LCD
+getCmd=./sparkfun/client.py get_lum
+setCmd=./sparkfun/client.py set_lum

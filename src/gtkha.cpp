@@ -48,6 +48,7 @@
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 
+#define USE_SPARKFUN
 #define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
@@ -707,7 +708,20 @@ gboolean GtkTimerUpdate(gpointer data)
 	#endif
 
 	// temp
-	system("./spark_tick.py");
+	#ifdef USE_SPARKFUN
+		#if 0
+		system("./spark_tick.py");
+		#else
+		time_t timer = time(NULL);
+		struct tm* tm_info = localtime(&timer);
+		char timeBuffer[64];
+		strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
+
+		char cmdBuffer[256];
+		sprintf(cmdBuffer, "./sparkfun/client.py text %s", timeBuffer);
+		system(cmdBuffer);
+		#endif
+	#endif
 
 	bool continueTimer = true;
 	return continueTimer;
@@ -738,6 +752,45 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 
 	return false;
 }
+
+//
+//
+//
+
+class ChildProcess
+{
+public:
+	ChildProcess(const char** childArgs)
+	{
+		mPID = fork();
+		if (mPID > 0)
+		{
+			// anything we want to do in this process
+			printf("[FORK] parent launched child with pid %d\n", mPID);
+		}
+		else if (mPID == 0)
+		{
+			// child process
+			printf("[FORK] running as child: ");
+
+			for(const char** arg = childArgs; *arg; ++arg)
+				printf("%s ", *arg);
+			printf("\n");
+
+			execvp(childArgs[0], (char**)childArgs);
+		}
+	}
+	~ChildProcess()
+	{
+		if (mPID > 0)
+		{
+			printf("[FORK] killing child\n");
+			kill(mPID,SIGKILL);
+		}
+	}
+
+	pid_t mPID = -1;
+};
 
 //
 //
@@ -789,6 +842,15 @@ int main(int argc,char** argv)
 
 	int status = 0;
 	{
+		#ifdef USE_SPARKFUN
+		const char* childArgs[] = 
+		{
+			"./sparkfun/server.py",
+			nullptr,
+		};
+		ChildProcess child(childArgs);
+		#endif
+
 		ConfigFile config("gtkha.ini");
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();
