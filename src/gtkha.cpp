@@ -706,6 +706,9 @@ gboolean GtkTimerUpdate(gpointer data)
 	printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
 	#endif
 
+	// temp
+	system("./spark_tick.py");
+
 	bool continueTimer = true;
 	return continueTimer;
 }
