@@ -79,7 +79,7 @@ void AddModules(const ConfigFile& config)
 {
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
-	gModules.push_back(new SparkFunModule(config));
+	gModules.push_back(new SparkFunModule(config, gMPD));
 	#endif
 }
 

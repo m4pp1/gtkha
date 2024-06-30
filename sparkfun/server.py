@@ -30,7 +30,7 @@ def run(lcd, command, params):
         case "get_lum":
             return str(lum)
         case "text":
-            lcd.clearScreen()
+            lcd.setCursor(0,0) #lcd.clearScreen()
             lcd.print(params)
             return
         case _:
@@ -45,6 +45,9 @@ if myLCD.connected == False:
 
 # by default when we set the backlight it'll tediously display r,g,b it's setting, we don't want that
 myLCD.disableSystemMessages()
+
+# hack for cursor issues elsewhere
+myLCD.clearScreen()
 
 # apply the default
 setLum(myLCD, lum)

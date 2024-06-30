@@ -107,6 +107,66 @@ bool MPD::IsConnected() const
 	return false;
 }
 
+void MPD::ReadState(State& outState)
+{
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		// request what we need
+		bool ok = false;
+		if (mpd_command_list_begin(conn, true))
+			if (mpd_send_status(conn))
+				if (mpd_send_current_song(conn))
+					if (mpd_command_list_end(conn))
+						ok = true;
+					else printf("mpd_command_list_end() failed\n");
+				else printf("mpd_send_current_song() failed\n");
+			else printf("mpd_send_status() failed\n");
+		else printf("mpd_command_list_begin() failed\n");
+
+		if (!ok)
+		{
+			mpd_connection_free(conn);
+			return;
+		}
+
+		if (mpd_status* status = mpd_recv_status(conn))
+		{
+			// playback state
+			{
+				mpd_state state = mpd_status_get_state(status);
+
+				outState.mIsPlaying = (state == MPD_STATE_PLAY);
+
+				outState.mTrackCur = mpd_status_get_song_pos(status);
+				outState.mTrackMax = mpd_status_get_queue_length(status);
+
+				// track pos
+				outState.mTimeSecsCur = mpd_status_get_elapsed_ms(status) / 1000;
+				outState.mTimeSecsMax = mpd_status_get_total_time(status);
+				outState.mProgress = float(outState.mTimeSecsCur) / float(outState.mTimeSecsMax);
+
+				// ...
+				mpd_status_free(status); // seems a bit early to free this? maybe scope reasons?
+			}
+
+			// do something else...
+			if (!mpd_response_next(conn))
+				printf("mpd_response_next failed\n");
+
+			// status text (sample code loops both for song and tags)
+			// ...
+
+			if (mpd_song* song = mpd_recv_song(conn))
+			{
+				// ...
+				mpd_song_free(song);
+			}
+		}
+
+		mpd_connection_free(conn);
+	}
+}
+
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MPD::PopulateUI(UIState& uiState)
 {
