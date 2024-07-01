@@ -1,5 +1,5 @@
 #include "Device/Sources/MPD/MPDVolume.h"
-#include "MPD/MPD.h"
+#include "Modules/MPD/MPD.h"
 
 //
 //

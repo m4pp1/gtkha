@@ -1,5 +1,5 @@
 #include "Device/Sources/MPD/MPDMain.h"
-#include "MPD/MPD.h"
+#include "Modules/MPD/MPD.h"
 #include "Device/DeviceMessage.h"
 
 //

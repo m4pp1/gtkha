@@ -57,7 +57,7 @@
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
 // 
 
-#include "MPD/MPD.h"
+#include "Modules/MPD/MPD.h"
 #include "Device/Sources/MPD/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Util/ConfigFile.h"
 #include <mpd/connection.h>

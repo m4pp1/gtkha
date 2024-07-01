@@ -1,5 +1,5 @@
-#include "MPD/Chooser.h"
-#include "MPD/MPD.h"
+#include "Modules/MPD/Chooser.h"
+#include "Modules/MPD/MPD.h"
 
 constexpr bool gChooserDebug = false;
 
