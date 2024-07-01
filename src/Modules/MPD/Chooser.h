@@ -2,12 +2,12 @@
 #include "common.h"
 #include <gtk/gtk.h>
 
-class MPD;
+class MPDModule;
 
 class Chooser
 {
 public:
-	Chooser(MPD& MPD);
+	Chooser(MPDModule& MPD);
 
 	void Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages);
 	void Detach();
@@ -36,7 +36,7 @@ private:
 	bool ChangeDirectory(const char* relativePath);
 
 private:
-	MPD& mMPD;
+	MPDModule& mMPD;
 	GtkWidget* mPathWidget = nullptr;
 	GtkWidget* mHomeButton = nullptr;
 	GtkWidget* mUpButton = nullptr;

@@ -48,7 +48,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMe
 //
 //
 
-MPDVolumeSource::MPDVolumeSource(const ConfigFile::Section& configSection, MPD& mpd)
+MPDVolumeSource::MPDVolumeSource(const ConfigFile::Section& configSection, MPDModule& mpd)
 	: Source(configSection)
 	, mMPD(mpd)
 {

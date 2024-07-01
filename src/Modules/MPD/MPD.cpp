@@ -73,13 +73,13 @@
 
 const float MaxVolume = 100.0f;
 
-MPD::MPD(const ConfigFile& config)
+MPDModule::MPDModule(const ConfigFile& config)
 	: Module(config)
 {
 	ReadINI();
 }
 
-void MPD::ReadINI()
+void MPDModule::ReadINI()
 {
 	ConfigFile ini("mpd.ini");
 	if (const ConfigFile::Section* section = ini.GetSection("mpd"))
@@ -87,7 +87,7 @@ void MPD::ReadINI()
 			mLastFolder = value;
 }
 
-void MPD::WriteINI()
+void MPDModule::WriteINI()
 {
 	if (FILE* fout = fopen("mpd.ini", "wt"))
 	{
@@ -97,7 +97,7 @@ void MPD::WriteINI()
 	}
 }
 
-bool MPD::IsConnected() const
+bool MPDModule::IsConnected() const
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
@@ -108,7 +108,7 @@ bool MPD::IsConnected() const
 	return false;
 }
 
-void MPD::Tick()
+void MPDModule::Tick()
 {
 	mState = State();
 
@@ -197,7 +197,7 @@ void MPD::Tick()
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
-void MPD::PopulateUI(UIState& uiState)
+void MPDModule::PopulateUI(UIState& uiState)
 {
 	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
 	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
@@ -249,7 +249,7 @@ void MPD::PopulateUI(UIState& uiState)
 	}
 }
 
-void MPD::ControlClicked(Control control)
+void MPDModule::ControlClicked(Control control)
 {
 	printf("mpd: clicked %d\n", (int)control);
 
@@ -303,7 +303,7 @@ void MPD::ControlClicked(Control control)
 		fprintf(stderr, "Out of memory\n");
 }
 
-void MPD::Seek(float value)
+void MPDModule::Seek(float value)
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
@@ -321,7 +321,7 @@ void MPD::Seek(float value)
 	}
 }
 
-float MPD::GetVolume() const
+float MPDModule::GetVolume() const
 {
 	float volume = 1.0f;
 
@@ -339,7 +339,7 @@ float MPD::GetVolume() const
 	return volume;
 }
 
-void MPD::SetVolume(float value)
+void MPDModule::SetVolume(float value)
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
@@ -349,7 +349,7 @@ void MPD::SetVolume(float value)
 	}
 }
 
-void MPD::SetPlaying(bool playing)
+void MPDModule::SetPlaying(bool playing)
 {
 	// TODO: ideally this would update the MPDDevice UIState.mEnableButtonPressed
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
@@ -363,7 +363,7 @@ void MPD::SetPlaying(bool playing)
 	}
 }
 
-bool MPD::IsPlaying()
+bool MPDModule::IsPlaying()
 {
 	bool isPlaying = false;
 
@@ -393,7 +393,7 @@ bool MPD::IsPlaying()
 	return isPlaying;
 }
 
-void MPD::TogglePause()
+void MPDModule::TogglePause()
 {
 	SetPlaying(!IsPlaying());
 }
@@ -430,7 +430,7 @@ void MPD::Browse()
 }
 #endif
 
-void MPD::PlayDirectory(const char* dirname)
+void MPDModule::PlayDirectory(const char* dirname)
 {
 	if (DIR* dir = opendir(dirname))
 	{

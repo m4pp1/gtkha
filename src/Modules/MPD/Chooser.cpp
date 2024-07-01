@@ -3,7 +3,7 @@
 
 constexpr bool gChooserDebug = false;
 
-Chooser::Chooser(MPD& MPD)
+Chooser::Chooser(MPDModule& MPD)
 	: mMPD(MPD)
 {
 	mHomePath = "/mnt/music"; // TODO: ini

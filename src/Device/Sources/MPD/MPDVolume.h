@@ -3,18 +3,18 @@
 #include "Device/Sources/Source.h"
 #include "Device/BasicDeviceUI.h"
 
-class MPD;
+class MPDModule;
 
 class MPDVolumeDeviceUI : public BasicDeviceUI
 {
 public:
-	MPDVolumeDeviceUI(Device* device, MPD& mpd)
+	MPDVolumeDeviceUI(Device* device, MPDModule& mpd)
 		: BasicDeviceUI(device)
 		, mMPD(mpd)
 	{
 	}
 
-	MPD& mMPD;
+	MPDModule& mMPD;
 
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
@@ -23,7 +23,7 @@ public:
 class MPDVolumeSource : public Source
 {
 public:
-	MPDVolumeSource(const ConfigFile::Section& configSection, MPD& mpd);
+	MPDVolumeSource(const ConfigFile::Section& configSection, MPDModule& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
@@ -32,5 +32,5 @@ protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 private:
-	MPD& mMPD;
+	MPDModule& mMPD;
 };

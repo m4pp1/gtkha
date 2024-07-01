@@ -62,7 +62,7 @@ const char* WindowTitle = "Another Home Assistant";
 Curl gCurl;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
-MPD* gMPD = nullptr;
+MPDModule* gMPD = nullptr;
 Chooser* gChooser = nullptr;
 int gTimerHandle;
 std::vector<Module*> gModules;
@@ -76,7 +76,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 void AddModules(const ConfigFile& config)
 {
-	gMPD = new MPD(config);
+	gMPD = new MPDModule(config);
 	gModules.push_back(gMPD);
 	gChooser = new Chooser(*gMPD);
 

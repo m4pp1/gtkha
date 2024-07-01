@@ -8,10 +8,10 @@
 struct mpd_connection;
 struct UIState;
 
-class MPD : public Module
+class MPDModule : public Module
 {
 public:
-	MPD(const ConfigFile& config);
+	MPDModule(const ConfigFile& config);
 
 	struct State
 	{

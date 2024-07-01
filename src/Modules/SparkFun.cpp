@@ -11,7 +11,7 @@ static const char* gChildArgs[] =
     nullptr,
 };
 
-SparkFunModule::SparkFunModule(const ConfigFile& config, MPD& mpd)
+SparkFunModule::SparkFunModule(const ConfigFile& config, MPDModule& mpd)
     : Module(config)
     , mServer(gChildArgs)
     , mMPD(mpd)
@@ -37,7 +37,7 @@ void SparkFunModule::Tick()
     // TODO: check module available
     char mpdText[256] = { 0 };
     {
-        const MPD::State& mpdState = mMPD.GetState();
+        const MPDModule::State& mpdState = mMPD.GetState();
 
         unsigned curr = mpdState.mTimeSecsCur;
         int curr_track = mpdState.mTrackCur;

@@ -3,18 +3,18 @@
 #include "Device/Sources/Source.h"
 #include "Device/DeviceUI.h"
 
-class MPD;
+class MPDModule;
 
 class MPDMainUI : public DeviceUI
 {
 public:
-	MPDMainUI(Device* device, MPD& mpd)
+	MPDMainUI(Device* device, MPDModule& mpd)
 		: DeviceUI(device)
 		, mMPD(mpd)
 	{
 	}
 
-	MPD& mMPD;
+	MPDModule& mMPD;
 
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
@@ -41,7 +41,7 @@ public:
 
 	static constexpr int Ctrl_Num        = 10;
 
-	MPDMainSource(const ConfigFile::Section& configSection, MPD& mpd);
+	MPDMainSource(const ConfigFile::Section& configSection, MPDModule& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
@@ -51,5 +51,5 @@ protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
 
 private:
-	MPD& mMPD;
+	MPDModule& mMPD;
 };

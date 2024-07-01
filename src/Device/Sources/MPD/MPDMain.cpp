@@ -93,7 +93,7 @@ void MPDMainUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& m
 //
 //
 
-MPDMainSource::MPDMainSource(const ConfigFile::Section& configSection, MPD& mpd)
+MPDMainSource::MPDMainSource(const ConfigFile::Section& configSection, MPDModule& mpd)
     : Source(configSection)
     , mMPD(mpd)
 {
