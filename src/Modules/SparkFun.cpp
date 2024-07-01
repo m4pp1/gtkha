@@ -43,9 +43,9 @@ void SparkFunModule::Tick()
         int curr_track = mpdState.mTrackCur;
         int num_tracks = mpdState.mTrackMax;
 
-        sprintf(mpdText, "%c %02d/%02d  %3dm%02ds", 
-            mpdState.mIsPlaying ? '>' : '.', // we can't print quote or pipe for shell reasons
+        sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
             curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+            mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
             curr / 60, curr % 60);
     }
 
