@@ -45,9 +45,9 @@
 #include "Worker.h"
 #include "Modules/MPD/MPD.h"
 #include "Modules/MPD/Chooser.h"
+#include "Modules/SparkFun/SparkFun.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
-#include "Modules/SparkFun.h"
 
 #define USE_SPARKFUN
 #define DEBUG_MEMORY
@@ -82,7 +82,7 @@ void AddModules(const ConfigFile& config)
 
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
-	gModules.push_back(new SparkFunModule(config, *gMPD));
+	gModules.push_back(new SparkFunModule(config, gMPD));
 	#endif
 }
 
