@@ -29,8 +29,6 @@
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
 #include "Device/Sources/Script/Script.h"
-#include "Device/Sources/MPD/MPDVolume.h"
-#include "Device/Sources/MPD/MPDMain.h"
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/Readers/Buttons/Buttons.h"
 #include "Device/Readers/Selects/Selects.h"
@@ -165,8 +163,6 @@ void AddSources(const ConfigFile& config)
 	#endif
 	gSources.push_back(new NestSource(GetSection(config, "nest")));
 	gSources.push_back(new AlsaSource(GetSection(config, "alsa")));
-	gSources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), *gMPD)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
-	gSources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), *gMPD));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
@@ -183,6 +179,9 @@ void AddSources(const ConfigFile& config)
 		}
 	}
 	#endif
+
+	for(Module* module : gModules)
+		module->AddSources(config, gSources);
 
 	// reader classes will specify the section name themselves, as we know all instances are of the same type
 	gReaders.push_back(new Toggles);

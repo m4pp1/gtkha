@@ -13,6 +13,8 @@ class MPDModule : public Module
 public:
 	MPDModule(const ConfigFile& config);
 
+    virtual void AddSources(const ConfigFile& config, std::vector<Source*>& sources) override;
+
 	struct State
 	{
 		bool mValid = false;

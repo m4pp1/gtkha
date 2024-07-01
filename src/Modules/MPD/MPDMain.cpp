@@ -1,4 +1,4 @@
-#include "Device/Sources/MPD/MPDMain.h"
+#include "Modules/MPD/MPDMain.h"
 #include "Modules/MPD/MPD.h"
 #include "Device/DeviceMessage.h"
 

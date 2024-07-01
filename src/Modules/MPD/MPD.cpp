@@ -58,8 +58,11 @@
 // 
 
 #include "Modules/MPD/MPD.h"
-#include "Device/Sources/MPD/MPDMain.h" // weird circular dependency, but simplifies copying state
+#include "Modules/MPD/MPDMain.h" // weird circular dependency, but simplifies copying state
+#include "Modules/MPD/MPDVolume.h"
+#include "Modules/MPD/MPDMain.h"
 #include "Util/ConfigFile.h"
+
 #include <mpd/connection.h>
 #include <mpd/player.h>
 #include <mpd/response.h>
@@ -68,6 +71,7 @@
 #include <mpd/list.h>
 #include <mpd/mixer.h>
 #include <mpd/queue.h>
+
 #include <sys/stat.h>
 #include <dirent.h>
 
@@ -95,6 +99,22 @@ void MPDModule::WriteINI()
 		fprintf(fout, "folder=%s\n", mLastFolder.c_str());
 		fclose(fout);
 	}
+}
+
+// TODO: fix clunky dupe from gtha.cpp
+static const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name)
+{
+	if (const ConfigFile::Section* configSection = config.GetSection(name))
+		return *configSection;
+
+	printf("%s: failed to find section\n", name);
+	exit(1);
+}
+
+void MPDModule::AddSources(const ConfigFile& config, std::vector<Source*>& sources)
+{
+	sources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), *this)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
+	sources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), *this));
 }
 
 bool MPDModule::IsConnected() const
