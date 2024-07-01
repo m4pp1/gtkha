@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "Modules/Module.h"
 
 #define SIMPLE_PLAY_STATE
 #define NO_EJECT
@@ -7,10 +8,10 @@
 struct mpd_connection;
 struct UIState;
 
-class MPD
+class MPD : public Module
 {
 public:
-	MPD();
+	MPD(const ConfigFile& config);
 
 	struct State
 	{
@@ -26,7 +27,7 @@ public:
 
 		char mDetail[1024] = {};
 	};
-	void Update();
+    virtual void Tick() override;
 	const State& GetState() const { return mState; }
 
 	const std::string& GetLastFolder() const { return mLastFolder; }

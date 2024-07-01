@@ -73,7 +73,8 @@
 
 const float MaxVolume = 100.0f;
 
-MPD::MPD()
+MPD::MPD(const ConfigFile& config)
+	: Module(config)
 {
 	ReadINI();
 }
@@ -107,7 +108,7 @@ bool MPD::IsConnected() const
 	return false;
 }
 
-void MPD::Update()
+void MPD::Tick()
 {
 	mState = State();
 

@@ -62,9 +62,8 @@ const char* WindowTitle = "Another Home Assistant";
 Curl gCurl;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
-MPD gMPD;
-Chooser gChooser(gMPD);
-GtkWidget* gClockLabel;
+MPD* gMPD = nullptr;
+Chooser* gChooser = nullptr;
 int gTimerHandle;
 std::vector<Module*> gModules;
 
@@ -77,9 +76,13 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 void AddModules(const ConfigFile& config)
 {
+	gMPD = new MPD(config);
+	gModules.push_back(gMPD);
+	gChooser = new Chooser(*gMPD);
+
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
-	gModules.push_back(new SparkFunModule(config, gMPD));
+	gModules.push_back(new SparkFunModule(config, *gMPD));
 	#endif
 }
 
@@ -162,8 +165,8 @@ void AddSources(const ConfigFile& config)
 	#endif
 	gSources.push_back(new NestSource(GetSection(config, "nest")));
 	gSources.push_back(new AlsaSource(GetSection(config, "alsa")));
-	gSources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), gMPD)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
-	gSources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), gMPD));
+	gSources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), *gMPD)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
+	gSources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), *gMPD));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
@@ -493,8 +496,8 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 	// add contents
 	InitLiveDevicesForPage(vbox, provider, page, EPageLayout::Default);
 
-	if (page.mName == "Play") // TODO: filthy hardcode
-		gChooser.Attach(window, vbox, provider, true);
+	if (page.mName == "Play" && gChooser) // TODO: filthy hardcode
+		gChooser->Attach(window, vbox, provider, true);
 
 	// add vbox to stack
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
@@ -628,7 +631,8 @@ void GtkShutdown()
 {
 	printf("shutdown\n");
 
-	gChooser.Detach();
+	if (gChooser)
+		gChooser->Detach();
 
 	g_object_unref(gApplicatonState.mProvider);
 	delete gApplicatonState.mSidebar;
@@ -706,24 +710,8 @@ gboolean GtkTimerUpdate(gpointer data)
 	#endif
 
 	TickModules();
-	gMPD.Update();
 
 	LiveDevice::Static_SyncUpdate();
-
-	if (gClockLabel) // this can be done with a "Labels" calling "date"
-	{
-		// alt, exec: date +"%a %d/%m/%Y %H:%M"
-		time_t rawTime;
-		time(&rawTime);
-		struct tm* timeInfo = localtime(&rawTime);
-		char* timeString = asctime(timeInfo);
-
-		// https://docs.gtk.org/Pango/pango_markup.html
-		char fmtTime[256];
-		sprintf(fmtTime, "<big>%s</big>", timeString);
-
-		gtk_label_set_markup(GTK_LABEL(gClockLabel), fmtTime);
-	}
 
 	#ifdef DEBUG_MEMORY
 	rusage r_usage;
@@ -754,8 +742,9 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	{
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
+		if (gMPD)
 		{
-			gMPD.TogglePause();
+			gMPD->TogglePause();
 
 			if (gLaggedScreenSaver.IsInScreenSaver())
 			{
