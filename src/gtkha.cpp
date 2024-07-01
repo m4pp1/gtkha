@@ -705,6 +705,9 @@ gboolean GtkTimerUpdate(gpointer data)
 	}
 	#endif
 
+	TickModules();
+	gMPD.Update();
+
 	LiveDevice::Static_SyncUpdate();
 
 	if (gClockLabel) // this can be done with a "Labels" calling "date"
@@ -734,8 +737,6 @@ gboolean GtkTimerUpdate(gpointer data)
 	gtk_window_get_size(gApplicatonState.mWindow, &ww, &wh);
 	printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
 	#endif
-
-	TickModules();
 
 	bool continueTimer = true;
 	return continueTimer;

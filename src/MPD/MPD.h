@@ -12,10 +12,9 @@ class MPD
 public:
 	MPD();
 
-	// for now, just expose something to read the current state
-	// ultimately: store this in a member, update it from a (module?) tick, then reuse it in [also main thread] PopulateUI() and add cache accessor
 	struct State
 	{
+		bool mValid = false;
 		bool mIsPlaying = false;
 
 		int mTrackCur = 0;
@@ -24,8 +23,11 @@ public:
 		int mTimeSecsCur = 0;
 		int mTimeSecsMax = 0;
 		float mProgress = 0;
+
+		char mDetail[1024] = {};
 	};
-	void ReadState(State& outState);
+	void Update();
+	const State& GetState() const { return mState; }
 
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
@@ -74,6 +76,7 @@ private:
 	void Browse();
 	#endif
 
+	State mState;
 	bool mInTick = false;
 
 	std::string mLastFolder;

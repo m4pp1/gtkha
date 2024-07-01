@@ -37,8 +37,7 @@ void SparkFunModule::Tick()
     // TODO: check module available
     char mpdText[256] = { 0 };
     {
-        MPD::State mpdState;
-        mMPD.ReadState(mpdState);
+        const MPD::State& mpdState = mMPD.GetState();
 
         unsigned curr = mpdState.mTimeSecsCur;
         int curr_track = mpdState.mTrackCur;

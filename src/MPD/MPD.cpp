@@ -107,8 +107,10 @@ bool MPD::IsConnected() const
 	return false;
 }
 
-void MPD::ReadState(State& outState)
+void MPD::Update()
 {
+	mState = State();
+
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		// request what we need
@@ -135,15 +137,16 @@ void MPD::ReadState(State& outState)
 			{
 				mpd_state state = mpd_status_get_state(status);
 
-				outState.mIsPlaying = (state == MPD_STATE_PLAY);
+				mState.mValid = true;
+				mState.mIsPlaying = (state == MPD_STATE_PLAY);
 
-				outState.mTrackCur = mpd_status_get_song_pos(status);
-				outState.mTrackMax = mpd_status_get_queue_length(status);
+				mState.mTrackCur = mpd_status_get_song_pos(status);
+				mState.mTrackMax = mpd_status_get_queue_length(status);
 
 				// track pos
-				outState.mTimeSecsCur = mpd_status_get_elapsed_ms(status) / 1000;
-				outState.mTimeSecsMax = mpd_status_get_total_time(status);
-				outState.mProgress = float(outState.mTimeSecsCur) / float(outState.mTimeSecsMax);
+				mState.mTimeSecsCur = mpd_status_get_elapsed_ms(status) / 1000;
+				mState.mTimeSecsMax = mpd_status_get_total_time(status);
+				mState.mProgress = float(mState.mTimeSecsCur) / float(mState.mTimeSecsMax);
 
 				// ...
 				mpd_status_free(status); // seems a bit early to free this? maybe scope reasons?
@@ -158,10 +161,35 @@ void MPD::ReadState(State& outState)
 
 			if (mpd_song* song = mpd_recv_song(conn))
 			{
-				// ...
+				const char* artist = nullptr;
+				const char* track = nullptr;
+				const char* name = nullptr;
+				const char* uri = nullptr;
+
+				//printf("mpd_recv_song() ok\n");
+				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
+				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
+				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
+				uri = mpd_song_get_uri(song);
+				//printf("uri:%s\n", uri);
+
+				if (artist && track && name)
+				{
+					sprintf(mState.mDetail, "%s - %s - %s", artist, track, name);
+				}
+				else
+				{
+					while(const char* slash = strchr(uri, '/'))
+						uri = slash + 1;
+
+					strcpy(mState.mDetail, uri);
+				}
+
 				mpd_song_free(song);
 			}
 		}
+		else
+			printf("mpd_recv_status() failed\n");
 
 		mpd_connection_free(conn);
 	}
@@ -185,45 +213,22 @@ void MPD::PopulateUI(UIState& uiState)
 
 	uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = false;
 
-	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	if (mState.mValid)
 	{
-		// request what we need
-		bool ok = false;
-		if (mpd_command_list_begin(conn, true))
-			if (mpd_send_status(conn))
-				if (mpd_send_current_song(conn))
-					if (mpd_command_list_end(conn))
-						ok = true;
-					else printf("mpd_command_list_end() failed\n");
-				else printf("mpd_send_current_song() failed\n");
-			else printf("mpd_send_status() failed\n");
-		else printf("mpd_command_list_begin() failed\n");
-
-		if (!ok)
-		{
-			mpd_connection_free(conn);
-			return;
-		}
-
 		for(int i = MPDMainSource::Ctrl_Vertical; i <= MPDMainSource::Ctrl_BotRow; ++i)
 			uiState.mControls[i]->mEnabled = true;
 
-		if (mpd_status* status = mpd_recv_status(conn))
 		{
-			// playback state
 			{
-				mpd_state state = mpd_status_get_state(status);
-
 				uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = true;
-				uiButtonPlay.mPressed.SetBool(state == MPD_STATE_PLAY);
+				uiButtonPlay.mPressed.SetBool(mState.mIsPlaying == MPD_STATE_PLAY);
 
-				int curr_track = mpd_status_get_song_pos(status);
-				int num_tracks = mpd_status_get_queue_length(status);
+				int curr_track = mState.mTrackCur;
+				int num_tracks = mState.mTrackMax;
 
-				// track pos
-				unsigned curr = mpd_status_get_elapsed_ms(status) / 1000;
-				unsigned leng = mpd_status_get_total_time(status);
-				float progress = float(curr) / float(leng);
+				unsigned curr = mState.mTimeSecsCur;
+				unsigned leng = mState.mTimeSecsMax;
+				float progress = mState.mProgress;
 				uiSeekBar.mValue.SetFloat(progress);
 				uiSeekBar.mEnabled = true;
 
@@ -236,51 +241,10 @@ void MPD::PopulateUI(UIState& uiState)
 				unsigned negativecurr = leng - curr;
 				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
 				uiLabelPost.mLabel.SetString(text);
-
-				mpd_status_free(status);
 			}
 
-			// do something else...
-			if (!mpd_response_next(conn))
-				printf("mpd_response_next failed\n");
-
-			// status text (sample code loops both for song and tags)
-			char detail[2048] = {0};
-			if (mpd_song* song = mpd_recv_song(conn))
-			{
-				const char* artist = nullptr;
-				const char* track = nullptr;
-				const char* name = nullptr;
-				const char* uri = nullptr;
-
-				//printf("mpd_recv_song() ok\n");
-				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
-				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
-				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
-				uri = mpd_song_get_uri(song);
-				//printf("uri:%s\n", uri);
-
-				if (artist && track && name)
-				{
-					sprintf(detail, "%s - %s - %s", artist, track, name);
-				}
-				else
-				{
-					while(const char* slash = strchr(uri, '/'))
-						uri = slash + 1;
-
-					strcpy(detail,uri);
-				}
-
-				mpd_song_free(song);
-			}
-
-			uiLabelMain.mLabel.SetString(detail);
+			uiLabelMain.mLabel.SetString(mState.mDetail);
 		}
-		else
-			printf("mpd_run_status() failed\n");
-
-		mpd_connection_free(conn);
 	}
 }
 
