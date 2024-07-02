@@ -11,16 +11,15 @@ static const char* gChildArgs[] =
     nullptr,
 };
 
-SparkFunModule::SparkFunModule(const ConfigFile& config, MPDModule* mpd)
+SparkFunModule::SparkFunModule(const ConfigFile& config)
     : Module(config)
     , mServer(gChildArgs)
-    , mMPD(mpd)
 {
+    mMPD = ModuleRegistry::Static_Find<MPDModule>();
+
     // TODO: tbh could do with a 'killall server.py' on startup
     // or some way of indicating the child task should be killed with the parent task
     // atexit() wasn't triggered when we are killed from the debugger
-
-    // TODO: mpd should become a module, we can resolve it (eg. by name) via some 'dependency' mechanism
 }
 
 SparkFunModule::~SparkFunModule()

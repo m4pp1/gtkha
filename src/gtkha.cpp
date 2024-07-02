@@ -63,7 +63,6 @@ std::vector<Reader*> gReaders;
 MPDModule* gMPD = nullptr;
 Chooser* gChooser = nullptr;
 int gTimerHandle;
-std::vector<Module*> gModules;
 
 gboolean GtkTimerUpdate(gpointer data);
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -74,28 +73,16 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 void AddModules(const ConfigFile& config)
 {
+	ModuleRegistry::Static_Init();
+
 	gMPD = new MPDModule(config);
-	gModules.push_back(gMPD);
+	ModuleRegistry::Static_Add(gMPD);
 	gChooser = new Chooser(*gMPD);
 
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
-	gModules.push_back(new SparkFunModule(config, gMPD));
+	ModuleRegistry::Static_Add(new SparkFunModule(config));
 	#endif
-}
-
-void FreeModules()
-{
-	for(Module* module : gModules)
-		delete module;
-
-	gModules.clear();
-}
-
-void TickModules()
-{
-	for(Module* module : gModules)
-		module->Tick();
 }
 
 //
@@ -180,8 +167,7 @@ void AddSources(const ConfigFile& config)
 	}
 	#endif
 
-	for(Module* module : gModules)
-		module->AddSources(config, gSources);
+	ModuleRegistry::Static_AddSources(config, gSources);
 
 	// reader classes will specify the section name themselves, as we know all instances are of the same type
 	gReaders.push_back(new Toggles);
@@ -708,7 +694,7 @@ gboolean GtkTimerUpdate(gpointer data)
 	}
 	#endif
 
-	TickModules();
+	ModuleRegistry::Static_Tick();
 
 	LiveDevice::Static_SyncUpdate();
 
@@ -853,7 +839,7 @@ int main(int argc,char** argv)
 	Page::Static_Done();
 	PropertyBinding::Done();
 	ScreenSaver::Static_Done();
-	FreeModules();
+	ModuleRegistry::Static_Done();
 
 	return status;
 }
