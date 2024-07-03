@@ -49,7 +49,27 @@ void SparkFunModule::Tick()
             curr / 60, curr % 60);
     }
 
+    //
+    char temp[64] = {0};
+	if (FILE* pipe = popen("./sparkfun/client.py get_temp", "r"))
+	{
+		char buf[256];
+		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
+        {
+            buf[strlen(buf)-1] = 0; // remove \n
+
+            // read temp
+            float ftemp = 0;
+            sscanf(buf, "%f", &ftemp);
+
+            // format output
+            sprintf(temp, "%.02fc", ftemp);
+        }
+		pclose(pipe);
+    }
+
+    //
     char cmdBuffer[256];
-    sprintf(cmdBuffer, "./sparkfun/client.py text \"%s        %s\"", timeBuffer, mpdText);
+    sprintf(cmdBuffer, "./sparkfun/client.py text \"%s %7s%s\"", timeBuffer, temp, mpdText);
     system(cmdBuffer);
 }

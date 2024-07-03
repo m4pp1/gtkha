@@ -1,6 +1,7 @@
 #!/home/mappy/sparkenv/bin/python
-import qwiic_serlcd, qwiic_icm20948
-import time, sys
+import qwiic_serlcd # obviously these things should be optional
+import qwiic_bme280 # me too
+import sys
 import socket
 
 noisy = False
@@ -11,7 +12,7 @@ def setLum(lcd, flum):
     ilum = int( flum * 255.0 )
     lcd.setBacklight(ilum, ilum, ilum)
 
-def run(lcd, command, params):
+def run(lcd, sensor, command, params):
     global lum
     if noisy:
         print("command", command)
@@ -33,6 +34,9 @@ def run(lcd, command, params):
             lcd.setCursor(0,0) #lcd.clearScreen()
             lcd.print(params)
             return
+        case "get_temp":
+            # boo hiss: mySensor.temperature_fahrenheit
+            return str(sensor.temperature_celsius)
         case _:
             print("unrecognised")
             return
@@ -51,6 +55,14 @@ myLCD.clearScreen()
 
 # apply the default
 setLum(myLCD, lum)
+
+# temp sensor
+mySensor = qwiic_bme280.QwiicBme280()
+if mySensor.connected == False:
+    print("The Qwiic BME280 device isn't connected to the system. Please check your connection", \
+        file=sys.stderr)
+    exit(1)
+mySensor.begin()    
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -71,7 +83,7 @@ while True:
             else:
                 command = text
                 params = []
-            reply = run(myLCD, command, params)
+            reply = run(myLCD, mySensor, command, params)
             if reply:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
