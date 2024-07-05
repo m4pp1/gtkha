@@ -7,6 +7,6 @@ class X11ScreenSaverModule : public ScreenSaverModule
 public:
     X11ScreenSaverModule(const ConfigFile& config);
 
-	virtual bool IsActive(unsigned long& idle) override;
+	virtual bool IsActive() override;
 	virtual void Activate() override;
 };

@@ -119,7 +119,7 @@ X11ScreenSaverModule::X11ScreenSaverModule(const ConfigFile& config)
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 }
 
-bool X11ScreenSaverModule::IsActive(unsigned long& idle)
+bool X11ScreenSaverModule::IsActive()
 {
 	bool active = false;
 
@@ -160,7 +160,7 @@ bool X11ScreenSaverModule::IsActive(unsigned long& idle)
 					#else
 					active = (info->state == ScreenSaverOn);
 					#endif
-					idle = info->idle;
+					//idle = info->idle;
 
 					gotState = true;
 				}

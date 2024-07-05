@@ -505,7 +505,7 @@ WaylandScreenSaverModule::~WaylandScreenSaverModule()
     #endif
 }
 
-bool WaylandScreenSaverModule::IsActive(unsigned long& idle)
+bool WaylandScreenSaverModule::IsActive()
 {
     #ifdef HORRIBLE
     return Horrible::gBlanked;

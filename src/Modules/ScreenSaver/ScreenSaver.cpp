@@ -4,14 +4,13 @@ void ScreenSaverModule::InitMainWindow(GtkWindow* window)
 {
 	printf("sanity check on screensaver...\n"); // did you remember to run gwsl (or forward DISPLAY env in some way)
 	unsigned long idleTime;
-	IsActive(idleTime);
+	IsActive();
 	printf("ok\n");
 }
 
 void ScreenSaverModule::Tick()
 {
-	unsigned long idleTime; // TODO: lol doesn't seem to be used?!
-	mCurInScreenSaver = IsActive(idleTime);
+	mCurInScreenSaver = IsActive();
 
 	mInScreenSaver = mCurInScreenSaver || mOldInScreenSaver;
 
