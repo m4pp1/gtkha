@@ -2,28 +2,75 @@ cmake_minimum_required(VERSION 3.12)
 
 project(gtkha C CXX)
 
-# libs (apt packages in comments, if not in a reasonable default set)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(PLAP REQUIRED 
-	gtk+-3.0     # libgtk-3-dev
-	libcurl      # libcurl4-openssl-dev
-	alsa         # libasound2-dev
-	libmpdclient # libmpdclient-dev
-	x11
-	xscrnsaver   # libxss-dev
-	xext
-	#yaml-cpp # libyaml-cpp-dev
-	wayland-client   # libwayland-dev
-)
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+# options, set to TRUE or FALSE
+set(USE_X11 TRUE)
+set(USE_WAYLAND TRUE)
+
+macro(SET_FILES ENV PATH)
+	# enjoy cmakes syntax
+	# - use "macro" not "function" if you want to modify variables
+	# - if you pass "src" as ENV, then ${ENV} is "src" and ${${ENV}} is "<the value of src>"
+	#message("SET_FILES path: ${PATH}")
+	#message("SET_FILES env before: ${${ENV}}")
+	file(GLOB_RECURSE ${ENV} CONFIGURE_DEPENDS 
+		"${PATH}/*.h" 
+		"${PATH}/*.cpp" 
+		"${PATH}/*.c"
+	)
+	#message("SET_FILES env after: ${${ENV}}")
+endmacro()
 
 # source
 set(SOURCE_DIR "src")
-file(GLOB_RECURSE src CONFIGURE_DEPENDS 
-	"${SOURCE_DIR}/*.h" 
-	"${SOURCE_DIR}/*.cpp" 
-	"${SOURCE_DIR}/*.c"
+SET_FILES(src "${SOURCE_DIR}")
+message("src:${src}")
+
+# libs
+# follow comment convention of "HASHapt: package name"
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PLAP REQUIRED 
+	gtk+-3.0     #apt: libgtk-3-dev
+	libcurl      #apt: libcurl4-openssl-dev
+	alsa         #apt: libasound2-dev
+	libmpdclient #apt: libmpdclient-dev
+	#yaml-cpp    #apt: libyaml-cpp-dev
 )
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+
+if (USE_X11)
+	message("building with USE_X11")
+	#apt: X11 requirements
+	pkg_check_modules(X11 REQUIRED 
+		x11
+		xscrnsaver   #apt: libxss-dev
+		xext
+	)
+	list(APPEND PLAP_LIBRARIES    ${X11_LIBRARIES})
+	list(APPEND PLAP_INCLUDE_DIRS ${X11_INCLUDE_DIRS})
+	list(APPEND PLAP_CFLAGS_OTHER ${X11_CFLAGS_OTHER})
+	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_X11")
+else()
+	SET_FILES(x11_src "${SOURCE_DIR}/Modules/ScreenSaver/X11")
+	#message("x11: ${x11_src}")
+	list(REMOVE_ITEM src ${x11_src})
+	#message("src after: ${src}")
+endif()
+
+if (USE_WAYLAND)
+	message("building with USE_WAYLAND")
+	#apt: wayland requirements
+	pkg_check_modules(WAYLAND REQUIRED 
+		wayland-client   #apt: libwayland-dev
+	)
+	list(APPEND PLAP_LIBRARIES    ${WAYLAND_LIBRARIES})
+	list(APPEND PLAP_INCLUDE_DIRS ${WAYLAND_INCLUDE_DIRS})
+	list(APPEND PLAP_CFLAGS_OTHER ${WAYLAND_CFLAGS_OTHER})
+	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_WAYLAND")
+else()
+	SET_FILES(wayland_src "${SOURCE_DIR}/Modules/ScreenSaver/Wayland")
+	list(REMOVE_ITEM src ${wayland_src})
+endif()
+
 add_executable(gtkha ${src})
 
 # params

@@ -87,10 +87,11 @@ void AddModules(const ConfigFile& config)
 	#endif
 
 	// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
-	#if 1
+	#ifdef USE_WAYLAND
 	ModuleRegistry::Static_Add<ScreenSaverModule>(new WaylandScreenSaverModule(config));
-	#elif 1
-	ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
+	#endif
+	#ifdef USE_X11
+	//ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
 	#endif
 
 	// weird placement
