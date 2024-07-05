@@ -1,5 +1,16 @@
 #include "Modules/ScreenSaver/ScreenSaver.h"
 
+ScreenSaverModule::ScreenSaverModule(const ConfigFile& config)
+	: Module(config)
+{
+	// this is reliant on all ScreenSaver modules explicitly registering as the baseclass, eg. Static_Add<ScreenSaverModule>(new T)
+	if (ModuleRegistry::Static_Find<ScreenSaverModule>() != nullptr)
+	{
+		printf("Another screen saver module was already registered\n");
+		exit(1);
+	}
+}
+
 void ScreenSaverModule::InitMainWindow(GtkWindow* window)
 {
 	printf("sanity check on screensaver...\n"); // did you remember to run gwsl (or forward DISPLAY env in some way)
