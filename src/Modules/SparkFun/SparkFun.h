@@ -11,7 +11,7 @@ public:
     SparkFunModule(const ConfigFile& config);
     virtual ~SparkFunModule();
 
-    virtual void Tick();
+    virtual void Tick() override;
 
 private:
     ChildProcess mServer;

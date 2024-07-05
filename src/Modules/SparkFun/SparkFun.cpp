@@ -33,7 +33,6 @@ void SparkFunModule::Tick()
     char timeBuffer[64];
     strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
-    // TODO: check module available
     char mpdText[256] = { 0 };
     if (mMPD)
     {
