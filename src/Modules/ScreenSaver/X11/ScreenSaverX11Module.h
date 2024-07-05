@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Modules/ScreenSaver/ScreenSaver.h"
+#include "Modules/ScreenSaver/ScreenSaverModule.h"
 
 class X11ScreenSaverModule : public ScreenSaverModule
 {

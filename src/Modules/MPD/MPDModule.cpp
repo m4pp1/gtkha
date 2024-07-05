@@ -57,7 +57,7 @@
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
 // 
 
-#include "Modules/MPD/MPD.h"
+#include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Util/ConfigFile.h"

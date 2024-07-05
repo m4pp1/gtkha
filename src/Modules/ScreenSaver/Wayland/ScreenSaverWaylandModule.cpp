@@ -1,7 +1,7 @@
 // Hopefully can refactor this into something in ScreenSaver.h and have that use more DPMS methods rather than shelling out to xset
 // copy DISPLAY and WAYLAND_DISPLAY settings into environment in .vscode/launch.json
 
-#include "Modules/ScreenSaver/Wayland/ScreenSaverWayland.h"
+#include "Modules/ScreenSaver/Wayland/ScreenSaverWaylandModule.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>

@@ -1,8 +1,8 @@
 // hopefully we can abstract some of the python venv stuff into here
 // rather than having to hardcode paths into the shebang of the .py files
 
-#include "Modules/SparkFun/SparkFun.h"
-#include "Modules/MPD/MPD.h"
+#include "Modules/SparkFun/SparkFunModule.h"
+#include "Modules/MPD/MPDModule.h"
 #include <time.h>
 #include <unistd.h>
 

@@ -1,4 +1,4 @@
-#include "Modules/ScreenSaver/ScreenSaver.h"
+#include "Modules/ScreenSaver/ScreenSaverModule.h"
 
 ScreenSaverModule::ScreenSaverModule(const ConfigFile& config)
 	: Module(config)
