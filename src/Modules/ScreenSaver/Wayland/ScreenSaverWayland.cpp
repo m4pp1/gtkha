@@ -27,10 +27,10 @@
 // - https://raw.githubusercontent.com/go-gl/glfw/master/v3.2/glfw/glfw/src/wayland-idle-inhibit-unstable-v1-client-protocol.h
 // - it looks like it can be generated with "wayland-scanner++" from apt, providing you have the appopriate xml
 //   which is presumably what wlr-dpms does
-#include "Wayland/idle-inhibit-unstable-v1.h"
+#include "Modules/ScreenSaver/Wayland/API/idle-inhibit-unstable-v1.h"
 
 #ifdef USE_OUTPUT_POWER_MANAGEMENT
-#include "Wayland/wlr-output-power-management-unstable-v1.h"
+#include "Modules/ScreenSaver/Wayland/API/wlr-output-power-management-unstable-v1.h"
 #endif
 
 #ifdef USE_KDE_IDLE
@@ -42,7 +42,7 @@
 // - https://github.com/lilydjwg/dpms-off (rust)
 // - older versions support the older protocol
 // - the timeout 'before' comes in on the commandline in ms
-#include "Wayland/org_kde_kwin_idle_timeout.h"
+#include "Modules/ScreenSaver/Wayland/API/org_kde_kwin_idle_timeout.h"
 #endif
 
 #ifdef HORRIBLE
