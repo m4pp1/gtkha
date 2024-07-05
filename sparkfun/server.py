@@ -66,8 +66,12 @@ mySensor.begin()
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-serversocket.bind(('localhost', port))
-serversocket.listen(5) # become a server socket, maximum 5 connections
+try:
+    serversocket.bind(('localhost', port))
+    serversocket.listen(5) # become a server socket, maximum 5 connections
+except socket.error as msg:
+    print("Socket binding error: " + str(msg))
+    exit(1)
 
 while True:
     connection, address = serversocket.accept()

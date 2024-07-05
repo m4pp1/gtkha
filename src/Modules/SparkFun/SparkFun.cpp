@@ -4,6 +4,11 @@
 #include "Modules/SparkFun/SparkFun.h"
 #include "Modules/MPD/MPD.h"
 #include <time.h>
+#include <unistd.h>
+
+// TODO: some way of indicating the child task should be killed with the parent task
+// atexit() wasn't triggered when we are killed from the debugger
+static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
 
 static const char* gChildArgs[] = 
 {
@@ -13,13 +18,21 @@ static const char* gChildArgs[] =
 
 SparkFunModule::SparkFunModule(const ConfigFile& config)
     : Module(config)
-    , mServer(gChildArgs)
+    , mServer(gChildArgs, gKillCmd)
 {
     mMPD = ModuleRegistry::Static_Find<MPDModule>();
 
-    // TODO: tbh could do with a 'killall server.py' on startup
-    // or some way of indicating the child task should be killed with the parent task
-    // atexit() wasn't triggered when we are killed from the debugger
+    printf("SparkFun: waiting for server\n");
+    sleep(1);
+    if (!mServer.IsRunning())
+    {
+        printf("SparkFun: failed to start server\n");
+        exit(1);
+    }
+    else
+    {
+        printf("SparkFun: server launched successfully\n");
+    }
 }
 
 SparkFunModule::~SparkFunModule()

@@ -4,8 +4,10 @@
 class ChildProcess
 {
 public:
-	ChildProcess(const char** childArgs);
+	ChildProcess(const char** childArgs, const char* killCmd = nullptr);
 	~ChildProcess();
+
+	bool IsRunning() const;
 
 private:
 	pid_t mPID = -1;
