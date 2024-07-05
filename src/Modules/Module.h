@@ -4,6 +4,7 @@
 
 class ConfigFile;
 class Source;
+typedef struct _GtkWindow GtkWindow;
 
 class Module
 {
@@ -12,6 +13,7 @@ public:
     virtual ~Module() {}
 
     virtual void AddSources(const ConfigFile& config, std::vector<Source*>& sources) {}
+    virtual void InitMainWindow(GtkWindow* window) {}
     virtual void Tick() {}
 };
 
@@ -52,6 +54,12 @@ public:
     {
         for(std::pair<int, Module*> pair : mModules)
             pair.second->AddSources(config, sources);
+    }
+
+    static void Static_InitMainWindow(GtkWindow* window)
+    {
+        for(std::pair<int, Module*> pair : mModules)
+            pair.second->InitMainWindow(window);
     }
 
 private:

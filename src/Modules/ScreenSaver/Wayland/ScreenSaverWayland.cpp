@@ -1,7 +1,7 @@
 // Hopefully can refactor this into something in ScreenSaver.h and have that use more DPMS methods rather than shelling out to xset
 // copy DISPLAY and WAYLAND_DISPLAY settings into environment in .vscode/launch.json
 
-#include "Util/ScreenSaverWayland.h"
+#include "Modules/ScreenSaver/Wayland/ScreenSaverWayland.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>
@@ -212,7 +212,7 @@ namespace Wayland
 {
     wl_surface* surface;
 
-    struct wl_display* wl_display;
+    struct wl_display* display;
     struct wl_registry* registry;
 
     #ifdef USE_IDLE_INHIBIT
@@ -407,14 +407,23 @@ namespace Wayland
     #endif
 }
 
-void Wayland::Init(GtkWindow* window)
+WaylandScreenSaverModule::WaylandScreenSaverModule(const ConfigFile& config)
+    : ScreenSaverModule(config)
 {
+    //GdkDisplay* gdk_display = gdk_display_get_default();
+    //assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
+}
+
+void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
+{
+    using namespace Wayland; // TODO: move these properties
+
     // waybar::Client::main()
     GdkDisplay* gdk_display = gdk_display_get_default();
 
-    assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
+    assert(GDK_IS_WAYLAND_DISPLAY(gdk_display)); // WAYLAND_DISPLAY env missing?
 
-    if (wl_display = gdk_wayland_display_get_wl_display(gdk_display))
+    if (display = gdk_wayland_display_get_wl_display(gdk_display))
     {
         #ifdef USE_OUTPUT_POWER_MANAGEMENT
         // output-power-management
@@ -423,7 +432,7 @@ void Wayland::Init(GtkWindow* window)
 
         // waybar::Client::bindInterfaces()
         // registry_listener contains callbacks, so should call handleGlobal()
-        registry = wl_display_get_registry(wl_display);
+        registry = wl_display_get_registry(display);
 
         #ifdef USE_IDLE_INHIBIT
         void* data = gState;
@@ -431,7 +440,7 @@ void Wayland::Init(GtkWindow* window)
         void* data = nullptr;
         #endif
         wl_registry_add_listener(registry, &registry_listener, data);
-        wl_display_roundtrip(wl_display);
+        wl_display_roundtrip(display);
 
         // waybar::Bar::onMap()
         GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
@@ -457,7 +466,7 @@ void Wayland::Init(GtkWindow* window)
             output->output_power = zwlr_output_power_manager_v1_get_output_power(output_power_manager, output->wl_output);
             zwlr_output_power_v1_add_listener(output->output_power, &output_power_listener, output);
         }
-        wl_display_roundtrip(wl_display);
+        wl_display_roundtrip(display);
         #endif
 
         // timeout
@@ -486,7 +495,7 @@ void Wayland::Init(GtkWindow* window)
     #endif
 }
 
-void Wayland::Done()
+WaylandScreenSaverModule::~WaylandScreenSaverModule()
 {
     #ifdef USE_IDLE_INHIBIT
     // kill inhibitor if we created one
@@ -494,14 +503,14 @@ void Wayland::Done()
     #endif
 }
 
-bool Wayland::IsScreenSaverActive()
+bool WaylandScreenSaverModule::IsActive(unsigned long& idle)
 {
     #ifdef HORRIBLE
     return Horrible::gBlanked;
     #endif
 }
 
-void Wayland::ActivateScreenSaver()
+void WaylandScreenSaverModule::Activate()
 {
     #ifdef HORRIBLE
     Horrible::Bang_BlankNow();

@@ -22,7 +22,6 @@
 #include <sys/resource.h>
 #include "Util/JsonBuf.h"
 #include "Util/ConfigFile.h"
-#include "Util/ScreenSaver.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
 #include "Device/Sources/Hue/Hue.h"
@@ -44,6 +43,8 @@
 #include "Modules/MPD/MPD.h"
 #include "Modules/MPD/Chooser.h"
 #include "Modules/SparkFun/SparkFun.h"
+#include "Modules/ScreenSaver/X11/ScreenSaverX11.h"
+#include "Modules/ScreenSaver/Wayland/ScreenSaverWayland.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 
@@ -82,6 +83,13 @@ void AddModules(const ConfigFile& config)
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
 	ModuleRegistry::Static_Add(new SparkFunModule(config));
+	#endif
+
+	// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
+	#if 1
+	ModuleRegistry::Static_Add<ScreenSaverModule>(new WaylandScreenSaverModule(config));
+	#elif 1
+	ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
 	#endif
 }
 
@@ -607,7 +615,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gTimerHandle = g_timeout_add_seconds(1, GtkTimerUpdate, nullptr);
 
 	//
-	ScreenSaver::Static_Init(gApplicatonState.mWindow);
+	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
 
 	printf("end of GtkActivate\n");
 }
@@ -629,20 +637,24 @@ void GtkShutdown()
 //
 //
 
-struct LaggedScreenSaver
+ScreenSaverModule* gScreenSaverModule = nullptr;
+
+struct LaggedScreenSaver // TODO: can this move to ScreenSaver baseclass?
 {
 	void Init()
 	{
+		gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
+
 		printf("sanity check on screensaver...\n"); // did you remember to run gwsl
 		unsigned long idleTime;
-		ScreenSaver::Static_IsActive(idleTime);
+		gScreenSaverModule->IsActive(idleTime);
 		printf("ok\n");
 	}
 
 	void Tick()
 	{
 		unsigned long idleTime;
-		mCurInScreenSaver = ScreenSaver::Static_IsActive(idleTime);
+		mCurInScreenSaver = gScreenSaverModule->IsActive(idleTime);
 
 		mInScreenSaver = mCurInScreenSaver || mOldInScreenSaver;
 
@@ -731,9 +743,9 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 		{
 			gMPD->TogglePause();
 
-			if (gLaggedScreenSaver.IsInScreenSaver())
+			if (gScreenSaverModule && gLaggedScreenSaver.IsInScreenSaver())
 			{
-				ScreenSaver::Static_Activate();
+				gScreenSaverModule->Activate();
 			}
 		}
 		break;
@@ -838,7 +850,6 @@ int main(int argc,char** argv)
 	FreeSources();
 	Page::Static_Done();
 	PropertyBinding::Done();
-	ScreenSaver::Static_Done();
 	ModuleRegistry::Static_Done();
 
 	return status;

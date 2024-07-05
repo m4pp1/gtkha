@@ -33,7 +33,9 @@
 //   x11 dpms isn't implemeted under wayland, see (clunky) wayland implementation elsewhere
 // - definitely take care to always call XCloseDisplay(), as this flushes the command queue, otherwise nothing happens
 
-#include "Util/ScreenSaverX11.h"
+#include "Modules/ScreenSaver/X11/ScreenSaverX11.h"
+#include <gdk/gdk.h>
+#include <gdk/gdkx.h>
 #include <X11/Xlib.h>
 #include <X11/extensions/scrnsaver.h>
 #include <X11/extensions/dpms.h>
@@ -105,19 +107,19 @@ static int Bang_BlankNow()
 	return 0;
 }
 
-void X11::Static_Init()
+X11ScreenSaverModule::X11ScreenSaverModule(const ConfigFile& config)
+	: ScreenSaverModule(config)
 {
+    GdkDisplay* gdk_display = gdk_display_get_default();
+	assert(GDK_IS_X11_DISPLAY(gdk_display)); // Some X API still works under Wayland, but nothing DPMS related (on Pi, at least)
+
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 	Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
 	Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 }
 
-void X11::Static_Done()
-{
-}
-
-bool X11::Static_IsActive(unsigned long& idle)
+bool X11ScreenSaverModule::IsActive(unsigned long& idle)
 {
 	bool active = false;
 
@@ -177,7 +179,7 @@ bool X11::Static_IsActive(unsigned long& idle)
 	return active;
 }
 
-void X11::Static_Activate()
+void X11ScreenSaverModule::Activate()
 {
 	Bang_BlankNow();
 }

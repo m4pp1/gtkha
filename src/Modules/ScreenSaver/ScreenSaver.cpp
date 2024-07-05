@@ -1,6 +1,7 @@
-#include "Util/ScreenSaver.h"
-#include "Util/ScreenSaverX11.h"
-#include "Util/ScreenSaverWayland.h"
+#include "Modules/ScreenSaver/ScreenSaver.h"
+/* TODO: remove this cpp? or can any common code go here
+#include "Modules/ScreenSaver/X11/ScreenSaverX11.h"
+#include "Modules/ScreenSaver/Wayland/ScreenSaverWayland.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>
@@ -74,3 +75,4 @@ void ScreenSaver::Static_Activate()
 		break;
 	}
 }
+*/
