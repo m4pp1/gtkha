@@ -1,4 +1,4 @@
-#include "Modules/MPD/MPDVolume.h"
+#include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/MPD.h"
 
 //

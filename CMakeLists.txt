@@ -79,7 +79,7 @@ set(WAYLAND_PACKAGES
 )
 DEFINE_MODULE(USE_WAYLAND WAYLAND "${SOURCE_DIR}/Modules/ScreenSaver/Wayland" WAYLAND_PACKAGES)
 
-message("src:${src}")
+#message("src:${src}")
 add_executable(gtkha ${src})
 
 # params

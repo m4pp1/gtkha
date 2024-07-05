@@ -58,9 +58,8 @@
 // 
 
 #include "Modules/MPD/MPD.h"
-#include "Modules/MPD/MPDMain.h" // weird circular dependency, but simplifies copying state
-#include "Modules/MPD/MPDVolume.h"
-#include "Modules/MPD/MPDMain.h"
+#include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
+#include "Modules/MPD/Sources/MPDVolume.h"
 #include "Util/ConfigFile.h"
 
 #include <mpd/connection.h>
