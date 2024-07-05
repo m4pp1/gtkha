@@ -416,6 +416,8 @@ WaylandScreenSaverModule::WaylandScreenSaverModule(const ConfigFile& config)
 
 void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
 {
+    ScreenSaverModule::InitMainWindow(window);
+
     using namespace Wayland; // TODO: move these properties
 
     // waybar::Client::main()

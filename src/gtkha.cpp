@@ -64,6 +64,7 @@ std::vector<Reader*> gReaders;
 MPDModule* gMPD = nullptr;
 Chooser* gChooser = nullptr;
 int gTimerHandle;
+ScreenSaverModule* gScreenSaverModule = nullptr;
 
 gboolean GtkTimerUpdate(gpointer data);
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
@@ -91,6 +92,9 @@ void AddModules(const ConfigFile& config)
 	#elif 1
 	ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
 	#endif
+
+	// weird placement
+	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 }
 
 //
@@ -637,44 +641,6 @@ void GtkShutdown()
 //
 //
 
-ScreenSaverModule* gScreenSaverModule = nullptr;
-
-struct LaggedScreenSaver // TODO: can this move to ScreenSaver baseclass?
-{
-	void Init()
-	{
-		gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
-
-		printf("sanity check on screensaver...\n"); // did you remember to run gwsl
-		unsigned long idleTime;
-		gScreenSaverModule->IsActive(idleTime);
-		printf("ok\n");
-	}
-
-	void Tick()
-	{
-		unsigned long idleTime;
-		mCurInScreenSaver = gScreenSaverModule->IsActive(idleTime);
-
-		mInScreenSaver = mCurInScreenSaver || mOldInScreenSaver;
-
-		mOldInScreenSaver = mCurInScreenSaver;
-	}
-
-	// if we're in the screen saver this tick (second)
-	// or (more usefully for this case) we've left the screen saver within the last tick
-	bool IsInScreenSaver() const 
-	{
-		return mInScreenSaver;
-	}
-
-private:
-	bool mOldInScreenSaver = false;
-	bool mCurInScreenSaver = false;
-
-	bool mInScreenSaver = false;
-} gLaggedScreenSaver;
-
 gboolean GtkTimerUpdate(gpointer data)
 {
 	if (!gTimerHandle)
@@ -696,8 +662,6 @@ gboolean GtkTimerUpdate(gpointer data)
 	if (loggingEnabled)
 		printf("Msg: Timer %d\n", gTimerHandle);
 	#endif
-
-	gLaggedScreenSaver.Tick();
 
 	#ifdef DEBUG_NO_REFRESH
 	#else
@@ -743,10 +707,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 		{
 			gMPD->TogglePause();
 
-			if (gScreenSaverModule && gLaggedScreenSaver.IsInScreenSaver())
-			{
-				gScreenSaverModule->Activate();
-			}
+			gScreenSaverModule->PausePressed();
 		}
 		break;
 	}
@@ -809,7 +770,6 @@ int main(int argc,char** argv)
 		UIMain* uiMain = CreateUIMain();
 
 		AddModules(config);
-		gLaggedScreenSaver.Init();
 		LiveDevice::Static_Init(uiMain);
 		AddSources(config);
 
