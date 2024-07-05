@@ -703,12 +703,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	{
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
-		if (gMPD)
-		{
-			gMPD->TogglePause();
-
-			gScreenSaverModule->PausePressed();
-		}
+		ModuleRegistry::Static_PauseToggled();
 		break;
 	}
 

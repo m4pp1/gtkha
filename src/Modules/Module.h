@@ -15,6 +15,7 @@ public:
     virtual void AddSources(const ConfigFile& config, std::vector<Source*>& sources) {}
     virtual void InitMainWindow(GtkWindow* window) {}
     virtual void Tick() {}
+    virtual void PauseToggled() {}
 };
 
 // none of the search methods here are expected to be particularly fast; we only use them at startup
@@ -60,6 +61,12 @@ public:
     {
         for(std::pair<int, Module*> pair : mModules)
             pair.second->InitMainWindow(window);
+    }
+
+    static void Static_PauseToggled()
+    {
+        for(std::pair<int, Module*> pair : mModules)
+            pair.second->PauseToggled();
     }
 
 private:

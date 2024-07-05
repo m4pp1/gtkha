@@ -18,7 +18,7 @@ void ScreenSaverModule::Tick()
 	mOldInScreenSaver = mCurInScreenSaver;
 }
 
-void ScreenSaverModule::PausePressed()
+void ScreenSaverModule::PauseToggled()
 {
 	// if we're in the screen saver this tick (second)
 	// or (more usefully for this case) we've left the screen saver within the last tick

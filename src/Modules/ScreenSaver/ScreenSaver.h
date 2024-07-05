@@ -14,7 +14,7 @@ public:
 	virtual bool IsActive(unsigned long& idle) = 0;
 	virtual void Activate() = 0;
 
-	void PausePressed();
+    virtual void PauseToggled() override;
 
 private:
 	bool mOldInScreenSaver = false;

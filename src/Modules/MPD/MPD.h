@@ -32,6 +32,8 @@ public:
     virtual void Tick() override;
 	const State& GetState() const { return mState; }
 
+    virtual void PauseToggled() override { TogglePause(); }
+
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
 	void PopulateUI(UIState& uiState);
