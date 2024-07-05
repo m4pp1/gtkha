@@ -77,9 +77,11 @@ void AddModules(const ConfigFile& config)
 {
 	ModuleRegistry::Static_Init();
 
+	#ifdef USE_MPD
 	gMPD = new MPDModule(config);
 	ModuleRegistry::Static_Add(gMPD);
 	gChooser = new Chooser(*gMPD);
+	#endif
 
 	// TODO: something from .ini should drive this
 	#ifdef USE_SPARKFUN
@@ -494,8 +496,10 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 	// add contents
 	InitLiveDevicesForPage(vbox, provider, page, EPageLayout::Default);
 
+	#ifdef USE_MPD
 	if (page.mName == "Play" && gChooser) // TODO: filthy hardcode
 		gChooser->Attach(window, vbox, provider, true);
+	#endif
 
 	// add vbox to stack
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
@@ -629,8 +633,10 @@ void GtkShutdown()
 {
 	printf("shutdown\n");
 
+	#ifdef USE_MPD
 	if (gChooser)
 		gChooser->Detach();
+	#endif
 
 	g_object_unref(gApplicatonState.mProvider);
 	delete gApplicatonState.mSidebar;

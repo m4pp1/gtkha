@@ -5,6 +5,7 @@ project(gtkha C CXX)
 # options, set to TRUE or FALSE
 set(USE_X11 TRUE)
 set(USE_WAYLAND TRUE)
+set(USE_MPD TRUE)
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -27,54 +28,56 @@ endmacro()
 
 # source
 set(SOURCE_DIR "src")
-# add all source
 SET_FILES(src "${SOURCE_DIR}")
-# remove all modules by default
-SET_FILES(modules_files "${SOURCE_DIR}/Modules")
-list(REMOVE_ITEM src ${modules_files})
-# manually add any 'mandatory' modules
-ADD_FILES(src "${SOURCE_DIR}/Modules/SparkFun")
-ADD_FILES(src "${SOURCE_DIR}/Modules/MPD")
 
 # libs
 # follow comment convention of "HASHapt: package name"
 find_package(PkgConfig REQUIRED)
+#apt: core requirements
 pkg_check_modules(PLAP REQUIRED 
-	gtk+-3.0     #apt: libgtk-3-dev
-	libcurl      #apt: libcurl4-openssl-dev
-	alsa         #apt: libasound2-dev
-	libmpdclient #apt: libmpdclient-dev
-	#yaml-cpp    #apt: libyaml-cpp-dev
+	gtk+-3.0         #apt: libgtk-3-dev
+	libcurl          #apt: libcurl4-openssl-dev
+	alsa             #apt: libasound2-dev
+	#yaml-cpp        #apt: libyaml-cpp-dev
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 
-if (USE_X11)
-	message("building with USE_X11")
-	#apt: X11 requirements
-	pkg_check_modules(X11 REQUIRED 
-		x11
-		xscrnsaver   #apt: libxss-dev
-		xext
-	)
-	ADD_FILES(src "${SOURCE_DIR}/Modules/ScreenSaver/X11")
-	list(APPEND PLAP_LIBRARIES    ${X11_LIBRARIES})
-	list(APPEND PLAP_INCLUDE_DIRS ${X11_INCLUDE_DIRS})
-	list(APPEND PLAP_CFLAGS_OTHER ${X11_CFLAGS_OTHER})
-	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_X11")
-endif()
+macro(DEFINE_MODULE SWITCH NAME PATH PACKAGES)
+	# several globals defined in here to reduce madness
+	if (${${SWITCH}})
+		message("building with ${SWITCH}")
+		message("- adding files from ${PATH}")
+		message("- adding packages ${${PACKAGES}}")
+		pkg_check_modules(${NAME} REQUIRED ${${PACKAGES}})
+		list(APPEND PLAP_LIBRARIES    ${${NAME}_LIBRARIES})
+		list(APPEND PLAP_INCLUDE_DIRS ${${NAME}_INCLUDE_DIRS})
+		list(APPEND PLAP_CFLAGS_OTHER ${${NAME}_CFLAGS_OTHER})
+		SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D${SWITCH}")
+	else()
+		SET_FILES(modules_files "${PATH}")
+		list(REMOVE_ITEM src ${modules_files})
+	endif()
+endmacro()
 
-if (USE_WAYLAND)
-	message("building with USE_WAYLAND")
-	#apt: wayland requirements
-	pkg_check_modules(WAYLAND REQUIRED 
-		wayland-client   #apt: libwayland-dev
-	)
-	ADD_FILES(src "${SOURCE_DIR}/Modules/ScreenSaver/Wayland")
-	list(APPEND PLAP_LIBRARIES    ${WAYLAND_LIBRARIES})
-	list(APPEND PLAP_INCLUDE_DIRS ${WAYLAND_INCLUDE_DIRS})
-	list(APPEND PLAP_CFLAGS_OTHER ${WAYLAND_CFLAGS_OTHER})
-	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_WAYLAND")
-endif()
+#apt: USE_MPD requirements
+set(MPD_PACKAGES 
+	libmpdclient     #apt: libmpdclient-dev
+)
+DEFINE_MODULE(USE_MPD MPD "${SOURCE_DIR}/Modules/MPD" MPD_PACKAGES)
+
+#apt: USE_X11 requirements
+set(X11_PACKAGES 
+	x11
+	xscrnsaver       #apt: libxss-dev
+	xext
+)
+DEFINE_MODULE(USE_X11 X11 "${SOURCE_DIR}/Modules/ScreenSaver/X11" X11_PACKAGES)
+
+#apt: USE_WAYLAND requirements
+set(WAYLAND_PACKAGES
+	wayland-client   #apt: libwayland-dev
+)
+DEFINE_MODULE(USE_WAYLAND WAYLAND "${SOURCE_DIR}/Modules/ScreenSaver/Wayland" WAYLAND_PACKAGES)
 
 message("src:${src}")
 add_executable(gtkha ${src})
