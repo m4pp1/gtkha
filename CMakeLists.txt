@@ -20,10 +20,21 @@ macro(SET_FILES ENV PATH)
 	#message("SET_FILES env after: ${${ENV}}")
 endmacro()
 
+macro(ADD_FILES ENV PATH)
+	SET_FILES(new ${PATH})
+	list(APPEND ${ENV} ${new})
+endmacro()
+
 # source
 set(SOURCE_DIR "src")
+# add all source
 SET_FILES(src "${SOURCE_DIR}")
-message("src:${src}")
+# remove all modules by default
+SET_FILES(modules_files "${SOURCE_DIR}/Modules")
+list(REMOVE_ITEM src ${modules_files})
+# manually add any 'mandatory' modules
+ADD_FILES(src "${SOURCE_DIR}/Modules/SparkFun")
+ADD_FILES(src "${SOURCE_DIR}/Modules/MPD")
 
 # libs
 # follow comment convention of "HASHapt: package name"
@@ -45,15 +56,11 @@ if (USE_X11)
 		xscrnsaver   #apt: libxss-dev
 		xext
 	)
+	ADD_FILES(src "${SOURCE_DIR}/Modules/ScreenSaver/X11")
 	list(APPEND PLAP_LIBRARIES    ${X11_LIBRARIES})
 	list(APPEND PLAP_INCLUDE_DIRS ${X11_INCLUDE_DIRS})
 	list(APPEND PLAP_CFLAGS_OTHER ${X11_CFLAGS_OTHER})
 	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_X11")
-else()
-	SET_FILES(x11_src "${SOURCE_DIR}/Modules/ScreenSaver/X11")
-	#message("x11: ${x11_src}")
-	list(REMOVE_ITEM src ${x11_src})
-	#message("src after: ${src}")
 endif()
 
 if (USE_WAYLAND)
@@ -62,15 +69,14 @@ if (USE_WAYLAND)
 	pkg_check_modules(WAYLAND REQUIRED 
 		wayland-client   #apt: libwayland-dev
 	)
+	ADD_FILES(src "${SOURCE_DIR}/Modules/ScreenSaver/Wayland")
 	list(APPEND PLAP_LIBRARIES    ${WAYLAND_LIBRARIES})
 	list(APPEND PLAP_INCLUDE_DIRS ${WAYLAND_INCLUDE_DIRS})
 	list(APPEND PLAP_CFLAGS_OTHER ${WAYLAND_CFLAGS_OTHER})
 	SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DUSE_WAYLAND")
-else()
-	SET_FILES(wayland_src "${SOURCE_DIR}/Modules/ScreenSaver/Wayland")
-	list(REMOVE_ITEM src ${wayland_src})
 endif()
 
+message("src:${src}")
 add_executable(gtkha ${src})
 
 # params
