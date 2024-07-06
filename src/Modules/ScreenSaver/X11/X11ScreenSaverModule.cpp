@@ -33,7 +33,7 @@
 //   x11 dpms isn't implemeted under wayland, see (clunky) wayland implementation elsewhere
 // - definitely take care to always call XCloseDisplay(), as this flushes the command queue, otherwise nothing happens
 
-#include "Modules/ScreenSaver/X11/ScreenSaverX11Module.h"
+#include "Modules/ScreenSaver/X11/X11ScreenSaverModule.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkx.h>
 #include <X11/Xlib.h>

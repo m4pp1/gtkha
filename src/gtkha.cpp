@@ -42,9 +42,7 @@
 #include "Worker.h"
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
-#include "Modules/SparkFun/SparkFunModule.h"
-#include "Modules/ScreenSaver/X11/ScreenSaverX11Module.h"
-#include "Modules/ScreenSaver/Wayland/ScreenSaverWaylandModule.h"
+#include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 
