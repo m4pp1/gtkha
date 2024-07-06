@@ -76,6 +76,18 @@
 
 const float MaxVolume = 100.0f;
 
+struct MPDModuleFactory : public ModuleFactory
+{
+    MPDModuleFactory()
+        : ModuleFactory("MPD")
+    {
+    }
+    virtual Module* Create(const ConfigFile& config)
+    {
+        return ModuleRegistry::Static_Add(new MPDModule(config));
+    }
+} gMPDModuleFactory;
+
 MPDModule::MPDModule(const ConfigFile& config)
 	: Module(config)
 {

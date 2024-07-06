@@ -16,6 +16,18 @@ static const char* gChildArgs[] =
     nullptr,
 };
 
+struct SparkFunModuleFactory : public ModuleFactory
+{
+    SparkFunModuleFactory()
+        : ModuleFactory("SparkFun") 
+    {
+    }
+    virtual Module* Create(const ConfigFile& config)
+    {
+        return ModuleRegistry::Static_Add(new SparkFunModule(config));
+    }
+} gSparkFunFactory;
+
 SparkFunModule::SparkFunModule(const ConfigFile& config)
     : Module(config)
     , mServer(gChildArgs, gKillCmd)

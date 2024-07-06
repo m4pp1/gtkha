@@ -78,26 +78,25 @@ void AddModules(const ConfigFile& config)
 {
 	ModuleRegistry::Static_Init();
 
-	#ifdef USE_MPD
-	gMPD = new MPDModule(config);
-	ModuleRegistry::Static_Add(gMPD);
-	gChooser = new Chooser(*gMPD);
-	#endif
+	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
+	if (const ConfigFile::Section* modules = config.GetSection("modules"))
+	{
+		for(const ConfigFile::KeyValue& keyValue : modules->m_keys)
+		{
+			const char* moduleName = keyValue.m_key.c_str();
+			Module* module = ModuleRegistry::Static_Create(moduleName, config);
+			if (!module)
+			{
+				printf("%s: failed to create module\n", moduleName);
+				assert(false);
+			}
+		}
+	}
 
-	// TODO: something from .ini should drive this
-	#ifdef USE_SPARKFUN
-	ModuleRegistry::Static_Add(new SparkFunModule(config));
-	#endif
+	// remaining cruft
+	if (gMPD = ModuleRegistry::Static_Find<MPDModule>())
+		gChooser = new Chooser(*gMPD);
 
-	// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
-	#ifdef USE_WAYLAND
-	ModuleRegistry::Static_Add<ScreenSaverModule>(new WaylandScreenSaverModule(config));
-	#endif
-	#ifdef USE_X11
-	//ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
-	#endif
-
-	// weird placement
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 }
 

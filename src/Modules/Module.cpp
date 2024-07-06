@@ -1,15 +1,28 @@
 #include "Modules/Module.h"
 
-ModuleRegistry::TModuleMap ModuleRegistry::mModules;
+ModuleRegistry* ModuleRegistry::gThis = nullptr;
+
+ModuleFactory::ModuleFactory(const char* name)
+{
+    ModuleRegistry::Static_Init();
+    ModuleRegistry::Static_Register(name, this);
+}
 
 void ModuleRegistry::Static_Init()
 {
+    if (gThis == nullptr)
+        gThis = new ModuleRegistry;
 }
 
 void ModuleRegistry::Static_Done()
 {
-    for(std::pair<int, Module*> pair : mModules)
-        delete pair.second;
+    if (gThis)
+    {
+        for(std::pair<int, Module*> pair : gThis->mModules)
+            delete pair.second;
 
-    mModules.clear();
+        gThis->mModules.clear();
+
+        gThis = nullptr;
+    }
 }
