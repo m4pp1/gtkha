@@ -25,6 +25,18 @@ struct ModuleFactory
     ModuleFactory(const char* name);
     virtual Module* Create(const ConfigFile& config) = 0;
 };
+#define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
+    struct NAME##ModuleFactory : public ModuleFactory \
+    { \
+        NAME##ModuleFactory() \
+            : ModuleFactory(#NAME) \
+        { \
+        } \
+        virtual Module* Create(const ConfigFile& config) \
+        { \
+            return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(config)); \
+        } \
+    } g##NAME##Factory;
 
 // none of the search methods here are expected to be particularly fast; we only use them at startup
 class ModuleRegistry

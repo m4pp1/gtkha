@@ -407,18 +407,8 @@ namespace Wayland
     #endif
 }
 
-struct WaylandScreenSaverModuleFactory : public ModuleFactory
-{
-    WaylandScreenSaverModuleFactory()
-        : ModuleFactory("WaylandScreenSaver")
-    {
-    }
-    virtual Module* Create(const ConfigFile& config)
-    {
-    	// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
-        return ModuleRegistry::Static_Add<ScreenSaverModule>(new WaylandScreenSaverModule(config));
-    }
-} gWaylandScreenSaverFactory;
+// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
+REGISTER_MODULE_FACTORY(WaylandScreenSaver, ScreenSaverModule, WaylandScreenSaverModule);
 
 WaylandScreenSaverModule::WaylandScreenSaverModule(const ConfigFile& config)
     : ScreenSaverModule(config)

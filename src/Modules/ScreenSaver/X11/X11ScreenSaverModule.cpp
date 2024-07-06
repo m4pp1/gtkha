@@ -107,18 +107,8 @@ static int Bang_BlankNow()
 	return 0;
 }
 
-struct X11ScreenSaverModuleFactory : public ModuleFactory
-{
-    X11ScreenSaverModuleFactory()
-        : ModuleFactory("X11ScreenSaver") 
-    {
-    }
-    virtual Module* Create(const ConfigFile& config)
-    {
-    	// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
-        return ModuleRegistry::Static_Add<ScreenSaverModule>(new X11ScreenSaverModule(config));
-    }
-} gX11ScreenSaverFactory;
+// note: needs to be registered as ScreenSaverModule (not X11ScreenSaverModule), as that's the API we'll query
+REGISTER_MODULE_FACTORY(X11ScreenSaver, ScreenSaverModule, X11ScreenSaverModule);
 
 X11ScreenSaverModule::X11ScreenSaverModule(const ConfigFile& config)
 	: ScreenSaverModule(config)
