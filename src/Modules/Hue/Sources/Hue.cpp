@@ -3,7 +3,7 @@
 // - primer: https://tigoe.github.io/hue-control/
 // - console: https://gist.github.com/wido/4e9ea46c628a1c84f049d77c27e37848
 
-#include "Device/Sources/Hue/Hue.h"
+#include "Modules/Hue/Sources/Hue.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ConfigFile.h"
 #include "Util/JsonBuf.h"
@@ -48,7 +48,7 @@ HueSource::HueSource(const ConfigFile::Section& configSection)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Type]          = PropertyDef("lightType",     EType::Num);
-	mDefs[Prop_HasBrightness] = PropertyDef("hasBrightness", false);
+	mDefs[Prop_HasBrightness] = PropertyDef("hasBrightness", /*false*/true); // TODO: HACKed this to true, because nothing is monitoring the binding
 
 	mHeaders.Add("Content-Type: application/json");
 

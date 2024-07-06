@@ -102,20 +102,10 @@ void MPDModule::WriteINI()
 	}
 }
 
-// TODO: fix clunky dupe from gtha.cpp
-static const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name)
-{
-	if (const ConfigFile::Section* configSection = config.GetSection(name))
-		return *configSection;
-
-	printf("%s: failed to find section\n", name);
-	exit(1);
-}
-
 void MPDModule::AddSources(const ConfigFile& config, std::vector<Source*>& sources)
 {
-	sources.push_back(new MPDVolumeSource(GetSection(config, "mpd"), *this)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
-	sources.push_back(new MPDMainSource(GetSection(config, "mpdmain"), *this));
+	sources.push_back(new MPDVolumeSource(config.GetMandatorySection("mpd"), *this)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
+	sources.push_back(new MPDMainSource(config.GetMandatorySection("mpdmain"), *this));
 }
 
 bool MPDModule::IsConnected() const

@@ -21,10 +21,10 @@
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
 #include <sys/resource.h>
 #include "Util/JsonBuf.h"
+#include "Util/Curl.h"
 #include "Util/ConfigFile.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
-#include "Device/Sources/Hue/Hue.h"
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/Sources/Alsa/Alsa.h"
 #include "Device/Sources/Script/Script.h"
@@ -151,18 +151,28 @@ const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name
 	exit(1);
 }
 
+void AddSource(Source* newSource)
+{
+	const char* newSourceName = newSource->GetName();
+	for(Source* oldSource : gSources)
+		if (!strcmp(oldSource->GetName(), newSourceName))
+		{
+			printf("%s: error, multiple Sources resolve to this name\n", newSourceName);
+			assert(false);
+			return;
+		}
+
+	gSources.push_back(newSource);
+}
+
 void AddSources(const ConfigFile& config)
 {
 	Page::Static_Init();
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
-	#ifdef USE_SCRIPTS
-	#else
-	gSources.push_back(new HueSource(GetSection(config, "hue")));
-	#endif
-	gSources.push_back(new NestSource(GetSection(config, "nest")));
-	gSources.push_back(new AlsaSource(GetSection(config, "alsa")));
+	AddSource(new NestSource(GetSection(config, "nest")));
+	AddSource(new AlsaSource(GetSection(config, "alsa")));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
@@ -175,12 +185,20 @@ void AddSources(const ConfigFile& config)
 
 		if (sectionName == "script")
 		{
-			gSources.push_back(new ScriptSource(section));
+			AddSource(new ScriptSource(section));
 		}
 	}
 	#endif
 
-	ModuleRegistry::Static_AddSources(config, gSources);
+	// add module sources via another vector, so we can still validate them
+	{
+		std::vector<Source*> moduleSources;
+
+		ModuleRegistry::Static_AddSources(config, moduleSources);
+
+		for(Source* source : moduleSources)
+			AddSource(source);
+	}
 
 	// reader classes will specify the section name themselves, as we know all instances are of the same type
 	gReaders.push_back(new Toggles);

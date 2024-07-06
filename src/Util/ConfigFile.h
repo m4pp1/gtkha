@@ -78,6 +78,17 @@ public:
 		return nullptr;
 	}
 
+	const ConfigFile::Section& GetMandatorySection(const char* name) const
+	{
+		const Section* section = GetSection(name);
+		if (section == nullptr)
+		{
+			printf("%s: failed to find section\n", name);
+			exit(1);
+		}
+		return *section;
+	}
+
 private:
 	bool SanitiseLine(char* line)
 	{
