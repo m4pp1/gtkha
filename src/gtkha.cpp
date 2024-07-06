@@ -57,6 +57,7 @@
 //#define YAML_TEST // needs yaml-cpp in cmake
 
 const char* WindowTitle = "Another Home Assistant";
+const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
 Curl gCurl;
 std::vector<Source*> gSources;
@@ -212,7 +213,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 
 	// Gather .page files
 	std::vector<std::string> pageFiles;
-	if (chdir("data") == 0)
+	if (chdir(DataPath) == 0)
 	{
 		DirIter dirIter;
 		DirIter::File file;
@@ -221,7 +222,7 @@ void CreateDevicesAndUI(const ConfigFile& config)
 			const char* ext = strrchr(file.m_name.c_str(), '.');
 
 			if (file.m_isDir == false && ext && !strcmp(ext, ".page"))
-				pageFiles.push_back(std::string("data/") + file.m_name);
+				pageFiles.push_back(std::string(DataPath) + "/" + file.m_name);
 		}
 
 		chdir("..");
@@ -767,7 +768,8 @@ int main(int argc,char** argv)
 
 	int status = 0;
 	{
-		ConfigFile config("gtkha.ini");
+		std::string configFileName = std::string(DataPath) + "/" + "gtkha.ini";
+		ConfigFile config(configFileName.c_str());
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();
 
