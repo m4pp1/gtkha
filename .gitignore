@@ -31,6 +31,7 @@ foo.sh
 saver.sh
 set_audio.sh
 test.sh
+gtkha_data/
 
 .ninja_deps
 .ninja_log
