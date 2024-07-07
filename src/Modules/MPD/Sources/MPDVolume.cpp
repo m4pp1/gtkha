@@ -49,7 +49,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMe
 //
 
 MPDVolumeSource::MPDVolumeSource(const ConfigFile& secretsConfig, MPDModule& mpd)
-	: Source("mpd", secretsConfig) // TODO: should pass "mpdvolume", then fix ini files to reference that instead
+	: Source("mpdvolume", secretsConfig) // section name in config should match this
 	, mMPD(mpd)
 {
 }
@@ -59,8 +59,8 @@ void MPDVolumeSource::Worker_Populate(WorkerData& workerData, std::vector<Device
 	Device* device = CreateDevice();
 
 	//device->mIDInt = 6060842;
-	device->mIniID = device->mSourceID = "mpd";
-	device->Property(DeviceFactory::Prop_Name).SetString("mpd");
+	device->mIniID = device->mSourceID = "MPD"; // 'id' value in config should match this
+	device->Property(DeviceFactory::Prop_Name).SetString("mpdvolume");
 
 	devices.push_back(device);
 }
