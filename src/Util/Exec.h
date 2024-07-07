@@ -3,6 +3,7 @@
 
 namespace Exec
 {
+    typedef std::vector<std::string> TStringArray;
     typedef int (*Bang)();
 
     // anyone old enough to remember https://en.wikipedia.org/wiki/LiteStep
@@ -14,5 +15,5 @@ namespace Exec
     //   rather than returning 'true' if it passed
     // - mute means redirect to /dev/null
     //   which we don't want to embed into the command :S
-    int Run(const char* cmd, bool mute);
+    int Run(const char* cmd, bool mute, TStringArray* output = nullptr);
 }

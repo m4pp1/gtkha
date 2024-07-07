@@ -1,11 +1,14 @@
 #include "Device/Readers/Selects/Selects.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
+#include "Util/Exec.h"
 #include <stdlib.h>
 
 //
 //
 //
+
+//#define USE_EXEC // tbh this is more about testing Exec() than any improvement
 
 const bool SelectsNoisy = true;
 
@@ -125,14 +128,48 @@ void Selects::Worker_UpdateState(Device* device)
 {
 	std::string cmd = device->mPropertyData[Prop_EnumCmd].GetString();
 
+	int selected = -1;
+	bool ok = true;
+	int num = 0;
+
+	#ifdef USE_EXEC
+	Exec::TStringArray lines;
+	int ret = Exec::Run(cmd.c_str(), !SelectsNoisy, &lines);
+	if (ret == 0)
+	{
+		for(std::string& line : lines)
+		{
+			char* buf = const_cast<char*>(line.c_str()); // mmm tasty corruption
+
+			if (strlen(buf))
+			{
+				char* last = buf + strlen(buf) -1;
+				if (*last == '*')
+				{
+					*last = 0;
+					selected = num;
+				}
+
+				char* delimit = strchr(buf, ',');
+				char* text = buf;
+				if (delimit)
+				{
+					*delimit = 0;
+					text = delimit + 1;
+				}
+
+				device->Property(Prop_ID0 + num).SetString(buf);
+				device->Property(Prop_Text0 + num).SetString(text);
+				num++;
+			}
+		}
+	}
+	#else
 	if (SelectsNoisy == false)
 		cmd += " > /dev/null";
 
-	int selected = -1;
-	bool ok = true;
 	if (FILE* pipe = popen(cmd.c_str(), "r"))
 	{
-		int num = 0;
 		char buf[256];
 		while(fgets(buf, sizeof(buf), pipe) && num < Max_Options)
 		{
@@ -164,17 +201,17 @@ void Selects::Worker_UpdateState(Device* device)
 			}
 		}
 		pclose(pipe);
-
-		if (num && selected == -1)
-			selected = 0; // concession to user error
-
-		device->Property(Prop_NumOptions).SetInt(num);
 	}
 	else
 	{
 		printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
 		ok = false;
 	}
+	#endif
+
+	if (num && selected == -1)
+		selected = 0; // concession to user error
+	device->Property(Prop_NumOptions).SetInt(num);
 
 	if (SelectsNoisy)
 		printf("Selects: refresh: %s (selection %d) returned %d\n", cmd.c_str(), selected, ok);

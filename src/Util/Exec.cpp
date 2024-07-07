@@ -6,6 +6,59 @@ namespace Exec
     typedef std::map<std::string, Bang> TMap;
 
     TMap m_bangs;
+
+    int ExecToBuffer(const char* cmd, char** outBytes, size_t& outSize)
+    {
+        int ret = -1;
+        *outBytes = nullptr;
+        outSize = 0;
+
+        if (FILE* pipe = popen(cmd, "r"))
+        {
+            const size_t DefaultSize = 8192;
+
+            char* buffer = (char*)malloc(DefaultSize);
+            size_t bufferSize = DefaultSize;
+
+            size_t readSize = 0;
+            while(size_t read = fread(buffer + readSize, 1, DefaultSize, pipe))
+            {
+                readSize += read;
+                if (read == DefaultSize)
+                {
+                    bufferSize += DefaultSize;
+                    buffer = (char*)realloc(buffer, bufferSize);
+                }
+            }
+
+            *outBytes = buffer;
+            outSize = readSize;
+
+            ret = WEXITSTATUS(pclose(pipe));
+        }
+		//else printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
+
+        return ret;
+    }
+
+    void BufferToStringArray(const char* bytes, size_t numBytes, TStringArray& outLines)
+    {
+        const char* buf = bytes;
+        const char* bufEnd = bytes + numBytes;
+
+        while(buf < bufEnd)
+        {
+            const char* end = strchr(buf, '\n');
+            if (!end)
+                end = bufEnd;
+
+            const size_t len = end - buf;
+            std::string line = std::string(buf, len);
+            outLines.push_back(line);
+
+            buf += len + 1;
+        }
+    }
 }
 
 void Exec::RegisterBang(const char* name, Exec::Bang bang)
@@ -14,7 +67,7 @@ void Exec::RegisterBang(const char* name, Exec::Bang bang)
     m_bangs.insert(std::make_pair(std::string(name), bang));
 }
 
-int Exec::Run(const char* cmd, bool mute)
+int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 {
     bool found_bang = false;
     int ret;
@@ -27,19 +80,34 @@ int Exec::Run(const char* cmd, bool mute)
         if (iter != m_bangs.end())
         {
             found_bang = true;
-            ret = iter->second();
+            ret = iter->second(); // TODO: change bang to output something here
         }
         else
             ret = -1; // some error
     }
     else
     {
-        std::string stlcmd(cmd);
+        if (output)
+        {
+            char* buffer;
+            size_t numRead;
+            int ret = ExecToBuffer(cmd, &buffer, numRead);
 
-        if (mute)
-    		stlcmd += " > /dev/null";
+            output->clear();
+            if (numRead)
+                BufferToStringArray(buffer, numRead, *output);
 
-    	ret = system(stlcmd.c_str());
+            return ret;
+        }
+        else
+        {
+            std::string stlcmd(cmd);
+
+            if (mute)
+        		stlcmd += " > /dev/null";
+
+        	ret = system(stlcmd.c_str());
+        }
     }
     printf("Exec::Run(%s) returned %d (found_bang=%d)\n", cmd, ret, found_bang);
 
