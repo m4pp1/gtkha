@@ -3,9 +3,9 @@
 #include "Device/Page.h"
 #include "Util/ConfigFile.h"
 
-Source::Source(const ConfigFile::Section& configSection)
+Source::Source(const char* name, const ConfigFile& secretsConfig)
 	: BasicDeviceFactory()
-	, mConfigSection(configSection)
+	, mName(name)
 {
 }
 

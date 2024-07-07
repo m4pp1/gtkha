@@ -41,7 +41,7 @@ public:
 
 	static constexpr int Ctrl_Num        = 10;
 
-	MPDMainSource(const ConfigFile::Section& configSection, MPDModule& mpd);
+	MPDMainSource(const ConfigFile& secretsConfig, MPDModule& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

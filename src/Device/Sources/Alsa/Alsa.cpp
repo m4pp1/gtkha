@@ -64,8 +64,8 @@ void AlsaDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 //
 //
 
-AlsaSource::AlsaSource(const ConfigFile::Section& configSection)
-	: Source(configSection)
+AlsaSource::AlsaSource(const ConfigFile& secretsConfig)
+	: Source("alsa", secretsConfig)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Min]      = PropertyDef("min",      0.0f);

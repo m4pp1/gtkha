@@ -142,15 +142,6 @@ void YamlTest()
 //
 //
 
-const ConfigFile::Section& GetSection(const ConfigFile& config, const char* name)
-{
-	if (const ConfigFile::Section* configSection = config.GetSection(name))
-		return *configSection;
-
-	printf("%s: failed to find section\n", name);
-	exit(1);
-}
-
 void AddSource(Source* newSource)
 {
 	const char* newSourceName = newSource->GetName();
@@ -165,27 +156,27 @@ void AddSource(Source* newSource)
 	gSources.push_back(newSource);
 }
 
-void AddSources(const ConfigFile& config)
+void AddSources(const ConfigFile& secretsConfig, const ConfigFile& modulesConfig)
 {
 	Page::Static_Init();
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
-	AddSource(new NestSource(GetSection(config, "nest")));
-	AddSource(new AlsaSource(GetSection(config, "alsa")));
+	AddSource(new NestSource(secretsConfig));
+	AddSource(new AlsaSource(secretsConfig));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
 	// since we can iterate matching sections, we can also pass the section pointer to each instance
-	for(const ConfigFile::Section& section : config.GetSections())
+	for(const ConfigFile::Section& moduleSection : modulesConfig.GetSections())
 	{
 		// dup from Reader::CreateDevicesFromConfig()
-        size_t delimitIndex = section.m_name.find_last_of(':');
-        std::string sectionName = section.m_name.substr(0, delimitIndex);
+        size_t delimitIndex = moduleSection.m_name.find_last_of(':');
+        std::string sectionName = moduleSection.m_name.substr(0, delimitIndex);
 
 		if (sectionName == "script")
 		{
-			AddSource(new ScriptSource(section));
+			AddSource(new ScriptSource(secretsConfig, moduleSection));
 		}
 	}
 	#endif
@@ -194,7 +185,7 @@ void AddSources(const ConfigFile& config)
 	{
 		std::vector<Source*> moduleSources;
 
-		ModuleRegistry::Static_AddSources(config, moduleSources);
+		ModuleRegistry::Static_AddSources(secretsConfig, moduleSources);
 
 		for(Source* source : moduleSources)
 			AddSource(source);
@@ -221,7 +212,7 @@ void FreeSources()
 	gReaders.clear();	
 }
 
-void CreateDevicesAndUI(const ConfigFile& config)
+void CreateDevicesAndUI()
 {
 	std::vector<Device*> allDevices;
 	int badID = 100;
@@ -783,14 +774,17 @@ int main(int argc,char** argv)
 
 	int status = 0;
 	{
-		std::string configFileName = std::string(DataPath) + "/" + "gtkha.ini";
-		ConfigFile config(configFileName.c_str());
+		std::string secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
+		std::string modulesFileName = std::string(DataPath) + "/" + "modules.ini";
+
+		ConfigFile secretsConfig(secretsFileName.c_str());
+		ConfigFile modulesConfig(modulesFileName.c_str());
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();
 
-		AddModules(config);
+		AddModules(modulesConfig);
 		LiveDevice::Static_Init(uiMain);
-		AddSources(config);
+		AddSources(secretsConfig, modulesConfig);
 
 		for(int i = 1; i < argc; ++i)
 			if (!strcmp(argv[i], "-list"))
@@ -799,7 +793,7 @@ int main(int argc,char** argv)
 				return 0;
 			}
 
-		CreateDevicesAndUI(config);
+		CreateDevicesAndUI();
 
 		#if 1 // can disable for basic valgrind use (optionally: run with -list)
 		GApplicationFlags flags;

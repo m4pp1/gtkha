@@ -48,8 +48,8 @@ void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMe
 //
 //
 
-MPDVolumeSource::MPDVolumeSource(const ConfigFile::Section& configSection, MPDModule& mpd)
-	: Source(configSection)
+MPDVolumeSource::MPDVolumeSource(const ConfigFile& secretsConfig, MPDModule& mpd)
+	: Source("mpd", secretsConfig) // TODO: should pass "mpdvolume", then fix ini files to reference that instead
 	, mMPD(mpd)
 {
 }

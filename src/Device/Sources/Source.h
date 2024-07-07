@@ -12,11 +12,11 @@ struct Page;
 class Source : public BasicDeviceFactory
 {
 public:
-	Source(const ConfigFile::Section& configSection);
+	Source(const char* name, const ConfigFile& secretsConfig);
 
 	Device* CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column);
 
-	virtual const char* GetName() const override { return mConfigSection.m_name.c_str(); } // sneakily reusing section name as a source name
+	virtual const char* GetName() const override { return mName; }
 
 	// synchronously populate list and fill data
 	// Devices will be created using derived types CreateDevice() method
@@ -25,5 +25,5 @@ public:
 protected:
 	friend class Worker;
 
-	const ConfigFile::Section& mConfigSection;
+	const char* mName;
 };

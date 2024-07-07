@@ -30,7 +30,7 @@ public:
 		None
 	};
 
-	AlsaSource(const ConfigFile::Section& configSection);
+	AlsaSource(const ConfigFile& secretsConfig);
 	virtual ~AlsaSource();
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new AlsaDeviceUI(device); }

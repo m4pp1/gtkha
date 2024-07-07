@@ -34,8 +34,8 @@ void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 //
 //
 
-ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
-	: Source(configSection)
+ScriptSource::ScriptSource(const ConfigFile& secretsConfig, const ConfigFile::Section& scriptConfig)
+	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
 {
  	mDefs.resize(Prop_Num);
 	mDefs[Prop_HasValue] = PropertyDef("hasValue", true);
@@ -43,7 +43,7 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
     // it's probably sane to know the available properties at this point, so we need to run the script
     // in practice we only need the first line; the comment line
 
-	if (const char* script = configSection.GetValue("script"))
+	if (const char* script = scriptConfig.GetValue("script"))
 	{
 		mScript = script;
 
@@ -117,7 +117,7 @@ ScriptSource::ScriptSource(const ConfigFile::Section& configSection)
 	else
 		printf("section doesn't specify script\n");
 
-	if (const char* alias = configSection.GetValue("alias"))
+	if (const char* alias = scriptConfig.GetValue("alias"))
 		mAlias = alias;
 	else
 		printf("section doesn't specify an alias\n");

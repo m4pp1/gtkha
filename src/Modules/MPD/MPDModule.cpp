@@ -102,10 +102,10 @@ void MPDModule::WriteINI()
 	}
 }
 
-void MPDModule::AddSources(const ConfigFile& config, std::vector<Source*>& sources)
+void MPDModule::AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources)
 {
-	sources.push_back(new MPDVolumeSource(config.GetMandatorySection("mpd"), *this)); // TODO: should pass "mpdvolume", then fix ini files to reference that instead
-	sources.push_back(new MPDMainSource(config.GetMandatorySection("mpdmain"), *this));
+	sources.push_back(new MPDVolumeSource(secretsConfig, *this));
+	sources.push_back(new MPDMainSource  (secretsConfig, *this));
 }
 
 bool MPDModule::IsConnected() const

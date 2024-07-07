@@ -122,7 +122,7 @@ def read_devices():
 
 #log("loading config")
 config = configparser.ConfigParser(strict = False)
-config.read('gtkha_data/gtkha.ini')
+config.read('gtkha_data/secrets.ini')
 section = config['hue']
 server = section['server'] # dictionary test: if 'server' in section:
 secret = section['key']
