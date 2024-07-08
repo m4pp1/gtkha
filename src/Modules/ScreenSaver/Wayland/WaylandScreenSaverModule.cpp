@@ -426,6 +426,10 @@ void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
     // waybar::Client::main()
     GdkDisplay* gdk_display = gdk_display_get_default();
 
+    printf("WaylandScreenSaverModule::InitMainWindow() ptr=%x WAYLAND_DISPLAY=%s\n",
+        gdk_display,
+        getenv("WAYLAND_DISPLAY"));
+
     assert(GDK_IS_WAYLAND_DISPLAY(gdk_display)); // WAYLAND_DISPLAY env missing?
 
     if (display = gdk_wayland_display_get_wl_display(gdk_display))

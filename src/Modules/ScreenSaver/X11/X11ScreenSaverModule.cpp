@@ -120,6 +120,11 @@ void X11ScreenSaverModule::InitMainWindow(GtkWindow* window)
     ScreenSaverModule::InitMainWindow(window);
 
     GdkDisplay* gdk_display = gdk_display_get_default();
+
+    printf("X11ScreenSaverModule::InitMainWindow() ptr=%x DISPLAY=%s\n",
+        gdk_display,
+        getenv("DISPLAY"));
+
 	assert(GDK_IS_X11_DISPLAY(gdk_display)); // Some X API still works under Wayland, but nothing DPMS related (on Pi, at least)
 
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
