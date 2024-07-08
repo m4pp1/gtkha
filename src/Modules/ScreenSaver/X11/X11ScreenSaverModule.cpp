@@ -113,6 +113,12 @@ REGISTER_MODULE_FACTORY(X11ScreenSaver, ScreenSaverModule, X11ScreenSaverModule)
 X11ScreenSaverModule::X11ScreenSaverModule(const ConfigFile& config)
 	: ScreenSaverModule(config)
 {
+}
+
+void X11ScreenSaverModule::InitMainWindow(GtkWindow* window)
+{
+    ScreenSaverModule::InitMainWindow(window);
+
     GdkDisplay* gdk_display = gdk_display_get_default();
 	assert(GDK_IS_X11_DISPLAY(gdk_display)); // Some X API still works under Wayland, but nothing DPMS related (on Pi, at least)
 
