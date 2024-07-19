@@ -73,40 +73,6 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
-class IniConfigLoader : public LayoutReader
-{
-public:
-	IniConfigLoader(const ConfigFileSection* section)
-		: mSection(section)
-	{
-	}
-
-	virtual const char* GetID() const
-	{
-		return mSection->m_name.c_str();
-	}
-
-	virtual const char* GetValue(const char* Key) const override
-	{
-		if (mSection)
-			return mSection->GetValue(Key);
-		return nullptr;
-	}
-
-	virtual void GetBool(const char* key, bool& flag) const override
-	{
-		if (mSection)
-			return mSection->GetBool(key, flag);
-	}
-	
-private:
-	const ConfigFileSection* mSection;
-};
-
-//
-//
-//
-
 void AddModules(const ConfigFile& config)
 {
 	ModuleRegistry::Static_Init();
@@ -279,7 +245,7 @@ void CreateDevicesAndUI()
 		const Page* page = nullptr;
 		if (const ConfigFileSection* pageSection = config.GetSection("page"))
 		{
-			IniConfigLoader loader(pageSection);
+			LayoutReader loader(pageSection);
 
 			page = Page::Static_Add(loader);
 		}
@@ -292,7 +258,7 @@ void CreateDevicesAndUI()
 		// Setup devices on page
 		for(const ConfigFileSection& section : config.GetSections())
 		{
-			IniConfigLoader loader(&section);
+			LayoutReader loader(&section);
 
 			// parse into section[:column]
 			size_t delimitIndex = section.m_name.find_last_of(':');
