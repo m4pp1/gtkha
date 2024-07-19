@@ -13,7 +13,7 @@ class MPDModule : public Module
 public:
 	MPDModule(const ConfigFile& config);
 
-    virtual void AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources) override;
+    virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 
 	struct State
 	{

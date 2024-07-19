@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/BasicDeviceFactory.h"
-#include "Util/Config/ConfigFile.h" // possibly migrate secretsConfig over to ConfigLoader too, for now this remains
+#include "Util/Config/SecretsReader.h"
 #include "Worker.h"
 
 class  LayoutReader;
@@ -12,7 +12,7 @@ struct Page;
 class Source : public BasicDeviceFactory
 {
 public:
-	Source(const char* name, const ConfigFile& secretsConfig);
+	Source(const char* name, const SecretsReader& secretsConfig);
 
 	Device* CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column);
 

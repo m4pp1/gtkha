@@ -48,7 +48,7 @@ void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMe
 //
 //
 
-MPDVolumeSource::MPDVolumeSource(const ConfigFile& secretsConfig, MPDModule& mpd)
+MPDVolumeSource::MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd)
 	: Source("mpdvolume", secretsConfig) // section name in config should match this
 	, mMPD(mpd)
 {

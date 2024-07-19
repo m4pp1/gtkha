@@ -157,7 +157,7 @@ void AddSource(Source* newSource)
 	gSources.push_back(newSource);
 }
 
-void AddSources(const ConfigFile& secretsConfig, const ConfigFile& modulesConfig)
+void AddSources(const SecretsReader& secretsConfig, const ConfigFile& modulesConfig)
 {
 	Page::Static_Init();
 
@@ -784,7 +784,7 @@ int main(int argc,char** argv)
 		std::string secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
 		std::string modulesFileName = std::string(DataPath) + "/" + "modules.ini";
 
-		ConfigFile secretsConfig(secretsFileName.c_str());
+		SecretsReader secretsConfig(secretsFileName.c_str());
 		ConfigFile modulesConfig(modulesFileName.c_str());
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();

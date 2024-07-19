@@ -110,16 +110,15 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 //
 //
 
-NestSource::NestSource(const ConfigFile& secretsConfig)
+NestSource::NestSource(const SecretsReader& secretsConfig)
 	: Source("nest", secretsConfig)
 {
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Current] = PropertyDef("current", 0.0f);
 
-	const ConfigFileSection& configSection = secretsConfig.GetMandatorySection(mName);
-	mClientID = configSection.GetValue("ClientID");
-	mClientSecret = configSection.GetValue("ClientSecret");
-	mRefreshToken = configSection.GetValue("RefreshToken");
+	mClientID     = secretsConfig.GetValue(mName, "ClientID");
+	mClientSecret = secretsConfig.GetValue(mName, "ClientSecret");
+	mRefreshToken = secretsConfig.GetValue(mName, "RefreshToken");
 
 	if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
 	{

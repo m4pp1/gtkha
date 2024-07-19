@@ -102,7 +102,7 @@ void MPDModule::WriteINI()
 	}
 }
 
-void MPDModule::AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources)
+void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
 	sources.push_back(new MPDVolumeSource(secretsConfig, *this));
 	sources.push_back(new MPDMainSource  (secretsConfig, *this));

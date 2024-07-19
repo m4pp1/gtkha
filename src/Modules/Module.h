@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Util/TypeID.h"
+#include "Util/Config/SecretsReader.h"
 
 class ConfigFile;
 class Source;
@@ -12,7 +13,7 @@ public:
     Module(const ConfigFile& config) {}
     virtual ~Module() {}
 
-    virtual void AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources) {}
+    virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
     virtual void InitMainWindow(GtkWindow* window) {}
     virtual void Tick() {}
     virtual void PauseToggled() {}
@@ -96,7 +97,7 @@ public:
             pair.second->Tick();
     }
 
-    static void Static_AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources)
+    static void Static_AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
     {
         for(std::pair<int, Module*> pair : gThis->mModules)
             pair.second->AddSources(secretsConfig, sources);

@@ -42,7 +42,7 @@ void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 //
 //
 
-HueSource::HueSource(const ConfigFile& secretsConfig)
+HueSource::HueSource(const SecretsReader& secretsConfig)
 	: Source("hue", secretsConfig)
 {
 	mDefs.resize(Prop_Num);
@@ -51,11 +51,10 @@ HueSource::HueSource(const ConfigFile& secretsConfig)
 
 	mHeaders.Add("Content-Type: application/json");
 
-	const ConfigFileSection& configSection = secretsConfig.GetMandatorySection(mName);
-	if (const char* value = configSection.GetValue("server"))
+	if (const char* value = secretsConfig.GetValue(mName, "server"))
 		mHub = value;
 
-	if (const char* value = configSection.GetValue("key"))
+	if (const char* value = secretsConfig.GetValue(mName, "key"))
 		mKey = value;
 }
 

@@ -1,5 +1,6 @@
 #include "Device/Sources/Script/Script.h"
 #include "Device/DeviceMessage.h"
+#include "Util/Config/ConfigFile.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
@@ -33,7 +34,7 @@ void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 //
 //
 
-ScriptSource::ScriptSource(const ConfigFile& secretsConfig, const ConfigFileSection& scriptConfig)
+ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig)
 	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
 {
  	mDefs.resize(Prop_Num);

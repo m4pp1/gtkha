@@ -33,7 +33,7 @@ public:
 		Num
 	};
 
-	HueSource(const ConfigFile& secretsConfig);
+	HueSource(const SecretsReader& secretsConfig);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new HueDeviceUI(device); }
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;

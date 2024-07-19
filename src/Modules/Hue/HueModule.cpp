@@ -3,7 +3,7 @@
 
 REGISTER_MODULE_FACTORY(Hue, HueModule, HueModule);
 
-void HueModule::AddSources(const ConfigFile& secretsConfig, std::vector<Source*>& sources)
+void HueModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
 	sources.push_back(new HueSource(secretsConfig));
 }

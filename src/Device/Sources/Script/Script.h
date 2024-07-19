@@ -2,8 +2,8 @@
 #include "Device/Sources/Source.h"
 #include "Device/BasicDeviceUI.h"
 
-class ConfigFile;
-class Curl;
+struct ConfigFileSection;
+class  Curl;
 
 class ScriptDeviceUI : public BasicDeviceUI
 {
@@ -19,7 +19,7 @@ public:
 	static constexpr int Prop_HasValue= BasicProp_Num + 0;
 	static constexpr int Prop_Num     = BasicProp_Num + 1;
 
-	ScriptSource(const ConfigFile& secretsConfig, const ConfigFileSection& scriptConfig);
+	ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig);
 
 	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }

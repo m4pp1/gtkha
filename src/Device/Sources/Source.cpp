@@ -3,7 +3,7 @@
 #include "Device/Page.h"
 #include "Util/Config/LayoutReader.h"
 
-Source::Source(const char* name, const ConfigFile& secretsConfig)
+Source::Source(const char* name, const SecretsReader& secretsConfig)
 	: BasicDeviceFactory()
 	, mName(name)
 {

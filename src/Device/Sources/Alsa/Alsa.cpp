@@ -63,7 +63,7 @@ void AlsaDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 //
 //
 
-AlsaSource::AlsaSource(const ConfigFile& secretsConfig)
+AlsaSource::AlsaSource(const SecretsReader& secretsConfig)
 	: Source("alsa", secretsConfig)
 {
 	mDefs.resize(Prop_Num);
