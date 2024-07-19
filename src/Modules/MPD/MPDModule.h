@@ -11,7 +11,7 @@ struct UIState;
 class MPDModule : public Module
 {
 public:
-	MPDModule(const ConfigFile& config);
+	MPDModule(const ModulesReader& config);
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 

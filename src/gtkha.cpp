@@ -23,6 +23,7 @@
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 #include "Util/Config/LayoutReader.h"
+#include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
@@ -73,22 +74,22 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
-void AddModules(const ConfigFile& config)
+void AddModules(const ModulesReader& config)
 {
 	ModuleRegistry::Static_Init();
 
 	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
-	if (const ConfigFileSection* modules = config.GetSection("modules"))
+	std::vector<std::string> moduleNames;
+	config.PopulateModules(moduleNames);
+
+	for(const std::string& stlModuleName : moduleNames)
 	{
-		for(const ConfigFileKeyValue& keyValue : modules->m_keys)
+		const char* moduleName = stlModuleName.c_str();
+		Module* module = ModuleRegistry::Static_Create(moduleName, config);
+		if (!module)
 		{
-			const char* moduleName = keyValue.m_key.c_str();
-			Module* module = ModuleRegistry::Static_Create(moduleName, config);
-			if (!module)
-			{
-				printf("%s: failed to create module\n", moduleName);
-				assert(false);
-			}
+			printf("%s: failed to create module\n", moduleName);
+			assert(false);
 		}
 	}
 
@@ -157,7 +158,7 @@ void AddSource(Source* newSource)
 	gSources.push_back(newSource);
 }
 
-void AddSources(const SecretsReader& secretsConfig, const ConfigFile& modulesConfig)
+void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig)
 {
 	Page::Static_Init();
 
@@ -785,7 +786,7 @@ int main(int argc,char** argv)
 		std::string modulesFileName = std::string(DataPath) + "/" + "modules.ini";
 
 		SecretsReader secretsConfig(secretsFileName.c_str());
-		ConfigFile modulesConfig(modulesFileName.c_str());
+		ModulesReader modulesConfig(modulesFileName.c_str());
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();
 

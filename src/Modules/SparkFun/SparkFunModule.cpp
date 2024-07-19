@@ -18,7 +18,7 @@ static const char* gChildArgs[] =
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
-SparkFunModule::SparkFunModule(const ConfigFile& config)
+SparkFunModule::SparkFunModule(const ModulesReader& config)
     : Module(config)
     , mServer(gChildArgs, gKillCmd)
 {

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "Util/TypeID.h"
 #include "Util/Config/SecretsReader.h"
+#include "Util/Config/ModulesReader.h" // tbh this is pretty tenuous, Module::Create() took modules.ini but didn't use it for anything
+                                       // i'm just passing 'ModulesReader' here as a <well, ultimately we need to pass something, probably section>
 
 class ConfigFile;
 class Source;
@@ -10,7 +12,7 @@ typedef struct _GtkWindow GtkWindow;
 class Module
 {
 public:
-    Module(const ConfigFile& config) {}
+    Module(const ModulesReader& config) {}
     virtual ~Module() {}
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
@@ -24,7 +26,7 @@ public:
 struct ModuleFactory
 {
     ModuleFactory(const char* name);
-    virtual Module* Create(const ConfigFile& config) = 0;
+    virtual Module* Create(const ModulesReader& config) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
     struct NAME##ModuleFactory : public ModuleFactory \
@@ -33,7 +35,7 @@ struct ModuleFactory
             : ModuleFactory(#NAME) \
         { \
         } \
-        virtual Module* Create(const ConfigFile& config) \
+        virtual Module* Create(const ModulesReader& config) \
         { \
             return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(config)); \
         } \
@@ -55,7 +57,7 @@ public:
 
     // called by AddModules(), executes the ModuleFactory's create function
     // which will call our Static_Add<T>()
-    static Module* Static_Create(const char* name, const ConfigFile& config)
+    static Module* Static_Create(const char* name, const ModulesReader& config)
     {
         TFactoryMap::iterator iter = gThis->mFactory.find(name);
 

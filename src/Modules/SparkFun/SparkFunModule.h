@@ -8,7 +8,7 @@ class MPDModule;
 class SparkFunModule : public Module
 {
 public:
-    SparkFunModule(const ConfigFile& config);
+    SparkFunModule(const ModulesReader& config);
     virtual ~SparkFunModule();
 
     virtual void Tick() override;
