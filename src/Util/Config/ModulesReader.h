@@ -4,6 +4,8 @@
 class  ConfigFile;
 struct ConfigFileSection;
 
+typedef ConfigFileSection ModuleSection;
+
 class ModulesReader
 {
 public:

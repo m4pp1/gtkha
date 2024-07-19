@@ -5,7 +5,7 @@
 class WaylandScreenSaverModule : public ScreenSaverModule
 {
 public:
-    WaylandScreenSaverModule(const ModulesReader& config);
+    WaylandScreenSaverModule(const ModuleSection& config);
     ~WaylandScreenSaverModule();
 
     virtual void InitMainWindow(GtkWindow* window) override;

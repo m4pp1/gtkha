@@ -1,6 +1,6 @@
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 
-ScreenSaverModule::ScreenSaverModule(const ModulesReader& config)
+ScreenSaverModule::ScreenSaverModule(const ModuleSection& config)
 	: Module(config)
 {
 	// this is reliant on all ScreenSaver modules explicitly registering as the baseclass, eg. Static_Add<ScreenSaverModule>(new T)

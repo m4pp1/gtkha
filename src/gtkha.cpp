@@ -82,10 +82,19 @@ void AddModules(const ModulesReader& config)
 	std::vector<std::string> moduleNames;
 	config.PopulateModules(moduleNames);
 
+	const std::vector<ConfigFileSection>& moduleSections = config.GetSections();
+	ConfigFileSection emptySection;
+
 	for(const std::string& stlModuleName : moduleNames)
 	{
 		const char* moduleName = stlModuleName.c_str();
-		Module* module = ModuleRegistry::Static_Create(moduleName, config);
+
+		const ModuleSection* moduleSection = &emptySection;
+		for(const ModuleSection& section : config.GetSections())
+			if (section.m_name == stlModuleName)
+				moduleSection = &section;
+
+		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection);
 		if (!module)
 		{
 			printf("%s: failed to create module\n", moduleName);

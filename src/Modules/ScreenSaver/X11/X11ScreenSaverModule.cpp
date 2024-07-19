@@ -110,7 +110,7 @@ static int Bang_BlankNow()
 // note: needs to be registered as ScreenSaverModule (not X11ScreenSaverModule), as that's the API we'll query
 REGISTER_MODULE_FACTORY(X11ScreenSaver, ScreenSaverModule, X11ScreenSaverModule);
 
-X11ScreenSaverModule::X11ScreenSaverModule(const ModulesReader& config)
+X11ScreenSaverModule::X11ScreenSaverModule(const ModuleSection& config)
 	: ScreenSaverModule(config)
 {
 }

@@ -78,7 +78,7 @@ const float MaxVolume = 100.0f;
 
 REGISTER_MODULE_FACTORY(MPD, MPDModule, MPDModule);
 
-MPDModule::MPDModule(const ModulesReader& config)
+MPDModule::MPDModule(const ModuleSection& config)
 	: Module(config)
 {
 	ReadINI();

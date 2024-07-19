@@ -5,7 +5,7 @@
 class HueModule : public Module
 {
 public:
-	HueModule(const ModulesReader& config) : Module(config) {}
+	HueModule(const ModuleSection& config) : Module(config) {}
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 };

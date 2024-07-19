@@ -12,7 +12,7 @@ typedef struct _GtkWindow GtkWindow;
 class Module
 {
 public:
-    Module(const ModulesReader& config) {}
+    Module(const ModuleSection& config) {}
     virtual ~Module() {}
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
@@ -26,7 +26,7 @@ public:
 struct ModuleFactory
 {
     ModuleFactory(const char* name);
-    virtual Module* Create(const ModulesReader& config) = 0;
+    virtual Module* Create(const ModuleSection& config) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
     struct NAME##ModuleFactory : public ModuleFactory \
@@ -35,7 +35,7 @@ struct ModuleFactory
             : ModuleFactory(#NAME) \
         { \
         } \
-        virtual Module* Create(const ModulesReader& config) \
+        virtual Module* Create(const ModuleSection& config) \
         { \
             return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(config)); \
         } \
@@ -57,7 +57,7 @@ public:
 
     // called by AddModules(), executes the ModuleFactory's create function
     // which will call our Static_Add<T>()
-    static Module* Static_Create(const char* name, const ModulesReader& config)
+    static Module* Static_Create(const char* name, const ModuleSection& config)
     {
         TFactoryMap::iterator iter = gThis->mFactory.find(name);
 
