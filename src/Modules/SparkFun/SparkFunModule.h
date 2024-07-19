@@ -20,7 +20,9 @@ private:
 
 private:
     ChildProcess mServer;
+    TransientConfig& mTransientConfig;
     MPDModule* mMPD;
 
     static float gLum;
+    static bool  gLumDirty;
 };

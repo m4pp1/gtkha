@@ -19,10 +19,12 @@ static const char* gChildArgs[] =
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 float SparkFunModule::gLum = 0.1f;
+bool  SparkFunModule::gLumDirty = false;
 
 SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
     : Module(moduleConfig, transientConfig)
     , mServer(gChildArgs, gKillCmd)
+    , mTransientConfig(transientConfig)
 {
     mMPD = ModuleRegistry::Static_Find<MPDModule>();
 
@@ -40,6 +42,15 @@ SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfi
 
     Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
     Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
+
+    const char* configLum = transientConfig.ReadValue("sparkfun", "lum");
+    if (configLum)
+    {
+        sscanf(configLum, "%f", &gLum);
+
+        Bang_SetLum(configLum, nullptr);
+        gLumDirty = false;
+    }
 }
 
 SparkFunModule::~SparkFunModule()
@@ -72,6 +83,16 @@ void SparkFunModule::Tick()
             curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
             mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
             curr / 60, curr % 60);
+    }
+
+    //
+    if (gLumDirty)
+    {
+        gLumDirty = false;
+
+        char lumStr[64];
+        sprintf(lumStr, "%.02f", gLum);
+        mTransientConfig.SetValue("sparkfun", "lum", lumStr);
     }
 
     //
@@ -108,6 +129,9 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 {
     char cmd[512];
     sprintf(cmd, "./sparkfun/client.py set_lum %s", args);
+    
+    gLum = atof(args);
+    gLumDirty = true;
 
     return Exec::Run(cmd, true, outStrings);
 }
