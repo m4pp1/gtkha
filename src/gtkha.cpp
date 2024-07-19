@@ -25,6 +25,7 @@
 #include "Util/Config/LayoutReader.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
+#include "Util/Config/TransientData.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
 #include "Device/Sources/Nest/Nest.h"
@@ -60,6 +61,7 @@ const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
 Curl gCurl;
+TransientConfig gTransientConfig;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
 MPDModule* gMPD = nullptr;
@@ -94,7 +96,7 @@ void AddModules(const ModulesReader& config)
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
 
-		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection);
+		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, gTransientConfig);
 		if (!module)
 		{
 			printf("%s: failed to create module\n", moduleName);
@@ -718,6 +720,8 @@ gboolean GtkTimerUpdate(gpointer data)
 	printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
 	#endif
 
+	gTransientConfig.Flush();
+
 	bool continueTimer = true;
 	return continueTimer;
 }
@@ -791,11 +795,14 @@ int main(int argc,char** argv)
 
 	int status = 0;
 	{
-		std::string secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
-		std::string modulesFileName = std::string(DataPath) + "/" + "modules.ini";
+		std::string   secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
+		std::string   modulesFileName = std::string(DataPath) + "/" + "modules.ini";
+		std::string transientFileName = std::string(DataPath) + "/" + "transient.ini";
 
 		SecretsReader secretsConfig(secretsFileName.c_str());
 		ModulesReader modulesConfig(modulesFileName.c_str());
+		gTransientConfig.Init(transientFileName.c_str());
+
 		Worker gWorker; // exposes several static functions
 		UIMain* uiMain = CreateUIMain();
 

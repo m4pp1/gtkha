@@ -5,7 +5,7 @@
 class ScreenSaverModule : public Module
 {
 public:
-    ScreenSaverModule(const ModuleSection& config);
+    ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
 	virtual ~ScreenSaverModule() {}
 
     virtual void InitMainWindow(GtkWindow* window);

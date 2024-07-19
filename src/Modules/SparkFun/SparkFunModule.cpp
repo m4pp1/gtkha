@@ -18,8 +18,8 @@ static const char* gChildArgs[] =
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
-SparkFunModule::SparkFunModule(const ModuleSection& config)
-    : Module(config)
+SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+    : Module(moduleConfig, transientConfig)
     , mServer(gChildArgs, gKillCmd)
 {
     mMPD = ModuleRegistry::Static_Find<MPDModule>();

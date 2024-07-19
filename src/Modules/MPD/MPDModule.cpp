@@ -60,7 +60,6 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Modules/MPD/Sources/MPDVolume.h"
-#include "Util/Config/ConfigFile.h"
 
 #include <mpd/connection.h>
 #include <mpd/player.h>
@@ -78,28 +77,22 @@ const float MaxVolume = 100.0f;
 
 REGISTER_MODULE_FACTORY(MPD, MPDModule, MPDModule);
 
-MPDModule::MPDModule(const ModuleSection& config)
-	: Module(config)
+MPDModule::MPDModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+	: Module(moduleConfig, transientConfig)
+	, mTransientConfig(transientConfig)
 {
 	ReadINI();
 }
 
 void MPDModule::ReadINI()
 {
-	ConfigFile ini("mpd.ini");
-	if (const ConfigFileSection* section = ini.GetSection("mpd"))
-		if (const char* value = section->GetValue("folder"))
-			mLastFolder = value;
+	if (const char* value = mTransientConfig.ReadValue("mpd", "folder"))
+		mLastFolder = value;
 }
 
 void MPDModule::WriteINI()
 {
-	if (FILE* fout = fopen("mpd.ini", "wt"))
-	{
-		fprintf(fout, "[mpd]\n");
-		fprintf(fout, "folder=%s\n", mLastFolder.c_str());
-		fclose(fout);
-	}
+	mTransientConfig.SetValue("mpd", "folder", mLastFolder.c_str());
 }
 
 void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)

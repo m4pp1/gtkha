@@ -11,7 +11,7 @@ struct UIState;
 class MPDModule : public Module
 {
 public:
-	MPDModule(const ModuleSection& config);
+	MPDModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 
@@ -84,5 +84,6 @@ private:
 	State mState;
 	bool mInTick = false;
 
+	TransientConfig& mTransientConfig;
 	std::string mLastFolder;
 };

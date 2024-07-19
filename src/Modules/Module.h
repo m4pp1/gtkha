@@ -2,8 +2,8 @@
 #include "common.h"
 #include "Util/TypeID.h"
 #include "Util/Config/SecretsReader.h"
-#include "Util/Config/ModulesReader.h" // tbh this is pretty tenuous, Module::Create() took modules.ini but didn't use it for anything
-                                       // i'm just passing 'ModulesReader' here as a <well, ultimately we need to pass something, probably section>
+#include "Util/Config/ModulesReader.h" // for ModuleSection
+#include "Util/Config/TransientData.h"
 
 class ConfigFile;
 class Source;
@@ -12,7 +12,7 @@ typedef struct _GtkWindow GtkWindow;
 class Module
 {
 public:
-    Module(const ModuleSection& config) {}
+    Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig) {}
     virtual ~Module() {}
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
@@ -26,7 +26,7 @@ public:
 struct ModuleFactory
 {
     ModuleFactory(const char* name);
-    virtual Module* Create(const ModuleSection& config) = 0;
+    virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
     struct NAME##ModuleFactory : public ModuleFactory \
@@ -35,9 +35,9 @@ struct ModuleFactory
             : ModuleFactory(#NAME) \
         { \
         } \
-        virtual Module* Create(const ModuleSection& config) \
+        virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) \
         { \
-            return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(config)); \
+            return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig)); \
         } \
     } g##NAME##Factory;
 
@@ -57,7 +57,7 @@ public:
 
     // called by AddModules(), executes the ModuleFactory's create function
     // which will call our Static_Add<T>()
-    static Module* Static_Create(const char* name, const ModuleSection& config)
+    static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig)
     {
         TFactoryMap::iterator iter = gThis->mFactory.find(name);
 
@@ -65,7 +65,7 @@ public:
         {
             ModuleFactory* factory = iter->second;
 
-            return factory->Create(config);
+            return factory->Create(moduleConfig, transientConfig);
         }
 
         return nullptr;
