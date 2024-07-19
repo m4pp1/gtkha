@@ -4,7 +4,7 @@
 namespace Exec
 {
     typedef std::vector<std::string> TStringArray;
-    typedef int (*Bang)();
+    typedef int (*Bang)(const char* args, TStringArray* outStrings);
 
     // anyone old enough to remember https://en.wikipedia.org/wiki/LiteStep
     void RegisterBang(const char* name, Bang bang);

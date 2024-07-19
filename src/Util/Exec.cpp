@@ -75,12 +75,19 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
     if (*cmd == '!')
     {
         const char* bang = cmd + 1;
+        const char* args = strchr(bang, ' ');
+        int bangLen = strlen(bang);
+        if (args)
+            bangLen = args - bang;
 
-        TMap::const_iterator iter = m_bangs.find(bang);
+        std::string stlBang = std::string(bang, bangLen);
+        std::string stlArgs = std::string(args ? args : "");
+
+        TMap::const_iterator iter = m_bangs.find(stlBang.c_str());
         if (iter != m_bangs.end())
         {
             found_bang = true;
-            ret = iter->second(); // TODO: change bang to output something here
+            ret = iter->second(stlArgs.c_str(), output);
         }
         else
             ret = -1; // some error

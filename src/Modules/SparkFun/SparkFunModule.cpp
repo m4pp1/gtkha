@@ -18,6 +18,8 @@ static const char* gChildArgs[] =
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
+float SparkFunModule::gLum = 0.1f;
+
 SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
     : Module(moduleConfig, transientConfig)
     , mServer(gChildArgs, gKillCmd)
@@ -35,12 +37,21 @@ SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfi
     {
         printf("SparkFun: server launched successfully\n");
     }
+
+    Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
+    Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
 }
 
 SparkFunModule::~SparkFunModule()
 {
 }
 
+// TODO: resolve multithreading bugs
+// - Tick() runs client on the main thread
+// - bangs  run  client on the worker thread
+// mutex seems bad, queueing is probably preferable
+// however, iirc get_lum is kinda slow
+// note: this bug predates hooking with bangs
 void SparkFunModule::Tick()
 {
     time_t timer = time(NULL);
@@ -86,4 +97,17 @@ void SparkFunModule::Tick()
     char cmdBuffer[256];
     sprintf(cmdBuffer, "./sparkfun/client.py text \"%s %7s%s\"", timeBuffer, temp, mpdText);
     system(cmdBuffer);
+}
+
+int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
+{
+    return Exec::Run("./sparkfun/client.py get_lum", false, outStrings);
+}
+
+int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
+{
+    char cmd[512];
+    sprintf(cmd, "./sparkfun/client.py set_lum %s", args);
+
+    return Exec::Run(cmd, true, outStrings);
 }

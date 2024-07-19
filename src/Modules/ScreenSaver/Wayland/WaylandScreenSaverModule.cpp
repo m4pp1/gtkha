@@ -129,27 +129,27 @@ namespace Horrible
         SetWayfireDPMS(gScreenSaverEnabled ? Timeout_Default : Timeout_Disabled);
     }
 
-    int Bang_DisableScreenSaver()
+    int Bang_DisableScreenSaver(const char* args, Exec::TStringArray* outStrings)
     {
         gScreenSaverEnabled = false;
         WriteWayfireDPMSFromGlobals();
         return 0;
     }
 
-    int Bang_EnableScreenSaver()
+    int Bang_EnableScreenSaver(const char* args, Exec::TStringArray* outStrings)
     {
         gScreenSaverEnabled = true;
         WriteWayfireDPMSFromGlobals();
         return 0;
     }
 
-    int Bang_IsScreenSaverEnabled()
+    int Bang_IsScreenSaverEnabled(const char* args, Exec::TStringArray* outStrings)
     {
         int ret = gScreenSaverEnabled ? 0 : 1;
         return ret;
     }
 
-    int Bang_BlankNow()
+    int Bang_BlankNow(const char* args, Exec::TStringArray* outStrings)
     {
         gRestoreTimeout = true;
         SetWayfireDPMS(1);
@@ -522,6 +522,6 @@ bool WaylandScreenSaverModule::IsActive()
 void WaylandScreenSaverModule::Activate()
 {
     #ifdef HORRIBLE
-    Horrible::Bang_BlankNow();
+    Horrible::Bang_BlankNow("", nullptr);
     #endif
 }

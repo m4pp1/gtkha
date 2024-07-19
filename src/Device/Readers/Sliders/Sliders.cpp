@@ -1,5 +1,6 @@
 #include "Device/Readers/Sliders/Sliders.h"
 #include "Device/DeviceMessage.h"
+#include "Util/Exec.h"
 #include <stdlib.h>
 
 //
@@ -7,6 +8,7 @@
 //
 
 const bool SlidersNoisy = false;
+#define SLIDERS_USE_BANGS
 
 //
 //
@@ -104,6 +106,28 @@ void Sliders::Worker_UpdateState(Device* device)
 {
 	std::string cmd = device->mPropertyData[Prop_GetCmd].GetString();
 
+	#ifdef SLIDERS_USE_BANGS
+	Exec::TStringArray results;
+	int errorlevel = Exec::Run(cmd.c_str(), false, &results);
+	if (errorlevel == 0)
+	{
+		for(const std::string& stlLine : results)
+		{
+			const char* line = stlLine.c_str();
+
+			float value = 0;
+			if (sscanf(line, "%f", &value) == 1)
+			{
+				if (SlidersNoisy)
+					printf("Sliders: refresh: %s returned %.02f\n", cmd.c_str(), value);
+
+				device->Property(Prop_Value).SetFloat(value);
+			}
+
+			return;
+		}
+	}
+	#else
 	if (FILE* pipe = popen(cmd.c_str(), "r"))
 	{
 		float value = 0;
@@ -119,6 +143,7 @@ void Sliders::Worker_UpdateState(Device* device)
 	}
 	else
 		printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
+	#endif
 }
 
 bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
@@ -134,10 +159,14 @@ bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	char cmd[512];
 	sprintf(cmd, "%s %.02f", toggleDevice->mPropertyData[Prop_SetCmd].GetString(), value);
 
+	#ifdef SLIDERS_USE_BANGS
+	int ret = Exec::Run(cmd, !SlidersNoisy, nullptr);
+	#else
 	if (SlidersNoisy == false)
 		strcat(cmd, " > /dev/null");
 
 	int ret = system(cmd);
+	#endif
 
 	if (SlidersNoisy)
 		printf("Sliders: click: %s returned %d\n", cmd, ret);

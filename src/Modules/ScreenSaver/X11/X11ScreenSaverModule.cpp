@@ -46,7 +46,7 @@
 static const char* DisplayName = nullptr;
 
 // xset s off -dpms
-static int Bang_DisableScreenSaver()
+static int Bang_DisableScreenSaver(const char* args, Exec::TStringArray* outStrings)
 {
 	Status status;
 	if (Display* display = XOpenDisplay(DisplayName))
@@ -59,7 +59,7 @@ static int Bang_DisableScreenSaver()
 }
 
 // xset s on +dpms
-static int Bang_EnableScreenSaver()
+static int Bang_EnableScreenSaver(const char* args, Exec::TStringArray* outStrings)
 {
 	Status status;
 	if (Display* display = XOpenDisplay(DisplayName))
@@ -72,7 +72,7 @@ static int Bang_EnableScreenSaver()
 }
 
 // xset q | grep -c "DPMS is Enabled"
-static int Bang_IsScreenSaverEnabled()
+static int Bang_IsScreenSaverEnabled(const char* args, Exec::TStringArray* outStrings)
 {
 	Status status;
 	bool screenSaverEnabled = true;
@@ -95,7 +95,7 @@ static int Bang_IsScreenSaverEnabled()
 }
 
 // xset dpms force off
-static int Bang_BlankNow()
+static int Bang_BlankNow(const char* args, Exec::TStringArray* outStrings)
 {
 	Status status;
 	if (Display* display = XOpenDisplay(DisplayName))
@@ -195,5 +195,5 @@ bool X11ScreenSaverModule::IsActive()
 
 void X11ScreenSaverModule::Activate()
 {
-	Bang_BlankNow();
+	Bang_BlankNow("", nullptr);
 }

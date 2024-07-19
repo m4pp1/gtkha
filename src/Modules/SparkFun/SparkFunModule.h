@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Modules/Module.h"
 #include "Util/ChildProcess.h"
+#include "Util/Exec.h" // Exec::TStringArray
 
 class MPDModule;
 
@@ -14,6 +15,12 @@ public:
     virtual void Tick() override;
 
 private:
+    static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
+    static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
+
+private:
     ChildProcess mServer;
     MPDModule* mMPD;
+
+    static float gLum;
 };
