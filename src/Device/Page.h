@@ -1,8 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Util/ConfigFile.h"
-
-class ConfigFile;
+#include "Util/ConfigLoader.h"
 
 struct Page
 {
@@ -12,7 +10,7 @@ struct Page
 	static void Static_Init();
 	static void Static_Done();
 
-	static Page* Static_Add(const ConfigFile::Section& section);
+	static Page* Static_Add(const ConfigLoader& loader);
 	static const Page* Static_Find(const char* pageName);
 
 	static std::vector<Page*> gPages;

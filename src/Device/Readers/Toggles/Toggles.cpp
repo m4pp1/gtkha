@@ -75,15 +75,15 @@ Toggles::Toggles()
 	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
-bool Toggles::Read(const ConfigFile::Section& section, Device* device)
+bool Toggles::Read(const ConfigLoader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	return true;
 	#else
-	const char* label = section.GetValue("label");
-	const char* check = section.GetValue("checkCmd");
-	const char* enable = section.GetValue("enableCmd");
-	const char* disable = section.GetValue("disableCmd");
+	const char* label = loader.GetValue("label");
+	const char* check = loader.GetValue("checkCmd");
+	const char* enable = loader.GetValue("enableCmd");
+	const char* disable = loader.GetValue("disableCmd");
 
 	if (label && check && enable && disable)
 	{

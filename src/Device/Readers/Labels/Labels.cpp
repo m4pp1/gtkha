@@ -55,7 +55,7 @@ Labels::Labels()
 	mDefs[Prop_GetCmd] = PropertyDef("getCmd", "",              PropertyDef::Flag_Mandatory);
 }
 
-bool Labels::Read(const ConfigFile::Section& section, Device* device)
+bool Labels::Read(const ConfigLoader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism
@@ -63,9 +63,9 @@ bool Labels::Read(const ConfigFile::Section& section, Device* device)
 	//DEFAULTS_IN_DEFS:	device->Property(Prop_Width ).SetInt(UIControl::Auto);
 	return true;
 	#else
-	const char* label = section.GetValue("text");
-	const char* get = section.GetValue("getCmd");
-    const char* width = section.GetValue("width");
+	const char* label = loader.GetValue("text");
+	const char* get = loader.GetValue("getCmd");
+    const char* width = loader.GetValue("width");
 
 	if (label && get)
 	{

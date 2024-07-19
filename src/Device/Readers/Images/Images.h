@@ -38,7 +38,7 @@ public:
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ImageDeviceUI(device); }
 
 protected:
-	virtual bool Read(const ConfigFile::Section& section, Device* device) override;
+	virtual bool Read(const ConfigLoader& loader, Device* device) override;
 	virtual void Worker_UpdateState(Device* device) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 

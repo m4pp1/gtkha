@@ -77,14 +77,14 @@ Sliders::Sliders()
 	mDefs[Prop_SetCmd] = PropertyDef("setCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
-bool Sliders::Read(const ConfigFile::Section& section, Device* device)
+bool Sliders::Read(const ConfigLoader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	return true;
 	#else
-	const char* label = section.GetValue("label");
-	const char* getCmd = section.GetValue("getCmd");
-	const char* setCmd = section.GetValue("setCmd");
+	const char* label = loader.GetValue("label");
+	const char* getCmd = loader.GetValue("getCmd");
+	const char* setCmd = loader.GetValue("setCmd");
 
 	if (label && getCmd && setCmd)
 	{

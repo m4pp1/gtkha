@@ -22,6 +22,7 @@
 #include <sys/resource.h>
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
+#include "Util/ConfigLoader.h"
 #include "Util/ConfigFile.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
@@ -67,6 +68,40 @@ ScreenSaverModule* gScreenSaverModule = nullptr;
 
 gboolean GtkTimerUpdate(gpointer data);
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
+
+//
+//
+//
+
+class IniConfigLoader : public ConfigLoader
+{
+public:
+	IniConfigLoader(const ConfigFile::Section* section)
+		: mSection(section)
+	{
+	}
+
+	virtual const char* GetID() const
+	{
+		return mSection->m_name.c_str();
+	}
+
+	virtual const char* GetValue(const char* Key) const override
+	{
+		if (mSection)
+			return mSection->GetValue(Key);
+		return nullptr;
+	}
+
+	virtual void GetBool(const char* key, bool& flag) const override
+	{
+		if (mSection)
+			return mSection->GetBool(key, flag);
+	}
+	
+private:
+	const ConfigFile::Section* mSection;
+};
 
 //
 //
@@ -243,7 +278,11 @@ void CreateDevicesAndUI()
 		// Setup page
 		const Page* page = nullptr;
 		if (const ConfigFile::Section* pageSection = config.GetSection("page"))
-			page = Page::Static_Add(*pageSection);
+		{
+			IniConfigLoader loader(pageSection);
+
+			page = Page::Static_Add(loader);
+		}
 		else
 		{
 			printf("%s: page file missing [page]\n", filename.c_str());
@@ -253,6 +292,8 @@ void CreateDevicesAndUI()
 		// Setup devices on page
 		for(const ConfigFile::Section& section : config.GetSections())
 		{
+			IniConfigLoader loader(&section);
+
 			// parse into section[:column]
 			size_t delimitIndex = section.m_name.find_last_of(':');
 			std::string sectionName = section.m_name.substr(0, delimitIndex);
@@ -264,12 +305,12 @@ void CreateDevicesAndUI()
 			for(Source* source : gSources)
 				if (source->GetName() == sectionName)
 				{
-					if (Device* device = source->CreateDeviceFromSection(section, page, column))
+					if (Device* device = source->CreateDeviceFromSection(loader, page, column))
 						allDevices.push_back(device);
 				}
 			for(Reader* reader : gReaders)
 				if (reader->GetName() == sectionName)
-					if (Device* device = reader->CreateDeviceFromSection(section, page, column))
+					if (Device* device = reader->CreateDeviceFromSection(loader, page, column))
 					{
 						allDevices.push_back(device);
 						gRefreshHandler.mReaderDevices.push_back(device);

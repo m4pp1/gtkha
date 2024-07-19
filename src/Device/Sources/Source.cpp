@@ -1,7 +1,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/Device.h"
 #include "Device/Page.h"
-#include "Util/ConfigFile.h"
+#include "Util/ConfigLoader.h"
 
 Source::Source(const char* name, const ConfigFile& secretsConfig)
 	: BasicDeviceFactory()
@@ -9,10 +9,10 @@ Source::Source(const char* name, const ConfigFile& secretsConfig)
 {
 }
 
-Device* Source::CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column)
+Device* Source::CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column)
 {
-	const char* id = section.GetValue("id");
-	const char* label = section.GetValue("label");
+	const char* id = loader.GetValue("id");
+	const char* label = loader.GetValue("label");
 
 	if (id)
 	{

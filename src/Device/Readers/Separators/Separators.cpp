@@ -27,9 +27,9 @@ Separators::Separators()
 	mDefs[Prop_Orient] = PropertyDef("orient",  EOrientation::Horizontal, PropertyDef::Flag_Ignore); // ignore until we can read enums
 }
 
-bool Separators::Read(const ConfigFile::Section& section, Device* device)
+bool Separators::Read(const ConfigLoader& loader, Device* device)
 {
-	const char* orient = section.GetValue("orient");
+	const char* orient = loader.GetValue("orient");
 
 	if (orient && !strcmp(orient, "horizontal"))
 	{

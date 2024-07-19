@@ -1,17 +1,7 @@
 #include "Device/Readers/Reader.h"
 #include "Util/ParseText.h"
 
-void Reader::Static_SplitName(const std::string& sectionName, std::string& reader, int& column)
-{
-	size_t delimitIndex = sectionName.find_last_of(':');
-	reader = sectionName.substr(0, delimitIndex);
-
-	column = 0;
-	if (delimitIndex != std::string::npos)
-		column = atoi(sectionName.c_str() + delimitIndex + 1);
-}
-
-Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column)
+Device* Reader::CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column)
 {
 	Device* device = CreateDevice();
 
@@ -35,7 +25,7 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, cons
 		
 		if (flags & PropertyDef::Flag_Ignore)
 			;
-		else if (const char* text = section.GetValue(defName))
+		else if (const char* text = loader.GetValue(defName))
 		{
 			switch(PropertyDef::EType type = def->GetType())
 			{
@@ -61,7 +51,7 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, cons
 		}
 		else if (flags & PropertyDef::Flag_Mandatory)
 		{
-			printf("%s: missing param from section=%s (label=%s)\n", defName, section.m_name.c_str(), label); // TODO: config file name
+			printf("%s: missing param from section=%s (label=%s)\n", defName, loader.GetID(), label); // TODO: config file name
 			error = true;
 		}
 	}
@@ -74,7 +64,7 @@ Device* Reader::CreateDeviceFromSection(const ConfigFile::Section& section, cons
 	}
 	#endif
 
-	if (Read(section, device))
+	if (Read(loader, device))
 	{
 		mNextID++;
 	}

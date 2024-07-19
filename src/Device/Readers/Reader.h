@@ -1,7 +1,7 @@
 #pragma once
 #include "Device/Device.h"
 #include "Device/DeviceFactory.h"
-#include "Util/ConfigFile.h"
+#include "Util/ConfigLoader.h"
 
 #define READER_SERIALIZE_PROPERTIES
 
@@ -18,12 +18,11 @@ public:
 
 	virtual const char* GetName() const override { return mSectionName; }
 
-	static void Static_SplitName(const std::string& sectionName, std::string& reader, int& column);
-	Device* CreateDeviceFromSection(const ConfigFile::Section& section, const Page* page, int column);
+	Device* CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column);
 	
 protected:
 	friend class RefreshHandler;
-	virtual bool Read(const ConfigFile::Section& section, Device* device) = 0;
+	virtual bool Read(const ConfigLoader& loader, Device* device) = 0;
 	virtual void Worker_UpdateState(Device* device) = 0;
 
 private:

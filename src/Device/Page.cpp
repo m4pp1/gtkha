@@ -1,5 +1,4 @@
 #include "Device/Page.h"
-#include "Util/ConfigFile.h"
 
 std::vector<Page*> Page::gPages;
 
@@ -15,16 +14,16 @@ void Page::Static_Done()
 	gPages.clear();
 }
 
-Page* Page::Static_Add(const ConfigFile::Section& section)
+Page* Page::Static_Add(const ConfigLoader& loader)
 {
 	Page* page = nullptr;
 
-	if (const char* name = section.GetValue("name"))
+	if (const char* name = loader.GetValue("name"))
 	{
 		page = new Page;
 		page->mName = name;
 
-		if (const char* value = section.GetValue("icon"))
+		if (const char* value = loader.GetValue("icon"))
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		gPages.push_back(page);

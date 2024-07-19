@@ -1,7 +1,6 @@
 #include "Device/Sources/Script/Script.h"
 #include "Device/DeviceMessage.h"
 #include "Util/Curl.h"
-#include "Util/ConfigFile.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
 #include "Worker.h"
