@@ -19,7 +19,7 @@ public:
 	static constexpr int Prop_HasValue= BasicProp_Num + 0;
 	static constexpr int Prop_Num     = BasicProp_Num + 1;
 
-	ScriptSource(const ConfigFile& secretsConfig, const ConfigFile::Section& scriptConfig);
+	ScriptSource(const ConfigFile& secretsConfig, const ConfigFileSection& scriptConfig);
 
 	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }

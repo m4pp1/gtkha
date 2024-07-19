@@ -76,7 +76,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 class IniConfigLoader : public ConfigLoader
 {
 public:
-	IniConfigLoader(const ConfigFile::Section* section)
+	IniConfigLoader(const ConfigFileSection* section)
 		: mSection(section)
 	{
 	}
@@ -100,7 +100,7 @@ public:
 	}
 	
 private:
-	const ConfigFile::Section* mSection;
+	const ConfigFileSection* mSection;
 };
 
 //
@@ -112,9 +112,9 @@ void AddModules(const ConfigFile& config)
 	ModuleRegistry::Static_Init();
 
 	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
-	if (const ConfigFile::Section* modules = config.GetSection("modules"))
+	if (const ConfigFileSection* modules = config.GetSection("modules"))
 	{
-		for(const ConfigFile::KeyValue& keyValue : modules->m_keys)
+		for(const ConfigFileKeyValue& keyValue : modules->m_keys)
 		{
 			const char* moduleName = keyValue.m_key.c_str();
 			Module* module = ModuleRegistry::Static_Create(moduleName, config);
@@ -203,7 +203,7 @@ void AddSources(const ConfigFile& secretsConfig, const ConfigFile& modulesConfig
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
 	// since we can iterate matching sections, we can also pass the section pointer to each instance
-	for(const ConfigFile::Section& moduleSection : modulesConfig.GetSections())
+	for(const ConfigFileSection& moduleSection : modulesConfig.GetSections())
 	{
 		// dup from Reader::CreateDevicesFromConfig()
         size_t delimitIndex = moduleSection.m_name.find_last_of(':');
@@ -277,7 +277,7 @@ void CreateDevicesAndUI()
 
 		// Setup page
 		const Page* page = nullptr;
-		if (const ConfigFile::Section* pageSection = config.GetSection("page"))
+		if (const ConfigFileSection* pageSection = config.GetSection("page"))
 		{
 			IniConfigLoader loader(pageSection);
 
@@ -290,7 +290,7 @@ void CreateDevicesAndUI()
 		}
 
 		// Setup devices on page
-		for(const ConfigFile::Section& section : config.GetSections())
+		for(const ConfigFileSection& section : config.GetSections())
 		{
 			IniConfigLoader loader(&section);
 

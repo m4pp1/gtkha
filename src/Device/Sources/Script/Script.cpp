@@ -33,7 +33,7 @@ void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 //
 //
 
-ScriptSource::ScriptSource(const ConfigFile& secretsConfig, const ConfigFile::Section& scriptConfig)
+ScriptSource::ScriptSource(const ConfigFile& secretsConfig, const ConfigFileSection& scriptConfig)
 	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
 {
  	mDefs.resize(Prop_Num);

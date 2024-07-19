@@ -116,7 +116,7 @@ NestSource::NestSource(const ConfigFile& secretsConfig)
 	mDefs.resize(Prop_Num);
 	mDefs[Prop_Current] = PropertyDef("current", 0.0f);
 
-	const ConfigFile::Section& configSection = secretsConfig.GetMandatorySection(mName);
+	const ConfigFileSection& configSection = secretsConfig.GetMandatorySection(mName);
 	mClientID = configSection.GetValue("ClientID");
 	mClientSecret = configSection.GetValue("ClientSecret");
 	mRefreshToken = configSection.GetValue("RefreshToken");

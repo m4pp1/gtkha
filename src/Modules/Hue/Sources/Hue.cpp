@@ -51,7 +51,7 @@ HueSource::HueSource(const ConfigFile& secretsConfig)
 
 	mHeaders.Add("Content-Type: application/json");
 
-	const ConfigFile::Section& configSection = secretsConfig.GetMandatorySection(mName);
+	const ConfigFileSection& configSection = secretsConfig.GetMandatorySection(mName);
 	if (const char* value = configSection.GetValue("server"))
 		mHub = value;
 

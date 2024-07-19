@@ -87,7 +87,7 @@ MPDModule::MPDModule(const ConfigFile& config)
 void MPDModule::ReadINI()
 {
 	ConfigFile ini("mpd.ini");
-	if (const ConfigFile::Section* section = ini.GetSection("mpd"))
+	if (const ConfigFileSection* section = ini.GetSection("mpd"))
 		if (const char* value = section->GetValue("folder"))
 			mLastFolder = value;
 }

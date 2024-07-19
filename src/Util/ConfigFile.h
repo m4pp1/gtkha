@@ -4,6 +4,33 @@
 #include <string.h>
 #include <assert.h>
 
+struct ConfigFileKeyValue
+{
+	std::string m_key;
+	std::string m_value;
+};
+
+struct ConfigFileSection
+{
+	const char* GetValue(const char* reqKey) const
+	{
+		for (const ConfigFileKeyValue& pair : m_keys)
+			if (pair.m_key == reqKey)
+				return pair.m_value.c_str();
+		return nullptr;
+	}
+
+	void GetBool(const char* key, bool& flag) const
+	{
+		const char* value = GetValue(key);
+		if (value)
+			flag = atoi(value);
+	}
+
+	std::string m_name;
+	std::vector<ConfigFileKeyValue> m_keys;
+};
+
 class ConfigFile
 {
 public:
@@ -37,37 +64,10 @@ public:
 		}
 	}
 
-	struct KeyValue
+	const std::vector<ConfigFileSection>& GetSections() const { return m_sections; }
+	const ConfigFileSection* GetSection(const char* reqSection) const
 	{
-		std::string m_key;
-		std::string m_value;
-	};
-
-	struct Section
-	{
-		const char* GetValue(const char* reqKey) const
-		{
-			for (const KeyValue& pair : m_keys)
-				if (pair.m_key == reqKey)
-					return pair.m_value.c_str();
-			return nullptr;
-		}
-
-		void GetBool(const char* key, bool& flag) const
-		{
-			const char* value = GetValue(key);
-			if (value)
-				flag = atoi(value);
-		}
-
-		std::string m_name;
-		std::vector<KeyValue> m_keys;
-	};
-
-	const std::vector<Section>& GetSections() const { return m_sections; }
-	const Section* GetSection(const char* reqSection) const
-	{
-		for (const Section& section : m_sections)
+		for (const ConfigFileSection& section : m_sections)
 		{
 			if (section.m_name == reqSection)
 			{
@@ -78,9 +78,9 @@ public:
 		return nullptr;
 	}
 
-	const ConfigFile::Section& GetMandatorySection(const char* name) const
+	const ConfigFileSection& GetMandatorySection(const char* name) const
 	{
-		const Section* section = GetSection(name);
+		const ConfigFileSection* section = GetSection(name);
 		if (section == nullptr)
 		{
 			printf("%s: failed to find section\n", name);
@@ -116,7 +116,7 @@ private:
 			*close = 0;
 			const char* name = &line[1];
 
-			Section section;
+			ConfigFileSection section;
 			section.m_name = name;
 			m_sections.push_back(section);
 		}
@@ -136,9 +136,9 @@ private:
 
 		if (m_sections.size())
 		{
-			Section& section = m_sections.back();
+			ConfigFileSection& section = m_sections.back();
 
-			KeyValue keyValue;
+			ConfigFileKeyValue keyValue;
 			keyValue.m_key = key;
 			keyValue.m_value = value;
 			section.m_keys.push_back(keyValue);
@@ -147,5 +147,5 @@ private:
 			assert(false);
 	}
 
-	std::vector<Section> m_sections;
+	std::vector<ConfigFileSection> m_sections;
 };
