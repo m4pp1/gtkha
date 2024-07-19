@@ -1,7 +1,7 @@
 #include "Device/Readers/Reader.h"
 #include "Util/ParseText.h"
 
-Device* Reader::CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column)
+Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column)
 {
 	Device* device = CreateDevice();
 

@@ -55,7 +55,7 @@ Labels::Labels()
 	mDefs[Prop_GetCmd] = PropertyDef("getCmd", "",              PropertyDef::Flag_Mandatory);
 }
 
-bool Labels::Read(const ConfigLoader& loader, Device* device)
+bool Labels::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism

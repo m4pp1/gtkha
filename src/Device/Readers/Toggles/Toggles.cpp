@@ -75,7 +75,7 @@ Toggles::Toggles()
 	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
-bool Toggles::Read(const ConfigLoader& loader, Device* device)
+bool Toggles::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	return true;

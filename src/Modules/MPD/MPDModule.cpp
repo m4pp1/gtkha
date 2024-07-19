@@ -60,7 +60,7 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Modules/MPD/Sources/MPDVolume.h"
-#include "Util/ConfigFile.h"
+#include "Util/Config/ConfigFile.h"
 
 #include <mpd/connection.h>
 #include <mpd/player.h>

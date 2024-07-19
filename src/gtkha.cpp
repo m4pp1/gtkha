@@ -22,8 +22,8 @@
 #include <sys/resource.h>
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
-#include "Util/ConfigLoader.h"
-#include "Util/ConfigFile.h"
+#include "Util/Config/LayoutReader.h"
+#include "Util/Config/ConfigFile.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
 #include "Device/Sources/Nest/Nest.h"
@@ -73,7 +73,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
-class IniConfigLoader : public ConfigLoader
+class IniConfigLoader : public LayoutReader
 {
 public:
 	IniConfigLoader(const ConfigFileSection* section)

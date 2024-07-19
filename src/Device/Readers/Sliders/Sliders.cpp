@@ -77,7 +77,7 @@ Sliders::Sliders()
 	mDefs[Prop_SetCmd] = PropertyDef("setCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
-bool Sliders::Read(const ConfigLoader& loader, Device* device)
+bool Sliders::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	return true;

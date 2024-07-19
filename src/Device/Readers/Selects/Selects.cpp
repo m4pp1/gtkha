@@ -96,7 +96,7 @@ Selects::Selects()
 	}
 }
 
-bool Selects::Read(const ConfigLoader& loader, Device* device)
+bool Selects::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: support defaults

@@ -1,7 +1,7 @@
 #pragma once
 #include "Device/Device.h"
 #include "Device/DeviceFactory.h"
-#include "Util/ConfigLoader.h"
+#include "Util/Config/LayoutReader.h"
 
 #define READER_SERIALIZE_PROPERTIES
 
@@ -18,11 +18,11 @@ public:
 
 	virtual const char* GetName() const override { return mSectionName; }
 
-	Device* CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column);
+	Device* CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column);
 	
 protected:
 	friend class RefreshHandler;
-	virtual bool Read(const ConfigLoader& loader, Device* device) = 0;
+	virtual bool Read(const LayoutReader& loader, Device* device) = 0;
 	virtual void Worker_UpdateState(Device* device) = 0;
 
 private:

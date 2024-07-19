@@ -1,10 +1,10 @@
 #pragma once
 #include "common.h"
 #include "Device/BasicDeviceFactory.h"
-#include "Util/ConfigFile.h" // possibly migrate secretsConfig over to ConfigLoader too, for now this remains
+#include "Util/Config/ConfigFile.h" // possibly migrate secretsConfig over to ConfigLoader too, for now this remains
 #include "Worker.h"
 
-class  ConfigLoader;
+class  LayoutReader;
 class  Device;
 struct Page;
 
@@ -14,7 +14,7 @@ class Source : public BasicDeviceFactory
 public:
 	Source(const char* name, const ConfigFile& secretsConfig);
 
-	Device* CreateDeviceFromSection(const ConfigLoader& loader, const Page* page, int column);
+	Device* CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column);
 
 	virtual const char* GetName() const override { return mName; }
 

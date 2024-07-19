@@ -14,7 +14,7 @@ void Page::Static_Done()
 	gPages.clear();
 }
 
-Page* Page::Static_Add(const ConfigLoader& loader)
+Page* Page::Static_Add(const LayoutReader& loader)
 {
 	Page* page = nullptr;
 

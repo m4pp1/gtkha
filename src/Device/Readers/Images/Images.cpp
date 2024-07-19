@@ -130,7 +130,7 @@ Images::Images()
 	mDefs[Prop_Height] = PropertyDef("height",  DefaultHeight);
 }
 
-bool Images::Read(const ConfigLoader& loader, Device* device)
+bool Images::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism

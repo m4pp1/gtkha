@@ -7,11 +7,11 @@
 // - there isn't really any reason for this to be pure virtual long-term
 //   (though it isn't performance critical)
 //   it just avoids us including ConfigFile.h here
-class ConfigLoader
+class LayoutReader
 {
 public:
-	ConfigLoader() {}
-	virtual ~ConfigLoader() {}
+	LayoutReader() {}
+	virtual ~LayoutReader() {}
 
 	// get something which can identify where a loader error occurred
 	// for .ini files, this will be the section

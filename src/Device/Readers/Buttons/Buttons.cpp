@@ -60,7 +60,7 @@ Buttons::Buttons()
 	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    "",    PropertyDef::Flag_Mandatory);
 }
 
-bool Buttons::Read(const ConfigLoader& loader, Device* device)
+bool Buttons::Read(const LayoutReader& loader, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES	
 	//DEFAULTS_IN_DEFS:device->mPropertyData[Prop_LabelSuffix].SetString("");
