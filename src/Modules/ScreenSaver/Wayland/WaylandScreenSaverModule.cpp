@@ -7,6 +7,7 @@
 #include <gdk/gdkx.h>
 #include <gtk/gtk.h>
 #include "Util/Exec.h"
+#include "Util/Config/ConfigFile.h"
 
 //#define USE_IDLE_INHIBIT
 //#define USE_OUTPUT_POWER_MANAGEMENT // unusable: pi5 bookworm just returns .failed (see wlr-output-power-management-unstable-v1.xml failed event reasons)
@@ -113,6 +114,21 @@ namespace Horrible
         }
     }
 
+    bool IsWayfireDMPSEnabled()
+    {
+        std::string homeDir = getenv("HOME");
+        std::string iniName = homeDir + "/.config/wayfire.ini";
+        ConfigFile iniConf(iniName.c_str());
+        bool enabled = false;
+
+        if (const ConfigFileSection* section = iniConf.GetSection("idle"))
+            if (const char* timeoutStr = section->GetValue("dpms_timeout"))
+                if (atoi(timeoutStr) > 0)
+                    enabled = true;
+
+        return enabled;        
+    }
+
     const int Timeout_Default  = 15;
     const int Timeout_Insta    = 1;
     const int Timeout_Disabled = 0;
@@ -158,7 +174,11 @@ namespace Horrible
 
     void Init()
     {
+        #if 1 // attempt to load state, not perfect but better than forcing it
+        gScreenSaverEnabled = IsWayfireDMPSEnabled();
+        #else
         WriteWayfireDPMSFromGlobals();
+        #endif
 
         Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
         Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);

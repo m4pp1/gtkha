@@ -136,6 +136,15 @@ private:
 		char* value = equals + 1;
 		*equals = 0;
 
+		// remove trailing whitespace
+		while(strlen(key) && key[strlen(key)-1] == ' ')
+			key[strlen(key)-1] = 0;
+		assert(strlen(key));
+
+		// remove leading whitespace
+		while(*value == ' ')
+			value++;
+
 		if (m_sections.size())
 		{
 			ConfigFileSection& section = m_sections.back();
