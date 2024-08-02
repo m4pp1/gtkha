@@ -41,8 +41,9 @@ Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* 
 			case PropertyDef::EType::String:
 				label = text;
 				if (flags & PropertyDef::Flag_ParseText)
-					text = ParseText(text).c_str();
-				data.SetString(text);
+					data.SetString(ParseText(text));
+				else
+					data.SetString(text);
 				break;
 			default:
 				printf("unhandled type: %d\n", type); // eg. definitely don't know how to parse enum
