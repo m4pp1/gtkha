@@ -168,19 +168,19 @@ void MPDModule::Tick()
 			{
 				const char* artist = nullptr;
 				const char* track = nullptr;
-				const char* name = nullptr;
+				const char* title = nullptr;
 				const char* uri = nullptr;
 
 				//printf("mpd_recv_song() ok\n");
 				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
 				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
-				name = mpd_song_get_tag(song, MPD_TAG_NAME, 0);
+				title = mpd_song_get_tag(song, MPD_TAG_TITLE, 0);
 				uri = mpd_song_get_uri(song);
 				//printf("uri:%s\n", uri);
 
-				if (artist && track && name)
+				if (artist && track && title)
 				{
-					sprintf(mState.mDetail, "%s - %s - %s", artist, track, name);
+					sprintf(mState.mDetail, "%s - %s - %s", artist, track, title);
 				}
 				else
 				{
