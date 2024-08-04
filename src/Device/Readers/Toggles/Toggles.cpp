@@ -24,6 +24,9 @@ void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     BindDeviceProperty(DeviceFactory::Prop_Name,    &button->mLabel,   false);
     BindDeviceProperty(Toggles::Prop_Enabled,       &button->mPressed, USE_BINDING_BIDIRECTIONAL);
 	#endif
+	// see comment in ButtonDeviceUI::CreateUIControls()
+	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeX, &button->mSizeX);
+	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeY, &button->mSizeY);
 }
 
 void ToggleDeviceUI::GetUIState(UIState& uiState) const

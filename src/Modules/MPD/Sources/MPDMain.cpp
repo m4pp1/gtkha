@@ -21,15 +21,15 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
 
     const int PrePostLabelWidth = 80;
-    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX = PrePostLabelWidth;
-    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX = PrePostLabelWidth;
+    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX.SetInt(PrePostLabelWidth);
+    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX.SetInt(PrePostLabelWidth);
 
     const int ControlSize = 60;
     const int ControlGap = 2;
     for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
     {
-        uiState.mControls[i]->mSizeX = ControlSize;
-        uiState.mControls[i]->mSizeY = ControlSize;
+        uiState.mControls[i]->mSizeX.SetInt(ControlSize);
+        uiState.mControls[i]->mSizeY.SetInt(ControlSize);
     }
 
     // i suspect technically there's no longer any need to create layout as a deferred process, 

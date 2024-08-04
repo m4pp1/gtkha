@@ -15,7 +15,7 @@ void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	uiState.mControls.resize(Labels::Ctrl_Num);
 
     UILabel* label = factory->CreateLabel();
-    label->mSizeX = width;
+    label->mSizeX.SetInt(width);
 	uiState.mControls[Labels::Ctrl_Label] = label;
 	#ifdef USE_BINDING
 	BindDeviceProperty(Labels::Prop_Text, &label->mLabel, USE_BINDING_BIDIRECTIONAL);

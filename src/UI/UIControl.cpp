@@ -1,5 +1,8 @@
 #include "UI/UIControl.h"
 
+DEFINE_PROPERTY(UIControl,  SizeX, "sizex", UIControl::Auto);
+DEFINE_PROPERTY(UIControl,  SizeY, "sizey", UIControl::Auto);
+
 DEFINE_PROPERTY(UILabel,  Label, "label", "");
 
 DEFINE_PROPERTY(UIButton, Label,       "label",       "");

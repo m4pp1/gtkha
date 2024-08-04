@@ -19,6 +19,9 @@ void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     #ifdef USE_BINDING
     BindDeviceProperty(DeviceFactory::Prop_Name, &button->mLabel,   false);
 	#endif
+	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
+	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeX, &button->mSizeX);
+	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeY, &button->mSizeY);
 }
 
 void ButtonDeviceUI::GetUIState(UIState& uiState) const

@@ -44,12 +44,17 @@ struct UIControl
 	bool mVisible = true;
 	bool mEnabled = true; // interactive
 
+	// original comment:
 	// painted myself into a corner here - there's no simple way of getting these to a constructor for derived types,
 	// which is when setup is normally applied. so instead, we let the DeviceUI create the UIControl from the factory,
 	// then set size parameters as before, and they are applied when we apply layout.
+	// addendum: 
+	// - take care when copying from a Property as you may stomp derived UIControls values, favour CopyAssignedProperty to bind.
+	//   i toyed with moving the default into the BasicDeviceFactory property, but this makes it more complicated to override all 'button's
+	// - tbh binding is redundant as (at time of writing) these are only used during control creation
 	static constexpr int Auto = -1;
-	int mSizeX = Auto;
-	int mSizeY = Auto;
+	DECLARE_PROPERTY(SizeX) // int mSizeX = Auto;
+	DECLARE_PROPERTY(SizeY) // int mSizeY = Auto;
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
 	// store something platform specific here for the factory and internals to manage
@@ -79,8 +84,8 @@ struct UIButton : UIControl
 
 	UIButton() : UIControl(EControlType::Button) 
 	{
-		mSizeX = ButtonWidth;
-		mSizeY = ButtonHeight;
+		mSizeX.SetInt(ButtonWidth);
+		mSizeY.SetInt(ButtonHeight);
 	}
 
 	DECLARE_PROPERTY(Label)       // EChildType::Text
@@ -103,7 +108,7 @@ struct UISlider : UIControl
 {
 	UISlider() : UIControl(EControlType::Slider)
 	{
-		mSizeX = SliderWidth;
+		mSizeX.SetInt(SliderWidth);
 	}
 
 	DECLARE_PROPERTY(Value);
@@ -119,7 +124,7 @@ struct UISelect : UIControl
 	UISelect()
 		: UIControl(EControlType::Select) 
 	{
-		mSizeX = ButtonWidth;
+		mSizeX.SetInt(ButtonWidth);
 	}
 
 	int mSelected = -1;

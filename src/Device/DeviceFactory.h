@@ -13,12 +13,16 @@ class DeviceFactory : public MessageHandler
 {
 public:
 	static constexpr int Prop_Name    = 0;
-	static constexpr int BaseProp_Num = 1; // tbh easily confused with BasicProp_Num
+	static constexpr int Prop_SizeX   = 1;
+	static constexpr int Prop_SizeY   = 2;
+	static constexpr int BaseProp_Num = 3; // tbh easily confused with BasicProp_Num
 
 	DeviceFactory()
 	{
 		mDefs.resize(BaseProp_Num);
 		mDefs[Prop_Name] = PropertyDef("label", "", PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
+		mDefs[Prop_SizeX] = PropertyDef("sizex", -1);
+		mDefs[Prop_SizeY] = PropertyDef("sizey", -1);
 
 		// note: derived classes will resize() and add properties after, but ours will remain in the array
 	}

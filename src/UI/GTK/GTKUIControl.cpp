@@ -11,8 +11,12 @@ GtkUIControl::GtkUIControl(const GtkUIFactoryState& globals, const UIControl& ui
 void GtkUIControl::ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls)
 {
     static_assert(UIControl::Auto == -1); // sanity check Auto maps to gtk's auto-size
-    if (uiControl.mSizeX != -1 || uiControl.mSizeY != -1) // calling the function at all seems to have some layout consequences (eg. for grids)
-        gtk_widget_set_size_request(mWidget, uiControl.mSizeX, uiControl.mSizeY);
+    if (uiControl.mSizeX.GetInt() != -1 || 
+        uiControl.mSizeY.GetInt() != -1)
+    {
+        // calling the function at all seems to have some layout consequences (eg. for grids)
+        gtk_widget_set_size_request(mWidget, uiControl.mSizeX.GetInt(), uiControl.mSizeY.GetInt());
+    }
 }
 
 void GtkUIControl::Read(UIControl& control) const // copy (our const) gtk state to the (non-const) UIControl

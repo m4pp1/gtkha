@@ -49,16 +49,16 @@ public:
 			Updated();
 	}
 
-	void SetBool(bool enabled) { assert(GetType()==PropertyDef::EType::Bool); mData.mEnabled = enabled; Updated(); }
+	void SetBool(bool enabled) { assert(GetType()==PropertyDef::EType::Bool); mData.mEnabled = enabled; mAssigned = true; Updated(); }
 	bool GetBool() const       { assert(GetType()==PropertyDef::EType::Bool); return mData.mEnabled; }
 
-	void  SetInt(int value) { assert(GetType()==PropertyDef::EType::Int); mData.mIntValue = value; Updated(); }
+	void  SetInt(int value) { assert(GetType()==PropertyDef::EType::Int); mData.mIntValue = value; mAssigned = true; Updated(); }
 	float GetInt() const    { assert(GetType()==PropertyDef::EType::Int); return mData.mIntValue; }
 
-	void  SetFloat(float value) { assert(GetType()==PropertyDef::EType::Float); mData.mFloatValue = value; Updated(); }
+	void  SetFloat(float value) { assert(GetType()==PropertyDef::EType::Float); mData.mFloatValue = value; mAssigned = true; Updated(); }
 	float GetFloat() const      { assert(GetType()==PropertyDef::EType::Float); return mData.mFloatValue; }
 
-	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; Updated(); }
+	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; mAssigned = true; Updated(); }
 	template<typename T> T    GetEnum() const  { assert(GetType()==PropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
 
 	void SetString(const std::string& string) { SetString(string.c_str()); }
@@ -77,11 +77,13 @@ public:
 			mData.mString[len] = 0;
 		}
 
+		mAssigned = true;
 		Updated();
 	}
 	const char* GetString() const { assert(GetType()==PropertyDef::EType::String); return mData.mString; }
 
 	const PropertyDef* GetDef() const { return mDef; }
+	const bool HasBeenAssigned() const { return mAssigned; }
 
 private:
 	char* AllocString()
@@ -106,6 +108,7 @@ private:
 	static const size_t FixedStringLength = 512;
 
 	PropertyStorage mData;
+	bool mAssigned = false;
 };
 
 typedef std::vector<PropertyData> TDevicePropertyDataArray;
