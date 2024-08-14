@@ -120,7 +120,7 @@ void Toggles::Worker_UpdateState(Device* device)
 	device->Property(Prop_Enabled).SetBool(enabled);
 }
 
-bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
@@ -141,5 +141,5 @@ bool Toggles::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	// note: we'll leave the button state in the 'new' state and assume it worked
 	// rather than Refresh()ing now
 
-	return true; // TODO: return value isn't actually used, either remove it or use it for something (eg. requeue message)
+	return true;
 }

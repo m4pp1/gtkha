@@ -146,13 +146,14 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 
 				device->Property(Prop_Type).SetEnum<EType>(EType::Light);
 
-				#if 0 // send test message
+				#if 0 // send test message. ironically, untested
 				DeviceMessage* dummy = new DeviceMessage;
 				dummy->mDevice = device;
 				JsonBuf json;
 				Curl curl;
 				WorkerData workerData(json, curl);
-				device->mHandler->Worker_HandleMessage(std::shared_ptr<Message>(dummy), workerData);
+				float requeueDelay;
+				device->mHandler->Worker_HandleMessage(std::shared_ptr<Message>(dummy), workerData, requeueDelay);
 				#endif
 
 				devices.push_back(device);
@@ -162,7 +163,7 @@ void HueSource::Worker_PopulateLights(WorkerData& workerData, std::vector<Device
 }
 
 // we could have the queue callback pass in a 'bool debug' to make the printf()s conditional
-bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) // TODO: surely const message
+bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) // TODO: surely const message
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* hueDevice = deviceMessage.mDevice;

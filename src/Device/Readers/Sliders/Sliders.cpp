@@ -146,7 +146,7 @@ void Sliders::Worker_UpdateState(Device* device)
 	#endif
 }
 
-bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 
@@ -171,5 +171,5 @@ bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData&
 	if (SlidersNoisy)
 		printf("Sliders: click: %s returned %d\n", cmd, ret);
 
-	return true; // TODO: return value isn't actually used, either remove it or use it for something (eg. requeue message)
+	return true;
 }

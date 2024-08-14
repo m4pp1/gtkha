@@ -62,6 +62,7 @@ struct Device
 
 		// start at 1, to retain the original Prop_Name, changing it just confuses matters
 		// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
+		// TODO: by index is not good, this should be a property id check, even if that means we have to move this method to .cpp
 		const int FirstProperty = 1;
 		for(size_t i = FirstProperty; i < mPropertyData.size(); ++i)
 			mPropertyData[i].CopyDataFrom(srcDevice.mPropertyData[i]);

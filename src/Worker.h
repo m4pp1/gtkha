@@ -28,7 +28,7 @@ class MessageHandler
 public:
 	virtual ~MessageHandler() {}
 
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) = 0;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) = 0; // return 'handled', false=requeue in outRequeueDelay seconds
 	virtual std::string Worker_Describe() const = 0;
 };
 
@@ -55,6 +55,7 @@ public:
 	static bool Static_IsLoggingEnabled();
 
 private:
+	static void Static_QueueMessage(std::shared_ptr<Message> newMessage, float delay);
 	void ServiceQueue();
 
 	static Worker* gInstance;

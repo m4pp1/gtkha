@@ -49,6 +49,11 @@ Worker::~Worker()
 
 void Worker::Static_QueueMessage(Message* newMessage, float delay)
 {
+	Static_QueueMessage(std::shared_ptr<Message>(newMessage), delay);
+}
+
+void Worker::Static_QueueMessage(std::shared_ptr<Message> newMessage, float delay)
+{
 	assert(gInstance);
 	std::lock_guard<std::mutex> lock(gInstance->mMutex);
 
@@ -77,11 +82,11 @@ void Worker::Static_QueueMessage(Message* newMessage, float delay)
 
 			#ifdef MESSAGE_DEBUG
 			Message* oldMsg = (Message*)oldMessageData;
-			Message* newMsg = (Message*)newMessage;
+			Message* newMsg = (Message*)newMessage.get();
 			printf("Msg %p: Change %s -> %s\n", oldMsg, oldMsg->Describe().c_str(), newMsg->Describe().c_str());
 			#endif
 
-			memcpy(oldMessageData, newMessage, newMessage->GetSize());
+			memcpy(oldMessageData, newMessage.get(), newMessage->GetSize());
 
 			#ifdef MESSAGE_DEBUG
 			printf("Msg %p: After %s\n", oldMsg, oldMsg->Describe().c_str());
@@ -104,7 +109,7 @@ void Worker::Static_QueueMessage(Message* newMessage, float delay)
 	#endif
 
 	QueuedMessage item;
-	item.mMsg = std::shared_ptr<Message>(newMessage);
+	item.mMsg = newMessage;
 	item.mSendTime = sendTime;
 	gInstance->mQueue.push_back(item);
 
@@ -187,11 +192,26 @@ void Worker::ServiceQueue()
 			#endif
 
 			assert(handler);
-			handler->Worker_HandleMessage(message, workerData);
+			float requeueDelay = 5.0f; // any default
+			bool success = handler->Worker_HandleMessage(message, workerData, requeueDelay);
 
-			#ifdef MESSAGE_DEBUG
-			printf("Msg %p: Handled\n", message.get());
-			#endif
+			if (success)
+			{
+				#ifdef MESSAGE_DEBUG
+				printf("Msg %p: Handled successfully\n", message.get());
+				#endif
+			}
+			else
+			{
+				#ifdef MESSAGE_DEBUG
+				printf("Msg %p: Handled *un*successfully, requeue for %.02f seconds time\n", message.get(), requeueDelay);
+				#endif
+
+				// note: 
+				// - call QueueMessage which takes a shared_ptr<>
+				// - method locks our mutex
+				Static_QueueMessage(message, requeueDelay);
+			}
 		}
 	}
 }

@@ -42,7 +42,7 @@ protected:
 	void Worker_PopulateGroups(WorkerData& workerData, std::vector<Device*>& devices);
 	void Worker_PopulateLights(WorkerData& workerData, std::vector<Device*>& devices);
 	
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
 	void Worker_SetGroupEnabled(WorkerData& workerData, int groupID, bool enabled);
 	void Worker_SetLightEnabled(WorkerData& workerData, int lightID, bool enabled);
 	void Worker_SetLightValue(WorkerData& workerData, int lightID, float brightness);

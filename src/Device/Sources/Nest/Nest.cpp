@@ -239,7 +239,7 @@ void NestSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& d
 	}
 }
 
-bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* nestDevice = deviceMessage.mDevice;
@@ -256,18 +256,26 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerDa
 	case Prop_Value:
 		float value = nestDevice->Property(propID).GetFloat();
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
+		#if 0 // testing retry mechanism
+		static bool firstTime = true;
+		if (firstTime)
+		{
+			firstTime = false;
+			ok = false;
+		}
+		#else
 		ok = Worker_SetTarget(workerData, deviceID, value);
+		#endif
 		break;
 	}
 
 	if (!ok)
 	{
+		outRequeueDelay = NestRetryDelay;
 		printf("NestSource: send returned an error, retry in %.02f seconds\n", NestRetryDelay);
-		DeviceMessage* newMessage = new DeviceMessage(deviceMessage);
-		Worker::Static_QueueMessage(newMessage, NestRetryDelay);
 	}
 
-	return true; // TODO: fix me
+	return ok;
 }
 
 bool NestSource::Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target)

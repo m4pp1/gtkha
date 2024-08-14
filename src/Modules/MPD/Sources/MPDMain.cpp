@@ -113,8 +113,8 @@ void MPDMainSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>
     }
 }
 
-bool MPDMainSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool MPDMainSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	assert(false);
-    return false;
+    return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }

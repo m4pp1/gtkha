@@ -91,7 +91,7 @@ void Buttons::Worker_UpdateState(Device* device)
 	// no state to update
 }
 
-bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool Buttons::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 

@@ -98,7 +98,7 @@ void Labels::Worker_UpdateState(Device* device)
     }
 }
 
-bool Labels::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool Labels::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
     assert(false);
 

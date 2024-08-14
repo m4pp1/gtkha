@@ -51,7 +51,7 @@ void RefreshHandler::_Queue()
 	LiveDevice::Static_RefreshStarted();
 }
 
-bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 	

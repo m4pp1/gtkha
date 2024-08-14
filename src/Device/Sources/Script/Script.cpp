@@ -184,7 +184,7 @@ void ScriptSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>&
 	}
 }
 
-bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* scriptDevice = deviceMessage.mDevice;

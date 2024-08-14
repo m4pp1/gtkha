@@ -309,7 +309,7 @@ struct MixerHelper
 	snd_mixer_elem_t* mElem = nullptr;
 };
 
-bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData)
+bool AlsaSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* alsaDevice = deviceMessage.mDevice;

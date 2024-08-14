@@ -37,7 +37,7 @@ public:
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
 
 private:
 	void Worker_PopulateCard(const char* cardID, int& uid, std::vector<Device*>& devices);
