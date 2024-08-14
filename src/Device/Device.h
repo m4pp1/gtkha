@@ -1,7 +1,6 @@
 #pragma once
 #include "common.h"
 #include "Property/PropertyData.h"
-#include "Worker.h"
 
 struct DeviceMessage;
 class  DeviceFactory;

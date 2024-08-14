@@ -4,7 +4,6 @@
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
-#include "Worker.h"
 
 //
 //

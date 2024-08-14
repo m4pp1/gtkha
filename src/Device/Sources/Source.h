@@ -2,7 +2,6 @@
 #include "common.h"
 #include "Device/BasicDeviceFactory.h"
 #include "Util/Config/SecretsReader.h"
-#include "Worker.h"
 
 class  LayoutReader;
 class  Device;

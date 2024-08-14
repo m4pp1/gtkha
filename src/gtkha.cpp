@@ -42,7 +42,6 @@
 #include "Device/Page.h"
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
-#include "Worker.h"
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"

@@ -7,7 +7,6 @@
 #include "Device/DeviceMessage.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
-#include "Worker.h"
 
 const int MaxBrightness = 254; // from docs
 
