@@ -173,14 +173,15 @@ void MPDModule::Tick()
 
 				//printf("mpd_recv_song() ok\n");
 				artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
-				track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
+				//track = mpd_song_get_tag(song, MPD_TAG_TRACK, 0);
 				title = mpd_song_get_tag(song, MPD_TAG_TITLE, 0);
 				uri = mpd_song_get_uri(song);
 				//printf("uri:%s\n", uri);
 
-				if (artist && track && title)
+				if (artist && /*track &&*/ title)
 				{
-					sprintf(mState.mDetail, "%s - %s - %s", artist, track, title);
+					//sprintf(mState.mDetail, "%s - %s - %s", artist, track, title);
+					sprintf(mState.mDetail, "%s - %s", artist, title);
 				}
 				else
 				{
