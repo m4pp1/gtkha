@@ -7,43 +7,29 @@ class  Source;
 
 struct RefreshMessage : Message
 {
-	virtual MessageHandler* GetHandler() override;
+	RefreshMessage(MessageHandler* handler) : mHandler(handler) { assert(handler); }
+
+	virtual MessageHandler* GetHandler() override { return mHandler; }
 	virtual bool ContentsCompatible(const Message& other) const override { return true; }
 	virtual size_t GetSize() const override { return sizeof(*this); }
 	virtual std::string Describe() const override { return "refresh"; }
+
+	MessageHandler* mHandler = nullptr;
 };
 
-class RefreshHandler : public MessageHandler
+class RefreshHandler
 {
 public:
-	enum class State
-	{
-		Idle,
-		WaitingForThread,
-		BuildingResults,
-		ResultsWaiting,
-	};
-	struct Data
-	{
-		State mState = State::Idle;
-		std::vector<Device*> mNewDevices;
-		bool mValid;
-	} mData;
-	std::mutex mDataMutex;
+	static const float DefaultUpdateFrequency;
 
 	RefreshHandler();
 	~RefreshHandler();
 
-	void AddSource(Source* source);
-	void AddReaderDevice(Device* readerDevice);
+	void AddSource(Source* source, const float updateFrequency);
+	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 
-	void Queue();
-	void _Queue();
-
-	float mSecondsSinceRefresh = 0;
-
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
-	virtual std::string Worker_Describe() const override { return "Refresh"; }
+	/*void Queue();
+	void _Queue();*/
 
 	// called once per second
 	static bool Static_Tick(const bool loggingEnabled);
@@ -51,7 +37,47 @@ public:
 private:
 	bool Tick(const bool loggingEnabled);
 
-	Worker* mWorker;
-	std::vector<Source*> mSources;
-	std::vector<Device*> mReaderDevices;
+	enum class State
+	{
+		Idle,
+		WaitingForThread,
+		BuildingResults,
+		ResultsWaiting,
+	};
+
+	struct Data // TODO: probably merge this with Thread
+	{
+		State mState = State::Idle;
+		std::vector<Device*> mNewDevices;
+		bool mValid;
+	};
+
+	class Thread : public MessageHandler
+	{
+	public:
+		Thread(const float updateFrequency);
+		~Thread();
+
+		bool Tick(const bool loggingEnabled);
+		void _Queue(); // TODO: probably doesn't need to be public
+
+		// MessageHandler
+		virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
+		virtual std::string Worker_Describe() const override { return "Refresh"; }
+
+	protected:
+		friend class RefreshHandler;
+
+		float mFrequency;
+		float mSecondsSinceRefresh;
+
+		std::vector<Source*> mSources;
+		std::vector<Device*> mReaderDevices;
+
+		Worker* mWorker;
+		Data mData;
+		std::mutex mDataMutex;
+	};
+	std::vector<Thread*> mThreads;
+	Thread* FindThreadForUpdateFrequency(float updateFrequency);
 };

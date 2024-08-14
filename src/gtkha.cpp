@@ -271,6 +271,12 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		for(const ConfigFileSection& section : config.GetSections())
 		{
 			LayoutReader loader(&section);
+			float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+			if (const char* value = loader.GetValue("frequency"))
+			{
+				updateFrequency = atof(value);
+				assert(updateFrequency > 0.0f);
+			}
 
 			// parse into section[:column]
 			size_t delimitIndex = section.m_name.find_last_of(':');
@@ -286,7 +292,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					if (Device* device = source->CreateDeviceFromSection(loader, page, column))
 					{
 						allDevices.push_back(device);
-						refresh.AddSource(source);
+						refresh.AddSource(source, updateFrequency);
 					}
 				}
 			for(Reader* reader : gReaders)
@@ -294,7 +300,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					if (Device* device = reader->CreateDeviceFromSection(loader, page, column))
 					{
 						allDevices.push_back(device);
-						refresh.AddReaderDevice(device);
+						refresh.AddReaderDevice(device, updateFrequency);
 					}
 		}
 	}

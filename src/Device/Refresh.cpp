@@ -5,6 +5,12 @@
 #include "LiveDevice.h"
 #include "Util/JsonBuf.h"
 
+//
+//
+//
+
+const float RefreshHandler::DefaultUpdateFrequency = 10.0f;
+
 constexpr bool RefreshLogTick = false;
 
 //
@@ -17,12 +23,18 @@ RefreshHandler* gRefreshHandler;
 //
 //
 
-MessageHandler* RefreshMessage::GetHandler()
+RefreshHandler::Thread::Thread(const float updateFrequency)
+	: MessageHandler()
+	, mFrequency(updateFrequency)
+	, mSecondsSinceRefresh(1000.0f) // refresh immediately!
+	, mWorker(new Worker)
 {
-	// TODO: RefreshMessage should store its handler in a member, rather than relying on a global
-	// we can then set this when we queue the message and have a handler per worker
-	assert(gRefreshHandler);
-	return gRefreshHandler;
+}
+
+RefreshHandler::Thread::~Thread()
+{
+	delete mWorker;
+	mWorker = nullptr;
 }
 
 //
@@ -30,8 +42,6 @@ MessageHandler* RefreshMessage::GetHandler()
 //
 
 RefreshHandler::RefreshHandler()
-	: mSecondsSinceRefresh(1000.0f) // refresh immediately!
-	, mWorker(new Worker)
 {
 	assert(gRefreshHandler == nullptr);
 	gRefreshHandler = this;
@@ -39,54 +49,76 @@ RefreshHandler::RefreshHandler()
 
 RefreshHandler::~RefreshHandler()
 {
-	delete mWorker;
-	mWorker = nullptr;
+	for(Thread* thread : mThreads)
+		delete thread;
+	mThreads.clear();
 
 	assert(gRefreshHandler != nullptr);
 	gRefreshHandler = nullptr;
 }
 
-void RefreshHandler::AddSource(Source* source)
+RefreshHandler::Thread* RefreshHandler::FindThreadForUpdateFrequency(float updateFrequency)
 {
-	bool sourceAlreadyAdded = (std::find(mSources.begin(), mSources.end(), source) != mSources.end());
+	Thread* targetThread = nullptr;
+	for(Thread* iterThread : mThreads)
+		if (iterThread->mFrequency == updateFrequency)
+			targetThread = iterThread;
+
+	if (!targetThread)
+	{
+		targetThread = new Thread(updateFrequency);
+		mThreads.push_back(targetThread);
+	}
+
+	return targetThread;
+}
+
+// it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
+void RefreshHandler::AddSource(Source* source, const float updateFrequency)
+{
+	Thread* targetThread = FindThreadForUpdateFrequency(updateFrequency);
+
+	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
 	if (!sourceAlreadyAdded)
 	{
-		mSources.push_back(source);
-		source->mWorker = mWorker;
+		targetThread->mSources.push_back(source);
+		source->mWorker = targetThread->mWorker;
 	}
 }
 
-void RefreshHandler::AddReaderDevice(Device* readerDevice)
+void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFrequency)
 {
+	Thread* targetThread = FindThreadForUpdateFrequency(updateFrequency);
+
 	assert(
 		readerDevice->mOwner->mWorker == nullptr ||
-		readerDevice->mOwner->mWorker == mWorker);
+		readerDevice->mOwner->mWorker == targetThread->mWorker);
 
-	readerDevice->mOwner->mWorker = mWorker;
-	mReaderDevices.push_back(readerDevice);
+	readerDevice->mOwner->mWorker = targetThread->mWorker;
+	targetThread->mReaderDevices.push_back(readerDevice);
 }
 
-void RefreshHandler::Queue()
+/*void RefreshHandler::Queue()
 {
 	std::lock_guard<std::mutex> lock(mDataMutex);
 	if (mData.mState == State::Idle)
 		_Queue();
 	else
 		printf("refresh: ignored - busy\n");
-}
+}*/
 
-void RefreshHandler::_Queue()
+void RefreshHandler::Thread::_Queue()
 {
 	assert(mData.mState == State::Idle);
 	mData.mState = State::WaitingForThread;
 
-	Message* message = new RefreshMessage;
+	Message* message = new RefreshMessage(this);
 	mWorker->QueueMessage(message);
 
-	LiveDevice::Static_RefreshStarted();
+	LiveDevice::Static_RefreshStarted(); // TODO: #thread not everything should be started
 }
 
-bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
+bool RefreshHandler::Thread::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
 {
 	const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 	
@@ -126,6 +158,14 @@ bool RefreshHandler::Static_Tick(const bool loggingEnabled)
 
 bool RefreshHandler::Tick(const bool loggingEnabled)
 {
+	for(Thread* thread : mThreads)
+		thread->Tick(loggingEnabled);
+
+	return false; // TODO: remove return value, it is unused
+}
+
+bool RefreshHandler::Thread::Tick(const bool loggingEnabled)
+{
 	bool applyRefresh = false;
 
 	std::lock_guard<std::mutex> lock(mDataMutex);
@@ -146,7 +186,7 @@ bool RefreshHandler::Tick(const bool loggingEnabled)
 		if (loggingEnabled)
 			printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-		LiveDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults);
+		LiveDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults); // TODO: #thread not everything should be started
 
 		mData.mNewDevices.clear();
 		mData.mState = State::Idle;
@@ -157,7 +197,7 @@ bool RefreshHandler::Tick(const bool loggingEnabled)
 	}
 	else if (mData.mState == State::Idle)
 	{
-		if (++mSecondsSinceRefresh >= 10.0f)
+		if (++mSecondsSinceRefresh >= mFrequency)
 		{
 			mSecondsSinceRefresh = 0;
 			_Queue();
