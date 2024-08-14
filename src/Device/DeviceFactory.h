@@ -34,6 +34,8 @@ public:
 
 	virtual std::string Worker_Describe() const override { return GetName(); }
 
+	Worker* mWorker = nullptr; // TODO: hopefully we can abstract this better
+
 protected:
 	TDevicePropertyDefArray mDefs;
 };

@@ -224,7 +224,13 @@ void LiveDevice::ProcessEvent(int ctrlID)
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
 	if (message->mChangedPropID != DeviceMessage::PropID_None)
-		Worker::Static_QueueMessage(message);
+	{
+		DeviceFactory* deviceOwner = mDevice->mOwner;
+		Worker* worker = deviceOwner->mWorker;
+
+		assert(worker);
+		worker->QueueMessage(message);
+	}
 }
 
 //

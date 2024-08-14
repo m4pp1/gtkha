@@ -31,10 +31,11 @@ public:
 	} mData;
 	std::mutex mDataMutex;
 
-	std::vector<Source*>* mSources = nullptr;
-	std::vector<Device*> mReaderDevices;
-
 	RefreshHandler();
+	~RefreshHandler();
+
+	void AddSource(Source* source);
+	void AddReaderDevice(Device* readerDevice);
 
 	void Queue();
 	void _Queue();
@@ -45,7 +46,12 @@ public:
 	virtual std::string Worker_Describe() const override { return "Refresh"; }
 
 	// called once per second
-	bool Tick(const bool loggingEnabled);
-};
+	static bool Static_Tick(const bool loggingEnabled);
 
-extern RefreshHandler gRefreshHandler;
+private:
+	bool Tick(const bool loggingEnabled);
+
+	Worker* mWorker;
+	std::vector<Source*> mSources;
+	std::vector<Device*> mReaderDevices;
+};

@@ -8,8 +8,6 @@
 
 //#define MESSAGE_DEBUG
 
-Worker* Worker::gInstance;
-
 //
 //
 //
@@ -29,8 +27,6 @@ Worker::Worker()
 	: mQuit(false)
 	, mThread(&Worker::ServiceQueue, this)
 {
-	assert(!gInstance);
-	gInstance = this;
 }
 
 Worker::~Worker()
@@ -42,20 +38,16 @@ Worker::~Worker()
 		mQuit = true;
 	}
 	mThread.join();
-
-	assert(gInstance);
-	gInstance = nullptr;
 }
 
-void Worker::Static_QueueMessage(Message* newMessage, float delay)
+void Worker::QueueMessage(Message* newMessage, float delay)
 {
-	Static_QueueMessage(std::shared_ptr<Message>(newMessage), delay);
+	QueueMessage(std::shared_ptr<Message>(newMessage), delay);
 }
 
-void Worker::Static_QueueMessage(std::shared_ptr<Message> newMessage, float delay)
+void Worker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
 {
-	assert(gInstance);
-	std::lock_guard<std::mutex> lock(gInstance->mMutex);
+	std::lock_guard<std::mutex> lock(mMutex);
 
 	assert(newMessage);
 	#ifdef MESSAGE_DEBUG
@@ -66,7 +58,7 @@ void Worker::Static_QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	#endif
 
 	// replace previous event if possible
-	for(QueuedMessage& item : gInstance->mQueue)
+	for(QueuedMessage& item : mQueue)
 	{
 		std::shared_ptr<Message>& oldMessage = item.mMsg;
 
@@ -111,17 +103,17 @@ void Worker::Static_QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	QueuedMessage item;
 	item.mMsg = newMessage;
 	item.mSendTime = sendTime;
-	gInstance->mQueue.push_back(item);
+	mQueue.push_back(item);
 
 	#ifdef MESSAGE_DEBUG
 	printf("Msg %p: Queue complete (added)\n", newMessage);
 	#endif
 }
 
-bool Worker::Static_HasPendingMessages()
+bool Worker::HasPendingMessages()
 {
-	std::lock_guard<std::mutex> lock(gInstance->mMutex);
-	return (gInstance->mQueue.size() != 0);
+	std::lock_guard<std::mutex> lock(mMutex);
+	return (mQueue.size() != 0);
 }
 
 bool Worker::Static_IsLoggingEnabled()
@@ -210,7 +202,7 @@ void Worker::ServiceQueue()
 				// note: 
 				// - call QueueMessage which takes a shared_ptr<>
 				// - method locks our mutex
-				Static_QueueMessage(message, requeueDelay);
+				QueueMessage(message, requeueDelay);
 			}
 		}
 	}

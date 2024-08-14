@@ -225,7 +225,7 @@ void FreeSources()
 	gReaders.clear();	
 }
 
-void CreateDevicesAndUI()
+void CreateDevicesAndUI(RefreshHandler& refresh)
 {
 	std::vector<Device*> allDevices;
 	int badID = 100;
@@ -284,18 +284,20 @@ void CreateDevicesAndUI()
 				if (source->GetName() == sectionName)
 				{
 					if (Device* device = source->CreateDeviceFromSection(loader, page, column))
+					{
 						allDevices.push_back(device);
+						refresh.AddSource(source);
+					}
 				}
 			for(Reader* reader : gReaders)
 				if (reader->GetName() == sectionName)
 					if (Device* device = reader->CreateDeviceFromSection(loader, page, column))
 					{
 						allDevices.push_back(device);
-						gRefreshHandler.mReaderDevices.push_back(device);
+						refresh.AddReaderDevice(device);
 					}
 		}
 	}
-	gRefreshHandler.mSources = &gSources;
 
 	// Create LiveDevices for all Devices
 	for(Device* device : allDevices)
@@ -698,7 +700,7 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	#ifdef DEBUG_NO_REFRESH
 	#else
-	if (bool applyRefresh = gRefreshHandler.Tick(loggingEnabled))
+	if (bool applyRefresh = RefreshHandler::Static_Tick(loggingEnabled))
 	{
 	}
 	#endif
@@ -803,7 +805,7 @@ int main(int argc,char** argv)
 		ModulesReader modulesConfig(modulesFileName.c_str());
 		gTransientConfig.Init(transientFileName.c_str());
 
-		Worker gWorker; // exposes several static functions
+		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
 		AddModules(modulesConfig);
@@ -817,7 +819,7 @@ int main(int argc,char** argv)
 				return 0;
 			}
 
-		CreateDevicesAndUI();
+		CreateDevicesAndUI(refresh);
 
 		#if 1 // can disable for basic valgrind use (optionally: run with -list)
 		GApplicationFlags flags;

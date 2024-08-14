@@ -11,7 +11,7 @@ constexpr bool RefreshLogTick = false;
 //
 //
 
-RefreshHandler gRefreshHandler;
+RefreshHandler* gRefreshHandler;
 
 //
 //
@@ -19,7 +19,10 @@ RefreshHandler gRefreshHandler;
 
 MessageHandler* RefreshMessage::GetHandler()
 {
-	return &gRefreshHandler;
+	// TODO: RefreshMessage should store its handler in a member, rather than relying on a global
+	// we can then set this when we queue the message and have a handler per worker
+	assert(gRefreshHandler);
+	return gRefreshHandler;
 }
 
 //
@@ -27,8 +30,40 @@ MessageHandler* RefreshMessage::GetHandler()
 //
 
 RefreshHandler::RefreshHandler()
+	: mSecondsSinceRefresh(1000.0f) // refresh immediately!
+	, mWorker(new Worker)
 {
-	mSecondsSinceRefresh = 1000.0f; // refresh immediately!
+	assert(gRefreshHandler == nullptr);
+	gRefreshHandler = this;
+}
+
+RefreshHandler::~RefreshHandler()
+{
+	delete mWorker;
+	mWorker = nullptr;
+
+	assert(gRefreshHandler != nullptr);
+	gRefreshHandler = nullptr;
+}
+
+void RefreshHandler::AddSource(Source* source)
+{
+	bool sourceAlreadyAdded = (std::find(mSources.begin(), mSources.end(), source) != mSources.end());
+	if (!sourceAlreadyAdded)
+	{
+		mSources.push_back(source);
+		source->mWorker = mWorker;
+	}
+}
+
+void RefreshHandler::AddReaderDevice(Device* readerDevice)
+{
+	assert(
+		readerDevice->mOwner->mWorker == nullptr ||
+		readerDevice->mOwner->mWorker == mWorker);
+
+	readerDevice->mOwner->mWorker = mWorker;
+	mReaderDevices.push_back(readerDevice);
 }
 
 void RefreshHandler::Queue()
@@ -46,7 +81,7 @@ void RefreshHandler::_Queue()
 	mData.mState = State::WaitingForThread;
 
 	Message* message = new RefreshMessage;
-	Worker::Static_QueueMessage(message);
+	mWorker->QueueMessage(message);
 
 	LiveDevice::Static_RefreshStarted();
 }
@@ -62,7 +97,7 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 	}
 
 	std::vector<Device*> newDevices;
-	for(Source* source : *mSources) // TODO: read is outside a mutex lock
+	for(Source* source : mSources) // TODO: read is outside a mutex lock
 		source->Worker_Populate(workerData, newDevices);
 	for (Device* device : mReaderDevices)
 	{
@@ -77,13 +112,18 @@ bool RefreshHandler::Worker_HandleMessage(std::shared_ptr<Message> message, Work
 		std::lock_guard<std::mutex> lock(mDataMutex);
 		mData.mNewDevices = newDevices;
 		mData.mState = State::ResultsWaiting;
-		mData.mValid = (Worker::Static_HasPendingMessages() == false); // fetch state before anything else processed
+		mData.mValid = (mWorker->HasPendingMessages() == false); // fetch state before anything else processed
 	}
 
 	return true;
 }
 
-// called once per second
+bool RefreshHandler::Static_Tick(const bool loggingEnabled)
+{
+	assert(gRefreshHandler);
+	return gRefreshHandler->Tick(loggingEnabled);
+}
+
 bool RefreshHandler::Tick(const bool loggingEnabled)
 {
 	bool applyRefresh = false;
