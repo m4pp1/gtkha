@@ -17,8 +17,8 @@ public:
 	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page);
 	static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
 	static void Static_PostCreate();
-	static void Static_RefreshStarted();
-	static void Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid);
+	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
+	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);
 	static void Static_SyncUpdate();
 	static void Static_CleanUp();
 
@@ -31,6 +31,7 @@ protected:
 	// separating from methods called interally
 	LiveDevice(Device* device, const std::string& friendlyName, const Page* page);
 	~LiveDevice();
+	bool NeedsRefresh(std::vector<Device*>& refreshDevices) const;
 
 	void PostCreate();
 

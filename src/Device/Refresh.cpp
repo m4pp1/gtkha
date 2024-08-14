@@ -74,7 +74,7 @@ RefreshHandler::Thread* RefreshHandler::FindThreadForUpdateFrequency(float updat
 }
 
 // it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
-void RefreshHandler::AddSource(Source* source, const float updateFrequency)
+void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency)
 {
 	Thread* targetThread = FindThreadForUpdateFrequency(updateFrequency);
 
@@ -84,6 +84,8 @@ void RefreshHandler::AddSource(Source* source, const float updateFrequency)
 		targetThread->mSources.push_back(source);
 		source->mWorker = targetThread->mWorker;
 	}
+
+	targetThread->mAllDevices.push_back(sourceDevice);
 }
 
 void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFrequency)
@@ -93,9 +95,10 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 	assert(
 		readerDevice->mOwner->mWorker == nullptr ||
 		readerDevice->mOwner->mWorker == targetThread->mWorker);
-
 	readerDevice->mOwner->mWorker = targetThread->mWorker;
 	targetThread->mReaderDevices.push_back(readerDevice);
+
+	targetThread->mAllDevices.push_back(readerDevice);
 }
 
 /*void RefreshHandler::Queue()
@@ -115,7 +118,7 @@ void RefreshHandler::Thread::_Queue()
 	Message* message = new RefreshMessage(this);
 	mWorker->QueueMessage(message);
 
-	LiveDevice::Static_RefreshStarted(); // TODO: #thread not everything should be started
+	LiveDevice::Static_RefreshStarted(mAllDevices);
 }
 
 bool RefreshHandler::Thread::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
@@ -171,7 +174,7 @@ bool RefreshHandler::Thread::Tick(const bool loggingEnabled)
 	std::lock_guard<std::mutex> lock(mDataMutex);
 
 	if (RefreshLogTick)
-		printf("Msg: Refresh Tick() state=%d\n", mData.mState);
+		printf("Msg: Refresh Tick() frequency=%.02f state=%d\n", mFrequency, mData.mState);
 
 	if (mData.mState == State::ResultsWaiting)
 	{
@@ -186,7 +189,7 @@ bool RefreshHandler::Thread::Tick(const bool loggingEnabled)
 		if (loggingEnabled)
 			printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-		LiveDevice::Static_RefreshCompleted(mData.mNewDevices, applyResults); // TODO: #thread not everything should be started
+		LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
 
 		mData.mNewDevices.clear();
 		mData.mState = State::Idle;

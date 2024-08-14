@@ -25,7 +25,7 @@ public:
 	RefreshHandler();
 	~RefreshHandler();
 
-	void AddSource(Source* source, const float updateFrequency);
+	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 
 	/*void Queue();
@@ -73,6 +73,8 @@ private:
 
 		std::vector<Source*> mSources;
 		std::vector<Device*> mReaderDevices;
+		
+		std::vector<Device*> mAllDevices;
 
 		Worker* mWorker;
 		Data mData;

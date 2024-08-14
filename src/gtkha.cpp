@@ -292,7 +292,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					if (Device* device = source->CreateDeviceFromSection(loader, page, column))
 					{
 						allDevices.push_back(device);
-						refresh.AddSource(source, updateFrequency);
+						refresh.AddSourceDevice(device, source, updateFrequency);
 					}
 				}
 			for(Reader* reader : gReaders)

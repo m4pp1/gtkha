@@ -237,10 +237,16 @@ void LiveDevice::ProcessEvent(int ctrlID)
 // fiddly refresh logic
 //
 
-void LiveDevice::Static_RefreshStarted()
+bool LiveDevice::NeedsRefresh(std::vector<Device*>& refreshDevices) const
+{
+	return std::find(refreshDevices.begin(), refreshDevices.end(), mDevice) != refreshDevices.end();
+}
+
+void LiveDevice::Static_RefreshStarted(std::vector<Device*>& refreshDevices)
 {
 	for(LiveDevice* liveDevice : gLiveDevices)
-		liveDevice->mRefreshing = true;
+		if (liveDevice->NeedsRefresh(refreshDevices))
+			liveDevice->mRefreshing = true;
 }
 
 bool LiveDevice::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
@@ -266,7 +272,7 @@ bool LiveDevice::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
 	return true;
 }
 
-void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool isValid)
+void LiveDevice::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid)
 {
 	for(Device* newDevice : newDevices)
 	{
@@ -284,6 +290,10 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool i
 
 				// note: since we're called from the main thread, we won't conflict with SyncUpdate
 
+				// sanity check that this device is in the list of devices we're trying to refresh
+				if (liveDeviceToUpdate->NeedsRefresh(refreshDevices) == false)
+					continue;
+
 				// tell the source to update the devices state from the new state
 				Device* deviceToUpdate = liveDeviceToUpdate->mDevice;
 				deviceToUpdate->RefreshFrom(*newDevice);
@@ -298,7 +308,8 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*> newDevices, bool i
 	}
 
 	for(LiveDevice* liveDevice : gLiveDevices)
-		liveDevice->mRefreshing = false;
+		if (liveDevice->NeedsRefresh(refreshDevices))
+			liveDevice->mRefreshing = false;
 }
 
 void LiveDevice::RefreshUIFromDevice()
