@@ -21,7 +21,7 @@ public:
 	Device* CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column);
 	
 protected:
-	friend class RefreshHandler;
+	friend class RefreshThread;
 	virtual bool Read(const LayoutReader& loader, Device* device) = 0;
 	virtual void Worker_UpdateState(Device* device) = 0;
 

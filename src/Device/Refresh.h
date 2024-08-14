@@ -4,6 +4,7 @@
 
 struct Device;
 class  Source;
+class  RefreshThread;
 
 struct RefreshMessage : Message
 {
@@ -25,61 +26,16 @@ public:
 	RefreshHandler();
 	~RefreshHandler();
 
+	// Device registration
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
-
-	/*void Queue();
-	void _Queue();*/
 
 	// called once per second
 	static bool Static_Tick(const bool loggingEnabled);
 
 private:
 	bool Tick(const bool loggingEnabled);
+	RefreshThread* FindOrCreateThreadForUpdateFrequency(float updateFrequency);
 
-	enum class State
-	{
-		Idle,
-		WaitingForThread,
-		BuildingResults,
-		ResultsWaiting,
-	};
-
-	struct Data // TODO: probably merge this with Thread
-	{
-		State mState = State::Idle;
-		std::vector<Device*> mNewDevices;
-		bool mValid;
-	};
-
-	class Thread : public MessageHandler
-	{
-	public:
-		Thread(const float updateFrequency);
-		~Thread();
-
-		bool Tick(const bool loggingEnabled);
-		void _Queue(); // TODO: probably doesn't need to be public
-
-		// MessageHandler
-		virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
-		virtual std::string Worker_Describe() const override { return "Refresh"; }
-
-	protected:
-		friend class RefreshHandler;
-
-		float mFrequency;
-		float mSecondsSinceRefresh;
-
-		std::vector<Source*> mSources;
-		std::vector<Device*> mReaderDevices;
-		
-		std::vector<Device*> mAllDevices;
-
-		Worker* mWorker;
-		Data mData;
-		std::mutex mDataMutex;
-	};
-	std::vector<Thread*> mThreads;
-	Thread* FindThreadForUpdateFrequency(float updateFrequency);
+	std::vector<RefreshThread*> mThreads;
 };
