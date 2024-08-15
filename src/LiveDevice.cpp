@@ -3,7 +3,6 @@
 #include "Device/DeviceMessage.h"
 #include "Device/DeviceUI.h"
 #include "Device/Page.h"
-#include "Message/MessageWorker.h"
 #include "UI/UIMain.h"
 
 //
@@ -226,10 +225,8 @@ void LiveDevice::ProcessEvent(int ctrlID)
 	if (message->mChangedPropID != DeviceMessage::PropID_None)
 	{
 		DeviceFactory* deviceOwner = mDevice->mOwner;
-		MessageWorker* worker = deviceOwner->mWorker;
 
-		assert(worker);
-		worker->QueueMessage(message);
+		deviceOwner->QueueWorkerMessage(message);
 	}
 }
 

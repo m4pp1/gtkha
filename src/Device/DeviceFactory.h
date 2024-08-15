@@ -37,7 +37,9 @@ public:
 
 	virtual std::string Worker_Describe() const override { return GetName(); }
 
-	MessageWorker* mWorker = nullptr; // TODO: hopefully we can abstract this better
+	void SetWorker(MessageWorker* worker) { mWorker = worker; }
+	MessageWorker* GetWorker() { return mWorker; } // really only intended for comparing Worker pointers, ideally anything else is abstracted
+	void QueueWorkerMessage(Message* message);
 
 protected:
 	// define old handler as final and proxy results onto a new specialised handler, (ie. this class is effectively a DeviceMessageHandler)
@@ -45,4 +47,5 @@ protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) = 0;
 
 	TDevicePropertyDefArray mDefs;
+	MessageWorker* mWorker = nullptr; // keep the Worker* in the Factory, rather than the Device as the Factory (implements) the actual Handler
 };

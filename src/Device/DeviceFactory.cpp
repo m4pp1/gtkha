@@ -7,6 +7,12 @@ Device* DeviceFactory::CreateDevice()
 	return new Device(this, mDefs);
 }
 
+void DeviceFactory::QueueWorkerMessage(Message* message)
+{
+	assert(mWorker);
+	mWorker->QueueMessage(message);
+}
+
 bool DeviceFactory::Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
 {
 	Message* message = sharedMessage.get();

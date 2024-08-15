@@ -208,7 +208,7 @@ void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const
 	if (!sourceAlreadyAdded)
 	{
 		targetThread->mSources.push_back(source);
-		source->mWorker = targetThread->mWorker;
+		source->SetWorker(targetThread->mWorker);
 	}
 
 	targetThread->mAllDevices.push_back(sourceDevice);
@@ -217,11 +217,10 @@ void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const
 void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	MessageWorker* deviceWorker = readerDevice->mOwner->GetWorker();
 
-	assert(
-		readerDevice->mOwner->mWorker == nullptr ||
-		readerDevice->mOwner->mWorker == targetThread->mWorker);
-	readerDevice->mOwner->mWorker = targetThread->mWorker;
+	assert(deviceWorker == nullptr || deviceWorker == targetThread->mWorker);
+	readerDevice->mOwner->SetWorker(targetThread->mWorker);
 	targetThread->mReaderDevices.push_back(readerDevice);
 
 	targetThread->mAllDevices.push_back(readerDevice);
