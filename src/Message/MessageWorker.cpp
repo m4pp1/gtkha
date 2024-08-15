@@ -61,7 +61,7 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	{
 		std::shared_ptr<Message>& oldMessage = item.mMsg;
 
-		if (oldMessage->GetHandler() == newMessage->GetHandler() &&
+		if (oldMessage->mHandler == newMessage->mHandler &&
 			oldMessage->ContentsCompatible(*newMessage))
 		{
 			// update the *data*
@@ -163,7 +163,7 @@ void MessageWorker::ServiceQueue()
 		// do something
 		if (handle)
 		{
-			MessageHandler* handler = message->GetHandler();
+			MessageHandler* handler = message->mHandler;
 
 			#ifdef MESSAGE_DEBUG
 			printf("Msg %p: Handling with handler %p (%s)\n", message.get(), handler, handler ? handler->Worker_Describe().c_str() : "null");

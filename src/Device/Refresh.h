@@ -8,14 +8,12 @@ class  RefreshThread;
 
 struct RefreshMessage : Message
 {
-	RefreshMessage(MessageHandler* handler) : mHandler(handler) { assert(handler); }
+	RefreshMessage(MessageHandler* handler) : Message(handler) {}
+	RefreshMessage() = delete;
 
-	virtual MessageHandler* GetHandler() override { return mHandler; }
 	virtual bool ContentsCompatible(const Message& other) const override { return true; }
 	virtual size_t GetSize() const override { return sizeof(*this); }
 	virtual std::string Describe() const override { return "refresh"; }
-
-	MessageHandler* mHandler = nullptr;
 };
 
 class RefreshHandler

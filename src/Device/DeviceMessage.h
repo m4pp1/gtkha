@@ -7,21 +7,16 @@ class Device;
 // DeviceMessage
 // - messages are produced by ui interaction with the Device
 // - they are then queued with the MessageWorker, to be later processed on its thread by the Handler (a derived DeviceFactory)
-// - note: this derives Message, ie. MessageWorker shouldn't be using the details here
-// TODO: storing the Handler in the Message also seems weird
-struct DeviceMessage : public Message
+struct DeviceMessage : Message
 {
-	virtual MessageHandler* GetHandler() override
-	{
-		return mHandler;
-	}
+	DeviceMessage(MessageHandler* handler) : Message(handler) {}
+	DeviceMessage() = delete;
 
 	virtual bool ContentsCompatible(const Message& other) const override
 	{
 		DeviceMessage& otherDeviceMessage = (DeviceMessage&)other;
 
 		return
-			mHandler == otherDeviceMessage.mHandler &&
 			mDevice == otherDeviceMessage.mDevice &&
 			mChangedPropID == otherDeviceMessage.mChangedPropID;
 	}
@@ -33,7 +28,6 @@ struct DeviceMessage : public Message
 
 	virtual std::string Describe() const override;
 
-	MessageHandler* mHandler = nullptr;
 	Device* mDevice;
 
 	// (at one point :P) conceptually private

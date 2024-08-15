@@ -201,8 +201,7 @@ void LiveDevice::ProcessEvent(int ctrlID)
 	MessageHandler* handler = mDevice->mOwner;
 
 	// prepare generic message
-	DeviceMessage* message = new DeviceMessage;
-	message->mHandler = handler;
+	DeviceMessage* message = new DeviceMessage(handler);
 	message->mDevice = mDevice;
 	message->mChangedPropID = DeviceMessage::PropID_Unset;
 
