@@ -128,6 +128,17 @@ NestSource::NestSource(const SecretsReader& secretsConfig)
 		printf("config section missing values\n"); // TODO: better
 }
 
+float NestSource::GetSendDelay() const 
+{
+	// introduce some basic throttling
+	// - don't send the message until after this time.
+	// - this increases the chance that when dragging the scroll bar we'll hit the ContentsCompatible()
+	//   logic in MessageWorker and will update the old message, rather than sending a new one
+	// remaining throttling will happen when Worker_SetTarget() curl code gives an error
+	// and we return false, which will requeue our message until after a reasonable cooldown period
+	return 1.0f;
+}
+
 void NestSource::Worker_RefreshBearerToken(DeviceMessageWorkerData& workerData)
 {
 	char url[512];
@@ -255,16 +266,7 @@ bool NestSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Device
 	case Prop_Value:
 		float value = nestDevice->Property(propID).GetFloat();
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
-		#if 0 // testing retry mechanism
-		static bool firstTime = true;
-		if (firstTime)
-		{
-			firstTime = false;
-			ok = false;
-		}
-		#else
 		ok = Worker_SetTarget(deviceWorkerData, deviceID, value);
-		#endif
 		break;
 	}
 
@@ -280,7 +282,8 @@ bool NestSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Device
 bool NestSource::Worker_SetTarget(DeviceMessageWorkerData& workerData, const char* deviceID, float target)
 {
 	#ifdef DEBUG_NEST_NO_SET_TEMP	
-	return false;	
+	//return false; // requeue
+	return true; // pretend we sent it
 	#else
 	assert(mBearerToken.length());
 

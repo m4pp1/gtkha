@@ -9,8 +9,10 @@ Device* DeviceFactory::CreateDevice()
 
 void DeviceFactory::QueueWorkerMessage(Message* message)
 {
+	float sendDelay = GetSendDelay();
+
 	assert(mWorker);
-	mWorker->QueueMessage(message);
+	mWorker->QueueMessage(message, sendDelay);
 }
 
 bool DeviceFactory::Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)

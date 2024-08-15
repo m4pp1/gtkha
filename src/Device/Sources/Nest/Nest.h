@@ -27,6 +27,7 @@ public:
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual float GetSendDelay() const override;
 
 protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
