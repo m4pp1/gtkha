@@ -26,13 +26,13 @@ public:
 	NestSource(const SecretsReader& secretsConfig);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
-	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual void Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
 
-	void Worker_RefreshBearerToken(WorkerData& workerData);
-	bool Worker_SetTarget(WorkerData& workerData, const char* deviceID, float target);
+	void Worker_RefreshBearerToken(MessageWorkerData& workerData);
+	bool Worker_SetTarget(MessageWorkerData& workerData, const char* deviceID, float target);
 
 private:
 	std::string mClientID;

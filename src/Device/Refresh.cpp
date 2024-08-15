@@ -87,7 +87,7 @@ public:
 	}
 
 	// MessageHandler
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override
 	{
 		const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 		

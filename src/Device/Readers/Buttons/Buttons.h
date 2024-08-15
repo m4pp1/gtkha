@@ -32,5 +32,5 @@ protected:
 	virtual void Worker_UpdateState(Device* device) override;
 
 private:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
 };

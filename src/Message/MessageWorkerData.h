@@ -4,9 +4,9 @@
 struct JsonBuf;
 class  Curl;
 
-struct WorkerData
+struct MessageWorkerData
 {
-	WorkerData(JsonBuf& jsonBuf, Curl& curl)
+	MessageWorkerData(JsonBuf& jsonBuf, Curl& curl)
 		: mJsonBuf(jsonBuf)
 		, mCurl(curl)
 	{

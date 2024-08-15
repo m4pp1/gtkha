@@ -99,7 +99,7 @@ MPDMainSource::MPDMainSource(const SecretsReader& secretsConfig, MPDModule& mpd)
 {
 }
 
-void MPDMainSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices)
+void MPDMainSource::Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices)
 {
     if (mMPD.IsConnected())
     {
@@ -113,7 +113,7 @@ void MPDMainSource::Worker_Populate(WorkerData& workerData, std::vector<Device*>
     }
 }
 
-bool MPDMainSource::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
+bool MPDMainSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay)
 {
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems

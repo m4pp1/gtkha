@@ -2,7 +2,7 @@
 #include "Message/MessageDebug.h"
 #include "Message/Message.h"
 #include "Message/MessageHandler.h"
-#include "Message/MessageData.h"
+#include "Message/MessageWorkerData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 
@@ -113,7 +113,7 @@ void MessageWorker::ServiceQueue()
 {
 	JsonBuf jsonBuf;
 	Curl curl;
-	WorkerData workerData(jsonBuf, curl); 
+	MessageWorkerData workerData(jsonBuf, curl); 
 
 	while(true)
 	{

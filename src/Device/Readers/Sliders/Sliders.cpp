@@ -146,7 +146,7 @@ void Sliders::Worker_UpdateState(Device* device)
 	#endif
 }
 
-bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
+bool Sliders::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 

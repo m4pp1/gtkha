@@ -167,7 +167,7 @@ void Images::Worker_UpdateState(Device* device)
 	// no state to update
 }
 
-bool Images::Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay)
+bool Images::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay)
 {
 	#if 0
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();

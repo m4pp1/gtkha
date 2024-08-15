@@ -26,10 +26,10 @@ public:
 	MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
-	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual void Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, WorkerData& workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
 
 private:
 	MPDModule& mMPD;

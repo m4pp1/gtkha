@@ -45,8 +45,8 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
-#include "Message/MessageData.h"
 #include "Message/MessageDebug.h"
+#include "Message/MessageWorkerData.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 
@@ -765,7 +765,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 void ListDevicesFromPopulate()
 {
 	JsonBuf jsonBuf;
-	WorkerData workerData(jsonBuf, gCurl);
+	MessageWorkerData workerData(jsonBuf, gCurl);
 
 	for(Source* source : gSources)
 	{
