@@ -73,7 +73,7 @@ public:
 			if (loggingEnabled)
 				printf("Msg: Refresh applied\n");
 		}
-		else if (mData.mState == State::Idle)
+		/*else */if (mData.mState == State::Idle) // removed 'else' so it's possible to receive results and queue another refresh in the same tick. useful for 1 second refreshes
 		{
 			if (++mSecondsSinceRefresh >= mFrequency)
 			{
