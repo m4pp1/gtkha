@@ -22,7 +22,7 @@ public:
 	virtual void Worker_Populate(WorkerData& workerData, std::vector<Device*>& devices) = 0;
 
 protected:
-	friend class Worker;
+	friend class MessageWorker;
 
 	const char* mName;
 };

@@ -8,11 +8,11 @@
 struct Message;
 class  MessageHandler;
 
-class Worker
+class MessageWorker
 {
 public:
-	Worker();
-	~Worker();
+	MessageWorker();
+	~MessageWorker();
 
 	void QueueMessage(Message* newMessage, float delay = 0.0f);
 	bool HasPendingMessages();

@@ -6,8 +6,8 @@ class Device;
 
 // DeviceMessage
 // - messages are produced by ui interaction with the Device
-// - they are then queued with the Worker, to be later processed on its thread by the Handler (a derived DeviceFactory)
-// - note: this derives Message, ie. Worker shouldn't be using the details here
+// - they are then queued with the MessageWorker, to be later processed on its thread by the Handler (a derived DeviceFactory)
+// - note: this derives Message, ie. MessageWorker shouldn't be using the details here
 // TODO: storing the Handler in the Message also seems weird
 struct DeviceMessage : public Message
 {

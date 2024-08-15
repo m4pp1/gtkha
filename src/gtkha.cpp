@@ -855,7 +855,7 @@ int main(int argc,char** argv)
 		delete uiMain;
 	}
 
-	// run this after Worker has gone out of scope, as it may read PropertyData/Defs
+	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
 	FreeSources();
 	Page::Static_Done();

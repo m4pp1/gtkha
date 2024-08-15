@@ -227,7 +227,7 @@ void LiveDevice::ProcessEvent(int ctrlID)
 	if (message->mChangedPropID != DeviceMessage::PropID_None)
 	{
 		DeviceFactory* deviceOwner = mDevice->mOwner;
-		Worker* worker = deviceOwner->mWorker;
+		MessageWorker* worker = deviceOwner->mWorker;
 
 		assert(worker);
 		worker->QueueMessage(message);

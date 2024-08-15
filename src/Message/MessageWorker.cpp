@@ -16,15 +16,15 @@
 //
 //
 
-Worker::Worker()
+MessageWorker::MessageWorker()
 	: mQuit(false)
-	, mThread(&Worker::ServiceQueue, this)
+	, mThread(&MessageWorker::ServiceQueue, this)
 {
 }
 
-Worker::~Worker()
+MessageWorker::~MessageWorker()
 {
-	printf("Worker::~Worker()\n");
+	printf("MessageWorker::~MessageWorker()\n");
 	// signal worker thread to quit, and wait
 	{
 		std::lock_guard<std::mutex> lock(mMutex);
@@ -33,12 +33,12 @@ Worker::~Worker()
 	mThread.join();
 }
 
-void Worker::QueueMessage(Message* newMessage, float delay)
+void MessageWorker::QueueMessage(Message* newMessage, float delay)
 {
 	QueueMessage(std::shared_ptr<Message>(newMessage), delay);
 }
 
-void Worker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
+void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
 {
 	std::lock_guard<std::mutex> lock(mMutex);
 
@@ -103,13 +103,13 @@ void Worker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
 	#endif
 }
 
-bool Worker::HasPendingMessages()
+bool MessageWorker::HasPendingMessages()
 {
 	std::lock_guard<std::mutex> lock(mMutex);
 	return (mQueue.size() != 0);
 }
 
-void Worker::ServiceQueue()
+void MessageWorker::ServiceQueue()
 {
 	JsonBuf jsonBuf;
 	Curl curl;
@@ -129,7 +129,7 @@ void Worker::ServiceQueue()
 
 			if (mQuit)
 			{
-				printf("Worker thread quitting\n");
+				printf("MessageWorker thread quitting\n");
 				return;
 			}
 

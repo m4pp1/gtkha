@@ -89,7 +89,7 @@ private:
     {
     	while(!mQuit)
         {
-    		std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Worker.h seemed to work out better with sleep at start
+    		std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // MessageWorker.h seemed to work out better with sleep at start
 
             // copy state to local, with minimal lock
             SparkFunState newState;
@@ -114,7 +114,7 @@ private:
     Callback mCallback;
 
     // anything external which needs to interact with the client, should lock this mutex first
-    // ie. mutex is shared by our thread and <the caller thread; in this case Worker>
+    // ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
@@ -235,13 +235,13 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
     system(cmdBuffer);
 }
 
-// called from Worker (Worker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
+// called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
     return gHelper->ClientExec("./sparkfun/client.py get_lum", false, outStrings);
 }
 
-// *generally* called from Worker (Worker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
+// *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {

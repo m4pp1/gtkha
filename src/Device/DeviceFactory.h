@@ -5,7 +5,7 @@
 
 class  Device;
 class  DeviceUI;
-class  Worker;
+class  MessageWorker;
 
 // DeviceFactory is responsible for setup/update of Devices
 // - it shouldn't *keep* pointers to these, but may be passed pointers to do work on them
@@ -35,7 +35,7 @@ public:
 
 	virtual std::string Worker_Describe() const override { return GetName(); }
 
-	Worker* mWorker = nullptr; // TODO: hopefully we can abstract this better
+	MessageWorker* mWorker = nullptr; // TODO: hopefully we can abstract this better
 
 protected:
 	TDevicePropertyDefArray mDefs;

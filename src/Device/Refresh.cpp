@@ -31,7 +31,7 @@ public:
 		: MessageHandler()
 		, mFrequency(updateFrequency)
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
-		, mWorker(new Worker)
+		, mWorker(new MessageWorker)
 	{
 	}
 
@@ -158,7 +158,7 @@ protected:
 	
 	std::vector<Device*> mAllDevices;
 
-	Worker* mWorker;
+	MessageWorker* mWorker;
 };
 
 //
