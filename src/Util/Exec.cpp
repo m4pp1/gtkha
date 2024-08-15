@@ -4,6 +4,7 @@
 namespace Exec
 {
     typedef std::map<std::string, Bang> TMap;
+    constexpr bool Noisy = false;
 
     TMap m_bangs;
 
@@ -116,7 +117,8 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
         	ret = system(stlcmd.c_str());
         }
     }
-    printf("Exec::Run(%s) returned %d (found_bang=%d)\n", cmd, ret, found_bang);
+    if (Noisy)
+        printf("Exec::Run(%s) returned %d (found_bang=%d)\n", cmd, ret, found_bang);
 
     return ret;
 }

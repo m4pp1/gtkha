@@ -11,7 +11,7 @@
 //
 //
 
-const float RefreshHandler::DefaultUpdateFrequency = 10.0f;
+const float RefreshHandler::DefaultUpdateFrequency = 1.0f;
 
 constexpr bool RefreshLogTick = false;
 

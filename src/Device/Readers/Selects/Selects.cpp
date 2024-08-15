@@ -10,7 +10,7 @@
 
 //#define USE_EXEC // tbh this is more about testing Exec() than any improvement
 
-const bool SelectsNoisy = true;
+const bool SelectsNoisy = false;
 
 //
 //
