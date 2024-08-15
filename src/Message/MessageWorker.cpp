@@ -2,7 +2,6 @@
 #include "Message/MessageDebug.h"
 #include "Message/Message.h"
 #include "Message/MessageHandler.h"
-#include "Message/MessageWorkerData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 

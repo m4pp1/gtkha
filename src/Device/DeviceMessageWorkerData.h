@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Message/MessageWorkerData.h"
+#include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 
