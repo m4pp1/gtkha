@@ -7,11 +7,12 @@
 
 struct Message;
 class  MessageHandler;
+struct MessageWorkerData;
 
 class MessageWorker
 {
 public:
-	MessageWorker();
+	MessageWorker(MessageWorkerData* workerData);
 	~MessageWorker();
 
 	void QueueMessage(Message* newMessage, float delay = 0.0f);
@@ -29,6 +30,7 @@ private:
 		time_t mSendTime;
 	};
 
+	MessageWorkerData* mWorkerData;
 	std::mutex mMutex;
 	std::thread mThread;
 	std::vector<QueuedMessage> mQueue;

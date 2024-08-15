@@ -40,6 +40,7 @@
 #include "Device/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
 #include "Device/Page.h"
+#include "Device/DeviceMessageWorkerData.h"
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
 #include "Modules/MPD/MPDModule.h"
@@ -61,7 +62,6 @@
 const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
-Curl gCurl;
 TransientConfig gTransientConfig;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
@@ -764,8 +764,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 
 void ListDevicesFromPopulate()
 {
-	JsonBuf jsonBuf;
-	MessageWorkerData workerData(jsonBuf, gCurl);
+	DeviceMessageWorkerData workerData;
 
 	for(Source* source : gSources)
 	{

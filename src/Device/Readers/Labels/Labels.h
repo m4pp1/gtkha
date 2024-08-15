@@ -33,5 +33,5 @@ protected:
 	virtual bool NeedsSyncUpdate() override { return true; }
 
 private:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override;
 };

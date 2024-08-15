@@ -36,16 +36,16 @@ public:
 	HueSource(const SecretsReader& secretsConfig);
 
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new HueDeviceUI(device); }
-	virtual void Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	void Worker_PopulateGroups(MessageWorkerData& workerData, std::vector<Device*>& devices);
-	void Worker_PopulateLights(MessageWorkerData& workerData, std::vector<Device*>& devices);
+	void Worker_PopulateGroups(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices);
+	void Worker_PopulateLights(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices);
 	
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
-	void Worker_SetGroupEnabled(MessageWorkerData& workerData, int groupID, bool enabled);
-	void Worker_SetLightEnabled(MessageWorkerData& workerData, int lightID, bool enabled);
-	void Worker_SetLightValue(MessageWorkerData& workerData, int lightID, float brightness);
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override;
+	void Worker_SetGroupEnabled(DeviceMessageWorkerData& workerData, int groupID, bool enabled);
+	void Worker_SetLightEnabled(DeviceMessageWorkerData& workerData, int lightID, bool enabled);
+	void Worker_SetLightValue(DeviceMessageWorkerData& workerData, int lightID, float brightness);
 
 
 private:

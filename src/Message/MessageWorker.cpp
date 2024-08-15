@@ -16,8 +16,9 @@
 //
 //
 
-MessageWorker::MessageWorker()
-	: mQuit(false)
+MessageWorker::MessageWorker(MessageWorkerData* workerData)
+	: mWorkerData(workerData)
+	, mQuit(false)
 	, mThread(&MessageWorker::ServiceQueue, this)
 {
 }
@@ -31,6 +32,12 @@ MessageWorker::~MessageWorker()
 		mQuit = true;
 	}
 	mThread.join();
+
+	if (mWorkerData)
+	{
+		delete mWorkerData;
+		mWorkerData = nullptr;
+	}
 }
 
 void MessageWorker::QueueMessage(Message* newMessage, float delay)
@@ -111,10 +118,6 @@ bool MessageWorker::HasPendingMessages()
 
 void MessageWorker::ServiceQueue()
 {
-	JsonBuf jsonBuf;
-	Curl curl;
-	MessageWorkerData workerData(jsonBuf, curl); 
-
 	while(true)
 	{
 		// sleep (moved sleep to start as we set gInstance *after* creating the thread, which i think is sometimes causing confusion)
@@ -169,7 +172,7 @@ void MessageWorker::ServiceQueue()
 
 			assert(handler);
 			float requeueDelay = 5.0f; // any default
-			bool success = handler->Worker_HandleMessage(message, workerData, requeueDelay);
+			bool success = handler->Worker_HandleMessage(message, mWorkerData, requeueDelay);
 
 			if (success)
 			{

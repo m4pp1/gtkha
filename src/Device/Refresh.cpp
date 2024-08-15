@@ -2,6 +2,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/Readers/Reader.h"
 #include "Device/Device.h"
+#include "Device/DeviceMessageWorkerData.h"
 #include "LiveDevice.h"
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
@@ -31,7 +32,7 @@ public:
 		: MessageHandler()
 		, mFrequency(updateFrequency)
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
-		, mWorker(new MessageWorker)
+		, mWorker(new MessageWorker(new DeviceMessageWorkerData))
 	{
 	}
 
@@ -87,7 +88,7 @@ public:
 	}
 
 	// MessageHandler
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override
 	{
 		const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 		
@@ -98,8 +99,9 @@ public:
 		}
 
 		std::vector<Device*> newDevices;
+		DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 		for(Source* source : mSources) // TODO: read is outside a mutex lock
-			source->Worker_Populate(workerData, newDevices);
+			source->Worker_Populate(*deviceWorkerData, newDevices);
 		for (Device* device : mReaderDevices)
 		{
 			Reader* factory = (Reader*)device->mOwner;

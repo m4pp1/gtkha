@@ -23,10 +23,10 @@ public:
 
 	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }
-	virtual void Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices) override;
+	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override;
 	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }
 
 private:

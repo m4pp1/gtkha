@@ -3,6 +3,7 @@
 #include "Device/BasicDeviceFactory.h"
 #include "Util/Config/SecretsReader.h"
 
+struct DeviceMessageWorkerData;
 class  LayoutReader;
 class  Device;
 struct Page;
@@ -19,7 +20,7 @@ public:
 
 	// synchronously populate list and fill data
 	// Devices will be created using derived types CreateDevice() method
-	virtual void Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices) = 0;
+	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) = 0;
 
 protected:
 	friend class MessageWorker;

@@ -122,7 +122,7 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 		printf("section doesn't specify an alias\n");
 }
 
-void ScriptSource::Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices)
+void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::string list = mScript + " list"; // TODO: -list or list?
 	if (FILE* pipe = popen(list.c_str(), "r"))
@@ -183,7 +183,7 @@ void ScriptSource::Worker_Populate(MessageWorkerData& workerData, std::vector<De
 	}
 }
 
-bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay)
+bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* scriptDevice = deviceMessage.mDevice;

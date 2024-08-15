@@ -1,17 +1,8 @@
 #pragma once
 #include "common.h"
 
-struct JsonBuf;
-class  Curl;
-
+// just a struct with a virtual destructor so we can 'delete' it from MessageWorker dtor
 struct MessageWorkerData
 {
-	MessageWorkerData(JsonBuf& jsonBuf, Curl& curl)
-		: mJsonBuf(jsonBuf)
-		, mCurl(curl)
-	{
-	}
-
-	JsonBuf& mJsonBuf;
-	Curl& mCurl;
+	virtual ~MessageWorkerData() {}
 };

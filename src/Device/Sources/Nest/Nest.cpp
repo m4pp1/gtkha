@@ -1,6 +1,6 @@
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/DeviceMessage.h"
-#include "Message/MessageWorkerData.h"
+#include "Device/DeviceMessageWorkerData.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
@@ -128,7 +128,7 @@ NestSource::NestSource(const SecretsReader& secretsConfig)
 		printf("config section missing values\n"); // TODO: better
 }
 
-void NestSource::Worker_RefreshBearerToken(MessageWorkerData& workerData)
+void NestSource::Worker_RefreshBearerToken(DeviceMessageWorkerData& workerData)
 {
 	char url[512];
 	sprintf(url, "https://www.googleapis.com/oauth2/v4/token?client_id=%s&client_secret=%s&refresh_token=%s&grant_type=refresh_token",
@@ -149,7 +149,7 @@ void NestSource::Worker_RefreshBearerToken(MessageWorkerData& workerData)
 	}
 }
 
-void NestSource::Worker_Populate(MessageWorkerData& workerData, std::vector<Device*>& devices)
+void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	if (mBearerToken.length() == 0)
 	{
@@ -239,7 +239,7 @@ void NestSource::Worker_Populate(MessageWorkerData& workerData, std::vector<Devi
 	}
 }
 
-bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData& workerData, float& outRequeueDelay)
+bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
 {
 	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* nestDevice = deviceMessage.mDevice;
@@ -247,6 +247,7 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageW
 	const int propID = deviceMessage.mChangedPropID;
 	bool ok = true;
 
+	DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 	switch(propID)
 	{
 	case Prop_Enabled:
@@ -264,7 +265,7 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageW
 			ok = false;
 		}
 		#else
-		ok = Worker_SetTarget(workerData, deviceID, value);
+		ok = Worker_SetTarget(*deviceWorkerData, deviceID, value);
 		#endif
 		break;
 	}
@@ -278,7 +279,7 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageW
 	return ok;
 }
 
-bool NestSource::Worker_SetTarget(MessageWorkerData& workerData, const char* deviceID, float target)
+bool NestSource::Worker_SetTarget(DeviceMessageWorkerData& workerData, const char* deviceID, float target)
 {
 	#ifdef DEBUG_NEST_NO_SET_TEMP	
 	return false;	
