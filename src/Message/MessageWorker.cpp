@@ -109,15 +109,6 @@ bool Worker::HasPendingMessages()
 	return (mQueue.size() != 0);
 }
 
-bool Worker::Static_IsLoggingEnabled()
-{
-	#ifdef MESSAGE_DEBUG
-	return true;
-	#else
-	return false;
-	#endif
-}
-
 void Worker::ServiceQueue()
 {
 	JsonBuf jsonBuf;

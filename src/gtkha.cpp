@@ -45,8 +45,8 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
-#include "Message/MessageWorker.h"
 #include "Message/MessageData.h"
+#include "Message/MessageDebug.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 
@@ -697,7 +697,11 @@ gboolean GtkTimerUpdate(gpointer data)
 	return false;
 	#endif
 
-	const bool loggingEnabled = Worker::Static_IsLoggingEnabled();
+	#ifdef MESSAGE_DEBUG
+	const bool loggingEnabled = true;
+	#else
+	const bool loggingEnabled = false;
+	#endif
 
 	#ifdef DEBUG_MEMORY
 	#else

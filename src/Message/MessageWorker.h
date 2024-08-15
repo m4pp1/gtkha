@@ -17,8 +17,6 @@ public:
 	void QueueMessage(Message* newMessage, float delay = 0.0f);
 	bool HasPendingMessages();
 
-	static bool Static_IsLoggingEnabled();
-
 private:
 	void QueueMessage(std::shared_ptr<Message> newMessage, float delay);
 	void ServiceQueue();
