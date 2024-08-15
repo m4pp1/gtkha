@@ -227,7 +227,7 @@ void MPDModule::PopulateUI(UIState& uiState)
 		{
 			{
 				uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = true;
-				uiButtonPlay.mPressed.SetBool(mState.mIsPlaying == MPD_STATE_PLAY);
+				uiButtonPlay.mPressed.SetBool(mState.mIsPlaying);
 
 				int curr_track = mState.mTrackCur;
 				int num_tracks = mState.mTrackMax;
