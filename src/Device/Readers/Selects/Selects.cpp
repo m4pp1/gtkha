@@ -219,10 +219,8 @@ void Selects::Worker_UpdateState(Device* device)
 	device->Property(Prop_Selected).SetInt(selected);
 }
 
-bool Selects::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
+bool Selects::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
-
 	int propID = deviceMessage.mChangedPropID;
 	assert(propID == Prop_Selected);
 

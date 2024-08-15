@@ -239,15 +239,13 @@ void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 	}
 }
 
-bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
+bool NestSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* nestDevice = deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
 	const int propID = deviceMessage.mChangedPropID;
 	bool ok = true;
 
-	DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 	switch(propID)
 	{
 	case Prop_Enabled:
@@ -265,7 +263,7 @@ bool NestSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageW
 			ok = false;
 		}
 		#else
-		ok = Worker_SetTarget(*deviceWorkerData, deviceID, value);
+		ok = Worker_SetTarget(deviceWorkerData, deviceID, value);
 		#endif
 		break;
 	}

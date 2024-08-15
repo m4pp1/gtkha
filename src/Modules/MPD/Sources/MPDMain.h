@@ -48,7 +48,7 @@ public:
 	virtual bool NeedsSyncUpdate() override { return true; }
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
 private:
 	MPDModule& mMPD;

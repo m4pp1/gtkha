@@ -183,9 +183,8 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 	}
 }
 
-bool ScriptSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
+bool ScriptSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* scriptDevice = deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
 	const int propID = deviceMessage.mChangedPropID;

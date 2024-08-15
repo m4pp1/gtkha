@@ -5,6 +5,8 @@
 
 class  Device;
 class  DeviceUI;
+struct DeviceMessage;
+struct DeviceMessageWorkerData;
 class  MessageWorker;
 
 // DeviceFactory is responsible for setup/update of Devices
@@ -38,5 +40,9 @@ public:
 	MessageWorker* mWorker = nullptr; // TODO: hopefully we can abstract this better
 
 protected:
+	// define old handler as final and proxy results onto a new specialised handler, (ie. this class is effectively a DeviceMessageHandler)
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) final;
+	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) = 0;
+
 	TDevicePropertyDefArray mDefs;
 };

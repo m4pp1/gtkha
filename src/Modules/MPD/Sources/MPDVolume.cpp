@@ -65,7 +65,7 @@ void MPDVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 	devices.push_back(device);
 }
 
-bool MPDVolumeSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay)
+bool MPDVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
 	assert(false);
 	return true; // while this shouldn't get called in the first place, returning false will just lead to more problems

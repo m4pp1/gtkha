@@ -29,7 +29,7 @@ public:
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
-	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) override;
+	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
 	void Worker_RefreshBearerToken(DeviceMessageWorkerData& workerData);
 	bool Worker_SetTarget(DeviceMessageWorkerData& workerData, const char* deviceID, float target);

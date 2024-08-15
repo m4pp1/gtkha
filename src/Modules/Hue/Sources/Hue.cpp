@@ -163,15 +163,13 @@ void HueSource::Worker_PopulateLights(DeviceMessageWorkerData& workerData, std::
 }
 
 // we could have the queue callback pass in a 'bool debug' to make the printf()s conditional
-bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) // TODO: surely const message
+bool HueSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) // TODO: surely const message
 {
-	DeviceMessage& deviceMessage = (DeviceMessage&)*message.get();
 	Device* hueDevice = deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
 	const int propID = deviceMessage.mChangedPropID;
 	EType type = hueDevice->Property(Prop_Type).GetEnum<EType>(); 
 
-	DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 	switch(propID)
 	{
 	case Prop_Enabled:
@@ -182,11 +180,11 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWo
 			{
 			case EType::Group:
 				printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, enabled);
-				Worker_SetGroupEnabled(*deviceWorkerData, deviceID, enabled);
+				Worker_SetGroupEnabled(deviceWorkerData, deviceID, enabled);
 				break;
 			case EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, enabled);
-				Worker_SetLightEnabled(*deviceWorkerData, deviceID, enabled);
+				Worker_SetLightEnabled(deviceWorkerData, deviceID, enabled);
 				break;
 			}
 		}
@@ -200,7 +198,7 @@ bool HueSource::Worker_HandleMessage(std::shared_ptr<Message> message, MessageWo
 			{
 			case EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, value);
-				Worker_SetLightValue(*deviceWorkerData, deviceID, value);
+				Worker_SetLightValue(deviceWorkerData, deviceID, value);
 				break;		
 			}
 		}
