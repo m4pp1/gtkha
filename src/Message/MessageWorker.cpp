@@ -1,4 +1,8 @@
-#include "Util/Worker.h"
+#include "Message/MessageWorker.h"
+#include "Message/MessageDebug.h"
+#include "Message/Message.h"
+#include "Message/MessageHandler.h"
+#include "Message/MessageData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 
@@ -7,17 +11,6 @@
 //
 
 //#define MESSAGE_DEBUG
-
-//
-//
-//
-
-Message::~Message()
-{
-	#ifdef MESSAGE_DEBUG
-	printf("Msg %p: Destructing\n", this);
-	#endif
-}
 
 //
 //

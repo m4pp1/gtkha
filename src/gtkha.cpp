@@ -45,6 +45,8 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
+#include "Message/MessageWorker.h"
+#include "Message/MessageData.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 

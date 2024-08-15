@@ -3,6 +3,7 @@
 #include "Device/DeviceMessage.h"
 #include "Device/DeviceUI.h"
 #include "Device/Page.h"
+#include "Message/MessageWorker.h"
 #include "UI/UIMain.h"
 
 //

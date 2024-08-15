@@ -1,5 +1,6 @@
 #include "Device/Sources/Nest/Nest.h"
 #include "Device/DeviceMessage.h"
+#include "Message/MessageData.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"

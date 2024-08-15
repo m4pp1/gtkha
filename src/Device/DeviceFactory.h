@@ -1,10 +1,11 @@
 #pragma once
 #include "common.h"
 #include "Property/PropertyDef.h"
-#include "Util/Worker.h"
+#include "Message/MessageHandler.h"
 
 class  Device;
 class  DeviceUI;
+class  Worker;
 
 // DeviceFactory is responsible for setup/update of Devices
 // - it shouldn't *keep* pointers to these, but may be passed pointers to do work on them

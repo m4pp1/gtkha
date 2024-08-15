@@ -5,6 +5,7 @@
 
 #include "Modules/Hue/Sources/Hue.h"
 #include "Device/DeviceMessage.h"
+#include "Message/MessageData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 

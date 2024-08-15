@@ -3,6 +3,7 @@
 #include "Device/Readers/Reader.h"
 #include "Device/Device.h"
 #include "LiveDevice.h"
+#include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 
 //

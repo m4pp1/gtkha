@@ -1,6 +1,8 @@
 #pragma once
 #include "common.h"
-#include "Util/Worker.h"
+#include "Message/Message.h"
+
+class Device;
 
 // DeviceMessage
 // - messages are produced by ui interaction with the Device
