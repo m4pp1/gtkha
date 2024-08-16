@@ -4,7 +4,7 @@ if [ $? -eq 0 ]
 then
 	echo "running..."
 	killall server.py
-	./gtkha
+	GTK_THEME="Dracula" ./gtkha
 else
 	echo "build failed"
 fi
