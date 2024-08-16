@@ -165,8 +165,9 @@ void Selects::Worker_UpdateState(Device* device)
 		}
 	}
 	#else
-	if (SelectsNoisy == false)
-		cmd += " > /dev/null";
+	// muting is pointless, we consume the output
+	//if (SelectsNoisy == false)
+	//	cmd += " > /dev/null";
 
 	if (FILE* pipe = popen(cmd.c_str(), "r"))
 	{
