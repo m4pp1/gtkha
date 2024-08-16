@@ -96,7 +96,7 @@ Selects::Selects()
 	}
 }
 
-bool Selects::Read(const LayoutReader& loader, Device* device)
+bool Selects::Read(const HNode& deviceNode, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: support defaults
@@ -104,9 +104,9 @@ bool Selects::Read(const LayoutReader& loader, Device* device)
 	//DEFAULTS_IN_DEFS:device->Property(Prop_NumOptions).SetInt(0);
 	return true;
 	#else
-	const char* label   = loader.GetValue("label");
-	const char* enumCmd = loader.GetValue("enumCmd");
-	const char* setCmd =  loader.GetValue("setCmd");
+	const char* label   = deviceNode.GetValue("label");
+	const char* enumCmd = deviceNode.GetValue("enumCmd");
+	const char* setCmd =  deviceNode.GetValue("setCmd");
 
 	if (label && enumCmd && setCmd)
 	{

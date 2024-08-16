@@ -130,7 +130,7 @@ Images::Images()
 	mDefs[Prop_Height] = PropertyDef("height",  DefaultHeight);
 }
 
-bool Images::Read(const LayoutReader& loader, Device* device)
+bool Images::Read(const HNode& deviceNode, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
 	// TODO: add a defaults mechanism
@@ -141,9 +141,9 @@ bool Images::Read(const LayoutReader& loader, Device* device)
 
 	return true;
 	#else
-	const char* url = loader.GetValue("url");
-	const char* width = loader.GetValue("width");
-	const char* height = loader.GetValue("height");
+	const char* url = deviceNode.GetValue("url");
+	const char* width = deviceNode.GetValue("width");
+	const char* height = deviceNode.GetValue("height");
 
 	if (url)
 	{

@@ -1,4 +1,5 @@
 #include "Device/Page.h"
+#include "Util/Config/HNode.h"
 
 std::vector<Page*> Page::gPages;
 
@@ -14,16 +15,16 @@ void Page::Static_Done()
 	gPages.clear();
 }
 
-Page* Page::Static_Add(const LayoutReader& loader)
+Page* Page::Static_Add(const HNode& pageNode)
 {
 	Page* page = nullptr;
 
-	if (const char* name = loader.GetValue("name"))
+	if (pageNode.mName.length())
 	{
 		page = new Page;
-		page->mName = name;
+		page->mName = pageNode.mName;
 
-		if (const char* value = loader.GetValue("icon"))
+		if (const char* value = pageNode.GetValue("icon"))
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		gPages.push_back(page);

@@ -1,7 +1,7 @@
 #include "Device/Readers/Reader.h"
 #include "Util/ParseText.h"
 
-Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column)
+Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column)
 {
 	Device* device = CreateDevice();
 
@@ -25,7 +25,7 @@ Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* 
 		
 		if (flags & PropertyDef::Flag_Ignore)
 			;
-		else if (const char* text = loader.GetValue(defName))
+		else if (const char* text = deviceNode.GetValue(defName))
 		{
 			switch(PropertyDef::EType type = def->GetType())
 			{
@@ -52,7 +52,7 @@ Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* 
 		}
 		else if (flags & PropertyDef::Flag_Mandatory)
 		{
-			printf("%s: missing param from section=%s (label=%s)\n", defName, loader.GetID(), label); // TODO: config file name
+			printf("%s: missing param from section=%s (label=%s)\n", defName, deviceNode.GetID(), label); // TODO: config file name
 			error = true;
 		}
 	}
@@ -65,7 +65,7 @@ Device* Reader::CreateDeviceFromSection(const LayoutReader& loader, const Page* 
 	}
 	#endif
 
-	if (Read(loader, device))
+	if (Read(deviceNode, device))
 	{
 		mNextID++;
 	}

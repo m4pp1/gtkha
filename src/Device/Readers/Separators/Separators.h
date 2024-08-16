@@ -26,7 +26,7 @@ public:
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SeparatorDeviceUI(device); }
 
 protected:
-	virtual bool Read(const LayoutReader& loader, Device* device) override;
+	virtual bool Read(const HNode& deviceNode, Device* device) override;
 	virtual void Worker_UpdateState(Device* device) override {}
 
 private:

@@ -22,7 +22,7 @@
 #include <sys/resource.h>
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
-#include "Util/Config/LayoutReader.h"
+#include "Util/Config/HNode.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/TransientData.h"
@@ -156,6 +156,76 @@ void YamlTest()
 //
 //
 
+HNode* LoadPages(const char* dir)
+{
+	HNode* root = new HNode;
+
+	// Gather .page files
+	std::vector<std::string> pageFiles;
+	if (chdir(DataPath) == 0)
+	{
+		DirIter dirIter;
+		DirIter::File file;
+		while(dirIter.Next(file))
+		{
+			const char* ext = strrchr(file.m_name.c_str(), '.');
+
+			if (file.m_isDir == false && ext && !strcmp(ext, ".page"))
+				pageFiles.push_back(std::string(DataPath) + "/" + file.m_name);
+		}
+
+		chdir("..");
+	}
+	std::sort(pageFiles.begin(), pageFiles.end());
+
+	// Parse .page files
+	for(std::string& filename : pageFiles)
+	{
+		ConfigFile config(filename.c_str());
+		HNode* pageNode = new HNode;
+
+		// Parse [page] section
+		if (const ConfigFileSection* pageSection = config.GetSection("page"))
+		{
+			for(const ConfigFileKeyValue& keyValue : pageSection->m_keys)
+			{
+				if (keyValue.m_key == "name")
+					pageNode->mName = keyValue.m_value;
+				else
+					pageNode->AddKeyValue(keyValue.m_key.c_str(), keyValue.m_value.c_str());
+			}
+		}
+		else
+		{
+			printf("%s: page file missing [page]\n", filename.c_str());
+			continue;
+		}
+
+		// Parse other sections
+		for(const ConfigFileSection& section : config.GetSections())
+		{
+			if (section.m_name == "page")
+				continue;
+
+			HNode* deviceNode = new HNode;
+			deviceNode->mName = section.m_name;
+
+			for(const ConfigFileKeyValue& keyValue : section.m_keys)
+				deviceNode->AddKeyValue(keyValue.m_key.c_str(), keyValue.m_value.c_str());
+
+			pageNode->AddChild(deviceNode);
+		}
+
+		root->AddChild(pageNode);
+	}
+
+	return root;
+}
+
+//
+//
+//
+
 void AddSource(Source* newSource)
 {
 	const char* newSourceName = newSource->GetName();
@@ -231,66 +301,36 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
-	// Gather .page files
-	std::vector<std::string> pageFiles;
-	if (chdir(DataPath) == 0)
-	{
-		DirIter dirIter;
-		DirIter::File file;
-		while(dirIter.Next(file))
-		{
-			const char* ext = strrchr(file.m_name.c_str(), '.');
-
-			if (file.m_isDir == false && ext && !strcmp(ext, ".page"))
-				pageFiles.push_back(std::string(DataPath) + "/" + file.m_name);
-		}
-
-		chdir("..");
-	}
-	std::sort(pageFiles.begin(), pageFiles.end());
+	HNode* rootNode = LoadPages(DataPath);
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
-	for(std::string& filename : pageFiles)
+	for(const HNode* pageNode : rootNode->mChildren)
 	{
-		ConfigFile config(filename.c_str());
-
-		// Setup page
-		const Page* page = nullptr;
-		if (const ConfigFileSection* pageSection = config.GetSection("page"))
-		{
-			LayoutReader loader(pageSection);
-
-			page = Page::Static_Add(loader);
-		}
-		else
-		{
-			printf("%s: page file missing [page]\n", filename.c_str());
-			continue;
-		}
+		Page* page = Page::Static_Add(*pageNode);
 
 		// Setup devices on page
-		for(const ConfigFileSection& section : config.GetSections())
+		for(const HNode* deviceNode : pageNode->mChildren)
 		{
-			LayoutReader loader(&section);
 			float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
-			if (const char* value = loader.GetValue("frequency"))
+			if (const char* value = deviceNode->GetValue("frequency"))
 			{
 				updateFrequency = atof(value);
 				assert(updateFrequency > 0.0f);
 			}
 
 			// parse into section[:column]
-			size_t delimitIndex = section.m_name.find_last_of(':');
-			std::string sectionName = section.m_name.substr(0, delimitIndex);
+			const std::string& deviceName = deviceNode->mName;
+			size_t delimitIndex = deviceName.find_last_of(':');
+			std::string sectionName = deviceName.substr(0, delimitIndex);
 			int column = 0;
 			if (delimitIndex != std::string::npos)
-				column = atoi(section.m_name.c_str() + delimitIndex + 1);
+				column = atoi(deviceName.c_str() + delimitIndex + 1);
 
 			// create device (from either Source or Reader)
 			for(Source* source : gSources)
 				if (source->GetName() == sectionName)
 				{
-					if (Device* device = source->CreateDeviceFromSection(loader, page, column))
+					if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
 					{
 						allDevices.push_back(device);
 						refresh.AddSourceDevice(device, source, updateFrequency);
@@ -298,7 +338,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 				}
 			for(Reader* reader : gReaders)
 				if (reader->GetName() == sectionName)
-					if (Device* device = reader->CreateDeviceFromSection(loader, page, column))
+					if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
 					{
 						allDevices.push_back(device);
 						refresh.AddReaderDevice(device, updateFrequency);

@@ -4,7 +4,7 @@
 #include "Util/Config/SecretsReader.h"
 
 struct DeviceMessageWorkerData;
-class  LayoutReader;
+class  HNode;
 class  Device;
 struct Page;
 
@@ -14,7 +14,7 @@ class Source : public BasicDeviceFactory
 public:
 	Source(const char* name, const SecretsReader& secretsConfig);
 
-	Device* CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column);
+	Device* CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column);
 
 	virtual const char* GetName() const override { return mName; }
 

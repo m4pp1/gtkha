@@ -63,14 +63,14 @@ Buttons::Buttons()
 	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    "",    PropertyDef::Flag_Mandatory);
 }
 
-bool Buttons::Read(const LayoutReader& loader, Device* device)
+bool Buttons::Read(const HNode& deviceNode, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES	
 	//DEFAULTS_IN_DEFS:device->mPropertyData[Prop_LabelSuffix].SetString("");
 	return true;
 	#else
-	const char* label = loader.GetValue("label");
-	const char* click = loader.GetValue("clickCmd");
+	const char* label = deviceNode.GetValue("label");
+	const char* click = deviceNode.GetValue("clickCmd");
 
 	if (label && click)
 	{

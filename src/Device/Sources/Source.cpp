@@ -1,7 +1,7 @@
 #include "Device/Sources/Source.h"
 #include "Device/Device.h"
 #include "Device/Page.h"
-#include "Util/Config/LayoutReader.h"
+#include "Util/Config/HNode.h"
 
 Source::Source(const char* name, const SecretsReader& secretsConfig)
 	: BasicDeviceFactory()
@@ -9,10 +9,10 @@ Source::Source(const char* name, const SecretsReader& secretsConfig)
 {
 }
 
-Device* Source::CreateDeviceFromSection(const LayoutReader& loader, const Page* page, int column)
+Device* Source::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column)
 {
-	const char* id = loader.GetValue("id");
-	const char* label = loader.GetValue("label");
+	const char* id = deviceNode.GetValue("id");
+	const char* label = deviceNode.GetValue("label");
 
 	if (id)
 	{

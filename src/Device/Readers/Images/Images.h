@@ -38,7 +38,7 @@ public:
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ImageDeviceUI(device); }
 
 protected:
-	virtual bool Read(const LayoutReader& loader, Device* device) override;
+	virtual bool Read(const HNode& deviceNode, Device* device) override;
 	virtual void Worker_UpdateState(Device* device) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 
