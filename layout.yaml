@@ -1,6 +1,6 @@
 PAGE_Lights:
+  icon: "dialog-information"
   COLUMN_0:
-    icon: "dialog-information"
     Main light: { type: LIGHT, id: office main }
     PC Backlight: { type: LIGHT, id: pc backlight }
 GUTTER:
