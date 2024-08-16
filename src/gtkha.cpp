@@ -207,13 +207,37 @@ HNode* LoadPages(const char* dir)
 			if (section.m_name == "page")
 				continue;
 
-			HNode* deviceNode = new HNode;
-			deviceNode->mName = section.m_name;
+			// unpack section name
+			const std::string& sectionName = section.m_name;
+			size_t delimitIndex = sectionName.find_last_of(':');
+			std::string deviceName = sectionName.substr(0, delimitIndex);
+			const char* columnName = "0";
+			if (delimitIndex != std::string::npos)
+				columnName = sectionName.c_str() + delimitIndex + 1;
 
+			// find/add column
+			HNode* columnNode = nullptr;
+
+			for(HNode* oldColumnNode : pageNode->mChildren)
+				if (oldColumnNode->mName == columnName)
+					columnNode = oldColumnNode;
+
+			if (!columnNode)
+			{
+				columnNode = new HNode;
+				columnNode->mName = columnName;
+				pageNode->AddChild(columnNode);
+			}
+
+			// create device
+			HNode* deviceNode = new HNode;
+			deviceNode->mName = deviceName;
+
+			// create device keys
 			for(const ConfigFileKeyValue& keyValue : section.m_keys)
 				deviceNode->AddKeyValue(keyValue.m_key.c_str(), keyValue.m_value.c_str());
 
-			pageNode->AddChild(deviceNode);
+			columnNode->AddChild(deviceNode);
 		}
 
 		root->AddChild(pageNode);
@@ -309,40 +333,40 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		Page* page = Page::Static_Add(*pageNode);
 
 		// Setup devices on page
-		for(const HNode* deviceNode : pageNode->mChildren)
+		for(const HNode* columnNode : pageNode->mChildren)
 		{
-			float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
-			if (const char* value = deviceNode->GetValue("frequency"))
+			int column = atoi(columnNode->mName.c_str());
+			assert(column >= 0);
+
+			for(const HNode* deviceNode : columnNode->mChildren)
 			{
-				updateFrequency = atof(value);
-				assert(updateFrequency > 0.0f);
-			}
-
-			// parse into section[:column]
-			const std::string& deviceName = deviceNode->mName;
-			size_t delimitIndex = deviceName.find_last_of(':');
-			std::string sectionName = deviceName.substr(0, delimitIndex);
-			int column = 0;
-			if (delimitIndex != std::string::npos)
-				column = atoi(deviceName.c_str() + delimitIndex + 1);
-
-			// create device (from either Source or Reader)
-			for(Source* source : gSources)
-				if (source->GetName() == sectionName)
+				float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+				if (const char* value = deviceNode->GetValue("frequency"))
 				{
-					if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
-					{
-						allDevices.push_back(device);
-						refresh.AddSourceDevice(device, source, updateFrequency);
-					}
+					updateFrequency = atof(value);
+					assert(updateFrequency > 0.0f);
 				}
-			for(Reader* reader : gReaders)
-				if (reader->GetName() == sectionName)
-					if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
+
+				const std::string& sectionName = deviceNode->mName;
+
+				// create device (from either Source or Reader)
+				for(Source* source : gSources)
+					if (source->GetName() == sectionName)
 					{
-						allDevices.push_back(device);
-						refresh.AddReaderDevice(device, updateFrequency);
+						if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
+						{
+							allDevices.push_back(device);
+							refresh.AddSourceDevice(device, source, updateFrequency);
+						}
 					}
+				for(Reader* reader : gReaders)
+					if (reader->GetName() == sectionName)
+						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
+						{
+							allDevices.push_back(device);
+							refresh.AddReaderDevice(device, updateFrequency);
+						}
+			}
 		}
 	}
 
