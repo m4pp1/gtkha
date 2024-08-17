@@ -8,7 +8,7 @@ Lights:
       name: PC Backlight
       id: pc backlight
 _gutter:
-  0: # nasty hack, we're always expecting columns
+  0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
     label:
       #type: LABEL
       width: 80

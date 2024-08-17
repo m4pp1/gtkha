@@ -62,6 +62,8 @@
         "optional": "cpp",
         "ranges": "cpp",
         "list": "cpp",
-        "istream": "cpp"
+        "istream": "cpp",
+        "set": "cpp",
+        "sstream": "cpp"
     },
 }

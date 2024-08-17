@@ -336,11 +336,11 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
-#if 0
-	HNode* rootNode = LoadPages(DataPath);
-#else
+#ifdef YAML_TEST
 	HNode* rootNode = LoadLayout("layout.yaml");
-#endif	
+#else
+	HNode* rootNode = LoadPages(DataPath);
+#endif
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
 	for(const HNode* pageNode : rootNode->mChildren)
@@ -365,22 +365,30 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 				const std::string& sectionName = deviceNode->mName;
 
 				// create device (from either Source or Reader)
+				bool bHandled = false;
 				for(Source* source : gSources)
-					if (source->GetName() == sectionName)
+					if (!bHandled && source->GetName() == sectionName)
 					{
 						if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
 						{
 							allDevices.push_back(device);
 							refresh.AddSourceDevice(device, source, updateFrequency);
+							bHandled = true;
 						}
 					}
 				for(Reader* reader : gReaders)
-					if (reader->GetName() == sectionName)
+					if (!bHandled && reader->GetName() == sectionName)
 						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
 						{
 							allDevices.push_back(device);
 							refresh.AddReaderDevice(device, updateFrequency);
+							bHandled = true;
 						}
+	
+				if (sectionName == "chooser")
+					bHandled = true; // hack: chooser isn't implemented properly yet
+
+				assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
 			}
 		}
 	}
