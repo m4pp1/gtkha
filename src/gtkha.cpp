@@ -57,7 +57,7 @@
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
 #define USE_SCRIPTS // use builtin hue when disabled
-//#define YAML_TEST // needs yaml-cpp in cmake
+#define YAML_TEST // needs yaml-cpp in cmake
 
 const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
@@ -118,9 +118,9 @@ void AddModules(const ModulesReader& config)
 
 #ifdef YAML_TEST
 #include <yaml-cpp/yaml.h>
-void YamlNode(const YAML::Node& node, int indent)
+void YamlNode(const YAML::Node& yamlNodeIn, HNode* hNodeOut, int indent)
 {
-	for(YAML::const_iterator it = node.begin(); it != node.end(); ++it) // is modern iteration possible instead?
+	for(YAML::const_iterator it = yamlNodeIn.begin(); it != yamlNodeIn.end(); ++it) // is modern iteration possible instead?
 	{
 		const std::string key = it->first.as<std::string>();
 
@@ -132,6 +132,8 @@ void YamlNode(const YAML::Node& node, int indent)
 		{
 			const std::string& valueAsString = it->second.as<std::string>();
 			printf("%s: %s\n", key.c_str(), valueAsString.c_str());
+
+			hNodeOut->AddKeyValue(key.c_str(), valueAsString.c_str());
 		}
 		else
 		{
@@ -139,16 +141,25 @@ void YamlNode(const YAML::Node& node, int indent)
 
 			const YAML::Node& valueAsNode = it->second.as<YAML::Node>();
 			if (!valueAsNode.IsNull())
-				YamlNode(valueAsNode, indent + 1);
+			{
+				HNode* hChildOut = new HNode;
+				hChildOut->mName = key;
+				hNodeOut->AddChild(hChildOut);
+
+				YamlNode(valueAsNode, hChildOut, indent + 1);
+			}
 		}
 	}
 }
 
-void YamlTest()
+HNode* LoadLayout(const char* yamlFilename)
 {
-	YAML::Node config = YAML::LoadFile("layout.yaml"); // i think this throw()s on error or something mad
-	YamlNode(config, 0);
-	printf("YamlTest()\n");
+	YAML::Node config = YAML::LoadFile(yamlFilename); // i think this throw()s on error or something mad
+	HNode* root = new HNode;
+
+	YamlNode(config, root, 0);
+
+	return root;
 }
 #endif
 
@@ -325,7 +336,11 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
+#if 0
 	HNode* rootNode = LoadPages(DataPath);
+#else
+	HNode* rootNode = LoadLayout("layout.yaml");
+#endif	
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
 	for(const HNode* pageNode : rootNode->mChildren)
@@ -856,9 +871,9 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
-	#ifdef YAML_TEST
-	YamlTest();
-	#endif
+	//#ifdef YAML_TEST
+	//YamlTest();
+	//#endif
 
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
 

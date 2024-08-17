@@ -1,10 +1,15 @@
-PAGE_Lights:
+Lights:
   icon: "dialog-information"
-  COLUMN_0:
-    Main light: { type: LIGHT, id: office main }
-    PC Backlight: { type: LIGHT, id: pc backlight }
-GUTTER:
-  Clock:
-    type: LABEL
-    width: 80
-    get: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+  0:
+    hue:
+      name: Main light
+      id: office main light
+    hue:
+      name: PC Backlight
+      id: pc backlight
+_gutter:
+  0: # nasty hack, we're always expecting columns
+    label:
+      #type: LABEL
+      width: 80
+      getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"

@@ -38,7 +38,7 @@ pkg_check_modules(PLAP REQUIRED
 	gtk+-3.0         #apt: libgtk-3-dev
 	libcurl          #apt: libcurl4-openssl-dev
 	alsa             #apt: libasound2-dev
-	#yaml-cpp        #apt: libyaml-cpp-dev
+	yaml-cpp        #apt: libyaml-cpp-dev
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 
