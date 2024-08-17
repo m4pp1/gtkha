@@ -26,6 +26,7 @@
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/TransientData.h"
+#include "Util/Config/NYaml.h"
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
 #include "Device/Sources/Nest/Nest.h"
@@ -152,14 +153,17 @@ void YamlNode(const YAML::Node& yamlNodeIn, HNode* hNodeOut, int indent)
 	}
 }
 
-HNode* LoadLayout(const char* yamlFilename)
+const HNode* LoadLayout(const char* yamlFilename)
 {
+	#if 0
 	YAML::Node config = YAML::LoadFile(yamlFilename); // i think this throw()s on error or something mad
 	HNode* root = new HNode;
 
 	YamlNode(config, root, 0);
-
 	return root;
+	#else // dependency free yaml loader
+	return LoadNYaml(yamlFilename);
+	#endif
 }
 #endif
 
@@ -337,9 +341,9 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	int badID = 100;
 
 #ifdef YAML_TEST
-	HNode* rootNode = LoadLayout("layout.yaml");
+	const HNode* rootNode = LoadLayout("layout.yaml");
 #else
-	HNode* rootNode = LoadPages(DataPath);
+	const HNode* rootNode = LoadPages(DataPath);
 #endif
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)

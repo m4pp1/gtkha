@@ -34,5 +34,7 @@ struct HNode
 
     // slight yaml deviation; the name of the child is stored within that child
     std::vector<HNode*> mChildren;
-    void        AddChild(HNode* child) { mChildren.push_back(child); }
+    void        AddChild(HNode* child) { mChildren.push_back(child); assert(child->mParent == nullptr); child->mParent = this; }
+
+    HNode* mParent;
 };

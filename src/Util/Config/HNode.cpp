@@ -1,6 +1,7 @@
 #include "Util/Config/HNode.h"
 
 HNode::HNode()
+    : mParent(nullptr)
 {
 }
 
