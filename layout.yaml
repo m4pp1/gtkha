@@ -7,9 +7,135 @@ Lights:
     hue:
       id: pc backlight
       label: PC Backlight
+    hue:
+      id: tv backlight
+      label: TV Backlight
+  1:
+    hue:
+      id: Fridge
+    nest:
+      id: Kitchen
+      label: Thermostat
+      frequency: 10.0
+
+    #slider: # removing as this is just generating spam under wayland
+    #  # note: xrandr can't list devices when running over a remote shell (unless you set DISPLAY env)
+    #  label: Backlight
+    #  getCmd: ./backlight.py get DSI-1
+    #  setCmd: ./backlight.py set DSI-1
+
+    slider:
+      label: LCD
+      getCmd: "!sparkfun_getlum"
+      setCmd: "!sparkfun_setlum"
+
+Audio:
+  icon: audio-headphones
+  0: # inputs
+    alsa:
+      id: Capture-PulseAudio-capture
+      label: Master Input # master loopback (just leave this on, loudish without clipping)
+
+    alsa: # USB1
+      id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture # pi5
+      label: Play PC In
+
+    alsa: # USB2
+      id: Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.0-2, full speed-capture
+      label: Amp In
+
+    toggle:
+      label: Loopback
+      checkCmd: pactl list | grep -c module-loopback
+      enableCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={}
+      disableCmd: pactl unload-module module-loopback
+
+  1: # outputs
+    alsa:
+      id: Master-PulseAudio-playback
+      label: Master Output
+
+    alsa: # USB1
+      id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-playback # pi5
+      label: Speakers
+
+    mpdvolume:
+      id: MPD
+      label: MP3
+
+    select:
+      label: Current output
+      enumCmd: ./audio_output.py list
+      setCmd: ./audio_output.py set
+
+Play:
+  icon: media-optical
+  0: # per _gutter, kinda a hack as we don't use a grid iirc
+    chooser:
+
+Camera:
+  icon: camera-web # camera-photo
+  0:
+    image:
+      url: 192.168.86.204:8081 # pizero-cam
+  1:
+    image:
+      url: 192.168.86.26:8081 # pi2-ir
+
+Output:
+  icon: audio-card
+  0:
+    # list connected sinks: pactl list sinks short
+    # list bluetooth devices (paired or otherwise): bluetoothctl paired-devices
+    button:
+      label: WF-1000XM4 # AC:80:0A:1F:54:85
+      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+
+    button:
+      label: WH-1000XM3 # 38:18:4C:F8:E7:36
+      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+
+    button:
+      label: Speakers
+      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo
+
+    # quite frequently seeing XM4s connect with the headset profile (which sounds awful) rather than a2dp
+    # this should work, but fails (as does using the pi ui to do the same thing)
+    #   pactl list # will show profiles per device
+    #   pactl set-card-profile bluez_card.AC_80_0A_1F_54_85 a2dp_sink	
+    # restarting bluetooth altogether seems more reliable
+    # forcing a reconnect after seems to get things going quickly too
+    button:
+      label: Reconnect XM4
+      clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+
 _gutter:
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
-    label:
-      #type: LABEL
-      width: 80
-      getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+    #label:
+    #  width: 80
+    #  getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+
+    separator: 
+      label: dummy3
+      orient: horizontal
+
+    mpdmain:
+      id: mpdmain
+      label: MPD
+
+    separator:
+      label: dummy4
+      orient: horizontal
+
+    # https://wiki.archlinux.org/title/Display_Power_Management_Signaling
+    toggle:
+      label: Screen\nsaver
+      sizex: 64
+      checkCmd: "!ss_is_enabled"
+      enableCmd: "!ss_enable"
+      disableCmd: "!ss_disable"
+
+    button:
+      label: Blank\nnow
+      sizex: 64
+      clickCmd: !ss_blanknow

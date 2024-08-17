@@ -82,6 +82,13 @@ Sliders::Sliders()
 bool Sliders::Read(const HNode& deviceNode, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES
+	// possibly Flag_Mandatory_NonEmpty is good, i'd rather assert than enforce it though
+	std::string getCmd = device->mPropertyData[Prop_GetCmd].GetString();
+	std::string setCmd = device->mPropertyData[Prop_SetCmd].GetString();
+	std::string label =  device->mPropertyData[Prop_Name].GetString();
+
+	assertm(getCmd.length(), "%s: slider has empty getCmd - likely indicates parse error\n", label.c_str());
+	assertm(setCmd.length(), "%s: slider has empty getCmd - likely indicates parse error\n", label.c_str());
 	return true;
 	#else
 	const char* label = deviceNode.GetValue("label");
