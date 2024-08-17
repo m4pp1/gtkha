@@ -2,11 +2,11 @@ Lights:
   icon: "dialog-information"
   0:
     hue:
-      name: Main light
       id: office main light
+      label: Main light
     hue:
-      name: PC Backlight
       id: pc backlight
+      label: PC Backlight
 _gutter:
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
     label:
