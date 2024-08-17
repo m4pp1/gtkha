@@ -58,7 +58,7 @@
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
 #define USE_SCRIPTS // use builtin hue when disabled
-#define YAML_TEST // needs yaml-cpp in cmake
+#define USE_YAML_LOADER // else: use ini layoutloaders
 
 const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
@@ -117,7 +117,7 @@ void AddModules(const ModulesReader& config)
 //
 //
 
-#ifdef YAML_TEST
+#ifdef USE_YAML_CPP
 #include <yaml-cpp/yaml.h>
 void YamlNode(const YAML::Node& yamlNodeIn, HNode* hNodeOut, int indent)
 {
@@ -155,15 +155,16 @@ void YamlNode(const YAML::Node& yamlNodeIn, HNode* hNodeOut, int indent)
 
 const HNode* LoadLayout(const char* yamlFilename)
 {
-	#if 0
 	YAML::Node config = YAML::LoadFile(yamlFilename); // i think this throw()s on error or something mad
 	HNode* root = new HNode;
 
 	YamlNode(config, root, 0);
 	return root;
-	#else // dependency free yaml loader
+}
+#else // dependency free yaml loader
+const HNode* LoadLayout(const char* yamlFilename)
+{
 	return LoadNYaml(yamlFilename);
-	#endif
 }
 #endif
 
@@ -171,6 +172,9 @@ const HNode* LoadLayout(const char* yamlFilename)
 //
 //
 
+#ifdef USE_YAML_LOADER
+// see above
+#else
 HNode* LoadPages(const char* dir)
 {
 	HNode* root = new HNode;
@@ -260,6 +264,7 @@ HNode* LoadPages(const char* dir)
 
 	return root;
 }
+#endif
 
 //
 //
@@ -340,7 +345,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	std::vector<Device*> allDevices;
 	int badID = 100;
 
-#ifdef YAML_TEST
+#ifdef USE_YAML_LOADER
 	const HNode* rootNode = LoadLayout("layout.yaml");
 #else
 	const HNode* rootNode = LoadPages(DataPath);
@@ -883,10 +888,6 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
-	//#ifdef YAML_TEST
-	//YamlTest();
-	//#endif
-
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
 
 	#if 0

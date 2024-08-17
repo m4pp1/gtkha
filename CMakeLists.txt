@@ -6,6 +6,7 @@ project(gtkha C CXX)
 set(USE_X11 TRUE)
 set(USE_WAYLAND TRUE)
 set(USE_MPD TRUE)
+set(USE_YAML_CPP FALSE)
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -38,7 +39,6 @@ pkg_check_modules(PLAP REQUIRED
 	gtk+-3.0         #apt: libgtk-3-dev
 	libcurl          #apt: libcurl4-openssl-dev
 	alsa             #apt: libasound2-dev
-	yaml-cpp        #apt: libyaml-cpp-dev
 )
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 
@@ -53,7 +53,7 @@ macro(DEFINE_MODULE SWITCH NAME PATH PACKAGES)
 		list(APPEND PLAP_INCLUDE_DIRS ${${NAME}_INCLUDE_DIRS})
 		list(APPEND PLAP_CFLAGS_OTHER ${${NAME}_CFLAGS_OTHER})
 		SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D${SWITCH}")
-	else()
+	elseif( NOT ${PATH} STREQUAL "")
 		SET_FILES(modules_files "${PATH}")
 		list(REMOVE_ITEM src ${modules_files})
 	endif()
@@ -78,6 +78,13 @@ set(WAYLAND_PACKAGES
 	wayland-client   #apt: libwayland-dev
 )
 DEFINE_MODULE(USE_WAYLAND WAYLAND "${SOURCE_DIR}/Modules/ScreenSaver/Wayland" WAYLAND_PACKAGES)
+
+#apt: USE_YAML_CPP requirements (note: disabling this is probably preferable, will use my 'nyaml' code instead)
+SET(YAML_PACKAGES
+	yaml-cpp        #apt: libyaml-cpp-dev
+)
+DEFINE_MODULE(USE_YAML_CPP YAML "" YAML_PACKAGES)
+
 
 #message("src:${src}")
 add_executable(gtkha ${src})
