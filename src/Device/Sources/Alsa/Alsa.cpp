@@ -284,18 +284,18 @@ struct MixerHelper
 			snd_mixer_load(mHandle);
 
 			// setup for element lookup
-			snd_mixer_selem_id_t* info;
-			snd_mixer_selem_id_malloc(&info);
-			snd_mixer_selem_id_set_index(info, 0);
-			snd_mixer_selem_id_set_name(info, mElemName);
+			snd_mixer_selem_id_malloc(&mInfo);
+			snd_mixer_selem_id_set_index(mInfo, 0);
+			snd_mixer_selem_id_set_name(mInfo, mElemName);
 
 			// get element
-			mElem = snd_mixer_find_selem(mHandle, info);
+			mElem = snd_mixer_find_selem(mHandle, mInfo);
 		}
 	}
 	~MixerHelper()
 	{
 		// cleanup
+		snd_mixer_selem_id_free(mInfo);
 		snd_mixer_free(mHandle); // snd_mixer_load()
 		// snd_mixer_selem_register()
 		snd_mixer_detach(mHandle, mCardID); // snd_mixer_attach()
@@ -306,6 +306,7 @@ struct MixerHelper
 	const char* mCardID;
 	const char* mElemName;
 	snd_mixer_t* mHandle = nullptr;
+	snd_mixer_selem_id_t* mInfo = nullptr;
 	snd_mixer_elem_t* mElem = nullptr;
 };
 

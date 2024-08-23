@@ -14,13 +14,13 @@ public:
 		// thanks: https://stackoverflow.com/questions/43414163/gtk-mm-limit-width-of-combobox
 		if (GtkCellLayout* layout = GTK_CELL_LAYOUT(select))
 		{
-			GList* list = gtk_cell_layout_get_cells(layout);
-			for(; list; list = list->next)
+			GList* head = gtk_cell_layout_get_cells(layout);
+			for(GList* item = head; item; item = item->next)
 			{
-				GtkCellRenderer* renderer = GTK_CELL_RENDERER(list->data);
+				GtkCellRenderer* renderer = GTK_CELL_RENDERER(item->data);
 				gtk_cell_renderer_set_fixed_size(renderer, uiState.mSizeX.GetInt(), -1);
 			}
-			g_list_free(list);
+			g_list_free(head);
 		}
 
 		mWidget = select;

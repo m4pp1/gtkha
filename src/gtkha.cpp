@@ -60,6 +60,9 @@
 #define USE_SCRIPTS // use builtin hue when disabled
 #define USE_YAML_LOADER // else: use ini layoutloaders
 
+//#define USE_UNIT_TESTS
+//#define QUIT_AFTER_N_TICKS
+
 const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
@@ -835,6 +838,12 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	gTransientConfig.Flush();
 
+	#ifdef QUIT_AFTER_N_TICKS
+	static int timer = 0;
+	if (++timer > 10)
+		g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+	#endif
+
 	bool continueTimer = true;
 	return continueTimer;
 }
@@ -890,6 +899,34 @@ void ListDevicesFromPopulate()
 //
 //
 
+void UnitTestSource(SecretsReader& secretsConfig, ModulesReader& modulesConfig, Source* source)
+{
+	DeviceMessageWorkerData workerData;
+
+	printf("Populate\n");
+	std::vector<Device*> devices;
+	source->Worker_Populate(workerData, devices);
+	printf("Populate complete\n");
+	
+	for(Device* device : devices)
+	{
+		delete device;
+	}
+}
+
+void UnitTest(SecretsReader& secretsConfig, ModulesReader& modulesConfig)
+{
+	printf("UnitTest()\n");
+	Source* source = new AlsaSource(secretsConfig); // see AddSources() for list
+	UnitTestSource(secretsConfig, modulesConfig, source);
+	delete source;
+	printf("UnitTest() complete\n");
+}
+
+//
+//
+//
+
 int main(int argc,char** argv)
 {
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
@@ -911,6 +948,9 @@ int main(int argc,char** argv)
 		ModulesReader modulesConfig(modulesFileName.c_str());
 		gTransientConfig.Init(transientFileName.c_str());
 
+		#ifdef USE_UNIT_TESTS
+		UnitTest(secretsConfig, modulesConfig);
+		#else
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
@@ -943,11 +983,17 @@ int main(int argc,char** argv)
 		status = g_application_run(G_APPLICATION(app), argc, argv);
 		printf("g_application_run() returned %d\n", status);
 
+		// afaics this isn't leaking, despite a refcount of 1
+	    //printf("ref = %d\n", G_OBJECT(gApplicatonState.mWindow)->ref_count);
+		//g_object_unref(gApplicatonState.mWindow);
+		//gApplicatonState.mWindow = nullptr;
+
 		g_object_unref(app);
 		gApplicatonState.mApp = nullptr;
 		#endif
 
 		delete uiMain;
+		#endif
 	}
 
 	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs

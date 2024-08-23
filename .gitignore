@@ -32,6 +32,7 @@ saver.sh
 set_audio.sh
 test.sh
 gtkha_data/
+leak.txt
 
 .ninja_deps
 .ninja_log

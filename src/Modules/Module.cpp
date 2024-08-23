@@ -23,6 +23,7 @@ void ModuleRegistry::Static_Done()
 
         gThis->mModules.clear();
 
+        delete gThis;
         gThis = nullptr;
     }
 }

@@ -38,8 +38,14 @@ public:
 
 	~RefreshThread()
 	{
+		// wait for and shutdown worker queue
 		delete mWorker;
 		mWorker = nullptr;		
+
+		// clear up anything left in the queue at shutdown
+		for(Device* device : mData.mNewDevices)
+			delete device;
+		mData.mNewDevices.clear();
 	}
 
 	bool Tick(const bool loggingEnabled)

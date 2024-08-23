@@ -2,6 +2,7 @@
 #include "Modules/MPD/MPDModule.h"
 
 constexpr bool gChooserDebug = false;
+constexpr bool gUsePango = true; // afaics this isn't having any effect currently. possibly a change got list
 
 Chooser::Chooser(MPDModule& MPD)
 	: mMPD(MPD)
@@ -15,11 +16,14 @@ Chooser::Chooser(MPDModule& MPD)
 void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provider, bool usePages)
 {
 	// https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
-	mAttrList = pango_attr_list_new();
-	mFontDesc = pango_font_description_new();
-	pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
-	PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
-	pango_attr_list_insert(mAttrList, attr);
+	if (gUsePango)
+	{
+		mAttrList = pango_attr_list_new();
+		mFontDesc = pango_font_description_new();
+		pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+		PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
+		pango_attr_list_insert(mAttrList, attr);
+	}
 
 	GtkIconSize iconSize = GTK_ICON_SIZE_DIALOG; // 48px
 	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
@@ -70,8 +74,20 @@ void Chooser::Attach(GtkWidget* window, GtkWidget* parent, GtkCssProvider* provi
 
 void Chooser::Detach()
 {
-	pango_font_description_free(mFontDesc); mFontDesc = nullptr;
-	pango_attr_list_unref(mAttrList); mAttrList = nullptr;
+	if (gUsePango)
+	{
+		pango_font_description_free(mFontDesc); mFontDesc = nullptr;
+
+		if (GSList* list = pango_attr_list_get_attributes(mAttrList))
+		{
+			for(GSList* item = list; item; item = item->next)
+			{
+				pango_attribute_destroy((PangoAttribute*)item->data);
+			}
+			g_slist_free(list);
+		}
+		pango_attr_list_unref(mAttrList); mAttrList = nullptr;
+	}
 }
 
 void Chooser::RowSelected(GtkListBox* self, GtkListBoxRow* row, gpointer userData)

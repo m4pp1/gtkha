@@ -5,7 +5,7 @@
 
 struct GtkUIFactoryState;
 
-class GtkUIControl
+class GtkUIControl : public UIControlImpl
 {
 public:
 	GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState);

@@ -33,10 +33,17 @@ enum EOrientation
 	Vertical,
 };
 
+// doesn't require any interface, but does need to have a virtual destructor so we can delete it
+class UIControlImpl
+{
+public:
+	virtual ~UIControlImpl() {}
+};
+
 struct UIControl
 {
 	UIControl(EControlType type) : mType(type) {}
-	virtual ~UIControl() {}
+	virtual ~UIControl() { delete mImpl; }
 	
 	EControlType mType;
     bool IsA(const EControlType type) const;
@@ -58,7 +65,7 @@ struct UIControl
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
 	// store something platform specific here for the factory and internals to manage
-	void* mImpl = nullptr;
+	UIControlImpl* mImpl = nullptr;
 };
 
 struct UILabel : UIControl
