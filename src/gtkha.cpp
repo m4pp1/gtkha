@@ -413,6 +413,10 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 			device->Property(DeviceFactory::Prop_Name).GetString(),
 			device->mPage);
 	}
+
+	// probably should be a better way to manage this
+	// we can't kill it when the loader goes out of scope
+	delete rootNode;
 }
 
 //

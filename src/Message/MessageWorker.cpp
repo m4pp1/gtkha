@@ -51,8 +51,8 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	assert(newMessage);
 	#ifdef MESSAGE_DEBUG
 	{
-		MessageHandler* handler = newMessage->GetHandler();
-		printf("Msg %p: QueueMesage() with handler %p (%s)\n", newMessage, handler, handler ? handler->Worker_Describe().c_str() : "null");
+		MessageHandler* handler = newMessage->mHandler;
+		printf("Msg %p/%p: QueueMesage() with handler %p (%s)\n", newMessage.get(), this, handler, handler ? handler->Worker_Describe().c_str() : "null");
 	}
 	#endif
 
@@ -66,7 +66,7 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 		{
 			// update the *data*
 			#ifdef MESSAGE_DEBUG
-			printf("Msg %p: Updating old message\n", oldMessage.get());
+			printf("Msg %p/%p: Updating old message\n", oldMessage.get(), this);
 			#endif
 
 			Message* oldMessageData = oldMessage.get();
@@ -74,15 +74,15 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 			#ifdef MESSAGE_DEBUG
 			Message* oldMsg = (Message*)oldMessageData;
 			Message* newMsg = (Message*)newMessage.get();
-			printf("Msg %p: Change %s -> %s\n", oldMsg, oldMsg->Describe().c_str(), newMsg->Describe().c_str());
+			printf("Msg %p/%p: Change %s -> %s\n", oldMsg, this, oldMsg->Describe().c_str(), newMsg->Describe().c_str());
 			#endif
 
 			memcpy(oldMessageData, newMessage.get(), newMessage->GetSize());
 
 			#ifdef MESSAGE_DEBUG
-			printf("Msg %p: After %s\n", oldMsg, oldMsg->Describe().c_str());
+			printf("Msg %p/%p: After %s\n", oldMsg, this, oldMsg->Describe().c_str());
 
-			printf("Msg %p: Queue complete (old message updated)\n", newMessage);
+			printf("Msg %p/%p: Queue complete (old message updated)\n", newMessage, this);
 			#endif
 
 			return;
@@ -96,7 +96,7 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	time_t sendTime = mktime(&next);
 
 	#ifdef MESSAGE_DEBUG
-	printf("Msg %p: Queueing new message for %.02f seconds later, or next tick (at %lu)\n", newMessage, delay, sendTime);
+	printf("Msg %p/%p: Queueing new message for %.02f seconds later, or next tick (at %lu)\n", newMessage.get(), this, delay, sendTime);
 	#endif
 
 	QueuedMessage item;
@@ -105,7 +105,7 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	mQueue.push_back(item);
 
 	#ifdef MESSAGE_DEBUG
-	printf("Msg %p: Queue complete (added)\n", newMessage);
+	printf("Msg %p/%p: Queue complete (added)\n", newMessage.get(), this);
 	#endif
 }
 
@@ -166,7 +166,7 @@ void MessageWorker::ServiceQueue()
 			MessageHandler* handler = message->mHandler;
 
 			#ifdef MESSAGE_DEBUG
-			printf("Msg %p: Handling with handler %p (%s)\n", message.get(), handler, handler ? handler->Worker_Describe().c_str() : "null");
+			printf("Msg %p/%p: Handling with handler %p (%s)\n", message.get(), this, handler, handler ? handler->Worker_Describe().c_str() : "null");
 			#endif
 
 			assert(handler);
@@ -176,13 +176,13 @@ void MessageWorker::ServiceQueue()
 			if (success)
 			{
 				#ifdef MESSAGE_DEBUG
-				printf("Msg %p: Handled successfully\n", message.get());
+				printf("Msg %p/%p: Handled successfully\n", message.get(), this);
 				#endif
 			}
 			else
 			{
 				#ifdef MESSAGE_DEBUG
-				printf("Msg %p: Handled *un*successfully, requeue for %.02f seconds time\n", message.get(), requeueDelay);
+				printf("Msg %p/%p: Handled *un*successfully, requeue for %.02f seconds time\n", message.get(), this, requeueDelay);
 				#endif
 
 				// note: 

@@ -105,6 +105,8 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
             if (numRead)
                 BufferToStringArray(buffer, numRead, *output);
 
+            delete buffer;
+
             return ret;
         }
         else
