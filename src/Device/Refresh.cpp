@@ -32,8 +32,10 @@ public:
 		: MessageHandler()
 		, mFrequency(updateFrequency)
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
-		, mWorker(new MessageWorker(new DeviceMessageWorkerData))
 	{
+		char threadName[64];
+		sprintf(threadName, "refresh-%d_secs", (int)updateFrequency);
+		mWorker = new MessageWorker(new DeviceMessageWorkerData, threadName);
 	}
 
 	~RefreshThread()

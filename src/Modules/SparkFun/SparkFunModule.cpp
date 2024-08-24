@@ -87,6 +87,8 @@ private:
 
 	void ThreadFunc()
     {
+		pthread_setname_np(pthread_self(), "SparkFunHelper");
+
     	while(!mQuit)
         {
     		std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // MessageWorker.h seemed to work out better with sleep at start

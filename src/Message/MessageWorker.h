@@ -18,7 +18,7 @@ struct MessageWorkerData
 class MessageWorker
 {
 public:
-	MessageWorker(MessageWorkerData* workerData);
+	MessageWorker(MessageWorkerData* workerData, const char* threadName = nullptr);
 	~MessageWorker();
 
 	void QueueMessage(Message* newMessage, float delay = 0.0f);
@@ -37,6 +37,7 @@ private:
 	};
 
 	MessageWorkerData* mWorkerData;
+	std::string mThreadName;
 	std::mutex mMutex;
 	std::thread mThread;
 	std::vector<QueuedMessage> mQueue;

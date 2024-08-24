@@ -15,8 +15,9 @@
 //
 //
 
-MessageWorker::MessageWorker(MessageWorkerData* workerData)
+MessageWorker::MessageWorker(MessageWorkerData* workerData, const char* threadName)
 	: mWorkerData(workerData)
+	, mThreadName(threadName ? threadName : "")
 	, mQuit(false)
 	, mThread(&MessageWorker::ServiceQueue, this)
 {
@@ -117,6 +118,9 @@ bool MessageWorker::HasPendingMessages()
 
 void MessageWorker::ServiceQueue()
 {
+	if (mThreadName.length())
+		pthread_setname_np(pthread_self(), mThreadName.c_str());
+
 	while(true)
 	{
 		// sleep (moved sleep to start as we set gInstance *after* creating the thread, which i think is sometimes causing confusion)
