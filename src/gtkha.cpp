@@ -658,6 +658,11 @@ struct GtkState
 	Sidebar* mSidebar = nullptr;
 } gApplicatonState;
 
+constexpr guint gTimerIntervalS = 1;
+constexpr bool  gTimerDebugExceedTimer = false;
+constexpr bool  gTimerSpam = false;
+constexpr bool  gTimerWarn = true; // imo you'd be mad to turn this off
+
 static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
 	printf("GtkActivate\n");
@@ -759,7 +764,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	LiveDevice::Static_PostCreate();
 
 	// add tick
-	gTimerHandle = g_timeout_add_seconds(1, GtkTimerUpdate, nullptr);
+	gTimerHandle = g_timeout_add_seconds(gTimerIntervalS, GtkTimerUpdate, nullptr);
 
 	//
 	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
@@ -794,6 +799,8 @@ gboolean GtkTimerUpdate(gpointer data)
 		printf("timer event after shutdown\n");
 		return false;
 	}
+
+	gint64 startTimeUs = g_get_monotonic_time();
 
 	#ifdef DEBUG_QUIT_FROM_TIMER
     g_application_quit(G_APPLICATION(gApplicatonState.mApp));
@@ -838,11 +845,28 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	gTransientConfig.Flush();
 
+	if (gTimerDebugExceedTimer)
+		sleep(1); // simulate slow updates and also reproduces the ui hang issue
+
 	#ifdef QUIT_AFTER_N_TICKS
 	static int timer = 0;
 	if (++timer > 10)
 		g_application_quit(G_APPLICATION(gApplicatonState.mApp));
 	#endif
+
+	// check for potential ui hangs
+	gint64 endTimeUs = g_get_monotonic_time();
+	gint64 durationUs = endTimeUs - startTimeUs;
+	gint64 durationMs = durationUs / 1000;
+	float durationS = (float)durationMs / 1000.0f;
+	if (gTimerSpam)
+		printf("durationS:%.02f gTimerInterval:%.02f\n", durationS, (float)gTimerIntervalS);
+	if (gTimerWarn && durationS >= gTimerIntervalS)
+	{
+		// gtk really doesn't like this!
+		// feels something like it gives the app priority over servicing it's input queues and the ui stops responding, but we keep getting ticks
+		printf("GtkTimerUpdate() duration (%.02f seconds) exceeded gTimerInterval (%.02f) - expect ui issues\n", durationS, (float)gTimerIntervalS);
+	}
 
 	bool continueTimer = true;
 	return continueTimer;
@@ -929,7 +953,8 @@ void UnitTest(SecretsReader& secretsConfig, ModulesReader& modulesConfig)
 
 int main(int argc,char** argv)
 {
-	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081));
+	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081)); // pizero-cam
+	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.26", 8081)); // pi2-ir
 
 	#if 0
 	//bool active = ScreenSaver::Static_IsActive();
