@@ -6,6 +6,7 @@
 #include <sys/resource.h>
 
 const bool MJPEGNoisy = false;
+constexpr bool MJPegAsync = true;
 
 MJPEG::MJPEG(const HostInfo& HostInfo)
 	: mHostInfo(HostInfo)
@@ -36,7 +37,7 @@ bool MJPEG::Update()
 bool MJPEG::Connect()
 {
 	assert(mSocket == -1);
-	mSocket = socket(AF_INET, SOCK_STREAM, 0);
+	mSocket = socket(AF_INET, SOCK_STREAM | (MJPegAsync ? SOCK_NONBLOCK : 0), 0);
 	if (mSocket != -1)
 	{
 		const char* Name = mHostInfo.mName.c_str();
@@ -47,7 +48,10 @@ bool MJPEG::Connect()
 		remote.sin_port = htons(Port);
 		remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
 
-		if (connect(mSocket, (sockaddr*)&remote, sizeof(remote)) == -1)
+		int result = connect(mSocket, (sockaddr*)&remote, sizeof(remote));
+		if (MJPEGNoisy && result == -1)
+			printf("errno after connect(): %d\n", errno);
+		if (result == -1 && errno != EINPROGRESS) // EINPROGRESS=115
 		{
 			printf("MJPEG: connect(host:%s,port:%d) failed\n", Name, Port);
 			Close();
@@ -69,9 +73,19 @@ bool MJPEG::ReadBytes()
 	}
 
 	int numRead = recv(mSocket, mWrite, numLeft, 0);
+	if (MJPEGNoisy)
+		printf("after recv() numRead=%d, errno=%d\n", numRead, errno);
 	if (numRead < 0)
 	{
-		printf("MJPEG: recv() error\n");
+		if (MJPegAsync && errno == EAGAIN) // 11=EAGAIN (try recv() again)
+		{
+			if (MJPEGNoisy)
+				printf("MJPEG: connecting...\n");
+
+			return true;
+		}
+
+		printf("MJPEG: recv() error %d\n", errno); // some other error, eg. 113=EHOSTUNREACH (strictly, this is noisy, but i'd rather know)
 		return false;
 	}
 	else if (numRead  == 0)
