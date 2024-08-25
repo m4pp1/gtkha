@@ -51,6 +51,7 @@
 #include "Message/MessageWorker.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
+#include "UnitTests.h"
 
 #define USE_SPARKFUN
 #define DEBUG_MEMORY
@@ -923,34 +924,6 @@ void ListDevicesFromPopulate()
 //
 //
 
-void UnitTestSource(SecretsReader& secretsConfig, ModulesReader& modulesConfig, Source* source)
-{
-	DeviceMessageWorkerData workerData;
-
-	printf("Populate\n");
-	std::vector<Device*> devices;
-	source->Worker_Populate(workerData, devices);
-	printf("Populate complete\n");
-	
-	for(Device* device : devices)
-	{
-		delete device;
-	}
-}
-
-void UnitTest(SecretsReader& secretsConfig, ModulesReader& modulesConfig)
-{
-	printf("UnitTest()\n");
-	Source* source = new AlsaSource(secretsConfig); // see AddSources() for list
-	UnitTestSource(secretsConfig, modulesConfig, source);
-	delete source;
-	printf("UnitTest() complete\n");
-}
-
-//
-//
-//
-
 int main(int argc,char** argv)
 {
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081)); // pizero-cam
@@ -974,7 +947,10 @@ int main(int argc,char** argv)
 		gTransientConfig.Init(transientFileName.c_str());
 
 		#ifdef USE_UNIT_TESTS
-		UnitTest(secretsConfig, modulesConfig);
+		{
+			UnitTests tests(secretsConfig, modulesConfig);
+			tests.Run();
+		}
 		#else
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();

@@ -8,6 +8,7 @@ class  DeviceUI;
 struct DeviceMessage;
 struct DeviceMessageWorkerData;
 class  MessageWorker;
+class  UnitTests;
 
 // DeviceFactory is responsible for setup/update of Devices
 // - it shouldn't *keep* pointers to these, but may be passed pointers to do work on them
@@ -43,6 +44,8 @@ public:
 	void QueueWorkerMessage(Message* message);
 
 protected:
+	friend class UnitTests;
+
 	// define old handler as final and proxy results onto a new specialised handler, (ie. this class is effectively a DeviceMessageHandler)
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) final;
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) = 0;
