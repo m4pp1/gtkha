@@ -101,24 +101,14 @@ public:
                             value++;
 
                         // handle quoted values
-                        bool leadingQuote = false;
-                        bool trailingQuote = false;
-
-                        if (*value == '\"')
+                        if ((*value == '\"') && strlen(value) && value[strlen(value)-1] == '\"')
                         {
-                            leadingQuote = true;
                             value++;
-                        }
-
-                        if (strlen(value) && value[strlen(value)-1] == '\"')
-                        {
-                            trailingQuote = true;
                             value[strlen(value)-1] = 0;
                         }
 
                         assert(key);
                         assert(value);
-                        assert(leadingQuote == trailingQuote);
 
                         currNode->AddKeyValue(key, value);
                     }
