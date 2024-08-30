@@ -1,6 +1,7 @@
 #include "Device/Readers/Labels/Labels.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
+#include "Util/Exec.h"
 
 const bool LabelsNoisy = false;
 
@@ -85,17 +86,11 @@ void Labels::Worker_UpdateState(Device* device)
 {
 	const char* get = device->Property(Prop_GetCmd).GetString();
 
-	if (FILE* pipe = popen(get, "r"))
-	{
-		char buf[256];
-		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-        {
-            buf[strlen(buf)-1] = 0; // remove \n
-
-            device->Property(Prop_Text).SetString(ParseText(buf).c_str());
-        }
-		pclose(pipe);
-    }
+	Exec::TStringArray lines;
+	int ret = Exec::Run(get, false, &lines);
+	if (ret == 0)
+		if (lines.size())
+            device->Property(Prop_Text).SetString(ParseText(lines[0]).c_str());
 }
 
 bool Labels::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
