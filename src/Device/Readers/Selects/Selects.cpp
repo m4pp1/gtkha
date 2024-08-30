@@ -8,8 +8,6 @@
 //
 //
 
-//#define USE_EXEC // tbh this is more about testing Exec() than any improvement
-
 const bool SelectsNoisy = false;
 
 //
@@ -132,7 +130,6 @@ void Selects::Worker_UpdateState(Device* device)
 	bool ok = true;
 	int num = 0;
 
-	#ifdef USE_EXEC
 	Exec::TStringArray lines;
 	int ret = Exec::Run(cmd.c_str(), !SelectsNoisy, &lines);
 	if (ret == 0)
@@ -164,51 +161,6 @@ void Selects::Worker_UpdateState(Device* device)
 			}
 		}
 	}
-	#else
-	// muting is pointless, we consume the output
-	//if (SelectsNoisy == false)
-	//	cmd += " > /dev/null";
-
-	if (FILE* pipe = popen(cmd.c_str(), "r"))
-	{
-		char buf[256];
-		while(fgets(buf, sizeof(buf), pipe) && num < Max_Options)
-		{
-			if (strlen(buf))
-			{
-				buf[strlen(buf)-1] = 0; // remove \n
-
-				if (strlen(buf))
-				{
-					char* last = buf + strlen(buf) -1;
-					if (*last == '*')
-					{
-						*last = 0;
-						selected = num;
-					}
-
-					char* delimit = strchr(buf, ',');
-					char* text = buf;
-					if (delimit)
-					{
-						*delimit = 0;
-						text = delimit + 1;
-					}
-
-					device->Property(Prop_ID0 + num).SetString(buf);
-					device->Property(Prop_Text0 + num).SetString(text);
-					num++;
-				}
-			}
-		}
-		pclose(pipe);
-	}
-	else
-	{
-		printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
-		ok = false;
-	}
-	#endif
 
 	if (num && selected == -1)
 		selected = 0; // concession to user error
