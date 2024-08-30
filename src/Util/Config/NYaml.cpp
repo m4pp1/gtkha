@@ -62,6 +62,15 @@ public:
                     // (probably) found dictionary
                     if (start[strlen(start)-1] == ':')
                     {
+                        // another section at the same level with no lines (or no valid lines) inbetween
+                        if (indentStack.size() && indentStack.back() == lineIndent)
+                        {
+                            assert(expectingIndent);
+                            indentStack.pop_back();
+                            assert(currNode);
+                            currNode = currNode->mParent;
+                        }
+
                         // no attempt to strip any invalid characters or trailing whitespace
                         HNode* child = new HNode;
                         child->mName = std::string(start, strlen(start)-1);
