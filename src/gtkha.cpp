@@ -1,20 +1,17 @@
-// to build, needs apt packages:
-// - build-essential: for gcc etc
-// - gtk:	libgtk-3-dev 
-// - curl: libcurl4-openssl-dev (since i use openssl)
-// - alsa: libasound2-dev
-// - mpd:	libmpdclient-dev
-// - saver: libxss-dev # contains scrnsaver.h
+// gtkha (c) m4pp1@msn.com
+// - for build dependencies see grep command in build.sh
 // 
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
 // - ToggleButton: https://python-gtk-3-tutorial.readthedocs.io/en/latest/button_widgets.html
 //
-// wsl
-// - install wsl2
-// - gwsl (from Store) will give you x. it also has pulseaudio integrated - sound works in some apps, but i can't get mpd to use it
-// - install vscode (from .deb file)
-// - to debug: install gdb from apt and ensure .vscode/settings.json exists to set the cwd
+// debugging, either
+// - wsl
+//   - install wsl2
+//   - gwsl (from Store) will give you x. it also has pulseaudio integrated - sound works in some apps, but i can't get mpd to use it
+//   - install vscode (from .deb file)
+//   - to debug: install gdb from apt and ensure .vscode/settings.json exists to set the cwd
+// - or define DISPLAY= and WAYLAND_DISPLAY= to match the envs from a shell on the device, per my .vscode/launch.json
 
 #include "common.h"
 #include <gtk/gtk.h>
@@ -30,7 +27,6 @@
 #include "Util/MJPEG.h"
 #include "Util/DirIter.h"
 #include "Device/Sources/Nest/Nest.h"
-#include "Device/Sources/Alsa/Alsa.h"
 #include "Device/Sources/Script/Script.h"
 #include "Device/Readers/Toggles/Toggles.h"
 #include "Device/Readers/Buttons/Buttons.h"
@@ -297,7 +293,6 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
 	AddSource(new NestSource(secretsConfig));
-	AddSource(new AlsaSource(secretsConfig));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source

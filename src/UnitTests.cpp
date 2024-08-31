@@ -1,5 +1,5 @@
 #include "UnitTests.h"
-#include "Device/Sources/Alsa/Alsa.h"
+#include "Modules/Alsa/Sources/Alsa.h"
 #include "Device/DeviceMessageWorkerData.h"
 
 void UnitTests::Run()
