@@ -61,6 +61,8 @@
 #define USE_SCRIPTS // use builtin hue when disabled
 #define USE_YAML_LOADER // else: use ini layoutloaders
 
+//#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
+
 //#define USE_UNIT_TESTS
 //#define QUIT_AFTER_N_TICKS
 
@@ -401,7 +403,12 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 				if (sectionName == "chooser")
 					bHandled = true; // hack: chooser isn't implemented properly yet
 
+				#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 				assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
+				#else
+				if (!bHandled)
+					printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
+				#endif
 			}
 		}
 	}
