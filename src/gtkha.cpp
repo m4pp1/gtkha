@@ -926,6 +926,11 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
+	#if 0
+	while(true) // debug leak in wf-panel-pi: pulse.c pa_cb_subscription() should only g_idle_add() if (!vol->pa_idle_timer)
+		system("pactl list | grep -c module-loopback");
+	#endif
+
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.204", 8081)); // pizero-cam
 	//MJPEG::Static_Test(MJPEG::HostInfo("192.168.86.26", 8081)); // pi2-ir
 
