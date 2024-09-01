@@ -21,8 +21,8 @@ Lights:
     #slider: # removing as this is just generating spam under wayland
     #  # note: xrandr can't list devices when running over a remote shell (unless you set DISPLAY env)
     #  label: Backlight
-    #  getCmd: ./backlight.py get DSI-1
-    #  setCmd: ./backlight.py set DSI-1
+    #  getCmd: ./scripts/backlight.py get DSI-1
+    #  setCmd: ./scripts/backlight.py set DSI-1
 
     slider:
       label: LCD
@@ -65,8 +65,8 @@ Audio:
 
     select:
       label: Current output
-      enumCmd: ./audio_output.py list
-      setCmd: ./audio_output.py set
+      enumCmd: ./scripts/audio_output.py list
+      setCmd: ./scripts/audio_output.py set
 
 Play:
   icon: media-optical

@@ -14,7 +14,7 @@ static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
 
 static const char* gChildArgs[] = 
 {
-    "./sparkfun/server.py",
+    "./scripts/sparkfun/server.py",
     nullptr,
 };
 
@@ -211,7 +211,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
     // read the temperature (since this command requires a read at the end, it's relatively slow)
     char temp[64] = {0};
-	if (FILE* pipe = popen("./sparkfun/client.py get_temp", "r"))
+	if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
 	{
 		char buf[256];
 		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
@@ -230,7 +230,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 
     // update text
     char cmdBuffer[256];
-    sprintf(cmdBuffer, "./sparkfun/client.py text \"%s %7s%s\"", 
+    sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
         state.mTimeText.c_str(),
         temp,
         state.mMPDText.c_str());
@@ -240,7 +240,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
-    return gHelper->ClientExec("./sparkfun/client.py get_lum", false, outStrings);
+    return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
@@ -248,7 +248,7 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
     char cmd[512];
-    sprintf(cmd, "./sparkfun/client.py set_lum %s", args);
+    sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
     
     gLum = atof(args);
     gLumDirty = true;
