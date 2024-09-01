@@ -63,7 +63,7 @@
 //#define QUIT_AFTER_N_TICKS
 
 const char* WindowTitle = "Another Home Assistant";
-const char* DataPath = "gtkha_data"; // note: at time of writing hue.py also needs this path to fetch secrets
+const char* DataPath = "data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
 TransientConfig gTransientConfig;
 std::vector<Source*> gSources;
@@ -347,7 +347,8 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	int badID = 100;
 
 #ifdef USE_YAML_LOADER
-	const HNode* rootNode = LoadLayout("layout.yaml");
+	std::string layoutFileName = std::string(DataPath) + "/" + "layout.yaml";
+	const HNode* rootNode = LoadLayout(layoutFileName.c_str());
 #else
 	const HNode* rootNode = LoadPages(DataPath);
 #endif

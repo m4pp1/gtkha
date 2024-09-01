@@ -64,7 +64,11 @@ public:
 
 			fclose(fin);
 		}
+
+		m_filename = filename;
 	}
+
+	const std::string& GetFilename() const { return m_filename; }
 
 	const std::vector<ConfigFileSection>& GetSections() const { return m_sections; }
 	const ConfigFileSection* GetSection(const char* reqSection) const
@@ -85,7 +89,7 @@ public:
 		const ConfigFileSection* section = GetSection(name);
 		if (section == nullptr)
 		{
-			printf("%s: failed to find section\n", name);
+			printf("%s: failed to find section (filename:%s)\n", name, m_filename.c_str());
 			exit(1);
 		}
 		return *section;
@@ -158,5 +162,6 @@ private:
 			assert(false);
 	}
 
+	std::string m_filename;
 	std::vector<ConfigFileSection> m_sections;
 };

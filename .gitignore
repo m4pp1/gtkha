@@ -34,6 +34,14 @@ test.sh
 gtkha_data/
 leak.txt
 
+# these files are either locally created hand-edited versions, or symlinks created with symlink.sh
+data/layout.yaml
+data/modules.ini
+# this file shouldn't be commited as it has keys in
+data/secrets.ini
+# this only contains transient data, so isn't useful to submit
+data/transient.ini
+
 .ninja_deps
 .ninja_log
 build.ninja
