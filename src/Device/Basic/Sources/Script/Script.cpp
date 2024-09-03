@@ -1,4 +1,4 @@
-#include "Device/Sources/Script/Script.h"
+#include "Device/Basic/Sources/Script/Script.h"
 #include "Device/DeviceMessage.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Curl.h"

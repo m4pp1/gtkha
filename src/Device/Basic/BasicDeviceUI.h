@@ -1,6 +1,6 @@
 #pragma once
 #include "Device/DeviceUI.h"
-#include "Device/BasicDeviceFactory.h" // Prop_Enabled etc
+#include "Device/Basic/BasicDeviceFactory.h" // Prop_Enabled etc
 #include "Device/DeviceMessage.h"
 
 class BasicDeviceUI : public DeviceUI

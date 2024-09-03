@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/BasicDeviceFactory.h"
+#include "Device/Basic/BasicDeviceFactory.h"
 #include "Util/Config/SecretsReader.h"
 
 struct DeviceMessageWorkerData;
