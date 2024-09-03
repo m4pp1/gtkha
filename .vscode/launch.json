@@ -8,7 +8,7 @@
             "name": "Python Debugger: audio_output.py",
             "type": "debugpy",
             "request": "launch",
-            "program": "audio_output.py",
+            "program": "scripts/audio_output.py",
             "console": "integratedTerminal",
             "args": "list"
             //"args": "set alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo"
@@ -19,7 +19,7 @@
             "name": "Python Debugger: hue.py",
             "type": "debugpy",
             "request": "launch",
-            "program": "hue.py",
+            "program": "scripts/hue.py",
             "console": "integratedTerminal",
             //"args": "list"
             //"args": "set light_3 enable False"
