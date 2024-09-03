@@ -9,18 +9,18 @@ class  Source;
 class  UnitTests
 {
 public:
-    UnitTests(
-    	SecretsReader& secretsConfig,
-    	ModulesReader& modulesConfig)
-        : mSecretsConfig(secretsConfig)
-        , mModulesConfig(modulesConfig)
-    {
-    }
+	UnitTests(
+		SecretsReader& secretsConfig,
+		ModulesReader& modulesConfig)
+		: mSecretsConfig(secretsConfig)
+		, mModulesConfig(modulesConfig)
+	{
+	}
 
-    void Run();
+	void Run();
 
 private:
-    void TestSource(Source* source);
+	void TestSource(Source* source);
 
 	SecretsReader& mSecretsConfig;
 	ModulesReader& mModulesConfig;

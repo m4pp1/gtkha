@@ -14,8 +14,8 @@ static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
 
 static const char* gChildArgs[] = 
 {
-    "./scripts/sparkfun/server.py",
-    nullptr,
+	"./scripts/sparkfun/server.py",
+	nullptr,
 };
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
@@ -39,219 +39,219 @@ bool  SparkFunModule::gLumDirty = false;
 class SparkFunHelper
 {
 public:
-    SparkFunHelper()
-        : mThread(&SparkFunHelper::ThreadFunc, this)
-    {
-    }
+	SparkFunHelper()
+		: mThread(&SparkFunHelper::ThreadFunc, this)
+	{
+	}
 
-    ~SparkFunHelper()
-    {
-    	printf("SparkFunHelper: waiting for thread to finish\n");
-        {
-            std::lock_guard<std::mutex> lock(mStateMutex);
-            mQuit = true;
-        }
-        mThread.join();
-    	printf("SparkFunHelper: thread finished\n");
-    }
+	~SparkFunHelper()
+	{
+		printf("SparkFunHelper: waiting for thread to finish\n");
+		{
+			std::lock_guard<std::mutex> lock(mStateMutex);
+			mQuit = true;
+		}
+		mThread.join();
+		printf("SparkFunHelper: thread finished\n");
+	}
 
-    // State
-    void SetState(const SparkFunState& State)
-    {
-        std::lock_guard<std::mutex> lock(mStateMutex);
-        mState = State;
-    }
+	// State
+	void SetState(const SparkFunState& State)
+	{
+		std::lock_guard<std::mutex> lock(mStateMutex);
+		mState = State;
+	}
 
-    // Callback: we'd like to register a callback function.
-    // that callback will be fired on *our* mThread
-    // (placement of that code is largely historical)
-    typedef void (*Callback)(const SparkFunState& state);
-    void SetCallback(Callback callback) { mCallback = callback; }
+	// Callback: we'd like to register a callback function.
+	// that callback will be fired on *our* mThread
+	// (placement of that code is largely historical)
+	typedef void (*Callback)(const SparkFunState& state);
+	void SetCallback(Callback callback) { mCallback = callback; }
 
-    // ClientExec(): allows other things to call 'client',
-    // but the mutex ensures nothing else is calling it
-    int ClientExec(const char* cmd, bool mute, Exec::TStringArray* outStrings)
-    {
-        std::lock_guard<std::mutex> lock(mClientMutex);
+	// ClientExec(): allows other things to call 'client',
+	// but the mutex ensures nothing else is calling it
+	int ClientExec(const char* cmd, bool mute, Exec::TStringArray* outStrings)
+	{
+		std::lock_guard<std::mutex> lock(mClientMutex);
 
-        return Exec::Run(cmd, mute, outStrings);
-    }
+		return Exec::Run(cmd, mute, outStrings);
+	}
 
 private:
-    // only exists for parity with SetState()
-    void GetState(SparkFunState& outState)
-    {
+	// only exists for parity with SetState()
+	void GetState(SparkFunState& outState)
+	{
 		std::lock_guard<std::mutex> lock(mStateMutex);
-        outState = mState;
-    }
+		outState = mState;
+	}
 
 	void ThreadFunc()
-    {
+	{
 		pthread_setname_np(pthread_self(), "SparkFunHelper");
 
-    	while(!mQuit)
-        {
-    		std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // MessageWorker.h seemed to work out better with sleep at start
+		while(!mQuit)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // MessageWorker.h seemed to work out better with sleep at start
 
-            // copy state to local, with minimal lock
-            SparkFunState newState;
-            GetState(newState);
+			// copy state to local, with minimal lock
+			SparkFunState newState;
+			GetState(newState);
 
-            // now run the callback
-            {
-                std::lock_guard<std::mutex> lock(mClientMutex);
-                (mCallback)(newState);
-            }
-        }
-    }
+			// now run the callback
+			{
+				std::lock_guard<std::mutex> lock(mClientMutex);
+				(mCallback)(newState);
+			}
+		}
+	}
 
-    // thread
+	// thread
 	std::thread mThread;
-    bool mQuit = false;
+	bool mQuit = false;
 
-    // any state access is guarded by mStateMutex
+	// any state access is guarded by mStateMutex
 	std::mutex mStateMutex;
-    SparkFunState mState;
+	SparkFunState mState;
 
-    Callback mCallback;
+	Callback mCallback;
 
-    // anything external which needs to interact with the client, should lock this mutex first
-    // ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
+	// anything external which needs to interact with the client, should lock this mutex first
+	// ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
 SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-    : Module(moduleConfig, transientConfig)
-    , mServer(gChildArgs, gKillCmd)
-    , mTransientConfig(transientConfig)
+	: Module(moduleConfig, transientConfig)
+	, mServer(gChildArgs, gKillCmd)
+	, mTransientConfig(transientConfig)
 {
-    mMPD = ModuleRegistry::Static_Find<MPDModule>();
+	mMPD = ModuleRegistry::Static_Find<MPDModule>();
 
-    printf("SparkFun: waiting for server\n");
-    sleep(1);
-    if (!mServer.IsRunning())
-    {
-        printf("SparkFun: failed to start server\n");
-        exit(1);
-    }
-    else
-    {
-        printf("SparkFun: server launched successfully\n");
-    }
+	printf("SparkFun: waiting for server\n");
+	sleep(1);
+	if (!mServer.IsRunning())
+	{
+		printf("SparkFun: failed to start server\n");
+		exit(1);
+	}
+	else
+	{
+		printf("SparkFun: server launched successfully\n");
+	}
 
-    // helper
-    // re globals: since Bangs are static methods, either 'this' or the SparkFunThread need to be static
-    assert(!gHelper);
-    gHelper = new SparkFunHelper;
-    gHelper->SetCallback(&SparkFunModule::Helper_ThreadCallback);
+	// helper
+	// re globals: since Bangs are static methods, either 'this' or the SparkFunThread need to be static
+	assert(!gHelper);
+	gHelper = new SparkFunHelper;
+	gHelper->SetCallback(&SparkFunModule::Helper_ThreadCallback);
 
-    // register bangs
-    Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
-    Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
+	// register bangs
+	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
+	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
 
-    // design violating call to do the initial set, before we start getting threads involved
-    const char* configLum = transientConfig.ReadValue("sparkfun", "lum");
-    if (configLum)
-    {
-        sscanf(configLum, "%f", &gLum);
+	// design violating call to do the initial set, before we start getting threads involved
+	const char* configLum = transientConfig.ReadValue("sparkfun", "lum");
+	if (configLum)
+	{
+		sscanf(configLum, "%f", &gLum);
 
-        Bang_SetLum(configLum, nullptr);
-        gLumDirty = false;
-    }
+		Bang_SetLum(configLum, nullptr);
+		gLumDirty = false;
+	}
 }
 
 SparkFunModule::~SparkFunModule()
 {
-    assert(gHelper);
-    delete gHelper;
-    gHelper = nullptr;
+	assert(gHelper);
+	delete gHelper;
+	gHelper = nullptr;
 }
 
 // see SparkFunHelper comment re: display noise when setting lum
 void SparkFunModule::Tick()
 {
-    time_t timer = time(NULL);
-    struct tm* tm_info = localtime(&timer);
-    char timeBuffer[64];
-    strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
+	time_t timer = time(NULL);
+	struct tm* tm_info = localtime(&timer);
+	char timeBuffer[64];
+	strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
-    char mpdText[256] = { 0 };
-    if (mMPD)
-    {
-        const MPDModule::State& mpdState = mMPD->GetState();
+	char mpdText[256] = { 0 };
+	if (mMPD)
+	{
+		const MPDModule::State& mpdState = mMPD->GetState();
 
-        unsigned curr = mpdState.mTimeSecsCur;
-        int curr_track = mpdState.mTrackCur;
-        int num_tracks = mpdState.mTrackMax;
+		unsigned curr = mpdState.mTimeSecsCur;
+		int curr_track = mpdState.mTrackCur;
+		int num_tracks = mpdState.mTrackMax;
 
-        sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
-            curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-            mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-            curr / 60, curr % 60);
-    }
+		sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
+			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+			curr / 60, curr % 60);
+	}
 
-    //
-    if (gLumDirty)
-    {
-        gLumDirty = false;
+	//
+	if (gLumDirty)
+	{
+		gLumDirty = false;
 
-        char lumStr[64];
-        sprintf(lumStr, "%.02f", gLum);
-        mTransientConfig.SetValue("sparkfun", "lum", lumStr);
-    }
+		char lumStr[64];
+		sprintf(lumStr, "%.02f", gLum);
+		mTransientConfig.SetValue("sparkfun", "lum", lumStr);
+	}
 
-    // prepare some text to use in the callback (on the helper thread)
-    SparkFunState state;
-    state.mTimeText = timeBuffer;
-    state.mMPDText = mpdText;
-    gHelper->SetState(state);   
+	// prepare some text to use in the callback (on the helper thread)
+	SparkFunState state;
+	state.mTimeText = timeBuffer;
+	state.mMPDText = mpdText;
+	gHelper->SetState(state);   
 }
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
-    // read the temperature (since this command requires a read at the end, it's relatively slow)
-    char temp[64] = {0};
+	// read the temperature (since this command requires a read at the end, it's relatively slow)
+	char temp[64] = {0};
 	if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
 	{
 		char buf[256];
 		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-        {
-            buf[strlen(buf)-1] = 0; // remove \n
+		{
+			buf[strlen(buf)-1] = 0; // remove \n
 
-            // read temp
-            float ftemp = 0;
-            sscanf(buf, "%f", &ftemp);
+			// read temp
+			float ftemp = 0;
+			sscanf(buf, "%f", &ftemp);
 
-            // format output
-            sprintf(temp, "%.02fc", ftemp);
-        }
+			// format output
+			sprintf(temp, "%.02fc", ftemp);
+		}
 		pclose(pipe);
-    }
+	}
 
-    // update text
-    char cmdBuffer[256];
-    sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
-        state.mTimeText.c_str(),
-        temp,
-        state.mMPDText.c_str());
-    system(cmdBuffer);
+	// update text
+	char cmdBuffer[256];
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
+		state.mTimeText.c_str(),
+		temp,
+		state.mMPDText.c_str());
+	system(cmdBuffer);
 }
 
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
-    return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
+	return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
-    char cmd[512];
-    sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
-    
-    gLum = atof(args);
-    gLumDirty = true;
+	char cmd[512];
+	sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
+	
+	gLum = atof(args);
+	gLumDirty = true;
 
-    return gHelper->ClientExec(cmd, true, outStrings);
+	return gHelper->ClientExec(cmd, true, outStrings);
 }

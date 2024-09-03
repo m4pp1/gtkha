@@ -33,8 +33,8 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	const float target  = Property(BasicDeviceFactory::Prop_Value).GetFloat();
 
 	// update ui
-    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
+	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
+	UISlider& uiSlider = GetUIValueSlider(uiState);
 
 	uiButton.mPressed.SetBool(mDevice->mValid ? (target > current) : false);
 	UpdateText(uiButton, current);
@@ -51,8 +51,8 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 	const float current = Property(NestSource::Prop_Current).GetFloat();
 
 	// read ui
-    UIToggleButton& uiButton = GetUIEnabledButton(uiState);
-    UISlider& uiSlider = GetUIValueSlider(uiState);
+	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
+	UISlider& uiSlider = GetUIValueSlider(uiState);
 	bool enabled;
 	float target;
 

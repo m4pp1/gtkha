@@ -9,11 +9,11 @@ class ConfigFile;
 class SecretsReader
 {
 public:
-    SecretsReader(const char* filename);
-    ~SecretsReader();
+	SecretsReader(const char* filename);
+	~SecretsReader();
 
-    const char* GetValue(const char* sectionName, const char* key) const;
+	const char* GetValue(const char* sectionName, const char* key) const;
 
 private:
-    ConfigFile* mConfig;
+	ConfigFile* mConfig;
 };

@@ -31,7 +31,7 @@ void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 
 void ToggleDeviceUI::GetUIState(UIState& uiState) const
 {
-    #ifdef USE_BINDING
+	#ifdef USE_BINDING
 	#else
 	// read properties
 	bool deviceEnabled = Property(Toggles::Prop_Enabled).GetBool();
@@ -47,7 +47,7 @@ void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 {
 	assert(controlID == Toggles::Ctrl_Button);
 
-    #ifdef USE_BINDING
+	#ifdef USE_BINDING
 	message.mChangedPropID = Toggles::Prop_Enabled;
 	#else
 	// read ui

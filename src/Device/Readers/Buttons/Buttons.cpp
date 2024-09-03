@@ -11,13 +11,13 @@ const bool ButtonsNoisy = false;
 
 void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-    UIButton* button = factory->CreateButton();
+	UIButton* button = factory->CreateButton();
 
 	uiState.mControls.resize(Buttons::Ctrl_Num);
 	uiState.mControls[Buttons::Ctrl_Button] = button;
 
-    #ifdef USE_BINDING
-    BindDeviceProperty(DeviceFactory::Prop_Name, &button->mLabel,   false);
+	#ifdef USE_BINDING
+	BindDeviceProperty(DeviceFactory::Prop_Name, &button->mLabel,   false);
 	#endif
 	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
 	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeX, &button->mSizeX);
@@ -26,7 +26,7 @@ void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 
 void ButtonDeviceUI::GetUIState(UIState& uiState) const
 {
-    #ifdef USE_BINDING
+	#ifdef USE_BINDING
 	#else
 	// read properties
 

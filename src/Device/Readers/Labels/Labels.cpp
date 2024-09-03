@@ -15,8 +15,8 @@ void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 
 	uiState.mControls.resize(Labels::Ctrl_Num);
 
-    UILabel* label = factory->CreateLabel();
-    label->mSizeX.SetInt(width);
+	UILabel* label = factory->CreateLabel();
+	label->mSizeX.SetInt(width);
 	uiState.mControls[Labels::Ctrl_Label] = label;
 	#ifdef USE_BINDING
 	BindDeviceProperty(Labels::Prop_Text, &label->mLabel, USE_BINDING_BIDIRECTIONAL);
@@ -66,17 +66,17 @@ bool Labels::Read(const HNode& deviceNode, Device* device)
 	#else
 	const char* label = deviceNode.GetValue("text");
 	const char* get = deviceNode.GetValue("getCmd");
-    const char* width = deviceNode.GetValue("width");
+	const char* width = deviceNode.GetValue("width");
 
 	if (label && get)
 	{
 		device->mPropertyData[Prop_Text].SetString(ParseText(label).c_str());
 		device->mPropertyData[Prop_GetCmd].SetString(get);
-        device->mPropertyData[Prop_Width].SetInt(width ? atoi(width) : UIControl::Auto);
+		device->mPropertyData[Prop_Width].SetInt(width ? atoi(width) : UIControl::Auto);
 
 		return true;
 	}
-    else assert(false);
+	else assert(false);
 
 	return false;
 	#endif
@@ -90,12 +90,12 @@ void Labels::Worker_UpdateState(Device* device)
 	int ret = Exec::Run(get, false, &lines);
 	if (ret == 0)
 		if (lines.size())
-            device->Property(Prop_Text).SetString(ParseText(lines[0]).c_str());
+			device->Property(Prop_Text).SetString(ParseText(lines[0]).c_str());
 }
 
 bool Labels::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-    assert(false);
+	assert(false);
 
 	return true;
 }

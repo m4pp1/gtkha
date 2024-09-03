@@ -9,31 +9,31 @@ class MPDModule;
 
 struct SparkFunState
 {
-    std::string mTimeText;
-    std::string mMPDText;
+	std::string mTimeText;
+	std::string mMPDText;
 };
 
 class SparkFunModule : public Module
 {
 public:
-    SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
-    virtual ~SparkFunModule();
+	SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	virtual ~SparkFunModule();
 
-    virtual void Tick() override;
+	virtual void Tick() override;
 
 protected:
-    friend class SparkFunHelper;
-    static void Helper_ThreadCallback(const SparkFunState& state);
+	friend class SparkFunHelper;
+	static void Helper_ThreadCallback(const SparkFunState& state);
 
 private:
-    static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
-    static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 private:
-    ChildProcess mServer;
-    TransientConfig& mTransientConfig;
-    MPDModule* mMPD;
+	ChildProcess mServer;
+	TransientConfig& mTransientConfig;
+	MPDModule* mMPD;
 
-    static float gLum;
-    static bool  gLumDirty;
+	static float gLum;
+	static bool  gLumDirty;
 };

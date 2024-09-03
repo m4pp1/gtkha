@@ -3,8 +3,8 @@
 
 union PropertyStorage
 {
-    bool  mEnabled;
-    int   mIntValue;
-    float mFloatValue;
-    char* mString = nullptr;
+	bool  mEnabled;
+	int   mIntValue;
+	float mFloatValue;
+	char* mString = nullptr;
 };

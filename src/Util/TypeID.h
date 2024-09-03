@@ -9,6 +9,6 @@ extern std::atomic_int TypeIdCounter;
 template<typename T>
 int getTypeID()
 {
-    static int id = ++TypeIdCounter;
-    return id;
+	static int id = ++TypeIdCounter;
+	return id;
 }

@@ -3,12 +3,12 @@
 
 ModulesReader::ModulesReader(const char* filename)
 {
-    mConfig = new ConfigFile(filename);
+	mConfig = new ConfigFile(filename);
 }
 
 ModulesReader::~ModulesReader()
 {
-    delete mConfig;
+	delete mConfig;
 }
 
 void ModulesReader::PopulateModules(std::vector<std::string>& outModules) const
@@ -17,12 +17,12 @@ void ModulesReader::PopulateModules(std::vector<std::string>& outModules) const
 	{
 		for(const ConfigFileKeyValue& keyValue : moduleSection->m_keys)
 		{
-            outModules.push_back(keyValue.m_key);
+			outModules.push_back(keyValue.m_key);
 		}
 	}
 }
 
 const std::vector<ConfigFileSection>& ModulesReader::GetSections() const
 {
-    return mConfig->GetSections();
+	return mConfig->GetSections();
 }

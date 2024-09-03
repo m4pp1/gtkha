@@ -8,10 +8,10 @@ class PropertyData;
 
 namespace PropertyBinding
 {
-    void Done();
+	void Done();
 
-    void Bind(PropertyData* From, PropertyData* To, const bool biDirectional);
-    void Remove(PropertyData* From);
+	void Bind(PropertyData* From, PropertyData* To, const bool biDirectional);
+	void Remove(PropertyData* From);
 
-    void Updated(PropertyData* From);
+	void Updated(PropertyData* From);
 }

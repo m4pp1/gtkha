@@ -11,7 +11,7 @@ class TransientConfig
 {
 public:
 	TransientConfig() {}
-    void Init(const char* filename);
+	void Init(const char* filename);
 
 	const char* ReadValue(const char* sectionName, const char* key) const;
 	void SetValue(const char* sectionName, const char* key, const char* value);
@@ -25,19 +25,19 @@ private:
 	};
 	struct Section
 	{
-        void AddKeyValue(const char* key, const char* value)
-        {
-            KeyValue keyValue;
-            keyValue.mKey = key;
-            keyValue.mValue = value;
-            mKeys.push_back(keyValue);
-        }
+		void AddKeyValue(const char* key, const char* value)
+		{
+			KeyValue keyValue;
+			keyValue.mKey = key;
+			keyValue.mValue = value;
+			mKeys.push_back(keyValue);
+		}
 
 		std::string mName;
 		std::vector<KeyValue> mKeys;
 	};
 
-    const char* mFilename = nullptr;
-    bool mDirty = false;
+	const char* mFilename = nullptr;
+	bool mDirty = false;
 	std::vector<Section> mSections;
 };

@@ -23,15 +23,15 @@ void SliderDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	uiState.mControls[Sliders::Ctrl_Label]  = label;
 	uiState.mControls[Sliders::Ctrl_Slider] = slider;
 
-    #ifdef USE_BINDING
-    BindDeviceProperty(DeviceFactory::Prop_Name,  &label->mLabel,  false);
-    BindDeviceProperty(Sliders::Prop_Value,       &slider->mValue, USE_BINDING_BIDIRECTIONAL);
+	#ifdef USE_BINDING
+	BindDeviceProperty(DeviceFactory::Prop_Name,  &label->mLabel,  false);
+	BindDeviceProperty(Sliders::Prop_Value,       &slider->mValue, USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
 void SliderDeviceUI::GetUIState(UIState& uiState) const
 {
-    #ifdef USE_BINDING
+	#ifdef USE_BINDING
 	#else
 	// read properties
 	float value = Property(Sliders::Prop_Value).GetFloat();
@@ -49,7 +49,7 @@ void SliderDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 {
 	assert(controlID == Sliders::Ctrl_Slider);
 
-    #ifdef USE_BINDING
+	#ifdef USE_BINDING
 	message.mChangedPropID = Sliders::Prop_Value;
 	#else
 	// read ui
@@ -103,7 +103,7 @@ bool Sliders::Read(const HNode& deviceNode, Device* device)
 		
 		return true;
 	}
-    else assert(false);
+	else assert(false);
 
 	return false;
 	#endif

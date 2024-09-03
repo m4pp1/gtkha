@@ -208,11 +208,11 @@ void MPDModule::PopulateUI(UIState& uiState)
 	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
 	UILabel& uiLabelPost = uiState.Label(MPDMainSource::Ctrl_LabelPost);
 
-    UISlider& uiSeekBar = uiState.Slider(MPDMainSource::Ctrl_SeekBar);
+	UISlider& uiSeekBar = uiState.Slider(MPDMainSource::Ctrl_SeekBar);
 
-    UIButton& uiButtonPrev = uiState.Button(MPDMainSource::Ctrl_ButtonPrev);
-    UIToggleButton& uiButtonPlay = uiState.ToggleButton(MPDMainSource::Ctrl_ButtonPlay);
-    UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
+	UIButton& uiButtonPrev = uiState.Button(MPDMainSource::Ctrl_ButtonPrev);
+	UIToggleButton& uiButtonPlay = uiState.ToggleButton(MPDMainSource::Ctrl_ButtonPlay);
+	UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
 
 	uiSeekBar.mEnabled = false;
 	uiSeekBar.mStep.SetFloat(0.05f);

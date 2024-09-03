@@ -8,7 +8,7 @@
 
 void SeparatorDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-    EOrientation orient = Property(Separators::Prop_Orient).GetEnum<EOrientation>();
+	EOrientation orient = Property(Separators::Prop_Orient).GetEnum<EOrientation>();
 
 	uiState.mControls.resize(Separators::Ctrl_Num);
 	uiState.mControls[Separators::Ctrl_Separator] = factory->CreateSeparator(orient);

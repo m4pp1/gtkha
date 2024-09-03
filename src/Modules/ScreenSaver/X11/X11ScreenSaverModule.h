@@ -5,9 +5,9 @@
 class X11ScreenSaverModule : public ScreenSaverModule
 {
 public:
-    X11ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	X11ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
 
-    virtual void InitMainWindow(GtkWindow* window) override;
+	virtual void InitMainWindow(GtkWindow* window) override;
 	virtual bool IsActive() override;
 	virtual void Activate() override;
 };

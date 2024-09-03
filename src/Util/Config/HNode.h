@@ -9,32 +9,32 @@
 //   we won't attempt to describe schemas
 struct HNode
 {
-    HNode();
-    ~HNode();
+	HNode();
+	~HNode();
 
-    std::string mName;
-    const char* GetID() const { return mName.c_str(); } // TODO: Reader::CreateDeviceFromHNode() assumes this will be a fully qualified thing (ie. including parents)
+	std::string mName;
+	const char* GetID() const { return mName.c_str(); } // TODO: Reader::CreateDeviceFromHNode() assumes this will be a fully qualified thing (ie. including parents)
 
-    // ini style key/value pairs
-    struct KeyValue
-    {
-        KeyValue(const char* key, const char* value)
-            : mKey(key)
-            , mValue(value)
-        {
-        }
+	// ini style key/value pairs
+	struct KeyValue
+	{
+		KeyValue(const char* key, const char* value)
+			: mKey(key)
+			, mValue(value)
+		{
+		}
 
-        std::string mKey;
-        std::string mValue; // just store strings, let's not get into abstracting child nodes here
-    };
-    std::vector<KeyValue> mKeyValues;
-    void        AddKeyValue(const char* key, const char* value) { mKeyValues.push_back(KeyValue(key, value)); }
-    const char* GetValue(const char* key) const;
-    void        GetBool(const char* key, bool& flag) const;
+		std::string mKey;
+		std::string mValue; // just store strings, let's not get into abstracting child nodes here
+	};
+	std::vector<KeyValue> mKeyValues;
+	void        AddKeyValue(const char* key, const char* value) { mKeyValues.push_back(KeyValue(key, value)); }
+	const char* GetValue(const char* key) const;
+	void        GetBool(const char* key, bool& flag) const;
 
-    // slight yaml deviation; the name of the child is stored within that child
-    std::vector<HNode*> mChildren;
-    void        AddChild(HNode* child) { mChildren.push_back(child); assert(child->mParent == nullptr); child->mParent = this; }
+	// slight yaml deviation; the name of the child is stored within that child
+	std::vector<HNode*> mChildren;
+	void        AddChild(HNode* child) { mChildren.push_back(child); assert(child->mParent == nullptr); child->mParent = this; }
 
-    HNode* mParent;
+	HNode* mParent;
 };

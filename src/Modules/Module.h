@@ -12,117 +12,117 @@ typedef struct _GtkWindow GtkWindow;
 class Module
 {
 public:
-    Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig) {}
-    virtual ~Module() {}
+	Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig) {}
+	virtual ~Module() {}
 
-    virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
-    virtual void InitMainWindow(GtkWindow* window) {}
-    virtual void Tick() {}
-    virtual void PauseToggled() {}
+	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
+	virtual void InitMainWindow(GtkWindow* window) {}
+	virtual void Tick() {}
+	virtual void PauseToggled() {}
 };
 
 // intention is you create a ModuleFactory derived global which implicitly auto-registers and implements Create
 // probably we could do this via macros instead
 struct ModuleFactory
 {
-    ModuleFactory(const char* name);
-    virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) = 0;
+	ModuleFactory(const char* name);
+	virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
-    struct NAME##ModuleFactory : public ModuleFactory \
-    { \
-        NAME##ModuleFactory() \
-            : ModuleFactory(#NAME) \
-        { \
-        } \
-        virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) \
-        { \
-            return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig)); \
-        } \
-    } g##NAME##Factory;
+	struct NAME##ModuleFactory : public ModuleFactory \
+	{ \
+		NAME##ModuleFactory() \
+			: ModuleFactory(#NAME) \
+		{ \
+		} \
+		virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) \
+		{ \
+			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig)); \
+		} \
+	} g##NAME##Factory;
 
 // none of the search methods here are expected to be particularly fast; we only use them at startup
 class ModuleRegistry
 {
 public:
-    // should only be called via ModuleFactory
-    static void Static_Register(const char* name, ModuleFactory* factory)
-    {
-        assert(gThis->mFactory.find(name) == gThis->mFactory.end());
-        gThis->mFactory[name] = factory;
-    }
+	// should only be called via ModuleFactory
+	static void Static_Register(const char* name, ModuleFactory* factory)
+	{
+		assert(gThis->mFactory.find(name) == gThis->mFactory.end());
+		gThis->mFactory[name] = factory;
+	}
 
-    static void Static_Init();
-    static void Static_Done();
+	static void Static_Init();
+	static void Static_Done();
 
-    // called by AddModules(), executes the ModuleFactory's create function
-    // which will call our Static_Add<T>()
-    static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-    {
-        TFactoryMap::iterator iter = gThis->mFactory.find(name);
+	// called by AddModules(), executes the ModuleFactory's create function
+	// which will call our Static_Add<T>()
+	static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+	{
+		TFactoryMap::iterator iter = gThis->mFactory.find(name);
 
-        if (iter != gThis->mFactory.end())
-        {
-            ModuleFactory* factory = iter->second;
+		if (iter != gThis->mFactory.end())
+		{
+			ModuleFactory* factory = iter->second;
 
-            return factory->Create(moduleConfig, transientConfig);
-        }
+			return factory->Create(moduleConfig, transientConfig);
+		}
 
-        return nullptr;
-    }
+		return nullptr;
+	}
 
-    template<typename T>
-    static T* Static_Add(T* module)
-    {
-        const int slot = getTypeID<T>();
-        
-        assert(gThis->mModules.find(slot) == gThis->mModules.end());
-        gThis->mModules[slot] = module;
-        
-        return module; // return value is for convenience of current callers
-    }
+	template<typename T>
+	static T* Static_Add(T* module)
+	{
+		const int slot = getTypeID<T>();
+		
+		assert(gThis->mModules.find(slot) == gThis->mModules.end());
+		gThis->mModules[slot] = module;
+		
+		return module; // return value is for convenience of current callers
+	}
 
-    template<typename T>
-    static T* Static_Find()
-    {
-        const int slot = getTypeID<T>();
-        TModuleMap::iterator iter = gThis->mModules.find(slot);
-        if (iter != gThis->mModules.end())
-            return static_cast<T*>(iter->second);
+	template<typename T>
+	static T* Static_Find()
+	{
+		const int slot = getTypeID<T>();
+		TModuleMap::iterator iter = gThis->mModules.find(slot);
+		if (iter != gThis->mModules.end())
+			return static_cast<T*>(iter->second);
 
-        return nullptr;
-    }
+		return nullptr;
+	}
 
-    static void Static_Tick()
-    {
-        for(std::pair<int, Module*> pair : gThis->mModules)
-            pair.second->Tick();
-    }
+	static void Static_Tick()
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->Tick();
+	}
 
-    static void Static_AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
-    {
-        for(std::pair<int, Module*> pair : gThis->mModules)
-            pair.second->AddSources(secretsConfig, sources);
-    }
+	static void Static_AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->AddSources(secretsConfig, sources);
+	}
 
-    static void Static_InitMainWindow(GtkWindow* window)
-    {
-        for(std::pair<int, Module*> pair : gThis->mModules)
-            pair.second->InitMainWindow(window);
-    }
+	static void Static_InitMainWindow(GtkWindow* window)
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->InitMainWindow(window);
+	}
 
-    static void Static_PauseToggled()
-    {
-        for(std::pair<int, Module*> pair : gThis->mModules)
-            pair.second->PauseToggled();
-    }
+	static void Static_PauseToggled()
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->PauseToggled();
+	}
 
 private:
-    static ModuleRegistry* gThis;
+	static ModuleRegistry* gThis;
 
-    typedef std::map<std::string, ModuleFactory*> TFactoryMap;
-    TFactoryMap mFactory;
+	typedef std::map<std::string, ModuleFactory*> TFactoryMap;
+	TFactoryMap mFactory;
 
-    typedef std::map<int, Module*> TModuleMap;
-    TModuleMap mModules;
+	typedef std::map<int, Module*> TModuleMap;
+	TModuleMap mModules;
 };

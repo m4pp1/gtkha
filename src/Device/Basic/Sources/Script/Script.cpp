@@ -19,7 +19,7 @@ void ScriptDeviceUI::GetUIState(UIState& uiState) const
 	// update ui
 	if (mDevice->mValid)
 	{
-    	UISlider& uiSlider = GetUIValueSlider(uiState);
+		UISlider& uiSlider = GetUIValueSlider(uiState);
 		uiSlider.mVisible &= hasValue;
 	}
 }
@@ -39,8 +39,8 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
  	mDefs.resize(Prop_Num);
 	mDefs[Prop_HasValue] = PropertyDef("hasValue", true);
 
-    // it's probably sane to know the available properties at this point, so we need to run the script
-    // in practice we only need the first line; the comment line
+	// it's probably sane to know the available properties at this point, so we need to run the script
+	// in practice we only need the first line; the comment line
 
 	if (const char* script = scriptConfig.GetValue("script"))
 	{

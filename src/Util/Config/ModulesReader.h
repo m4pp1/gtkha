@@ -10,11 +10,11 @@ class ModulesReader
 {
 public:
 	ModulesReader(const char* filename);
-    ~ModulesReader();
+	~ModulesReader();
 
 	void PopulateModules(std::vector<std::string>& outModules) const;
 	const std::vector<ConfigFileSection>& GetSections() const;
 
 private:
-    ConfigFile* mConfig;
+	ConfigFile* mConfig;
 };
