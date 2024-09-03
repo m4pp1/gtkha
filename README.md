@@ -9,8 +9,8 @@ Intended as something quite minimal, definitely not reliant on a web-browser as 
 - Legacy ini based .page config exist, but mainly .yaml using a very basic homegrown parser
 
 # Contributions
-This is a pet project, it has a fair amount of filth as it's something I use every day and function often wins
-Probably not, sorry
+- This is a pet project, it has a fair amount of filth as it's something I use every day and function often wins
+- I'm not likely to take contributions
 
 # Setup
 - see ./build.sh
