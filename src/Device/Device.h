@@ -20,10 +20,6 @@ struct Device
 	std::string mIniID;		// identifier used in ini file, populate matches against this
 	std::string mSourceID;	// identifier used to send messages (non-unique on hue, needs type)
 
-	const Page* mPage = nullptr;
-	static const int MaxColumns = 2;
-	int mColumn = 0;
-
 	DeviceFactory* mOwner = nullptr;
 
 	//
@@ -55,8 +51,6 @@ struct Device
 		mIDInt = srcDevice.mIDInt;
 		mIniID = srcDevice.mIniID;
 		mSourceID = srcDevice.mSourceID;
-		mPage = srcDevice.mPage;
-		mColumn = srcDevice.mColumn;
 		mValid = true;
 
 		// start at 1, to retain the original Prop_Name, changing it just confuses matters

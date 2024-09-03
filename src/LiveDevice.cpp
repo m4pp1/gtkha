@@ -23,15 +23,16 @@ void LiveDevice::Static_Init(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page)
+void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column)
 {
-	gLiveDevices.push_back(new LiveDevice(device, label, page));
+	gLiveDevices.push_back(new LiveDevice(device, label, page, column));
 }
 
-LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Page* page)
+LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Page* page, const int column)
 	: mDevice(device)
 	, mFriendlyName(friendlyName)
 	, mPage(page)
+	, mColumn(column)
 	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
 	, mUIState()
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())

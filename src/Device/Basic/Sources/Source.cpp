@@ -19,8 +19,6 @@ Device* Source::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page,
 		Device* device = CreateDevice();
 		device->mIniID = id;
 		device->Property(Prop_Name).SetString(label ? label : id);
-		device->mPage = page;
-		device->mColumn = column;
 		return device;
 	}
 	else

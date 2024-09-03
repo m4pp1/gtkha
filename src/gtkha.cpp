@@ -343,7 +343,14 @@ void FreeSources()
 
 void CreateDevicesAndUI(RefreshHandler& refresh)
 {
-	std::vector<Device*> allDevices;
+	struct LiveDeviceSetup
+	{
+		Device* mDevice;
+		Page* mPage;
+		int mColumn;
+	};
+
+	std::vector<LiveDeviceSetup> allDevices;
 	int badID = 100;
 
 #ifdef USE_YAML_LOADER
@@ -358,11 +365,16 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	{
 		Page* page = Page::Static_Add(*pageNode);
 
+		LiveDeviceSetup setup;
+		setup.mPage = page;
+
 		// Setup devices on page
 		for(const HNode* columnNode : pageNode->mChildren)
 		{
 			int column = atoi(columnNode->mName.c_str());
 			assert(column >= 0);
+
+			setup.mColumn = column;
 
 			for(const HNode* deviceNode : columnNode->mChildren)
 			{
@@ -382,7 +394,9 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					{
 						if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
 						{
-							allDevices.push_back(device);
+							setup.mDevice = device;
+							allDevices.push_back(setup);
+
 							refresh.AddSourceDevice(device, source, updateFrequency);
 							bHandled = true;
 						}
@@ -391,7 +405,9 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					if (!bHandled && reader->GetName() == sectionName)
 						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
 						{
-							allDevices.push_back(device);
+							setup.mDevice = device;
+							allDevices.push_back(setup);
+
 							refresh.AddReaderDevice(device, updateFrequency);
 							bHandled = true;
 						}
@@ -410,15 +426,17 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	}
 
 	// Create LiveDevices for all Devices
-	for(Device* device : allDevices)
+	for(LiveDeviceSetup& setup : allDevices)
 	{
+		Device* device = setup.mDevice;
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
 		LiveDevice::Static_AddUninitDevice(
 			device, 
 			device->Property(DeviceFactory::Prop_Name).GetString(),
-			device->mPage);
+			setup.mPage,
+			setup.mColumn);
 	}
 
 	// probably should be a better way to manage this
@@ -550,14 +568,15 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 	GtkWidget* oldParent = globals.mAttachParent;
 	globals.mAttachParent = grid;
 
-	int row[Device::MaxColumns]; // row number for each of the columns
+	static const int MaxColumns = 2;
+	int row[MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
 
 	for(LiveDevice* liveDevice : liveDevices)
 	{
 		Device* device = liveDevice->GetDevice();
 
-		int colIdx = device->mColumn;
+		int colIdx = liveDevice->GetColumn();
 		int rowIdx = row[colIdx];
 		bool dummy;
 		liveDevice->CreateUI(&globals, dummy);
@@ -572,7 +591,7 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 			{
 				GtkWidget* widget = native->GetWidget();
 
-				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * Device::MaxColumns + x, rowIdx, 1, 1);
+				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * MaxColumns + x, rowIdx, 1, 1);
 			}
 		}
 

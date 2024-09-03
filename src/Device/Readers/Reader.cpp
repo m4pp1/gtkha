@@ -5,14 +5,11 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page,
 {
 	Device* device = CreateDevice();
 
-	device->mColumn = column;
-
 	// unlike Source classes, where the device ids coming back from populate are not known in advance
 	// (eg. a Light doesn't exist, or we have get more lights back than we explicitly requested),
 	// we know a Reader class will always have some data, so we can assign the mIniIDs automatically
 	device->mIniID = mSectionName + std::string("#") + std::to_string(mNextID);
 	device->mPropertyData[Prop_Name].SetString(device->mIniID);
-	device->mPage = page;
 
 	#ifdef READER_SERIALIZE_PROPERTIES
 	bool error = false;
