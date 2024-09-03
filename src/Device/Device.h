@@ -4,7 +4,6 @@
 
 struct DeviceMessage;
 class  DeviceFactory;
-struct Page;
 struct UIState;
 
 // Device instance

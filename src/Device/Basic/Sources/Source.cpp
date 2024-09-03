@@ -1,6 +1,5 @@
 #include "Device/Basic/Sources/Source.h"
 #include "Device/Device.h"
-#include "Device/Page.h"
 #include "Util/Config/HNode.h"
 
 Source::Source(const char* name, const SecretsReader& secretsConfig)
@@ -9,7 +8,7 @@ Source::Source(const char* name, const SecretsReader& secretsConfig)
 {
 }
 
-Device* Source::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column)
+Device* Source::CreateDeviceFromHNode(const HNode& deviceNode)
 {
 	const char* id = deviceNode.GetValue("id");
 	const char* label = deviceNode.GetValue("label");

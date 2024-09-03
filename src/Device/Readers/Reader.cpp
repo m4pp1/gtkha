@@ -1,7 +1,7 @@
 #include "Device/Readers/Reader.h"
 #include "Util/ParseText.h"
 
-Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column)
+Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 {
 	Device* device = CreateDevice();
 

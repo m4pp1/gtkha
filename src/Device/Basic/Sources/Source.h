@@ -6,7 +6,6 @@
 struct DeviceMessageWorkerData;
 class  HNode;
 class  Device;
-struct Page;
 
 // Source: produces Devices via Populate
 class Source : public BasicDeviceFactory
@@ -14,7 +13,7 @@ class Source : public BasicDeviceFactory
 public:
 	Source(const char* name, const SecretsReader& secretsConfig);
 
-	Device* CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column);
+	Device* CreateDeviceFromHNode(const HNode& deviceNode);
 
 	virtual const char* GetName() const override { return mName; }
 

@@ -16,7 +16,7 @@ public:
 
 	virtual const char* GetName() const override { return mSectionName; }
 
-	Device* CreateDeviceFromHNode(const HNode& deviceNode, const Page* page, int column);
+	Device* CreateDeviceFromHNode(const HNode& deviceNode);
 	
 protected:
 	friend class RefreshThread;

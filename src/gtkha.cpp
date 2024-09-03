@@ -36,8 +36,8 @@
 #include "Device/Readers/Labels/Labels.h"
 #include "Device/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
-#include "Device/Page.h"
 #include "Device/DeviceMessageWorkerData.h"
+#include "Page.h"
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
 #include "Modules/MPD/MPDModule.h"
@@ -392,7 +392,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 				for(Source* source : gSources)
 					if (!bHandled && source->GetName() == sectionName)
 					{
-						if (Device* device = source->CreateDeviceFromHNode(*deviceNode, page, column))
+						if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
 						{
 							setup.mDevice = device;
 							allDevices.push_back(setup);
@@ -403,7 +403,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 					}
 				for(Reader* reader : gReaders)
 					if (!bHandled && reader->GetName() == sectionName)
-						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode, page, column))
+						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode))
 						{
 							setup.mDevice = device;
 							allDevices.push_back(setup);
