@@ -9,12 +9,6 @@
 //
 //
 
-//#define MESSAGE_DEBUG
-
-//
-//
-//
-
 MessageWorker::MessageWorker(MessageWorkerData* workerData, const char* threadName)
 	: mWorkerData(workerData)
 	, mThreadName(threadName ? threadName : "")

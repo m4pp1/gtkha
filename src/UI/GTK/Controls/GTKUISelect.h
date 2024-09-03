@@ -91,7 +91,7 @@ public:
 
 		GtkUIControl::Read(control);
 
-        select.mSelected = gtk_combo_box_get_active(GTK_COMBO_BOX(mWidget));
+		select.mSelected = gtk_combo_box_get_active(GTK_COMBO_BOX(mWidget));
 	}
 	virtual void Write(const UIControl& control) override
 	{
@@ -99,13 +99,13 @@ public:
 
 		GtkUIControl::Write(control);
 
-        gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(mWidget));
-        for(const UISelect::Pair& pair : select.mOptions)
-        {
-            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(mWidget), pair.mID.c_str(), pair.mText.c_str());
-        }
+		gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(mWidget));
+		for(const UISelect::Pair& pair : select.mOptions)
+		{
+			gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(mWidget), pair.mID.c_str(), pair.mText.c_str());
+		}
 
-        gtk_combo_box_set_active(GTK_COMBO_BOX(mWidget), select.mSelected);
+		gtk_combo_box_set_active(GTK_COMBO_BOX(mWidget), select.mSelected);
 	}
 
 private:

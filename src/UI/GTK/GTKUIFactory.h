@@ -7,8 +7,8 @@ typedef struct _GtkCssProvider GtkCssProvider;
 
 struct GtkUIFactoryState : UIFactory::State
 {
-    GtkWidget* mAttachParent;
-    GtkCssProvider* mProvider;
+	GtkWidget* mAttachParent;
+	GtkCssProvider* mProvider;
 };
 
 UIFactory* CreateGtkUIFactory();

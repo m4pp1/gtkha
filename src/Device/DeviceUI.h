@@ -31,14 +31,14 @@ public:
 protected:
 	void BindDeviceProperty(int devicePropID, PropertyData* uiProperty, const bool biDirectional)
 	{
-	    PropertyData* deviceProperty = &mDevice->Property(devicePropID);
+		PropertyData* deviceProperty = &mDevice->Property(devicePropID);
 
 		PropertyBinding::Bind(deviceProperty, uiProperty, biDirectional);
 	}
 
 	void CopyAssignedDeviceProperty(int devicePropID, PropertyData* uiProperty)
 	{
-	    const PropertyData* deviceProperty = &mDevice->Property(devicePropID);
+		const PropertyData* deviceProperty = &mDevice->Property(devicePropID);
 
 		if (deviceProperty->HasBeenAssigned())
 			uiProperty->CopyDataFrom(*deviceProperty, false);

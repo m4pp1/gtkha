@@ -8,7 +8,7 @@ class UIMain
 {
 public:
 	UIMain() {}
-    virtual ~UIMain() {}
+	virtual ~UIMain() {}
 
 	typedef std::vector<UIControl*> TControlArray;
 

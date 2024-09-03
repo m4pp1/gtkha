@@ -30,7 +30,7 @@ protected:
 	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }
 
 private:
-    std::string mScript;
+	std::string mScript;
 	std::string mAlias;
 	int mIDIndex = -1;
 	int mNameIndex = -1;
