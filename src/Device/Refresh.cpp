@@ -228,8 +228,18 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 	MessageWorker* deviceWorker = readerDevice->mOwner->GetWorker();
 
+	// - It's possible to move the mWorker pointer from the DeviceFactory to the Device,
+	//   the restriction mainly exists because Sources populate their Devices,
+	//   so Devices on with different Factories mainly makes sense for Readers.
+	// - Having a Refresh and Messaging working on different threads would be peculiar is we want to change the behaviour 
+	//   for Source, though this likely wouldn't change.
+	// - However, per the comment on DeviceFactory::m_Worker, the DeviceFactory is the thing implementing the MessageHandler
+	//   so it feels weird for it to be receiving messages from multiple Workers.
+	//   It implements Worker_Describe() for MESSAGE_DEBUG, a lesser problem, but would need addressing somehow.
+	// - Although it's frustrating that Labels or Images can't refresh at a different rate, the above at least has a logic to it.
+	//   If we plan to change it, at least consider the above
 	assertm(deviceWorker == nullptr || deviceWorker == targetThread->mWorker,
-		"all Devices of a DeviceFactory expected to share a Worker"); // iirc this is primarily to simplify message queueing
+		"all Devices of a DeviceFactory expected to share a Worker");
 	readerDevice->mOwner->SetWorker(targetThread->mWorker);
 	targetThread->mReaderDevices.push_back(readerDevice);
 
