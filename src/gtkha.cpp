@@ -25,6 +25,7 @@
 #include "Util/Config/TransientData.h"
 #include "Util/Config/NYaml.h"
 #include "Util/MJPEG.h"
+#include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Device/Basic/Sources/Nest/Nest.h"
 #include "Device/Basic/Sources/Script/Script.h"
@@ -371,8 +372,9 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		// Setup devices on page
 		for(const HNode* columnNode : pageNode->mChildren)
 		{
-			int column = atoi(columnNode->mName.c_str());
-			assert(column >= 0);
+			int column;
+			bool ok = atoi_safe(columnNode->mName.c_str(), column);
+			assert(ok);
 
 			setup.mColumn = column;
 
