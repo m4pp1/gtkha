@@ -21,14 +21,14 @@ public:
 
 	static void Static_Test(const HostInfo& HostInfo);
 
-	bool Update();
+	bool Update(bool processAllPendingFrames);
 
 protected:
 	virtual void ParseFrame(const unsigned char* buf, const int len) = 0;
 
 private:
 	bool Connect();
-	bool ReadBytes();
+	bool ReadBytes(bool& gotData);
 	void TryDecode();
 	void Close();
 

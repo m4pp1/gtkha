@@ -60,7 +60,8 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	if (!mDevice->mValid)
 		return; // early out to avoid synchronous connection process blocking startup (it can block the first update instead ;P)
 
-	mStreamer->Update();
+	const bool processAllPendingFrames = true; // else we'll start lagging
+	mStreamer->Update(processAllPendingFrames);
 	size_t numBytes = 0;
 	if (const char* jpeg = mStreamer->GetFrame(numBytes))
 	{

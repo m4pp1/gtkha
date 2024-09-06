@@ -20,16 +20,35 @@ MJPEG::~MJPEG()
 		Close();
 }
 
-bool MJPEG::Update()
+bool MJPEG::Update(bool processAllPendingFrames)
 {
 	if (mSocket == -1)
 		Connect();
 
 	if (mSocket != -1)
-		if (ReadBytes())
+	{
+		bool done = false;
+		while(!done)
+		{
+			bool gotData = false;
+			if (ReadBytes(gotData) == false)
+			{
+				Close();
+				assert(!gotData); // expected to fall through into next check and abort
+			}
+
+			if (!gotData)
+			{
+				done = true;
+				break;
+			}
+
 			TryDecode();
-		else
-			Close();
+
+			if (!processAllPendingFrames)
+				done = true;
+		}
+	}
 
 	return (mSocket != -1);
 }
@@ -63,7 +82,7 @@ bool MJPEG::Connect()
 	return (mSocket != -1);
 }
 
-bool MJPEG::ReadBytes()
+bool MJPEG::ReadBytes(bool& gotData)
 {
 	const int numLeft = mBufEnd - mWrite;
 	if (numLeft == 0)
@@ -73,14 +92,16 @@ bool MJPEG::ReadBytes()
 	}
 
 	int numRead = recv(mSocket, mWrite, numLeft, 0);
+	gotData = (numRead > 0);
 	if (MJPEGNoisy)
 		printf("after recv() numRead=%d, errno=%d\n", numRead, errno);
 	if (numRead < 0)
 	{
-		if (MJPegAsync && errno == EAGAIN) // 11=EAGAIN (try recv() again)
+		// 11=EAGAIN (try recv() again). for me EWOULDBLOCK==EAGAIN, but 'man' says handle both
+		if (MJPegAsync && (errno == EAGAIN || errno == EWOULDBLOCK))
 		{
 			if (MJPEGNoisy)
-				printf("MJPEG: connecting...\n");
+				printf("MJPEG: connecting/wouldblock...\n"); // can't distinguish these currently
 
 			return true;
 		}
@@ -202,7 +223,7 @@ void WriterMJPEG::ParseFrame(const unsigned char* buf, const int len)
 void MJPEG::Static_Test(const HostInfo& HostInfo)
 {
 	WriterMJPEG test(HostInfo);
-	while (test.Update())
+	while (test.Update(false))
 	{
 		rusage r_usage;
 		getrusage(RUSAGE_SELF,&r_usage);

@@ -35,6 +35,7 @@ public:
 	{
 		char threadName[64];
 		sprintf(threadName, "refresh-%d_secs", (int)updateFrequency);
+		printf("starting new refresh thread: %s\n", threadName);
 		mWorker = new MessageWorker(new DeviceMessageWorkerData, threadName);
 	}
 
@@ -227,7 +228,8 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 	MessageWorker* deviceWorker = readerDevice->mOwner->GetWorker();
 
-	assert(deviceWorker == nullptr || deviceWorker == targetThread->mWorker);
+	assertm(deviceWorker == nullptr || deviceWorker == targetThread->mWorker,
+		"all Devices of a DeviceFactory expected to share a Worker"); // iirc this is primarily to simplify message queueing
 	readerDevice->mOwner->SetWorker(targetThread->mWorker);
 	targetThread->mReaderDevices.push_back(readerDevice);
 
