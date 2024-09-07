@@ -99,4 +99,4 @@ add_executable(gtkha ${src})
 # params
 target_link_libraries(gtkha ${PLAP_LIBRARIES})
 target_include_directories(gtkha PUBLIC ${SOURCE_DIR} ${PLAP_INCLUDE_DIRS})
-target_compile_options(gtkha PUBLIC ${PLAP_CFLAGS_OTHER})
+target_compile_options(gtkha PUBLIC ${PLAP_CFLAGS_OTHER} $<$<COMPILE_LANGUAGE:CXX>:-Wno-multichar -Wno-invalid-offsetof>)
