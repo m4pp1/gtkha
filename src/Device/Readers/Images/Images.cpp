@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/MJPEG.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
-
+/*
 const bool ImagesNoisy = false;
 
 //
@@ -190,3 +190,4 @@ bool Images::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMess
 
 	return true;
 }
+*/

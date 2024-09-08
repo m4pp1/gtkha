@@ -4,7 +4,7 @@
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
-
+/*
 //
 //
 //
@@ -209,3 +209,4 @@ bool ScriptSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Devi
 
 	return true;
 }
+*/

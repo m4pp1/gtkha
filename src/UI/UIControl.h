@@ -1,13 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Property/PropertyData.h"
-
-#define DECLARE_PROPERTY(ID) \
-	static PropertyDef mDef##ID; \
-	PropertyData m##ID { &mDef##ID };
-
-#define DEFINE_PROPERTY(CLASS, ID, NAME, DEFAULT) \
-	PropertyDef CLASS::mDef##ID (NAME, DEFAULT);
+#include "Property/PropertyDef.h"
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 
@@ -40,11 +33,12 @@ public:
 	virtual ~UIControlImpl() {}
 };
 
-struct UIControl
+struct UIControl : Reflectable
 {
 	UIControl(EControlType type) : mType(type) {}
 	virtual ~UIControl() { delete mImpl; }
 	
+	// possibly we can merge this with Reflectable interface?
 	EControlType mType;
     bool IsA(const EControlType type) const;
 
@@ -60,8 +54,16 @@ struct UIControl
 	//   i toyed with moving the default into the BasicDeviceFactory property, but this makes it more complicated to override all 'button's
 	// - tbh binding is redundant as (at time of writing) these are only used during control creation
 	static constexpr int Auto = -1;
-	DECLARE_PROPERTY(SizeX) // int mSizeX = Auto;
-	DECLARE_PROPERTY(SizeY) // int mSizeY = Auto;
+	IntPropertyData mSizeX = IntPropertyData(Auto);
+	IntPropertyData mSizeY = IntPropertyData(Auto);
+
+    virtual THash GetType() const override { return 'UBAS'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        // we could use macros here, but i'm a bit macro'd out after the last implementation
+        data.Add(PropertyDef("sizex", PropertyType::Int, offsetof(UIControl, mSizeX), sizeof(mSizeX)));
+        data.Add(PropertyDef("sizey", PropertyType::Int, offsetof(UIControl, mSizeY), sizeof(mSizeY)));
+    }
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
 	// store something platform specific here for the factory and internals to manage
@@ -74,7 +76,14 @@ struct UILabel : UIControl
 
 	UILabel() : UIControl(EControlType::Label) {}
 
-	DECLARE_PROPERTY(Label);
+    virtual THash GetType() const override { return 'ULAB'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+        data.Add(PropertyDef("label", PropertyType::FixedString, offsetof(UILabel, mLabel), sizeof(mLabel)));
+    }
+
+    FixedStringPropertyData mLabel;
 };
 
 static constexpr int ButtonWidth  = 100;
@@ -91,13 +100,22 @@ struct UIButton : UIControl
 
 	UIButton() : UIControl(EControlType::Button) 
 	{
-		mSizeX.SetInt(ButtonWidth);
-		mSizeY.SetInt(ButtonHeight);
+		mSizeX.Set(ButtonWidth);
+		mSizeY.Set(ButtonHeight);
 	}
 
-	DECLARE_PROPERTY(Label)       // EChildType::Text
-	DECLARE_PROPERTY(LabelSuffix) // EChildType::Text
-	DECLARE_PROPERTY(Icon)        // EChildType::Icon
+    virtual THash GetType() const override { return 'UBUT'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+        data.Add(PropertyDef("label",       PropertyType::FixedString, offsetof(UIButton, mLabel),       sizeof(mLabel      )));
+        data.Add(PropertyDef("labelSuffix", PropertyType::FixedString, offsetof(UIButton, mLabelSuffix), sizeof(mLabelSuffix)));
+        data.Add(PropertyDef("icon",        PropertyType::FixedString, offsetof(UIButton, mIcon),        sizeof(mIcon       )));
+    }
+
+    FixedStringPropertyData mLabel;       // EChildType::Text
+    FixedStringPropertyData mLabelSuffix; // EChildType::Text
+	FixedStringPropertyData mIcon;        // EChildType::Icon
 };
 
 struct UIToggleButton : UIButton
@@ -108,22 +126,39 @@ struct UIToggleButton : UIButton
 		mType = EControlType::ToggleButton;
 	}
 
-	DECLARE_PROPERTY(Pressed);
+    virtual THash GetType() const override { return 'UTOG'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIButton::Reflect(data);
+        data.Add(PropertyDef("pressed", PropertyType::Bool, offsetof(UIToggleButton, mPressed), sizeof(mPressed)));
+    }
+
+    BoolPropertyData mPressed = BoolPropertyData(false);
 };
 
 struct UISlider : UIControl
 {
 	UISlider() : UIControl(EControlType::Slider)
 	{
-		mSizeX.SetInt(SliderWidth);
+		mSizeX.Set(SliderWidth);
 	}
 
-	DECLARE_PROPERTY(Value);
+    virtual THash GetType() const override { return 'USLI'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+        data.Add(PropertyDef("value", PropertyType::Float, offsetof(UISlider, mValue), sizeof(mValue)));
+        data.Add(PropertyDef("min",   PropertyType::Float, offsetof(UISlider, mMin  ), sizeof(mMin  )));
+        data.Add(PropertyDef("max",   PropertyType::Float, offsetof(UISlider, mMax  ), sizeof(mMax  )));
+        data.Add(PropertyDef("step",  PropertyType::Float, offsetof(UISlider, mStep ), sizeof(mStep )));
+    }
+
+    FloatPropertyData mValue = FloatPropertyData(0.0f);
 
 	// only valid for UI_GetState
-	DECLARE_PROPERTY(Min);
-	DECLARE_PROPERTY(Max);
-	DECLARE_PROPERTY(Step);
+    FloatPropertyData mMin  = FloatPropertyData(0.0f);
+    FloatPropertyData mMax  = FloatPropertyData(1.0f);
+    FloatPropertyData mStep = FloatPropertyData(0.1f);
 };
 
 struct UISelect : UIControl
@@ -131,7 +166,7 @@ struct UISelect : UIControl
 	UISelect()
 		: UIControl(EControlType::Select) 
 	{
-		mSizeX.SetInt(ButtonWidth);
+		mSizeX.Set(ButtonWidth);
 	}
 
 	int mSelected = -1;

@@ -38,7 +38,7 @@
 #include "Modules/Alsa/Sources/Alsa.h"
 #include "Device/DeviceMessage.h"
 #include <alsa/asoundlib.h>
-
+/*
 const bool MixerDebug = false;
 
 //
@@ -366,3 +366,4 @@ bool AlsaSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Device
 
   return true;
 }
+*/

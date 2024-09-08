@@ -1,7 +1,7 @@
 #pragma once
 #include "Device/Basic/Sources/Source.h"
 #include "Device/Basic/BasicDeviceUI.h"
-
+/*
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 
 class AlsaDeviceUI : public BasicDeviceUI
@@ -49,3 +49,4 @@ private:
 	float UnitToVolume(const float unit,   float min, float max) const { float range = max - min; return (unit * range) + min;   }
 	float VolumeToUnit(const float volume, float min, float max) const { float range = max - min; return (volume - min) / range; }
 };
+*/

@@ -17,12 +17,14 @@ const int MaxBrightness = 254; // from docs
 
 void HueDeviceUI::GetUIState(UIState& uiState) const
 {
+	HueDevice* device = (HueDevice*)mDevice;
+
 	BasicDeviceUI::GetUIState(uiState);
 
 	UpdateSliderEnabled(uiState);
 
 	// devices without brightness (eg. switches), shouldn't have a brightness slider
-	if (Property(HueSource::Prop_HasBrightness).GetBool() == false)
+	if (device->mHasBrightness.mValue == false)
 		GetUIValueSlider(uiState).mVisible = false;
 }
 
@@ -35,7 +37,7 @@ void HueDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage&
 
 void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 {
-	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed.GetBool();
+	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed.mValue;
 }
 
 //
@@ -45,10 +47,6 @@ void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 HueSource::HueSource(const SecretsReader& secretsConfig)
 	: Source("hue", secretsConfig)
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Type]          = PropertyDef("lightType",     EType::Num);
-	mDefs[Prop_HasBrightness] = PropertyDef("hasBrightness", /*false*/true); // TODO: HACKed this to true, because nothing is monitoring the binding
-
 	mHeaders.Add("Content-Type: application/json");
 
 	if (const char* value = secretsConfig.GetValue(mName, "server"))
@@ -89,20 +87,21 @@ void HueSource::Worker_PopulateGroups(DeviceMessageWorkerData& workerData, std::
 
 				bool isLightOn = (!strcmp(anyOn, "true"));
 
-				Device* device = CreateDevice();
+				HueDevice* device = (HueDevice*)CreateDevice();
 				//device->mIDInt = 256 + atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
-				device->Property(Prop_Name).SetString(lightName);
+				device->mName.Set(lightName);
 
-				device->Property(Prop_Enabled).SetBool(isLightOn);
-				device->Property(Prop_HasBrightness).SetBool(bri != nullptr);
+				device->mEnabled.Set(isLightOn);
+				device->mHasBrightness.Set(bri != nullptr);
 				if (bri)
-					device->Property(Prop_Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
+					device->mValue.Set((float)atof(bri) / (float)MaxBrightness);
 				else
-					device->Property(Prop_Value).SetFloat(isLightOn ? 1.0f : 0.0f);
+					device->mValue.Set(isLightOn ? 1.0f : 0.0f);
 
-				device->Property(Prop_Type).SetEnum<EType>(!strcmp(lightType, "Room") ? EType::Room : EType::Group);
+				//device->Property(Prop_Type).SetEnum<EType>(!strcmp(lightType, "Room") ? EType::Room : EType::Group);
+				device->mType.Set( (!strcmp(lightType, "Room") ? (int)HueDevice::EType::Room : (int)HueDevice::EType::Group) ); // TODO: would be good if we could get enums back
 
 				devices.push_back(device);
 			}
@@ -131,20 +130,22 @@ void HueSource::Worker_PopulateLights(DeviceMessageWorkerData& workerData, std::
 
 				bool isLightOn = (!strcmp(isOn, "true"));
 
-				Device* device = CreateDevice();
-				//device->mIDInt = atoi(lightId);
+				// TODO: this should be sharing way more code, eg. just through a ctor
+				HueDevice* device = (HueDevice*)CreateDevice();
+				//device->mIDInt = 256 + atoi(lightId);
 				device->mIniID = lightName;
 				device->mSourceID = lightId;
-				device->Property(Prop_Name).SetString(lightName);
+				device->mName.Set(lightName);
 
-				device->Property(Prop_Enabled).SetBool(isLightOn);
-				device->Property(Prop_HasBrightness).SetBool(bri != nullptr);
+				device->mEnabled.Set(isLightOn);
+				device->mHasBrightness.Set(bri != nullptr);
 				if (bri)
-					device->Property(Prop_Value).SetFloat((float)atof(bri) / (float)MaxBrightness);
+					device->mValue.Set((float)atof(bri) / (float)MaxBrightness);
 				else
-					device->Property(Prop_Value).SetFloat(isLightOn ? 1.0f : 0.0f);
+					device->mValue.Set(isLightOn ? 1.0f : 0.0f);
 
-				device->Property(Prop_Type).SetEnum<EType>(EType::Light);
+				//device->Property(Prop_Type).SetEnum<EType>(EType::Light);
+				device->mType.Set( (int)HueDevice::EType::Light ); // TODO: would be good if we could get enums back
 
 				#if 0 // send test message. ironically, untested
 				DeviceMessage* dummy = new DeviceMessage;
@@ -165,44 +166,41 @@ void HueSource::Worker_PopulateLights(DeviceMessageWorkerData& workerData, std::
 // we could have the queue callback pass in a 'bool debug' to make the printf()s conditional
 bool HueSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) // TODO: surely const message
 {
-	Device* hueDevice = deviceMessage.mDevice;
+	HueDevice* hueDevice = (HueDevice*)deviceMessage.mDevice;
 	int deviceID = atoi(hueDevice->mSourceID.c_str());
-	const int propID = deviceMessage.mChangedPropID;
-	EType type = hueDevice->Property(Prop_Type).GetEnum<EType>(); 
+	HueDevice::EType type = (HueDevice::EType)hueDevice->mType.mValue;//->Property(Prop_Type).GetEnum<EType>(); 
 
-	switch(propID)
+	if (deviceMessage.mChangedProperty == &hueDevice->mEnabled)
 	{
-	case Prop_Enabled:
 		{
-			bool enabled = hueDevice->Property(propID).GetBool();
+			bool enabled = hueDevice->mEnabled.mValue;
 
 			switch(type)
 			{
-			case EType::Group:
+			case HueDevice::EType::Group:
 				printf("Msg: HueSource::QueueCallback() SetGroupEnabled %d %d\n", deviceID, enabled);
 				Worker_SetGroupEnabled(deviceWorkerData, deviceID, enabled);
 				break;
-			case EType::Light:
+			case HueDevice::EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightEnabled %d %d\n", deviceID, enabled);
 				Worker_SetLightEnabled(deviceWorkerData, deviceID, enabled);
 				break;
 			}
 		}
-		break;
-
-	case Prop_Value:
+	}
+	else if (deviceMessage.mChangedProperty == &hueDevice->mValue)
+	{
 		{
-			float value = hueDevice->Property(propID).GetFloat();
+			float value = hueDevice->mValue.mValue;
 
 			switch(type)
 			{
-			case EType::Light:
+			case HueDevice::EType::Light:
 				printf("Msg: HueSource::QueueCallback() SetLightValue %d %.02f\n", deviceID, value);
 				Worker_SetLightValue(deviceWorkerData, deviceID, value);
 				break;		
 			}
 		}
-		break;
 	}
 
 	return true;

@@ -4,7 +4,7 @@
 #include "Device/DeviceUI.h"
 
 //#define SELECT_HAS_LABEL
-
+/*
 class SelectDeviceUI : public DeviceUI
 {
 public:
@@ -46,3 +46,4 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
+*/

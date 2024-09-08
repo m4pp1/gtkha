@@ -4,7 +4,7 @@
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
-
+/*
 static const char* Server = "https://smartdevicemanagement.googleapis.com";
 static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices"; // TODO:
 static const char* ExpectedContentType = "application/json";
@@ -318,3 +318,4 @@ bool NestSource::Worker_SetTarget(DeviceMessageWorkerData& workerData, const cha
 	return true;
 	#endif
 }
+*/

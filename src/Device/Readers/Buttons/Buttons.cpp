@@ -3,7 +3,7 @@
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 
-const bool ButtonsNoisy = false;
+/*const bool ButtonsNoisy = false;
 
 //
 //
@@ -106,3 +106,4 @@ bool Buttons::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMes
 
 	return true;
 }
+*/

@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/Exec.h"
 #include <stdlib.h>
-
+/*
 //
 //
 //
@@ -178,3 +178,4 @@ bool Sliders::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMes
 
 	return true;
 }
+*/

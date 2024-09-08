@@ -1,114 +1,141 @@
 #pragma once
 #include "common.h"
-#include "Property/PropertyDef.h"
-#include "Property/PropertyStorage.h"
 #include "Property/PropertyBinding.h"
 
-// Device instances will contain PropertyData[], the specific Data for the Def
-// (hopefully ultimately we can avoid having to keep the Def pointer in the Data)
-class PropertyData
+// PropertyType is not extensible, all types must be declared here
+enum class PropertyType
 {
-public:
-	PropertyData(const PropertyDef* def)
-		: mDef(def)
+    Int,
+    Float,
+    Bool,
+    FixedString,
+};
+
+// we want to avoid having virtual methods in PropBase as it bloats them with a vtable pointer
+// derived implementations expose Set()ters, really only so they can trigger binding updates
+struct PropertyData // fka PropertyData
+{
+    ~PropertyData()
+    {
+        PropertyBinding::Deleted(this);
+    }
+
+    void Updated()
+    {
+        PropertyBinding::Updated(this);
+    }
+};
+
+struct IntPropertyData : PropertyData
+{
+    IntPropertyData() = default;
+    IntPropertyData(int value) { Set(value, false); } // pass false, nothing can have established a binding at this point
+    void Set(int value, bool update = true) { mValue = value; if (update) Updated(); }
+
+    // can probably do this with macros. key thing is make sure you call 'Set' with false to avoid endless recursion
+    static void Copy(const PropertyData& from, PropertyData& to)
+    {
+        const IntPropertyData& afrom = (const IntPropertyData&)from;
+        IntPropertyData& ato = (IntPropertyData&)to;
+
+        ato.Set(afrom.mValue, false);
+    }
+
+    int mValue;
+};
+
+struct FloatPropertyData : PropertyData
+{
+    FloatPropertyData() = default;
+    FloatPropertyData(float value) { Set(value, false); }
+    void Set(float value, bool update = true) { mValue = value; if (update) Updated(); }
+
+    static void Copy(const PropertyData& from, PropertyData& to)
+    {
+        const FloatPropertyData& afrom = (const FloatPropertyData&)from;
+        FloatPropertyData& ato = (FloatPropertyData&)to;
+
+        ato.Set(afrom.mValue, false);
+    }
+
+    float mValue;
+};
+
+struct BoolPropertyData : PropertyData
+{
+    BoolPropertyData() = default;
+    BoolPropertyData(bool value) { Set(value, false); }
+    void Set(bool value, bool update = true) { mValue = value; if (update) Updated(); }
+
+    static void Copy(const PropertyData& from, PropertyData& to)
+    {
+        const BoolPropertyData& afrom = (const BoolPropertyData&)from;
+        BoolPropertyData& ato = (BoolPropertyData&)to;
+
+        ato.Set(afrom.mValue, false);
+    }
+
+    bool mValue;
+};
+
+struct FixedStringPropertyData : PropertyData
+{
+    FixedStringPropertyData() = default;
+	FixedStringPropertyData(std::string& text) { Set(text, false); }
+    FixedStringPropertyData(const char* text) { Set(text, false); }
+    void Set(const std::string& text, bool update = true)
 	{
-		const PropertyStorage& defValue = def->GetDefault();
-
-		mData = defValue;
-
-		if (GetType() == PropertyDef::EType::String)
-			strcpy(AllocString(), defValue.mString);
+		Set(text.c_str());
 	}
-
-	PropertyData(const PropertyData& Other)
-		: mDef(Other.mDef)
-	{
-		if (GetType() == PropertyDef::EType::String)
-			strcpy(AllocString(), Other.mData.mString);
-		else
-			mData = Other.mData;
-	}
-
-	~PropertyData()
-	{
-		if (GetType() == PropertyDef::EType::String)
-			delete[] mData.mString;
-
-		Deleted();
-	}
-
-	void CopyDataFrom(const PropertyData& other, bool triggerUpdate = true)
-	{
-		assert(GetType() == other.GetType());
-		if (GetType() == PropertyDef::EType::String)
-			strcpy(mData.mString, other.mData.mString);
-		else
-			mData = other.mData;
-
-		if (triggerUpdate)
-			Updated();
-	}
-
-	void SetBool(bool enabled) { assert(GetType()==PropertyDef::EType::Bool); mData.mEnabled = enabled; mAssigned = true; Updated(); }
-	bool GetBool() const       { assert(GetType()==PropertyDef::EType::Bool); return mData.mEnabled; }
-
-	void  SetInt(int value) { assert(GetType()==PropertyDef::EType::Int); mData.mIntValue = value; mAssigned = true; Updated(); }
-	float GetInt() const    { assert(GetType()==PropertyDef::EType::Int); return mData.mIntValue; }
-
-	void  SetFloat(float value) { assert(GetType()==PropertyDef::EType::Float); mData.mFloatValue = value; mAssigned = true; Updated(); }
-	float GetFloat() const      { assert(GetType()==PropertyDef::EType::Float); return mData.mFloatValue; }
-
-	template<typename T> void SetEnum(T value) { assert(GetType()==PropertyDef::EType::Enum); mData.mIntValue = (int)value; mAssigned = true; Updated(); }
-	template<typename T> T    GetEnum() const  { assert(GetType()==PropertyDef::EType::Enum); return static_cast<T>(mData.mIntValue); }
-
-	void SetString(const std::string& string) { SetString(string.c_str()); }
-	void SetString(const char* string)
-	{
-		assert(GetType()==PropertyDef::EType::String);
-
-		size_t len = strlen(string);
+	void Set(const char* text, bool update = true)
+    {
+		size_t len = strlen(text);
 		if (len < FixedStringLength)
-			strcpy(mData.mString, string);
+			strcpy(mText, text);
 		else
 		{
 			assert(false); // TODO: error
 			len = std::min(len, FixedStringLength - 1);
-			strncpy(mData.mString, string, len);
-			mData.mString[len] = 0;
+			strncpy(mText, text, len);
+			mText[len] = 0;
 		}
 
-		mAssigned = true;
-		Updated();
-	}
-	const char* GetString() const { assert(GetType()==PropertyDef::EType::String); return mData.mString; }
+        if (update)
+            Updated();
+    }
 
-	const PropertyDef* GetDef() const { return mDef; }
-	const bool HasBeenAssigned() const { return mAssigned; }
+    static void Copy(const PropertyData& from, PropertyData& to)
+    {
+        const FixedStringPropertyData& afrom = (const FixedStringPropertyData&)from;
+        FixedStringPropertyData& ato = (FixedStringPropertyData&)to;
 
-private:
-	char* AllocString()
-	{
-		mData.mString = new char[FixedStringLength];
-		return mData.mString;
-	}
+        ato.Set(afrom.mText, false);
+    }
 
-	const PropertyDef* mDef;
-	PropertyDef::EType GetType() const { return mDef->GetType(); }
-
-	void Updated()
-	{
-	    PropertyBinding::Updated(this);
-	}
-
-	void Deleted()
-	{
-	    PropertyBinding::Remove(this);
-	}
-
-	static const size_t FixedStringLength = 512;
-
-	PropertyStorage mData;
-	bool mAssigned = false;
+	static const size_t FixedStringLength = 512; // Size is preferable?
+    char mText[FixedStringLength] = { 0 };
 };
 
-typedef std::vector<PropertyData> TDevicePropertyDataArray;
+#if 0
+// (untested)
+// eg. UIListBox or half of a UISelect (it needs names and ids, probably ids are secondary)
+// this uses a fixed size array, but we can use std::vector<> now it's possible to implement copy functions (rather than relying on memcpy)
+struct PropStringArray : PropBase
+{
+    //std::vector<PropFixedString> mStrings;
+    PropStringArray(const size_t num)
+        : mNum(num)
+    {
+        mBuf = new PropFixedString[num];
+    }
+    ~PropStringArray()
+    {
+        delete[] mBuf;
+    }
+    PropFixedString* mBuf;
+    size_t mNum;
+};
+#endif
+
+void PropertyData_RegisterCopyFuncs();
+void PropertyData_Copy(PropertyType type, PropertyData* from, PropertyData* to, bool triggerUpdate = true);

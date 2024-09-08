@@ -20,6 +20,7 @@
 #include "Property2.h"
 #include <cstddef> // for offsetof()
 
+#if 0
 // some fun in this file; intially i declared PropertyData in here, and despite not including (external) PropertyData.h
 // it called random methods from there (eg. the dtor) instead of mine.
 typedef unsigned char TByte;
@@ -372,9 +373,11 @@ void PropertyUpdated(PropBase* propBase)
 {
     gBindings.Updated(propBase);
 }
+#endif
 
 void PropertyMain()
 {
+    #if 0
     RegisterPropertyCopyFuncs();
 
     {
@@ -396,4 +399,5 @@ void PropertyMain()
     }
 
     exit(0);
+    #endif
 }

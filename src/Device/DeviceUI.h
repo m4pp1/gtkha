@@ -10,7 +10,7 @@ class DeviceUI
 public:
 	DeviceUI(Device* device)
 		: mDevice(device)
-		, mPropertyData(device->mPropertyData)
+		//, mPropertyData(device->mPropertyData)
 	{
 	}
 	virtual ~DeviceUI() {}
@@ -27,7 +27,7 @@ public:
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
 	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) = 0;
-
+/*
 protected:
 	void BindDeviceProperty(int devicePropID, PropertyData* uiProperty, const bool biDirectional)
 	{
@@ -47,8 +47,8 @@ protected:
 	// idk if these remain, but they're helpful for now
 	const PropertyData& Property(int propID) const { return mPropertyData[propID]; }
 	PropertyData& Property(int propID) { return mPropertyData[propID]; }
-
+*/
 protected:
 	Device* mDevice;
-	TDevicePropertyDataArray& mPropertyData;
+	//TDevicePropertyDataArray& mPropertyData;
 };

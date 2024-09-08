@@ -4,7 +4,7 @@
 
 struct ConfigFileSection;
 class  Curl;
-
+/*
 class ScriptDeviceUI : public BasicDeviceUI
 {
 public:
@@ -37,3 +37,4 @@ private:
 	int mEnabledIndex = -1;
 	int mValueIndex = -1;
 };
+*/

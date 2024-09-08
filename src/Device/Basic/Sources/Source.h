@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/Basic/BasicDeviceFactory.h"
+#include "Device/DeviceFactory.h"
 #include "Util/Config/SecretsReader.h"
 
 struct DeviceMessageWorkerData;
@@ -8,7 +8,7 @@ class  HNode;
 class  Device;
 
 // Source: produces Devices via Populate
-class Source : public BasicDeviceFactory
+class Source : public DeviceFactory
 {
 public:
 	Source(const char* name, const SecretsReader& secretsConfig);

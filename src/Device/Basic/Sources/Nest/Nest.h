@@ -4,7 +4,7 @@
 
 class ConfigFile;
 class Curl;
-
+/*
 // EPropID::Value will be target  temp
 // Prop_Current   will be current temp (conceptually constant)
 class NestDeviceUI : public BasicDeviceUI
@@ -41,3 +41,4 @@ private:
 	std::string mRefreshToken;
 	std::string mBearerToken;
 };
+*/

@@ -1,7 +1,7 @@
 #include "Device/Readers/Separators/Separators.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
-
+/*
 //
 //
 //
@@ -43,3 +43,4 @@ bool Separators::Read(const HNode& deviceNode, Device* device)
 
 	return true;
 }
+*/

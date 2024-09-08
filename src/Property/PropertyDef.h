@@ -1,49 +1,88 @@
 #pragma once
 #include "common.h"
-#include "Property/PropertyStorage.h"
+#include "Property/PropertyData.h"
+#include <cstddef> // for offsetof()
 
-class PropertyDef
+struct PropertyDef
 {
-public:
-	enum class EType { Bool, Int, Float, String, Enum, Num };
-
 	static constexpr int Flag_Ignore    = 0x0001; // if we're loading from config, don't attempt to read this
 	static constexpr int Flag_Mandatory = 0x0002; // if we're loading from config, error if this property was undefined
 	static constexpr int Flag_ParseText = 0x0004; // if we're loading from config, run string through ParseText()
 
-	PropertyDef() : mType(EType::Num) {}
+    PropertyDef(const char* name, PropertyType type, int offset, size_t size, int flags = 0)
+        : mName(name)
+        , mType(type)
+        , mOffset(offset)
+        , mSize(size)
+        , mFlags(flags)
+    {
+        //printf("ctor\n");
+    }
 
-	// helper constructors (it might be less ambiguous to just derive PropertyDef types, as long as they don't add data, i think that's ok)
-	PropertyDef(const char* name, const int   value, const int flags = 0) : PropertyDef(name, EType::Int,    flags) { mDefault.mIntValue   = value; }
-	PropertyDef(const char* name, const float value, const int flags = 0) : PropertyDef(name, EType::Float,  flags) { mDefault.mFloatValue = value; }
-	PropertyDef(const char* name, const bool  value, const int flags = 0) : PropertyDef(name, EType::Bool,   flags) { mDefault.mEnabled    = value; }
-	PropertyDef(const char* name, const char* value, const int flags = 0) : PropertyDef(name, EType::String, flags) { mDefault.mString     = (char*)value; }
-	template<typename T> PropertyDef(const char* name, T value, const int flags = 0) : PropertyDef(name, EType::Enum, flags) { mDefault.mIntValue = (int)value; }
+    PropertyDef(const PropertyDef& other)
+    {
+        //printf("copy\n");
+        memcpy(this, &other, sizeof(other));
+    }
 
-	const char* GetName() const { return mName; }
-	EType GetType() const { return mType; }
+    ~PropertyDef()
+    {
+        //printf("dtor\n");
+    }
 
-	void SetFlags(int flags) { mFlags = flags; }
-	int GetFlags() const { return mFlags; }
-	void SetFlagMask(int flags) { mFlags |=  flags; }
-	void ClrFlagMask(int flags) { mFlags &= ~flags; }
-
-	const PropertyStorage& GetDefault() const { return mDefault; }
-
-protected:
-	// hide the main constructor, helpers will call this
-	PropertyDef(const char* name, const EType type, const int flags = 0)
-		: mName(name)
-		, mType(type)
-		, mFlags(flags)
-	{
-	}
-
-private:
-	const char* mName;
-	EType mType;
-	PropertyStorage mDefault;
-	int mFlags;
+    const char* mName;
+    PropertyType mType;
+    int mOffset;
+    size_t mSize;
+    int mFlags;
 };
 
-typedef std::vector<PropertyDef> TDevicePropertyDefArray;
+// reflection data for a Reflectable
+struct PropReflectData
+{
+    typedef std::vector<PropertyDef> TDefArray;
+    TDefArray mDefs;
+
+    void Add(const PropertyDef& def)
+    {
+        mDefs.push_back(def);
+    }
+
+    void Log() const
+    {
+        for(const PropertyDef& def : mDefs)
+            printf("%s %d\n", def.mName, def.mOffset);
+    }
+};
+
+// class which can be reflected
+// container for properties, this does implement virtual methods (so has a vtable overhead), there are fewer of these than there are properties.
+// while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
+typedef unsigned int THash;
+struct Reflectable
+{
+    // derived classes implement these (rename GetType() to GetReflectableType()?)
+    virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
+    virtual void Reflect(PropReflectData& reflect) const = 0; // call reflect.Add() for members you want reflected
+
+    // reflection data accessor
+    // caches data using a static map with 'type' as the key
+    const PropReflectData& GetReflectionData() const;
+
+    // property definition lookup
+    // required for bindings
+    // propBase should be a member inside 'this'
+    const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
+};
+
+inline std::string FourCC(THash type)
+{
+    char text[5];
+    text[0] = (type >> 24);
+    text[1] = (type >> 16) & 0xff;
+    text[2] = (type >> 8)  & 0xff;
+    text[3] = (type >> 0)  & 0xff;
+    text[4] = 0;
+    return std::string(text);
+}
+

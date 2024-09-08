@@ -2,7 +2,8 @@
 #include "common.h"
 #include "Message/Message.h"
 
-class Device;
+struct Device;
+struct PropertyData;
 
 // DeviceMessage
 // - messages are produced by ui interaction with the Device
@@ -18,7 +19,8 @@ struct DeviceMessage : Message
 
 		return
 			mDevice == otherDeviceMessage.mDevice &&
-			mChangedPropID == otherDeviceMessage.mChangedPropID;
+			mChangedProperty == otherDeviceMessage.mChangedProperty;
+			//mChangedPropID == otherDeviceMessage.mChangedPropID;
 	}
 
 	virtual size_t GetSize() const override
@@ -30,9 +32,14 @@ struct DeviceMessage : Message
 
 	Device* mDevice;
 
+	#if 1
+	PropertyData* mChangedProperty = nullptr; // fatal default: UIStateChanged() did not set message.mChangedPropID
+	static const PropertyData* PropNone; // no message is required
+	#else
 	// (at one point :P) conceptually private
 	int mChangedPropID = -1;
 
 	static constexpr int PropID_Unset = -2; // fatal default: UIStateChanged() did not set message.mChangedPropID
 	static constexpr int PropID_None  = -1; // no message is required
+	#endif
 };

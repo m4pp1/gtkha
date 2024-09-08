@@ -2,7 +2,7 @@
 #include "common.h"
 #include "Device/Basic/Sources/Source.h"
 #include "Device/DeviceUI.h"
-
+/*
 class MPDModule;
 
 class MPDMainUI : public DeviceUI
@@ -53,3 +53,4 @@ protected:
 private:
 	MPDModule& mMPD;
 };
+*/

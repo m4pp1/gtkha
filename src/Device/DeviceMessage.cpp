@@ -1,20 +1,29 @@
 #include "Device/DeviceMessage.h"
 #include "Device/Device.h"
 
+const PropertyData* DeviceMessage::PropNone = (PropertyData*)(4); // no message is required
+
 std::string DeviceMessage::Describe() const
 {
-	assert(mChangedPropID != -1);
-	const PropertyDef& def = mDevice->mPropertyDefs[mChangedPropID];
-	const PropertyData& data = mDevice->mPropertyData[mChangedPropID];
+	assert(mChangedProperty);
+
+    const PropertyDef& def = *mDevice->GetPropDefFor(mChangedProperty);
+	const PropertyData& data = *mChangedProperty;
 
 	char a[256];
-	switch(def.GetType())
+	switch(def.mType)
 	{
-	case PropertyDef::EType::Bool:
-		sprintf(a, "%s=%s", def.GetName(), data.GetBool() ? "true" : "false");
+	case PropertyType::Bool:
+		{
+			const BoolPropertyData& boolData = (const BoolPropertyData&)data;
+			sprintf(a, "%s=%s", def.mName, boolData.mValue ? "true" : "false");
+		}
 		break;
-	case PropertyDef::EType::Float:
-		sprintf(a, "%s=%.02f", def.GetName(), data.GetFloat());
+	case PropertyType::Float:
+		{
+			const FloatPropertyData& floatData = (const FloatPropertyData&)data;
+			sprintf(a, "%s=%.02f", def.mName, floatData.mValue);
+		}
 		break;
 	}
 	return a;

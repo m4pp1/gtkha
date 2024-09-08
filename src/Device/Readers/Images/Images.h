@@ -4,7 +4,7 @@
 #include "Device/DeviceFactory.h"
 #include "Device/DeviceUI.h"
 
-typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
+/*typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 class BufferMJPEG;
 
 class ImageDeviceUI : public DeviceUI
@@ -45,3 +45,4 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
+*/

@@ -18,7 +18,7 @@ public:
 			for(GList* item = head; item; item = item->next)
 			{
 				GtkCellRenderer* renderer = GTK_CELL_RENDERER(item->data);
-				gtk_cell_renderer_set_fixed_size(renderer, uiState.mSizeX.GetInt(), -1);
+				gtk_cell_renderer_set_fixed_size(renderer, uiState.mSizeX.mValue, -1);
 			}
 			g_list_free(head);
 		}

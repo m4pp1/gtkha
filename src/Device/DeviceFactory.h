@@ -16,22 +16,7 @@ class  UnitTests;
 class DeviceFactory : public MessageHandler
 {
 public:
-	static constexpr int Prop_Name    = 0;
-	static constexpr int Prop_SizeX   = 1;
-	static constexpr int Prop_SizeY   = 2;
-	static constexpr int BaseProp_Num = 3; // tbh easily confused with BasicProp_Num
-
-	DeviceFactory()
-	{
-		mDefs.resize(BaseProp_Num);
-		mDefs[Prop_Name] = PropertyDef("label", "", PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
-		mDefs[Prop_SizeX] = PropertyDef("sizex", -1);
-		mDefs[Prop_SizeY] = PropertyDef("sizey", -1);
-
-		// note: derived classes will resize() and add properties after, but ours will remain in the array
-	}
-
-	Device* CreateDevice();
+	virtual Device* CreateDevice() = 0;
 	virtual DeviceUI* CreateDeviceUI(Device* device) = 0; // i don't like this, but something needs to couple the classes for now
 	virtual const char* GetName() const = 0;
 	virtual bool NeedsSyncUpdate() { return false; } // possibly a hack, if we could update factories at different frequencies we could improve this
@@ -50,6 +35,5 @@ protected:
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> message, MessageWorkerData* workerData, float& outRequeueDelay) final;
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) = 0;
 
-	TDevicePropertyDefArray mDefs;
 	MessageWorker* mWorker = nullptr; // keep the Worker* in the Factory, rather than the Device as the Factory (implements) the actual Handler
 };

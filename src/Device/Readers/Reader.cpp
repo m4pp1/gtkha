@@ -9,41 +9,48 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 	// (eg. a Light doesn't exist, or we have get more lights back than we explicitly requested),
 	// we know a Reader class will always have some data, so we can assign the mIniIDs automatically
 	device->mIniID = mSectionName + std::string("#") + std::to_string(mNextID);
-	device->mPropertyData[Prop_Name].SetString(device->mIniID);
+	device->mName.Set(device->mIniID);
 
 	#ifdef READER_SERIALIZE_PROPERTIES
 	bool error = false;
 	const char* label = nullptr;
-	for(PropertyData& data : device->mPropertyData)
+	const PropReflectData& data = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
+	for(const PropertyDef& def : data.mDefs)
 	{
-		const PropertyDef* def = data.GetDef();
-		const char* defName = def->GetName();
-		const int flags = def->GetFlags();
+		PropertyData* data = (PropertyData*) ((char*)this + def.mOffset); // pointer maths, per Device::RefreshFrom()
+		const char* defName = def.mName;
+		const int flags = def.mFlags;
 		
 		if (flags & PropertyDef::Flag_Ignore)
 			;
 		else if (const char* text = deviceNode.GetValue(defName))
 		{
-			switch(PropertyDef::EType type = def->GetType())
+			switch(def.mType)
 			{
-			case PropertyDef::EType::Bool:
-				data.SetBool(!strcmp(text,"true") || atoi(text)==1);
+			case PropertyType::Bool:
+				if (BoolPropertyData* typedData = (BoolPropertyData*)data)
+					typedData->Set(!strcmp(text,"true") || atoi(text)==1);
 				break;
-			case PropertyDef::EType::Int:
-				data.SetInt(atoi(text));
+			case PropertyType::Int:
+				if (IntPropertyData* typedData = (IntPropertyData*)data)
+					typedData->Set(atoi(text));
 				break;
-			case PropertyDef::EType::Float:
-				data.SetFloat(atof(text));
+			case PropertyType::Float:
+				if (FloatPropertyData* typedData = (FloatPropertyData*)data)
+					typedData->Set(atof(text));
 				break;
-			case PropertyDef::EType::String:
-				label = text;
-				if (flags & PropertyDef::Flag_ParseText)
-					data.SetString(ParseText(text));
-				else
-					data.SetString(text);
+			case PropertyType::FixedString:
+				if (FixedStringPropertyData* typedData = (FixedStringPropertyData*)data)
+				{
+					label = text;
+					if (flags & PropertyDef::Flag_ParseText)
+						typedData->Set(ParseText(text));
+					else
+						typedData->Set(text);
+				}
 				break;
 			default:
-				printf("unhandled type: %d\n", type); // eg. definitely don't know how to parse enum
+				printf("unhandled type: %d\n", (int)def.mType); // eg. definitely don't know how to parse enums
 				break;
 			}
 		}

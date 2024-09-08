@@ -1,39 +1,80 @@
 #include "Property/PropertyBinding.h"
 #include "Property/PropertyData.h"
+#include "Property/PropertyDef.h"
 
 // Should this be a static class with Static_ methods instead?
 namespace PropertyBinding
 {
+    struct Binding
+    {
+        PropertyData*      mSrcProp;
+        const PropertyDef* mSrcDef;
+        PropertyData*      mDstProp;
+        const PropertyDef* mDstDef;
+    };
+
 	// Naively assume only one src->dst
-	typedef std::map<PropertyData*, PropertyData*> TMap;
-	TMap mMap;
+	typedef std::map<PropertyData*, Binding> TBindingMap;
+	TBindingMap mBindings;
 
 	void Done()
 	{
-		assert(mMap.size() == 0);
+		assert(mBindings.size() == 0);
 	}
 
-	void Bind(PropertyData* From, PropertyData* To, const bool biDirectional)
+	void Copy(PropertyData* srcProperty, bool triggerUpdate)
 	{
-		assert(From);
-		assert(To);
+        TBindingMap::iterator iter = mBindings.find(srcProperty);
+        if (iter != mBindings.end())
+        {
+            const Binding& binding = iter->second;
 
-		To->CopyDataFrom(*From, false);
+			PropertyData_Copy(
+				binding.mSrcDef->mType, 
+				binding.mSrcProp, 
+				binding.mDstProp,
+				triggerUpdate);
 
-		mMap[From] = To;
+            printf("updated\n");
+        }
+	}
+
+    void Bind(
+        Reflectable* srcContainer, PropertyData* srcProperty,
+        Reflectable* dstContainer, PropertyData* dstProperty,
+		const bool biDirectional)
+    {
+        const PropertyDef* srcDef = srcContainer->GetPropDefFor(srcProperty);
+        const PropertyDef* dstDef = dstContainer->GetPropDefFor(dstProperty);
+        assert(srcDef->mType == dstDef->mType);
+
+        Binding bind;
+        bind.mSrcProp = srcProperty;
+        bind.mSrcDef  = srcDef;
+        bind.mDstProp = dstProperty;
+        bind.mDstDef  = dstDef;
+        mBindings.emplace(srcProperty, bind);
 
 		if (biDirectional)
-			mMap[To] = From;
-	}
-
-	void Remove(PropertyData* From)
-	{
-		assert(From);
-
-		for(TMap::iterator iter = mMap.begin(); iter != mMap.end(); )
 		{
-			if (iter->first == From || iter->second == From)
-				iter = mMap.erase(iter);
+			std::swap(bind.mSrcProp, bind.mDstProp);
+			std::swap(bind.mSrcDef,  bind.mDstDef);
+        	mBindings.emplace(dstProperty, bind);
+		}
+
+		Copy(srcProperty, false); // i can't see the point of passing true here either
+    }
+
+	void Deleted(PropertyData* from)
+	{
+		assert(from);
+
+		for(TBindingMap::iterator iter = mBindings.begin(); iter != mBindings.end(); )
+		{
+			const Binding& binding = iter->second;
+
+			if (binding.mSrcProp == from || binding.mDstProp == from)
+				iter = mBindings.erase(iter);
 			else
 				++iter;
 		}
@@ -42,15 +83,9 @@ namespace PropertyBinding
 	// Note: this will also be called from worker threads (eg. Labels::Worker_UpdateState())
 	// but since Readers/Sources all created cloned Properties, and none of them have been bound via a DeviceUI (as they have no UI)
 	// it should just be (hopefully) harmless reads and no triggers
-	void Updated(PropertyData* From)
+	void Updated(PropertyData* from)
 	{
-		assert(From);
-
-		TMap::iterator iter = mMap.find(From);
-		if (iter != mMap.end())
-		{
-			bool triggerUpdate = false; // Don't recurse!
-			iter->second->CopyDataFrom(*From, triggerUpdate);
-		}
+		assert(from);
+		Copy(from, false); // don't recurse
 	}
 }

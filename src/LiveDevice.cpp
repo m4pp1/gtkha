@@ -105,10 +105,10 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 			control->mEnabled = true; // doesn't seem any point disabling these
 			break;
 		case EControlType::ToggleButton:
-			UIState::ToToggleButton(*control).mPressed.SetBool(false);
+			UIState::ToToggleButton(*control).mPressed.Set(false);
 			break;
 		case EControlType::Slider:
-			UIState::ToSlider(*control).mValue.SetFloat(0);
+			UIState::ToSlider(*control).mValue.Set(0.0f);
 			break;
 		}
 	}
@@ -203,7 +203,6 @@ void LiveDevice::ProcessEvent(int ctrlID)
 	// prepare generic message
 	DeviceMessage* message = new DeviceMessage(handler);
 	message->mDevice = mDevice;
-	message->mChangedPropID = DeviceMessage::PropID_Unset;
 
 	// read Gtk state into abstract UIState
 	ReadStateFromUI(mUIState);
@@ -217,13 +216,13 @@ void LiveDevice::ProcessEvent(int ctrlID)
 
 	// UIStateChanged() implementations are responsible for mapping its ControlIDs to PropertyIDs.
 	// 'Control's are a DeviceUI concept, handlers should only have to deal with 'Property's
-	assert(message->mChangedPropID != DeviceMessage::PropID_Unset);
+	assert(message->mChangedProperty != nullptr);
 
 	// write updated UIState back to Gtk
 	WriteStateToUI(mUIState);
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
-	if (message->mChangedPropID != DeviceMessage::PropID_None)
+	if (message->mChangedProperty != DeviceMessage::PropNone)
 	{
 		DeviceFactory* deviceOwner = mDevice->mOwner;
 

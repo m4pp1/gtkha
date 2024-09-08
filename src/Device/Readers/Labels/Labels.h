@@ -3,7 +3,7 @@
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceFactory.h"
 #include "Device/DeviceUI.h"
-
+/*
 class LabelDeviceUI : public DeviceUI
 {
 public:
@@ -35,3 +35,4 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
+*/

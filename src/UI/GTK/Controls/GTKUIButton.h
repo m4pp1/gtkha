@@ -14,15 +14,15 @@ public:
 		{
 		case UIButton::EChildType::Text:
 			if (initial)
-				uiState.mLabel.SetString(initial);
-			mChild = gtk_label_new(uiState.mLabel.GetString());
+				uiState.mLabel.Set(initial);
+			mChild = gtk_label_new(uiState.mLabel.mText);
 			gtk_label_set_justify(GTK_LABEL(mChild), GTK_JUSTIFY_CENTER); // useful for multi-line text
 			break;
 		case UIButton::EChildType::Icon:
 			if (initial) 
-				uiState.mIcon.SetString(initial);
+				uiState.mIcon.Set(initial);
 			// TODO: no way of specifying size in UIButton currently, eg. GTK_ICON_SIZE_LARGE_TOOLBAR
-			mChild = gtk_image_new_from_icon_name(uiState.mIcon.GetString(), GTK_ICON_SIZE_DIALOG);
+			mChild = gtk_image_new_from_icon_name(uiState.mIcon.mText, GTK_ICON_SIZE_DIALOG);
 			break;
 		}
 		assert(mChild);
@@ -50,8 +50,8 @@ public:
 
 		if (mChildType == UIButton::EChildType::Text)
 		{
-			std::string text = button.mLabel.GetString();
-			text += button.mLabelSuffix.GetString();
+			std::string text = button.mLabel.mText;
+			text += button.mLabelSuffix.mText;
 
 			gtk_label_set_text(GTK_LABEL(mChild), text.c_str()); // set_text() doesn't allow markup, but set_label() does?
 		}
@@ -89,7 +89,7 @@ public:
 	{
 		UIToggleButton& button = UIState::ToToggleButton(control);
 
-		button.mPressed.SetBool(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget)));
+		button.mPressed.Set(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget)));
 
 		GtkUIButtonAbstractBase::Read(control);
 	}
@@ -98,7 +98,7 @@ public:
 	{
 		const UIToggleButton& button = UIState::ToToggleButton(control);
 
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed.GetBool());
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed.mValue);
 
 		GtkUIButtonAbstractBase::Write(control);
 	}

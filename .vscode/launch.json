@@ -42,6 +42,10 @@
                     "name": "G_DEBUG",
                     "value": "fatal-warnings"
                 },
+                //{
+                //    "name": "G_MESSAGES_DEBUG",
+                //    "value": "all"
+                //},
                 // run on remote display, rather than using x11 forwarding
                 {
                     "name": "DISPLAY",

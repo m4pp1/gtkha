@@ -3,12 +3,12 @@
 #
 
 [modules]
-MPD=
-SparkFun=
-WaylandScreenSaver=
+#MPD=
+#SparkFun=
+#WaylandScreenSaver=
 #X11ScreenSaver=
 Hue=
-Alsa=
+#Alsa=
 
 # comment out this 'script' section if Hue is defined above
 #[script]

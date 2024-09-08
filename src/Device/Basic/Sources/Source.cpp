@@ -3,7 +3,7 @@
 #include "Util/Config/HNode.h"
 
 Source::Source(const char* name, const SecretsReader& secretsConfig)
-	: BasicDeviceFactory()
+	: DeviceFactory()
 	, mName(name)
 {
 }
@@ -17,7 +17,7 @@ Device* Source::CreateDeviceFromHNode(const HNode& deviceNode)
 	{
 		Device* device = CreateDevice();
 		device->mIniID = id;
-		device->Property(Prop_Name).SetString(label ? label : id);
+		device->mName.Set(label ? label : id);
 		return device;
 	}
 	else

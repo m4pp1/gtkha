@@ -97,8 +97,8 @@ void MPDModule::WriteINI()
 
 void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	sources.push_back(new MPDVolumeSource(secretsConfig, *this));
-	sources.push_back(new MPDMainSource  (secretsConfig, *this));
+	/*sources.push_back(new MPDVolumeSource(secretsConfig, *this));
+	sources.push_back(new MPDMainSource  (secretsConfig, *this));*/
 }
 
 bool MPDModule::IsConnected() const
@@ -204,6 +204,7 @@ void MPDModule::Tick()
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MPDModule::PopulateUI(UIState& uiState)
 {
+	/*
 	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
 	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
 	UILabel& uiLabelPost = uiState.Label(MPDMainSource::Ctrl_LabelPost);
@@ -252,6 +253,7 @@ void MPDModule::PopulateUI(UIState& uiState)
 			uiLabelMain.mLabel.SetString(mState.mDetail);
 		}
 	}
+	*/
 }
 
 void MPDModule::ControlClicked(Control control)

@@ -1,6 +1,6 @@
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/MPDModule.h"
-
+/*
 //
 //
 //
@@ -70,3 +70,4 @@ bool MPDVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, D
 	assert(false);
 	return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }
+*/

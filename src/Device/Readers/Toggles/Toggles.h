@@ -2,7 +2,7 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceUI.h"
-
+/*
 class ToggleDeviceUI : public DeviceUI
 {
 public:
@@ -34,3 +34,4 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
+*/

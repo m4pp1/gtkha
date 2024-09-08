@@ -4,7 +4,7 @@
 #include "Device/DeviceFactory.h"
 #include "Device/DeviceUI.h"
 
-class ButtonDeviceUI : public DeviceUI
+/*class ButtonDeviceUI : public DeviceUI
 {
 public:
 	ButtonDeviceUI(Device* device) : DeviceUI(device) {}
@@ -33,4 +33,4 @@ protected:
 
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
-};
+};*/

@@ -1,11 +1,13 @@
 #include "UnitTests.h"
-#include "Modules/Alsa/Sources/Alsa.h"
+//#include "Modules/Alsa/Sources/Alsa.h"
+#include "Modules/Hue/Sources/Hue.h"
 #include "Device/DeviceMessageWorkerData.h"
 
 void UnitTests::Run()
 {
 	printf("UnitTest()\n");
-	Source* source = new AlsaSource(mSecretsConfig); // see AddSources() for list
+	//Source* source = new AlsaSource(mSecretsConfig); // see AddSources() for list
+	Source* source = new HueSource(mSecretsConfig); // see AddSources() for list
 	TestSource(source);
 	delete source;
 	printf("UnitTest() complete\n");
@@ -22,16 +24,15 @@ void UnitTests::TestSource(Source* source)
 	source->Worker_Populate(workerData, devices);
 	printf("Populate complete\n");
 	
-	for(Device* device : devices)
+	for(Device* _device : devices)
 	{
-		const char* id = device->mIniID.c_str(); // same as 'name' below'
-		PropertyData& nameData = device->Property(BasicDeviceFactory::Prop_Name);
-		PropertyData& enabledData = device->Property(BasicDeviceFactory::Prop_Enabled);
-		PropertyData& valueData = device->Property(BasicDeviceFactory::Prop_Value);
+		BasicDevice* device = (BasicDevice*)_device;
 
-		const char* name = nameData.GetString();
-		bool enabled = enabledData.GetBool();
-		float value = valueData.GetFloat();
+		const char* id = device->mIniID.c_str(); // same as 'name' below'
+
+		const char* name = device->mName.mText;
+		bool enabled = device->mEnabled.mValue;
+		float value = device->mValue.mValue;
 
 		printf("- Device name=%s enabled=%d value=%.02f\n", name, enabled, value);
 
@@ -44,27 +45,27 @@ void UnitTests::TestSource(Source* source)
 
 		// enabled
 		{
-			message.mChangedPropID = BasicDeviceFactory::Prop_Enabled;
+			message.mChangedProperty = &device->mEnabled;
 
 			// toggle
-			enabledData.SetBool(!enabled);
+			device->mEnabled.Set(!enabled);
 			source->Worker_HandleDeviceMessage(message, workerData, dummyOut);
 
 			// undo toggle
-			enabledData.SetBool(enabled);
+			device->mEnabled.Set(enabled);
 			source->Worker_HandleDeviceMessage(message, workerData, dummyOut);
 		}
 
 		// value
 		{
-			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+			message.mChangedProperty = &device->mValue;
 
 			// set value to max
-			valueData.SetFloat(1.0f);
+			device->mValue.Set(1.0f);
 			source->Worker_HandleDeviceMessage(message, workerData, dummyOut);
 
 			// restore value
-			valueData.SetFloat(value);
+			device->mValue.Set(value);
 			source->Worker_HandleDeviceMessage(message, workerData, dummyOut);
 		}
 

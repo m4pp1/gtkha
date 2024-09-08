@@ -294,7 +294,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
-	AddSource(new NestSource(secretsConfig));
+	/*AddSource(new NestSource(secretsConfig));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
@@ -310,7 +310,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 			AddSource(new ScriptSource(secretsConfig, moduleSection));
 		}
 	}
-	#endif
+	#endif*/
 
 	// add module sources via another vector, so we can still validate them
 	{
@@ -322,14 +322,14 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 			AddSource(source);
 	}
 
-	// reader classes will specify the section name themselves, as we know all instances are of the same type
+	/* reader classes will specify the section name themselves, as we know all instances are of the same type
 	gReaders.push_back(new Toggles);
 	gReaders.push_back(new Buttons);
 	gReaders.push_back(new Selects);
 	gReaders.push_back(new Images);
 	gReaders.push_back(new Sliders);
 	gReaders.push_back(new Labels);
-	gReaders.push_back(new Separators);
+	gReaders.push_back(new Separators);*/
 }
 
 void FreeSources()
@@ -437,7 +437,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 
 		LiveDevice::Static_AddUninitDevice(
 			device, 
-			device->Property(DeviceFactory::Prop_Name).GetString(),
+			std::string(device->mName.mText),
 			setup.mPage,
 			setup.mColumn);
 	}
@@ -951,7 +951,7 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
-	#if 1
+	#if 0
 	PropertyMain();
 	exit(0);
 	#endif
@@ -973,6 +973,8 @@ int main(int argc,char** argv)
 
 	int status = 0;
 	{
+		PropertyData_RegisterCopyFuncs();
+
 		std::string   secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
 		std::string   modulesFileName = std::string(DataPath) + "/" + "modules.ini";
 		std::string transientFileName = std::string(DataPath) + "/" + "transient.ini";
@@ -1010,6 +1012,8 @@ int main(int argc,char** argv)
 		#else
 		flags = G_APPLICATION_FLAGS_NONE;
 		#endif
+
+		//flags = GApplicationFlags(flags | G_APPLICATION_IS_SERVICE);
 
 		GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
 		gApplicatonState.mApp = app;

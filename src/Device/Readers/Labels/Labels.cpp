@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
-
+/*
 const bool LabelsNoisy = false;
 
 //
@@ -99,3 +99,4 @@ bool Labels::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMess
 
 	return true;
 }
+*/

@@ -17,9 +17,10 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	uiState.mControls[Ctrl_Slider] = slider;
 
 	#ifdef USE_BINDING
-	BindDeviceProperty(BasicDeviceFactory::Prop_Name,    &button->mLabel,   false);
-	BindDeviceProperty(BasicDeviceFactory::Prop_Enabled, &button->mPressed, USE_BINDING_BIDIRECTIONAL);
-	BindDeviceProperty(BasicDeviceFactory::Prop_Value,   &slider->mValue,   USE_BINDING_BIDIRECTIONAL);
+	BasicDevice* basicDevice = (BasicDevice*)mDevice;
+	PropertyBinding::Bind(basicDevice, &basicDevice->mName,    button, &button->mLabel,   false);
+	PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, button, &button->mPressed, USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   slider, &slider->mValue,   USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
@@ -47,12 +48,15 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
 
 void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
+	BasicDevice* basicDevice = (BasicDevice*)mDevice;
+
 	switch(controlID)
 	{
 	case Ctrl_Button:
 		{
 			#ifdef USE_BINDING_BIDIRECTIONAL
-			message.mChangedPropID = BasicDeviceFactory::Prop_Enabled;
+			//message.mChangedPropID = BasicDeviceFactory::Prop_Enabled;
+			message.mChangedProperty = &basicDevice->mEnabled;
 			#else
 			// read ui
 			bool pressed = GetUIEnabledButton(uiState).mPressed.GetBool();
@@ -72,7 +76,8 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 	case Ctrl_Slider:
 		{
 			#ifdef USE_BINDING_BIDIRECTIONAL
-			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+			//message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+			message.mChangedProperty = &basicDevice->mValue;
 			#else
 			// read ui
 			float value = GetUIValueSlider(uiState).mValue.GetFloat();
@@ -93,8 +98,9 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 
 void BasicDeviceUI::LogDescription() const
 {
+	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 	printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-		mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->Property(DeviceFactory::Prop_Name).GetString(), 
-		mDevice->Property(BasicDeviceFactory::Prop_Enabled).GetBool(),
-		mDevice->Property(BasicDeviceFactory::Prop_Value).GetFloat());
+		mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->mName.mText, 
+		basicDevice->mEnabled.mValue,
+		basicDevice->mValue.mValue);
 }

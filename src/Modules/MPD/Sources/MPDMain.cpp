@@ -1,7 +1,7 @@
 #include "Modules/MPD/Sources/MPDMain.h"
 #include "Modules/MPD/MPDModule.h"
 #include "Device/DeviceMessage.h"
-
+/*
 //
 //
 //
@@ -118,3 +118,4 @@ bool MPDMainSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Dev
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }
+*/

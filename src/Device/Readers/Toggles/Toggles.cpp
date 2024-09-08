@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
-
+/*
 //
 //
 //
@@ -141,3 +141,4 @@ bool Toggles::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMes
 
 	return true;
 }
+*/

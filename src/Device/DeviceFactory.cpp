@@ -2,11 +2,6 @@
 #include "Device/Device.h"
 #include "Device/DeviceMessageWorkerData.h"
 
-Device* DeviceFactory::CreateDevice()
-{
-	return new Device(this, mDefs);
-}
-
 void DeviceFactory::QueueWorkerMessage(Message* message)
 {
 	float sendDelay = GetSendDelay();
