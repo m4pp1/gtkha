@@ -4,7 +4,7 @@
 
 class ConfigFile;
 class Curl;
-/*
+
 // EPropID::Value will be target  temp
 // Prop_Current   will be current temp (conceptually constant)
 class NestDeviceUI : public BasicDeviceUI
@@ -17,14 +17,26 @@ public:
 	void UpdateText(UIButton& uiButton, float current) const;
 };
 
+struct NestDevice : BasicDevice
+{
+	NestDevice(DeviceFactory* owner) : BasicDevice(owner) {}
+
+	FloatPropertyData mCurrent = FloatPropertyData(0.0f);
+
+    virtual THash GetType() const override { return 'DNES'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+		BasicDevice::Reflect(data);
+        data.Add(PropertyDef("current", PropertyType::Float,  offsetof(NestDevice, mCurrent), sizeof(mCurrent)));
+    }
+};
+
 class NestSource : public Source
 {
 public:
-	static constexpr int Prop_Current = BasicProp_Num + 0;
-	static constexpr int Prop_Num     = BasicProp_Num + 1;
-
 	NestSource(const SecretsReader& secretsConfig);
 
+	virtual Device* CreateDevice() override { return new NestDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual float GetSendDelay() const override;
@@ -41,4 +53,3 @@ private:
 	std::string mRefreshToken;
 	std::string mBearerToken;
 };
-*/

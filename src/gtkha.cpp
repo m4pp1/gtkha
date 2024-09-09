@@ -294,9 +294,9 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
-	/*AddSource(new NestSource(secretsConfig));
+	AddSource(new NestSource(secretsConfig));
 	
-	#ifdef USE_SCRIPTS
+	/*#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
 	// since we can iterate matching sections, we can also pass the section pointer to each instance
 	for(const ConfigFileSection& moduleSection : modulesConfig.GetSections())

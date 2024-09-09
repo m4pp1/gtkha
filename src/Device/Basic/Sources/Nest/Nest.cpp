@@ -4,7 +4,7 @@
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
-/*
+
 static const char* Server = "https://smartdevicemanagement.googleapis.com";
 static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices"; // TODO:
 static const char* ExpectedContentType = "application/json";
@@ -26,29 +26,33 @@ const float NestRetryDelay = 30.0f;
 
 void NestDeviceUI::GetUIState(UIState& uiState) const
 {
+	NestDevice* device = (NestDevice*)mDevice;
+
 	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties
-	const float current = Property(NestSource::Prop_Current).GetFloat();
-	const float target  = Property(BasicDeviceFactory::Prop_Value).GetFloat();
+	const float current = device->mCurrent.Get();
+	const float target  = device->mValue.Get();
 
 	// update ui
 	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
 	UISlider& uiSlider = GetUIValueSlider(uiState);
 
-	uiButton.mPressed.SetBool(mDevice->mValid ? (target > current) : false);
+	uiButton.mPressed.Set(mDevice->mValid ? (target > current) : false);
 	UpdateText(uiButton, current);
 
-	uiSlider.mMin.SetFloat(TempMin);
-	uiSlider.mMax.SetFloat(TempMax);
-	uiSlider.mStep.SetFloat(TempStep);
+	uiSlider.mMin.Set(TempMin);
+	uiSlider.mMax.Set(TempMax);
+	uiSlider.mStep.Set(TempStep);
 }
 
 void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
 {
+	NestDevice* device = (NestDevice*)mDevice;
+
 	// note: doesn't call baseclass BasicDeviceUI::UIStateChanged()
 
-	const float current = Property(NestSource::Prop_Current).GetFloat();
+	const float current = device->mCurrent.Get();
 
 	// read ui
 	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
@@ -61,36 +65,36 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
-			enabled = uiButton.mPressed.GetBool();
+			enabled = uiButton.mPressed.Get();
 			target = enabled ? TempMax : TempMin;
 
 			// update other ui elements
-			uiSlider.mValue.SetFloat(target);
+			uiSlider.mValue.Set(target);
 			UpdateText(uiButton, current);
 
 			// update other device property
-			Property(BasicDeviceFactory::Prop_Value).SetFloat(target);
+			device->mValue.Set(target);
 
 			// setup message (curio: we change the event type)
-			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+			message.mChangedProperty = &device->mValue;
 		}
 		break;
 
 	case BasicDeviceUI::Ctrl_Slider:
 		{
 			// read ui
-			target = uiSlider.mValue.GetFloat();
+			target = uiSlider.mValue.Get();
 			enabled = (target > current);
 
 			// update other ui elements
-			uiButton.mPressed.SetBool(enabled);
+			uiButton.mPressed.Set(enabled);
 			UpdateText(uiButton, current);
 
 			// update other device property
-			Property(BasicDeviceFactory::Prop_Enabled).SetBool(enabled);
+			device->mEnabled.Set(enabled);
 
 			// setup message
-			message.mChangedPropID = BasicDeviceFactory::Prop_Value;
+			message.mChangedProperty = &device->mValue;
 		}
 		break;
 	}
@@ -102,7 +106,7 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 	{
 		char text[256];
 		sprintf(text, " (%d)", (int)current);
-		uiButton.mLabelSuffix.SetString(text);
+		uiButton.mLabelSuffix.Set(text);
 	}
 }
 
@@ -113,9 +117,6 @@ void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const
 NestSource::NestSource(const SecretsReader& secretsConfig)
 	: Source("nest", secretsConfig)
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Current] = PropertyDef("current", 0.0f);
-
 	mClientID     = secretsConfig.GetValue(mName, "ClientID");
 	mClientSecret = secretsConfig.GetValue(mName, "ClientSecret");
 	mRefreshToken = secretsConfig.GetValue(mName, "RefreshToken");
@@ -231,15 +232,15 @@ void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 
 						if (currTempFloat && targetTempFloat && humanName)
 						{
-							Device* device = CreateDevice();
+							NestDevice* device = (NestDevice*)CreateDevice();
 
 							//device->mIDInt = crc32_bitwise(deviceID, strlen(deviceID));
 							device->mIniID = humanName;
 							device->mSourceID = deviceID;
-							device->Property(Prop_Name).SetString(humanName);
+							device->mName.Set(humanName);
 
-							device->Property(Prop_Current).SetFloat(currTempFloat);
-							device->Property(Prop_Value).SetFloat(targetTempFloat);
+							device->mCurrent.Set(currTempFloat);
+							device->mValue.Set(targetTempFloat);
 
 							devices.push_back(device);
 						}
@@ -252,22 +253,19 @@ void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 
 bool NestSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	Device* nestDevice = deviceMessage.mDevice;
+	NestDevice* nestDevice = (NestDevice*)deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
-	const int propID = deviceMessage.mChangedPropID;
 	bool ok = true;
 
-	switch(propID)
+	if (deviceMessage.mChangedProperty == &nestDevice->mEnabled)
 	{
-	case Prop_Enabled:
 		assert(false);
-		break;
-
-	case Prop_Value:
-		float value = nestDevice->Property(propID).GetFloat();
+	}
+	else if (deviceMessage.mChangedProperty == &nestDevice->mValue)
+	{
+		float value = nestDevice->mValue.Get();
 		printf("NestSource::QueueCallback() SetTarget %d %.02f\n", deviceID, value);
 		ok = Worker_SetTarget(deviceWorkerData, deviceID, value);
-		break;
 	}
 
 	if (!ok)
@@ -318,4 +316,3 @@ bool NestSource::Worker_SetTarget(DeviceMessageWorkerData& workerData, const cha
 	return true;
 	#endif
 }
-*/
