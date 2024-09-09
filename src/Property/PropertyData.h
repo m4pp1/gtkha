@@ -31,6 +31,7 @@ struct IntPropertyData : PropertyData
     IntPropertyData() = default;
     IntPropertyData(int value) { Set(value, false); } // pass false, nothing can have established a binding at this point
     void Set(int value, bool update = true) { mValue = value; if (update) Updated(); }
+    int Get() const { return mValue; }
 
     // can probably do this with macros. key thing is make sure you call 'Set' with false to avoid endless recursion
     static void Copy(const PropertyData& from, PropertyData& to)
@@ -49,6 +50,7 @@ struct FloatPropertyData : PropertyData
     FloatPropertyData() = default;
     FloatPropertyData(float value) { Set(value, false); }
     void Set(float value, bool update = true) { mValue = value; if (update) Updated(); }
+    float Get() const { return mValue; }
 
     static void Copy(const PropertyData& from, PropertyData& to)
     {
@@ -66,6 +68,7 @@ struct BoolPropertyData : PropertyData
     BoolPropertyData() = default;
     BoolPropertyData(bool value) { Set(value, false); }
     void Set(bool value, bool update = true) { mValue = value; if (update) Updated(); }
+    bool Get() const { return mValue; }
 
     static void Copy(const PropertyData& from, PropertyData& to)
     {
@@ -103,6 +106,7 @@ struct FixedStringPropertyData : PropertyData
         if (update)
             Updated();
     }
+    const char* Get() const { return mText; }
 
     static void Copy(const PropertyData& from, PropertyData& to)
     {

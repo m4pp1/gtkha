@@ -97,8 +97,8 @@ void MPDModule::WriteINI()
 
 void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	/*sources.push_back(new MPDVolumeSource(secretsConfig, *this));
-	sources.push_back(new MPDMainSource  (secretsConfig, *this));*/
+	sources.push_back(new MPDVolumeSource(secretsConfig, *this));
+	sources.push_back(new MPDMainSource  (secretsConfig, *this));
 }
 
 bool MPDModule::IsConnected() const
@@ -204,7 +204,6 @@ void MPDModule::Tick()
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MPDModule::PopulateUI(UIState& uiState)
 {
-	/*
 	UILabel& uiLabelPre  = uiState.Label(MPDMainSource::Ctrl_LabelPre);
 	UILabel& uiLabelMain = uiState.Label(MPDMainSource::Ctrl_LabelMain);
 	UILabel& uiLabelPost = uiState.Label(MPDMainSource::Ctrl_LabelPost);
@@ -216,7 +215,7 @@ void MPDModule::PopulateUI(UIState& uiState)
 	UIButton& uiButtonNext = uiState.Button(MPDMainSource::Ctrl_ButtonNext);
 
 	uiSeekBar.mEnabled = false;
-	uiSeekBar.mStep.SetFloat(0.05f);
+	uiSeekBar.mStep.Set(0.05f);
 
 	uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = false;
 
@@ -228,7 +227,7 @@ void MPDModule::PopulateUI(UIState& uiState)
 		{
 			{
 				uiButtonPrev.mEnabled = uiButtonPlay.mEnabled = uiButtonNext.mEnabled = true;
-				uiButtonPlay.mPressed.SetBool(mState.mIsPlaying);
+				uiButtonPlay.mPressed.Set(mState.mIsPlaying);
 
 				int curr_track = mState.mTrackCur;
 				int num_tracks = mState.mTrackMax;
@@ -236,24 +235,23 @@ void MPDModule::PopulateUI(UIState& uiState)
 				unsigned curr = mState.mTimeSecsCur;
 				unsigned leng = mState.mTimeSecsMax;
 				float progress = mState.mProgress;
-				uiSeekBar.mValue.SetFloat(progress);
+				uiSeekBar.mValue.Set(progress);
 				uiSeekBar.mEnabled = true;
 
 				char text[256];
 				sprintf(text, "%02d/%02d %dm%02ds", 
 					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 					curr / 60, curr % 60);
-				uiLabelPre.mLabel.SetString(text);
+				uiLabelPre.mLabel.Set(text);
 
 				unsigned negativecurr = leng - curr;
 				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
-				uiLabelPost.mLabel.SetString(text);
+				uiLabelPost.mLabel.Set(text);
 			}
 
-			uiLabelMain.mLabel.SetString(mState.mDetail);
+			uiLabelMain.mLabel.Set(mState.mDetail);
 		}
 	}
-	*/
 }
 
 void MPDModule::ControlClicked(Control control)

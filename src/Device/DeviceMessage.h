@@ -34,7 +34,7 @@ struct DeviceMessage : Message
 
 	#if 1
 	PropertyData* mChangedProperty = nullptr; // fatal default: UIStateChanged() did not set message.mChangedPropID
-	static const PropertyData* PropNone; // no message is required
+	static PropertyData* PropNone; // no message is required
 	#else
 	// (at one point :P) conceptually private
 	int mChangedPropID = -1;

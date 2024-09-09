@@ -2,7 +2,7 @@
 #include "common.h"
 #include "Device/Basic/Sources/Source.h"
 #include "Device/Basic/BasicDeviceUI.h"
-/*
+
 class MPDModule;
 
 class MPDVolumeDeviceUI : public BasicDeviceUI
@@ -25,6 +25,7 @@ class MPDVolumeSource : public Source
 public:
 	MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
+	virtual Device* CreateDevice() override { return new BasicDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
@@ -34,4 +35,3 @@ protected:
 private:
 	MPDModule& mMPD;
 };
-*/

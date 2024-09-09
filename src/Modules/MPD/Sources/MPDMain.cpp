@@ -1,7 +1,7 @@
 #include "Modules/MPD/Sources/MPDMain.h"
 #include "Modules/MPD/MPDModule.h"
 #include "Device/DeviceMessage.h"
-/*
+
 //
 //
 //
@@ -21,15 +21,15 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
 
     const int PrePostLabelWidth = 80;
-    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX.SetInt(PrePostLabelWidth);
-    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX.SetInt(PrePostLabelWidth);
+    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX.Set(PrePostLabelWidth);
+    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX.Set(PrePostLabelWidth);
 
     const int ControlSize = 60;
     const int ControlGap = 2;
     for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
     {
-        uiState.mControls[i]->mSizeX.SetInt(ControlSize);
-        uiState.mControls[i]->mSizeY.SetInt(ControlSize);
+        uiState.mControls[i]->mSizeX.Set(ControlSize);
+        uiState.mControls[i]->mSizeY.Set(ControlSize);
     }
 
     // i suspect technically there's no longer any need to create layout as a deferred process, 
@@ -72,7 +72,7 @@ void MPDMainUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& m
     switch(controlID)
     {
     case MPDMainSource::Ctrl_SeekBar:
-        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue.GetFloat());
+        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue.Get());
         break;
     case MPDMainSource::Ctrl_ButtonPrev:
         mMPD.UI_ClickPrev();
@@ -86,7 +86,7 @@ void MPDMainUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& m
     }
 
 	// don't call Worker_HandleMessage()
-    message.mChangedPropID = DeviceMessage::PropID_None;
+    message.mChangedProperty = DeviceMessage::PropNone;
 }
 
 //
@@ -103,11 +103,12 @@ void MPDMainSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::ve
 {
     if (mMPD.IsConnected())
     {
-    	Device* device = CreateDevice();
+    	MPDMainDevice* device = (MPDMainDevice*)CreateDevice();
     	device->mIDInt = 0;
         device->mSourceID = "mpdmain";   // handle to identify Device (unused here)
         device->mIniID = "mpdmain";      // we'll match against this in the ini file
-    	device->Property(Prop_Name).SetString("mpdmain"); // label (unused here)
+    	device->mName.Set("mpdmain");    // label (unused here)
+        device->mPlaying.mValue = false; // unused at time of writing, but retaining
 
         devices.push_back(device);
     }
@@ -118,4 +119,3 @@ bool MPDMainSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Dev
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }
-*/

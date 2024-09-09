@@ -1,7 +1,7 @@
 #include "Device/DeviceMessage.h"
 #include "Device/Device.h"
 
-const PropertyData* DeviceMessage::PropNone = (PropertyData*)(4); // no message is required
+PropertyData* DeviceMessage::PropNone = (PropertyData*)(4); // no message is required
 
 std::string DeviceMessage::Describe() const
 {
