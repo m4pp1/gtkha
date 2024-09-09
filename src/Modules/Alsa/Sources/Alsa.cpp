@@ -38,7 +38,7 @@
 #include "Modules/Alsa/Sources/Alsa.h"
 #include "Device/DeviceMessage.h"
 #include <alsa/asoundlib.h>
-/*
+
 const bool MixerDebug = false;
 
 //
@@ -66,12 +66,6 @@ void AlsaDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 AlsaSource::AlsaSource(const SecretsReader& secretsConfig)
 	: Source("alsa", secretsConfig)
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Min]      = PropertyDef("min",      0.0f);
-	mDefs[Prop_Max]      = PropertyDef("max",      0.0f); // odd default, but tbh it should always be initialized
-	mDefs[Prop_CardID]   = PropertyDef("cardID",   "");
-	mDefs[Prop_ElemName] = PropertyDef("elemName", "");
-	mDefs[Prop_Type]     = PropertyDef("type",     EType::None);
 }
 
 AlsaSource::~AlsaSource()
@@ -176,7 +170,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 										printf(" mixer: found element PLAYBACK %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-										Worker_AddDevice(cardID, cardLongName, sname, elem, EType::Playback, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::EType::Playback, uid, devices);
 									}
 								}
 
@@ -187,7 +181,7 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 										printf(" mixer: found element CAPTURE  %d(%s) hasVolume:%d hasSwitch:%d\n", id, sname, hasVolume, hasSwitch);
 									if (hasVolume && hasSwitch)
 									{
-										Worker_AddDevice(cardID, cardLongName, sname, elem, EType::Capture, uid, devices);
+										Worker_AddDevice(cardID, cardLongName, sname, elem, AlsaDevice::EType::Capture, uid, devices);
 									}
 								}
 							}
@@ -214,10 +208,10 @@ void AlsaSource::Worker_PopulateCard(const char* cardID, int& uid, std::vector<D
 
 void AlsaSource::Worker_AddDevice(
 	const char* cardID, const char* name, const char* sname, snd_mixer_elem_t* elem,
-	EType type,
+	AlsaDevice::EType type,
 	int& uid, std::vector<Device*>& devices)
 {
-	Device* device = CreateDevice();
+	AlsaDevice* device = (AlsaDevice*)CreateDevice();
 
 	// we fetch as mono, as we aren't interested in dealing with separate channels
 	const char* typeName = nullptr;
@@ -226,13 +220,13 @@ void AlsaSource::Worker_AddDevice(
 
 	switch(type)
 	{
-	case EType::Playback:
+	case AlsaDevice::EType::Playback:
 		typeName = "playback";
 		snd_mixer_selem_get_playback_volume_range(elem, &minVol, &maxVol);
 		snd_mixer_selem_get_playback_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
 		snd_mixer_selem_get_playback_switch(elem, SND_MIXER_SCHN_MONO, &psw);
 		break;
-	case EType::Capture:
+	case AlsaDevice::EType::Capture:
 		typeName = "capture";
 		snd_mixer_selem_get_capture_volume_range(elem, &minVol, &maxVol);
 		snd_mixer_selem_get_capture_volume(elem, SND_MIXER_SCHN_MONO, &curVol);
@@ -255,16 +249,16 @@ void AlsaSource::Worker_AddDevice(
 	sprintf(fmtName, "%s-%s-%s", sname, name, typeName);
 	device->mIniID = fmtName;
 
-	device->Property(Prop_Name).SetString(fmtName);
+	device->mName.Set(fmtName);
 
-	device->Property(Prop_CardID).SetString(cardID);
-	device->Property(Prop_ElemName).SetString(sname);
-	device->Property(Prop_Type).SetEnum<EType>(type);
+	device->mCardID.Set(cardID);
+	device->mElemName.Set(sname);
+	device->mType.Set((int)type);
 
-	device->Property(Prop_Enabled).SetBool(psw != 0);
-	device->Property(Prop_Min).SetFloat(minVol);
-	device->Property(Prop_Max).SetFloat(maxVol);
-	device->Property(Prop_Value).SetFloat(VolumeToUnit(curVol, minVol, maxVol));
+	device->mEnabled.Set(psw != 0);
+	device->mMin.Set(minVol);
+	device->mMax.Set(maxVol);
+	device->mValue.Set(VolumeToUnit(curVol, minVol, maxVol));
 
 	devices.push_back(device);
 }
@@ -312,58 +306,54 @@ struct MixerHelper
 
 bool AlsaSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	Device* alsaDevice = deviceMessage.mDevice;
+	AlsaDevice* alsaDevice = (AlsaDevice*)deviceMessage.mDevice;
 
 	int deviceID = alsaDevice->mIDInt;
-	const char* cardID          = alsaDevice->Property(Prop_CardID).GetString();
-	const char* elemName        = alsaDevice->Property(Prop_ElemName).GetString();
-	const EType type            = alsaDevice->Property(Prop_Type).GetEnum<EType>();
-	const int propID = deviceMessage.mChangedPropID;
+	const char* cardID          = alsaDevice->mCardID.mText;
+	const char* elemName        = alsaDevice->mElemName.mText;
+	const AlsaDevice::EType type= (AlsaDevice::EType)alsaDevice->mType.mValue;
 
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{
-		switch(propID)
+		if (deviceMessage.mChangedProperty == &alsaDevice->mEnabled)
 		{
-		case Prop_Enabled:
 			{
-				bool enabled = alsaDevice->Property(propID).GetBool();
+				bool enabled = alsaDevice->mEnabled.mValue;
 				
 				//printf("AlsaSource: set %d (%s/%s) enabled %d\n", deviceID, cardID, elemName, enabled);
 				switch(type)
 				{
-				case EType::Playback:
+				case AlsaDevice::EType::Playback:
 					snd_mixer_selem_set_playback_switch_all(help.mElem, enabled ? 1 : 0);
 					break;
-				case EType::Capture:
+				case AlsaDevice::EType::Capture:
 					snd_mixer_selem_set_capture_switch_all(help.mElem, enabled ? 1 : 0);
 					break;
 				}
 			}
-			break;
-
-		case Prop_Value:
+		}
+		else if (deviceMessage.mChangedProperty == &alsaDevice->mValue)
+		{
 			{
-				float min = alsaDevice->Property(Prop_Min).GetFloat();
-				float max = alsaDevice->Property(Prop_Max).GetFloat();
-				float value = alsaDevice->Property(propID).GetFloat();
+				float min = alsaDevice->mMin.mValue;
+				float max = alsaDevice->mMax.mValue;
+				float value = alsaDevice->mValue.mValue;
 				long longValue = (long)UnitToVolume(value, min, max);
 
 				printf("AlsaSource: set %d (%s/%s) value %.02f\n", deviceID, cardID, elemName, value);
 				switch(type)
 				{
-				case EType::Playback:
+				case AlsaDevice::EType::Playback:
 					snd_mixer_selem_set_playback_volume_all(help.mElem, longValue);
 					break;
-				case EType::Capture:
+				case AlsaDevice::EType::Capture:
 					snd_mixer_selem_set_capture_volume_all(help.mElem, longValue);
 					break;
 				}
 			}
-			break;
 		}
 	}
 
   return true;
 }
-*/

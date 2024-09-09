@@ -45,6 +45,16 @@ struct PropReflectData
 
     void Add(const PropertyDef& def)
     {
+        // possibly temporary sanity check: more of an issue for PropertyData_Copy() than anything else
+        switch(def.mType)
+        {
+        case PropertyType::Int:         assert(def.mSize == sizeof(IntPropertyData));         break;
+        case PropertyType::Float:       assert(def.mSize == sizeof(FloatPropertyData));       break;
+        case PropertyType::Bool:        assert(def.mSize == sizeof(BoolPropertyData));        break;
+        case PropertyType::FixedString: assert(def.mSize == sizeof(FixedStringPropertyData)); break;
+        default:                        assert(false);                                        break;
+        }
+
         mDefs.push_back(def);
     }
 

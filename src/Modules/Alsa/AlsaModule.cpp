@@ -5,5 +5,5 @@ REGISTER_MODULE_FACTORY(Alsa, AlsaModule, AlsaModule);
 
 void AlsaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	/*sources.push_back(new AlsaSource(secretsConfig));*/
+	sources.push_back(new AlsaSource(secretsConfig));
 }
