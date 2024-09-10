@@ -38,27 +38,26 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
     {
         if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
         {
-            top->AddChild(MPDMainSource::Ctrl_LabelPre , false, false, 5);
-            top->AddChild(MPDMainSource::Ctrl_LabelMain, true,  true,  5);
-            top->AddChild(MPDMainSource::Ctrl_LabelPost, false, false, 5);
+            top->AddChild(mLabelPre , false, false, 5);
+            top->AddChild(mLabelMain, true,  true,  5);
+            top->AddChild(mLabelPost, false, false, 5);
             mTopRow = factory->CreateBoxContainer(top);
         }
 
         if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
         {
-            bot->AddChild(MPDMainSource::Ctrl_SeekBar   , true,  true,  5);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, ControlGap);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, ControlGap);
-            bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, ControlGap);
+            bot->AddChild(mSeekBar   , true,  true,  5);
+            bot->AddChild(mButtonPrev, false, false, ControlGap);
+            bot->AddChild(mButtonPlay, false, false, ControlGap);
+            bot->AddChild(mButtonNext, false, false, ControlGap);
             mBotRow = factory->CreateBoxContainer(bot);
         }
 
-        vertical->AddChild(MPDMainSource::Ctrl_TopRow);
-        vertical->AddChild(MPDMainSource::Ctrl_BotRow);
+        vertical->AddChild(mTopRow);
+        vertical->AddChild(mBotRow);
         mVertical = factory->CreateBoxContainer(vertical);
     }
 
-    // TODO: it's *essential* we keep this order, due to the use of indices in the AddChild() calls above
     uiState.mControls.push_back(mLabelPre);
     uiState.mControls.push_back(mLabelMain);
     uiState.mControls.push_back(mLabelPost);

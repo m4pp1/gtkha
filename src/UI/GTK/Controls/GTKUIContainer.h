@@ -18,6 +18,7 @@ public:
 		mWidget = box;
 	}
 
+	// TODO: we don't need controls[] any more
 	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) override
 	{
 		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
@@ -25,7 +26,7 @@ public:
 
 		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
 		{
-			UIControl* childControl = controls[child.mControlIndex];
+			UIControl* childControl = child.mControl;
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
 			GtkWidget* childWidget = childNative->GetWidget();
 

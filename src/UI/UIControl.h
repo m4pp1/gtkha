@@ -219,7 +219,7 @@ struct UIContainer : UIControl
 
 		struct Child
 		{
-			int        mControlIndex;
+			UIControl* mControl;
 			Packing*   mPacking;
 		};
 
@@ -245,7 +245,7 @@ struct UIBoxContainer : UIContainer
 		{
 		}
 
-		void AddChild(int controlIndex, bool expand = false, bool fill = false, int padding = 0)
+		void AddChild(UIControl* control, bool expand = false, bool fill = false, int padding = 0)
 		{
 			BoxPacking* packing = new BoxPacking;
 			packing->mExpand = expand;
@@ -253,7 +253,7 @@ struct UIBoxContainer : UIContainer
 			packing->mPadding = padding;
 
 			Child child;
-			child.mControlIndex = controlIndex;
+			child.mControl = control;
 			child.mPacking = packing;
 
 			mChildren.push_back(child);

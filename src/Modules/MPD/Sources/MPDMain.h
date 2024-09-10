@@ -50,20 +50,6 @@ struct MPDMainDevice : public Device
 class MPDMainSource : public Source
 {
 public:
-	static constexpr int Ctrl_LabelPre   = 0;
-	static constexpr int Ctrl_LabelMain  = 1;
-	static constexpr int Ctrl_LabelPost  = 2;
-	static constexpr int Ctrl_SeekBar    = 3;
-	static constexpr int Ctrl_ButtonPrev = 4;
-	static constexpr int Ctrl_ButtonPlay = 5;
-	static constexpr int Ctrl_ButtonNext = 6;
-
-	static constexpr int Ctrl_Vertical   = 7;
-	static constexpr int Ctrl_TopRow     = 8;
-	static constexpr int Ctrl_BotRow     = 9;
-
-	static constexpr int Ctrl_Num        = 10;
-
 	MPDMainSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
 	virtual Device* CreateDevice() override { return new MPDMainDevice(this); }
