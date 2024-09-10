@@ -52,9 +52,9 @@ void AlsaDeviceUI::GetUIState(UIState& uiState) const
 	// nothing to do
 }
 
-void AlsaDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void AlsaDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(controlID, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, uiState, message);
 
 	// nothing to do
 }

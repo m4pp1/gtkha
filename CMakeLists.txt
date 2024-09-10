@@ -5,7 +5,7 @@ project(gtkha C CXX)
 # options, set to TRUE or FALSE
 set(USE_X11 TRUE)
 set(USE_WAYLAND TRUE)
-set(USE_MPD TRUE)
+set(USE_MPD FALSE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
 

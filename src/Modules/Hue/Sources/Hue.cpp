@@ -25,19 +25,19 @@ void HueDeviceUI::GetUIState(UIState& uiState) const
 
 	// devices without brightness (eg. switches), shouldn't have a brightness slider
 	if (device->mHasBrightness.mValue == false)
-		GetUIValueSlider(uiState).mVisible = false;
+		mSlider->mVisible = false;
 }
 
-void HueDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void HueDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(controlID, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, uiState, message);
 
 	UpdateSliderEnabled(uiState);
 }
 
 void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
 {
-	GetUIValueSlider(uiState).mEnabled = GetUIEnabledButton(uiState).mPressed.mValue;
+	mSlider->mEnabled = mButton->mPressed.mValue;
 }
 
 //

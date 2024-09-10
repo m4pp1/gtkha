@@ -182,21 +182,14 @@ void LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	LiveDevice* liveDevice = (LiveDevice*)param;
 	assert(liveDevice);
 
-	for(int index = 0; index < liveDevice->mUIState.mControls.size(); ++index)
-	{
-		UIControl* deviceControl = liveDevice->mUIState.mControls[index];
+	// sanity check that it's one of our controls
+	std::vector<UIControl*>& controls = liveDevice->mUIState.mControls;
+	assert(std::find(controls.begin(), controls.end(), control) != controls.end());
 
-		if (deviceControl == control)
-		{
-			liveDevice->ProcessEvent(index);
-			return;
-		}
-	}
-
-	assert(false); // failed to find a device to process event
+	liveDevice->ProcessEvent(control);
 }
 
-void LiveDevice::ProcessEvent(int ctrlID)
+void LiveDevice::ProcessEvent(UIControl* control)
 {
 	MessageHandler* handler = mDevice->mOwner;
 
@@ -212,7 +205,7 @@ void LiveDevice::ProcessEvent(int ctrlID)
 	// - update any other elements as needed
 	// - update associatied properties
 	// - if required, change DeviceMessage
-	mDeviceUI->UIStateChanged(ctrlID, mUIState, *message);
+	mDeviceUI->UIStateChanged(control, mUIState, *message);
 
 	// UIStateChanged() implementations are responsible for mapping its ControlIDs to PropertyIDs.
 	// 'Control's are a DeviceUI concept, handlers should only have to deal with 'Property's

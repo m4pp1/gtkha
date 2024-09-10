@@ -48,7 +48,7 @@ private:
 	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
 	void RefreshUIFromDevice();
 
-	void ProcessEvent(int ctrlID);
+	void ProcessEvent(UIControl* control);
 	void UninitFillUIState(UIState& uiState);
 
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);

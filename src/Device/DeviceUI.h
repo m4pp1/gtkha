@@ -26,7 +26,7 @@ public:
 	virtual void LogDescription() const {}
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) = 0;
 	virtual void GetUIState(UIState& uiState) const = 0;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) = 0;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) = 0;
 /*
 protected:
 	void BindDeviceProperty(int devicePropID, PropertyData* uiProperty, const bool biDirectional)

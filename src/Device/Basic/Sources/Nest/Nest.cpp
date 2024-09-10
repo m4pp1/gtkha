@@ -35,8 +35,13 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	const float target  = device->mValue.Get();
 
 	// update ui
+#if 0
 	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
 	UISlider& uiSlider = GetUIValueSlider(uiState);
+#else
+	UIToggleButton& uiButton = *mButton;
+	UISlider& uiSlider = *mSlider;
+#endif	
 
 	uiButton.mPressed.Set(mDevice->mValid ? (target > current) : false);
 	UpdateText(uiButton, current);
@@ -46,7 +51,7 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	uiSlider.mStep.Set(TempStep);
 }
 
-void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void NestDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
 	NestDevice* device = (NestDevice*)mDevice;
 
@@ -55,14 +60,18 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 	const float current = device->mCurrent.Get();
 
 	// read ui
+#if 0
 	UIToggleButton& uiButton = GetUIEnabledButton(uiState);
 	UISlider& uiSlider = GetUIValueSlider(uiState);
+#else
+	UIToggleButton& uiButton = *mButton;
+	UISlider& uiSlider = *mSlider;
+#endif	
 	bool enabled;
 	float target;
 
-	switch(controlID)
+	if (control == mButton)
 	{
-	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
 			enabled = uiButton.mPressed.Get();
@@ -78,9 +87,9 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 			// setup message (curio: we change the event type)
 			message.mChangedProperty = &device->mValue;
 		}
-		break;
-
-	case BasicDeviceUI::Ctrl_Slider:
+	}
+	else if (control == mSlider)
+	{
 		{
 			// read ui
 			target = uiSlider.mValue.Get();
@@ -96,8 +105,8 @@ void NestDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage
 			// setup message
 			message.mChangedProperty = &device->mValue;
 		}
-		break;
 	}
+	else assert(false);
 }
 
 void NestDeviceUI::UpdateText(UIButton& uiButton, float current) const

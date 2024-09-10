@@ -57,7 +57,7 @@ struct UIControl : Reflectable
 	IntPropertyData mSizeX = IntPropertyData(Auto);
 	IntPropertyData mSizeY = IntPropertyData(Auto);
 
-    virtual THash GetType() const override { return 'UBAS'; }
+    //virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
     virtual void Reflect(PropReflectData& data) const override
     {
         // we could use macros here, but i'm a bit macro'd out after the last implementation
@@ -76,7 +76,7 @@ struct UILabel : UIControl
 
 	UILabel() : UIControl(EControlType::Label) {}
 
-    virtual THash GetType() const override { return 'ULAB'; }
+    virtual THash GetType() const override { return 'CLAB'; }
     virtual void Reflect(PropReflectData& data) const override
     {
         UIControl::Reflect(data);
@@ -104,7 +104,7 @@ struct UIButton : UIControl
 		mSizeY.Set(ButtonHeight);
 	}
 
-    virtual THash GetType() const override { return 'UBUT'; }
+    virtual THash GetType() const override { return 'CBUT'; }
     virtual void Reflect(PropReflectData& data) const override
     {
         UIControl::Reflect(data);
@@ -126,7 +126,7 @@ struct UIToggleButton : UIButton
 		mType = EControlType::ToggleButton;
 	}
 
-    virtual THash GetType() const override { return 'UTOG'; }
+    virtual THash GetType() const override { return 'CTOG'; }
     virtual void Reflect(PropReflectData& data) const override
     {
         UIButton::Reflect(data);
@@ -143,7 +143,7 @@ struct UISlider : UIControl
 		mSizeX.Set(SliderWidth);
 	}
 
-    virtual THash GetType() const override { return 'USLI'; }
+    virtual THash GetType() const override { return 'CSLI'; }
     virtual void Reflect(PropReflectData& data) const override
     {
         UIControl::Reflect(data);
@@ -169,6 +169,12 @@ struct UISelect : UIControl
 		mSizeX.Set(ButtonWidth);
 	}
 
+    virtual THash GetType() const override { return 'CSEL'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+	}
+
 	int mSelected = -1;
 	struct Pair
 	{
@@ -182,12 +188,24 @@ struct UIImage : UIControl
 {
 	UIImage() : UIControl(EControlType::Image) {}
 
+    virtual THash GetType() const override { return 'CIMG'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+	}
+
 	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
 };
 
 struct UIContainer : UIControl
 {
 	UIContainer(EControlType type) : UIControl(type) {}
+
+    virtual THash GetType() const override { return 'CCON'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+	}
 
 	struct Setup
 	{
@@ -212,6 +230,12 @@ struct UIContainer : UIControl
 struct UIBoxContainer : UIContainer
 {
 	UIBoxContainer() : UIContainer(EControlType::BoxContainer) {}
+
+    virtual THash GetType() const override { return 'CBOX'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+	}
 
 	struct Setup : UIContainer::Setup
 	{
@@ -250,6 +274,12 @@ struct UIBoxContainer : UIContainer
 struct UISeparator : UIControl
 {
 	UISeparator() : UIControl(EControlType::Separator) {}
+
+    virtual THash GetType() const override { return 'CSEP'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+        UIControl::Reflect(data);
+	}
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts

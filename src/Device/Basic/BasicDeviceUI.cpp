@@ -9,18 +9,17 @@ BasicDeviceUI::BasicDeviceUI(Device* device)
 
 void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	UIToggleButton* button = factory->CreateToggleButton();
-	UISlider* slider = factory->CreateSlider();
+	mButton = factory->CreateToggleButton();
+	mSlider = factory->CreateSlider();
 
-	uiState.mControls.resize(Ctrl_Num);
-	uiState.mControls[Ctrl_Button] = button;
-	uiState.mControls[Ctrl_Slider] = slider;
+	uiState.mControls.push_back(mButton);
+	uiState.mControls.push_back(mSlider);
 
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
-	PropertyBinding::Bind(basicDevice, &basicDevice->mName,    button, &button->mLabel,   false);
-	PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, button, &button->mPressed, USE_BINDING_BIDIRECTIONAL);
-	PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   slider, &slider->mValue,   USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
+	PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
@@ -46,13 +45,12 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void BasicDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 
-	switch(controlID)
+	if (control == mButton)
 	{
-	case Ctrl_Button:
 		{
 			#ifdef USE_BINDING_BIDIRECTIONAL
 			//message.mChangedPropID = BasicDeviceFactory::Prop_Enabled;
@@ -71,9 +69,9 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 			message.mChangedPropID = propID;
 			#endif
 		}
-		break;
-
-	case Ctrl_Slider:
+	}
+	else if (control == mSlider)
+	{
 		{
 			#ifdef USE_BINDING_BIDIRECTIONAL
 			//message.mChangedPropID = BasicDeviceFactory::Prop_Value;
@@ -92,8 +90,8 @@ void BasicDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 			message.mChangedPropID = propID;
 			#endif
 		}
-		break;
 	}
+	else assert(false);
 }
 
 void BasicDeviceUI::LogDescription() const
