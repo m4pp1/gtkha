@@ -4,7 +4,7 @@
 #include "Device/DeviceFactory.h"
 #include "Device/DeviceUI.h"
 
-/*typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
+typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 class BufferMJPEG;
 
 class ImageDeviceUI : public DeviceUI
@@ -15,26 +15,42 @@ public:
 
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
 
 private:
+	UIImage* mImage;
+
 	BufferMJPEG* mStreamer;
 	GdkPixbuf* mPixBuf; // TODO: #pixbuf obviously not very portable
 	mutable bool mReportedDimensions = false;
 };
 
+struct Image : public Device
+{
+	Image(DeviceFactory* owner) : Device(owner) {}
+
+	static const int DefaultWidth  = 320;
+	static const int DefaultHeight = 200;
+
+	FixedStringPropertyData mURL;
+	IntPropertyData         mWidth  = IntPropertyData(DefaultWidth);
+	IntPropertyData         mHeight = IntPropertyData(DefaultHeight);
+
+    virtual THash GetType() const override { return 'RIMG'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
+        data.Add(PropertyDef("url",    PropertyType::FixedString, offsetof(Image, mURL),    sizeof(mURL ),  PropertyDef::Flag_Mandatory));
+        data.Add(PropertyDef("width",  PropertyType::Int,         offsetof(Image, mWidth),  sizeof(mWidth)  ));
+        data.Add(PropertyDef("height", PropertyType::Int,         offsetof(Image, mHeight), sizeof(mHeight) ));
+    }
+};
+
 class Images : public Reader
 {
 public:
-	static constexpr int Prop_URL      = BaseProp_Num + 0;
-	static constexpr int Prop_Width    = BaseProp_Num + 1;
-	static constexpr int Prop_Height   = BaseProp_Num + 2;
-	static constexpr int Prop_Num      = BaseProp_Num + 3;
-
-	static constexpr int Ctrl_Image    = 0;
-	static constexpr int Ctrl_Num      = 1;
-
 	Images();
+	virtual Device* CreateDevice() override { return new Image(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ImageDeviceUI(device); }
 
 protected:
@@ -45,4 +61,3 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
-*/

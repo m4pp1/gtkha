@@ -14,10 +14,10 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 	#ifdef READER_SERIALIZE_PROPERTIES
 	bool error = false;
 	const char* label = nullptr;
-	const PropReflectData& data = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
-	for(const PropertyDef& def : data.mDefs)
+	const PropReflectData& reflectionData = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
+	for(const PropertyDef& def : reflectionData.mDefs)
 	{
-		PropertyData* data = (PropertyData*) ((char*)this + def.mOffset); // pointer maths, per Device::RefreshFrom()
+		PropertyData* data = (PropertyData*) ((char*)device + def.mOffset); // pointer maths, per Device::RefreshFrom()
 		const char* defName = def.mName;
 		const int flags = def.mFlags;
 		

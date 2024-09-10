@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/MJPEG.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
-/*
+
 const bool ImagesNoisy = false;
 
 //
@@ -12,7 +12,9 @@ const bool ImagesNoisy = false;
 ImageDeviceUI::ImageDeviceUI(Device* device)
 	: DeviceUI(device)
 {
-	std::string url = device->mPropertyData[Images::Prop_URL].GetString();
+	Image* image = (Image*)device;
+
+	std::string url = image->mURL.Get();
 	char* host = const_cast<char*>(url.c_str());
 	int port = 80;
 	char* delimit = strchr(host, ':');
@@ -23,8 +25,8 @@ ImageDeviceUI::ImageDeviceUI(Device* device)
 	}
 
 	// having a known image size is good for layout and optimisation, less so for image quality
-	int w = device->mPropertyData[Images::Prop_Width ].GetInt();
-	int h = device->mPropertyData[Images::Prop_Height].GetInt();
+	int w = image->mWidth.Get();
+	int h = image->mHeight.Get();
 	const bool hasAlpha = false;
 	const int bitsPerSample = 8;
 	mPixBuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, hasAlpha, bitsPerSample, w, h);
@@ -42,18 +44,17 @@ ImageDeviceUI::~ImageDeviceUI()
 
 void ImageDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	uiState.mControls.resize(Images::Ctrl_Num);
-	uiState.mControls[Images::Ctrl_Image] = factory->CreateImage();
-
-	//UIImage& uiImage = uiState.Image(Images::Ctrl_Image);
+	mImage = factory->CreateImage();
+	uiState.mControls.push_back(mImage);
 }
 
 void ImageDeviceUI::GetUIState(UIState& uiState) const
 {
 	// read properties
+	Image* image = (Image*)mDevice;
 
 	// update ui
-	UIImage& uiImage = uiState.Image(Images::Ctrl_Image);
+	UIImage& uiImage = *mImage;
 	//uiImage.mLabel = mDevice->mPrettyName;
 	uiImage.mPixBuf = mPixBuf;
 
@@ -85,7 +86,7 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 
 					if (!mReportedDimensions)
 					{
-						const char* url = mDevice->mPropertyData[Images::Prop_URL].GetString();
+						const char* url = image->mURL.Get();
 
 						printf("Images: feed %s camera %dx%d\n", url, srcw, srch);
 						mReportedDimensions = true;
@@ -108,7 +109,7 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	}
 }
 
-void ImageDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void ImageDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
 	assert(false);
 }
@@ -117,18 +118,10 @@ void ImageDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 //
 //
 
-constexpr int DefaultWidth  = 320;
-constexpr int DefaultHeight = 200;
 
 Images::Images()
 	: Reader("image")
 {
-	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-	
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_URL]    = PropertyDef("url",     "",            PropertyDef::Flag_Mandatory);
-	mDefs[Prop_Width]  = PropertyDef("width",   DefaultWidth);
-	mDefs[Prop_Height] = PropertyDef("height",  DefaultHeight);
 }
 
 bool Images::Read(const HNode& deviceNode, Device* device)
@@ -190,4 +183,3 @@ bool Images::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMess
 
 	return true;
 }
-*/
