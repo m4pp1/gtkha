@@ -41,8 +41,10 @@
 #include "Page.h"
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
+#ifdef USE_MPD
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Chooser.h"
+#endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
 #include "Message/MessageWorker.h"
@@ -70,8 +72,10 @@ const char* DataPath = "data"; // note: at time of writing hue.py also needs thi
 TransientConfig gTransientConfig;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
+#ifdef USE_MPD
 MPDModule* gMPD = nullptr;
 Chooser* gChooser = nullptr;
+#endif
 int gTimerHandle;
 ScreenSaverModule* gScreenSaverModule = nullptr;
 
@@ -111,8 +115,10 @@ void AddModules(const ModulesReader& config)
 	}
 
 	// remaining cruft
+	#ifdef USE_MPD
 	if (gMPD = ModuleRegistry::Static_Find<MPDModule>())
 		gChooser = new Chooser(*gMPD);
+	#endif
 
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 }
