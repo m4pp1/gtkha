@@ -10,35 +10,34 @@ void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
 	BasicDeviceUI::GetUIState(uiState);
 
 	// nothing is currently updating our properties, so update the ui directly
-	GetUIEnabledButton(uiState).mPressed.Set(mMPD.IsPlaying());
-	GetUIValueSlider(uiState).mValue.Set(mMPD.GetVolume());
+	mButton->mPressed.Set(mMPD.IsPlaying());
+	mSlider->mValue.Set(mMPD.GetVolume());
 }
 
-void MPDVolumeDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void MPDVolumeDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	switch(controlID)
+	if (control == mButton)
 	{
-	case BasicDeviceUI::Ctrl_Button:
 		{
 			// read ui
-			bool pressed = uiState.ToggleButton(BasicDeviceUI::Ctrl_Button).mPressed.Get();
+			bool pressed = mButton->mPressed.Get();
 
 			// unusual: apply payload here directly
 			mMPD.SetPlaying(pressed);
 
 			// update other ui elements
-			GetUIEnabledButton(uiState).mPressed.Set(mMPD.IsPlaying()); // not strictly necessary, but feels right
+			mButton->mPressed.Set(mMPD.IsPlaying()); // not strictly necessary, but feels right
 		}
-		break;
-
-	case BasicDeviceUI::Ctrl_Slider:
+	}
+	else if (control == mSlider)
+	{
 		{
-			float value = uiState.Slider(BasicDeviceUI::Ctrl_Slider).mValue.Get();
+			float value = mSlider->mValue.Get();
 
 			mMPD.SetVolume(value);
 		}
-		break;
 	}
+	else assert(false);
 
 	// don't call Worker_HandleMessage()
     message.mChangedProperty = DeviceMessage::PropNone;

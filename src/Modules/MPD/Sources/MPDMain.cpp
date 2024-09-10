@@ -8,28 +8,27 @@
 
 void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	uiState.mControls.resize(MPDMainSource::Ctrl_Num);
+	mLabelPre  = factory->CreateLabel();
+	mLabelMain = factory->CreateLabel(UILabel::EEllipsize::Start);
+	mLabelPost = factory->CreateLabel();
 
-	uiState.mControls[MPDMainSource::Ctrl_LabelPre  ] = factory->CreateLabel();
-	uiState.mControls[MPDMainSource::Ctrl_LabelMain ] = factory->CreateLabel(UILabel::EEllipsize::Start);
-	uiState.mControls[MPDMainSource::Ctrl_LabelPost ] = factory->CreateLabel();
+    mSeekBar  = factory->CreateSlider(false);
 
-    uiState.mControls[MPDMainSource::Ctrl_SeekBar  ]  = factory->CreateSlider(false);
-
-    uiState.mControls[MPDMainSource::Ctrl_ButtonPrev] = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
-    uiState.mControls[MPDMainSource::Ctrl_ButtonPlay] = factory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
-    uiState.mControls[MPDMainSource::Ctrl_ButtonNext] = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
+    mButtonPrev = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
+    mButtonPlay = factory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
+    mButtonNext = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
 
     const int PrePostLabelWidth = 80;
-    uiState.mControls[MPDMainSource::Ctrl_LabelPre  ]->mSizeX.Set(PrePostLabelWidth);
-    uiState.mControls[MPDMainSource::Ctrl_LabelPost ]->mSizeX.Set(PrePostLabelWidth);
+    mLabelPre ->mSizeX.Set(PrePostLabelWidth);
+    mLabelPost->mSizeX.Set(PrePostLabelWidth);
 
     const int ControlSize = 60;
     const int ControlGap = 2;
-    for(int i = MPDMainSource::Ctrl_ButtonPrev; i <= MPDMainSource::Ctrl_ButtonNext; ++i)
+    UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext };
+    for(int i = 0; i < sizeof(control) / sizeof(control[0]); ++i)
     {
-        uiState.mControls[i]->mSizeX.Set(ControlSize);
-        uiState.mControls[i]->mSizeY.Set(ControlSize);
+        control[i]->mSizeX.Set(ControlSize);
+        control[i]->mSizeY.Set(ControlSize);
     }
 
     // i suspect technically there's no longer any need to create layout as a deferred process, 
@@ -42,7 +41,7 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
             top->AddChild(MPDMainSource::Ctrl_LabelPre , false, false, 5);
             top->AddChild(MPDMainSource::Ctrl_LabelMain, true,  true,  5);
             top->AddChild(MPDMainSource::Ctrl_LabelPost, false, false, 5);
-            uiState.mControls[MPDMainSource::Ctrl_TopRow] = factory->CreateBoxContainer(top);
+            mTopRow = factory->CreateBoxContainer(top);
         }
 
         if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
@@ -51,39 +50,44 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
             bot->AddChild(MPDMainSource::Ctrl_ButtonPrev, false, false, ControlGap);
             bot->AddChild(MPDMainSource::Ctrl_ButtonPlay, false, false, ControlGap);
             bot->AddChild(MPDMainSource::Ctrl_ButtonNext, false, false, ControlGap);
-            uiState.mControls[MPDMainSource::Ctrl_BotRow] = factory->CreateBoxContainer(bot);
+            mBotRow = factory->CreateBoxContainer(bot);
         }
 
         vertical->AddChild(MPDMainSource::Ctrl_TopRow);
         vertical->AddChild(MPDMainSource::Ctrl_BotRow);
-        uiState.mControls[MPDMainSource::Ctrl_Vertical] = factory->CreateBoxContainer(vertical);
+        mVertical = factory->CreateBoxContainer(vertical);
     }
+
+    // TODO: it's *essential* we keep this order, due to the use of indices in the AddChild() calls above
+    uiState.mControls.push_back(mLabelPre);
+    uiState.mControls.push_back(mLabelMain);
+    uiState.mControls.push_back(mLabelPost);
+    uiState.mControls.push_back(mSeekBar);
+    uiState.mControls.push_back(mButtonPrev);
+    uiState.mControls.push_back(mButtonPlay);
+    uiState.mControls.push_back(mButtonNext);
+    uiState.mControls.push_back(mVertical);
+    uiState.mControls.push_back(mTopRow);
+    uiState.mControls.push_back(mBotRow);
 
     uiState.mUseExpandPackingInParent = true; // see comment in UIState
 }
 
 void MPDMainUI::GetUIState(UIState& uiState) const
 {
-    mMPD.PopulateUI(uiState);
+    mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
 }
 
-void MPDMainUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void MPDMainUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-    switch(controlID)
-    {
-    case MPDMainSource::Ctrl_SeekBar:
-        mMPD.UI_Seek(uiState.Slider(MPDMainSource::Ctrl_SeekBar).mValue.Get());
-        break;
-    case MPDMainSource::Ctrl_ButtonPrev:
+    if (control == mSeekBar)
+        mMPD.UI_Seek(mSeekBar->mValue.Get());
+    else if (control == mButtonPrev)
         mMPD.UI_ClickPrev();
-        break;
-    case MPDMainSource::Ctrl_ButtonPlay:
+    else if (control == mButtonPlay)
         mMPD.TogglePause(); // TODO: probably should be more similar to MPDVolumeDeviceUI::UIStateChanged()
-        break;
-    case MPDMainSource::Ctrl_ButtonNext:
+    else if (control == mButtonNext)
         mMPD.UI_ClickNext();
-        break;
-    }
 
 	// don't call Worker_HandleMessage()
     message.mChangedProperty = DeviceMessage::PropNone;

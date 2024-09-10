@@ -18,7 +18,19 @@ public:
 
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+
+	UILabel*        mLabelPre;
+	UILabel*        mLabelMain;
+	UILabel*        mLabelPost;
+	UISlider*       mSeekBar;
+	UIButton*       mButtonPrev;
+	UIToggleButton* mButtonPlay;
+	UIButton*       mButtonNext;
+
+	UIBoxContainer* mVertical;
+	UIBoxContainer* mTopRow;
+	UIBoxContainer* mBotRow;
 };
 
 struct MPDMainDevice : public Device
