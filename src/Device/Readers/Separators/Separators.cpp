@@ -1,17 +1,18 @@
 #include "Device/Readers/Separators/Separators.h"
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
-/*
+
 //
 //
 //
 
 void SeparatorDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	EOrientation orient = Property(Separators::Prop_Orient).GetEnum<EOrientation>();
+	SeparatorDevice* separatorDevice = (SeparatorDevice*)mDevice;
+	EOrientation orient = (EOrientation)separatorDevice->mOrientation.Get();
 
-	uiState.mControls.resize(Separators::Ctrl_Num);
-	uiState.mControls[Separators::Ctrl_Separator] = factory->CreateSeparator(orient);
+	mSeparator = factory->CreateSeparator(orient);
+	uiState.mControls.push_back(mSeparator);
 }
 
 //
@@ -21,26 +22,22 @@ void SeparatorDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 Separators::Separators()
 	: Reader("separator")
 {
-	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Orient] = PropertyDef("orient",  EOrientation::Horizontal, PropertyDef::Flag_Ignore); // ignore until we can read enums
 }
 
 bool Separators::Read(const HNode& deviceNode, Device* device)
 {
+	SeparatorDevice* separatorDevice = (SeparatorDevice*)device;
 	const char* orient = deviceNode.GetValue("orient");
 
 	if (orient && !strcmp(orient, "horizontal"))
 	{
-		device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Horizontal);
+		separatorDevice->mOrientation = EOrientation::Horizontal;
 	}
 	else
 	{
 		assertm(orient && !strcmp(orient, "vertical"), "%s: orientation not specified for invalid\n", orient);
-		device->mPropertyData[Prop_Orient].SetEnum<EOrientation>(EOrientation::Vertical);
+		separatorDevice->mOrientation = EOrientation::Vertical;
 	}
 
 	return true;
 }
-*/

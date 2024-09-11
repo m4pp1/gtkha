@@ -335,7 +335,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 	gReaders.push_back(new Images);
 	//gReaders.push_back(new Sliders);
 	gReaders.push_back(new Labels);
-	//gReaders.push_back(new Separators);
+	gReaders.push_back(new Separators);
 }
 
 void FreeSources()
