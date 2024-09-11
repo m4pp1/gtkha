@@ -16,7 +16,7 @@ private:
 	UILabel* mLabel;
 };
 
-struct LabelDevice : public Device
+struct LabelDevice : Device
 {
 	LabelDevice(DeviceFactory* owner) : Device(owner) {}
 

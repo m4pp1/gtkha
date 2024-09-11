@@ -3,7 +3,7 @@
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 
-/*const bool ButtonsNoisy = false;
+const bool ButtonsNoisy = false;
 
 //
 //
@@ -11,17 +11,21 @@
 
 void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
+	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
 	UIButton* button = factory->CreateButton();
 
-	uiState.mControls.resize(Buttons::Ctrl_Num);
-	uiState.mControls[Buttons::Ctrl_Button] = button;
+	mButton = button;
+	uiState.mControls.push_back(button);
 
-	#ifdef USE_BINDING
-	BindDeviceProperty(DeviceFactory::Prop_Name, &button->mLabel,   false);
+	#ifdef USE_BINDING // TODO: mLabelSuffix is not being used
+	PropertyBinding::Bind(
+		buttonDevice, &buttonDevice->mName, 
+		mButton,      &mButton->mLabel, 
+		false);
 	#endif
 	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
-	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeX, &button->mSizeX);
-	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeY, &button->mSizeY);
+	if (buttonDevice->mSizeX.Get() != UIControl::Auto) mButton->mSizeX = buttonDevice->mSizeX.Get();
+	if (buttonDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = buttonDevice->mSizeY.Get();
 }
 
 void ButtonDeviceUI::GetUIState(UIState& uiState) const
@@ -36,9 +40,9 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void ButtonDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	assert(controlID == Buttons::Ctrl_Button);
+	assert(control == mButton);
 
 	// read ui
 
@@ -47,7 +51,8 @@ void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 	// update device property
 
 	// setup message
-	message.mChangedPropID = Buttons::Prop_Enabled;
+	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
+	message.mChangedProperty = &buttonDevice->mEnabled;
 }
 
 //
@@ -57,10 +62,6 @@ void ButtonDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 Buttons::Buttons()
 	: Reader("button")
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_LabelSuffix] = PropertyDef("labelSuffix", "",    PropertyDef::Flag_Ignore);
-	mDefs[Prop_Enabled    ] = PropertyDef("enabled",     false, PropertyDef::Flag_Ignore);
-	mDefs[Prop_ClickCmd   ] = PropertyDef("clickCmd",    "",    PropertyDef::Flag_Mandatory);
 }
 
 bool Buttons::Read(const HNode& deviceNode, Device* device)
@@ -93,12 +94,10 @@ void Buttons::Worker_UpdateState(Device* device)
 
 bool Buttons::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	assert(deviceMessage.mChangedPropID == Prop_Enabled);
+	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
+	assert(deviceMessage.mChangedProperty == &buttonDevice->mEnabled);
 
-	Device* buttonDevice = deviceMessage.mDevice;
-
-	std::string cmd = buttonDevice->mPropertyData[Prop_ClickCmd].GetString();
-
+	std::string cmd = buttonDevice->mClickCmd.Get();
 	int ret = Exec::Run(cmd.c_str(), !ButtonsNoisy);
 
 	if (ButtonsNoisy)
@@ -106,4 +105,3 @@ bool Buttons::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMes
 
 	return true;
 }
-*/
