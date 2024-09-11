@@ -328,14 +328,14 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 			AddSource(source);
 	}
 
-	/* reader classes will specify the section name themselves, as we know all instances are of the same type
-	gReaders.push_back(new Toggles);
-	gReaders.push_back(new Buttons);
-	gReaders.push_back(new Selects);*/
+	// reader classes will specify the section name themselves, as we know all instances are of the same type
+	//gReaders.push_back(new Toggles);
+	//gReaders.push_back(new Buttons);
+	//gReaders.push_back(new Selects);
 	gReaders.push_back(new Images);
-	/*gReaders.push_back(new Sliders);
+	//gReaders.push_back(new Sliders);
 	gReaders.push_back(new Labels);
-	gReaders.push_back(new Separators);*/
+	//gReaders.push_back(new Separators);
 }
 
 void FreeSources()

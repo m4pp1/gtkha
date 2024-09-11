@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
-/*
+
 const bool LabelsNoisy = false;
 
 //
@@ -11,15 +11,19 @@ const bool LabelsNoisy = false;
 
 void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	int width = Property(Labels::Prop_Width).GetInt();
+	LabelDevice* labelDevice = (LabelDevice*)mDevice;
 
-	uiState.mControls.resize(Labels::Ctrl_Num);
+	int width = labelDevice->mWidth.Get();
 
-	UILabel* label = factory->CreateLabel();
-	label->mSizeX.SetInt(width);
-	uiState.mControls[Labels::Ctrl_Label] = label;
+	mLabel = factory->CreateLabel();
+	mLabel->mSizeX.Set(width);
+	uiState.mControls.push_back(mLabel);
+
 	#ifdef USE_BINDING
-	BindDeviceProperty(Labels::Prop_Text, &label->mLabel, USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(
+		labelDevice, &labelDevice->mText, 
+		mLabel,      &mLabel->mLabel, 
+		USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
@@ -36,7 +40,7 @@ void LabelDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void LabelDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
     assert(false);
 }
@@ -48,12 +52,6 @@ void LabelDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessag
 Labels::Labels()
 	: Reader("label")
 {
-	mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory); // see Prop_Text declaration
-
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Text  ] = PropertyDef("text",   "",              PropertyDef::Flag_ParseText);
-	mDefs[Prop_Width ] = PropertyDef("width",  UIControl::Auto);
-	mDefs[Prop_GetCmd] = PropertyDef("getCmd", "",              PropertyDef::Flag_Mandatory);
 }
 
 bool Labels::Read(const HNode& deviceNode, Device* device)
@@ -84,13 +82,14 @@ bool Labels::Read(const HNode& deviceNode, Device* device)
 
 void Labels::Worker_UpdateState(Device* device)
 {
-	const char* get = device->Property(Prop_GetCmd).GetString();
+	LabelDevice* labelDevice = (LabelDevice*)device;
+	const char* get = labelDevice->mGetCmd.Get();
 
 	Exec::TStringArray lines;
 	int ret = Exec::Run(get, false, &lines);
 	if (ret == 0)
 		if (lines.size())
-			device->Property(Prop_Text).SetString(ParseText(lines[0]).c_str());
+			labelDevice->mText.Set(ParseText(lines[0]).c_str());
 }
 
 bool Labels::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
@@ -99,4 +98,3 @@ bool Labels::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMess
 
 	return true;
 }
-*/
