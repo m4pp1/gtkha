@@ -1,7 +1,6 @@
 #pragma once
 #include "common.h"
 #include "Device/Readers/Reader.h"
-#include "Device/DeviceFactory.h"
 #include "Device/DeviceUI.h"
 
 class ButtonDeviceUI : public DeviceUI

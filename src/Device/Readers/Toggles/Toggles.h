@@ -2,29 +2,45 @@
 #include "common.h"
 #include "Device/Readers/Reader.h"
 #include "Device/DeviceUI.h"
-/*
+
 class ToggleDeviceUI : public DeviceUI
 {
 public:
 	ToggleDeviceUI(Device* device) : DeviceUI(device) {}
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+
+private:
+	UIToggleButton* mButton;
+};
+
+struct ToggleDevice : Device
+{
+	ToggleDevice(DeviceFactory* owner) : Device(owner) {}
+
+	BoolPropertyData mEnabled = BoolPropertyData(false);
+	FixedStringPropertyData mCheckCmd;
+	FixedStringPropertyData mEnableCmd;
+	FixedStringPropertyData mDisableCmd;
+
+    virtual THash GetType() const override { return 'RTOG'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+		Device::Reflect(data);
+        data.Add(PropertyDef("enabled",    PropertyType::Bool,        offsetof(ToggleDevice, mEnabled),    sizeof(mEnabled),    PropertyDef::Flag_Ignore)); // i hadn't originally marked this as ignore, but i think it is
+        data.Add(PropertyDef("checkCmd",   PropertyType::FixedString, offsetof(ToggleDevice, mCheckCmd),   sizeof(mCheckCmd),   PropertyDef::Flag_Mandatory));
+        data.Add(PropertyDef("enableCmd",  PropertyType::FixedString, offsetof(ToggleDevice, mEnableCmd),  sizeof(mEnableCmd),  PropertyDef::Flag_Mandatory));
+        data.Add(PropertyDef("disableCmd", PropertyType::FixedString, offsetof(ToggleDevice, mDisableCmd), sizeof(mDisableCmd), PropertyDef::Flag_Mandatory));
+    }
 };
 
 class Toggles : public Reader
 {
 public:
-	static constexpr int Prop_Enabled    = BaseProp_Num + 0;
-	static constexpr int Prop_CheckCmd   = BaseProp_Num + 1;
-	static constexpr int Prop_EnableCmd  = BaseProp_Num + 2;
-	static constexpr int Prop_DisableCmd = BaseProp_Num + 3;
-	static constexpr int Prop_Num        = BaseProp_Num + 4;
-
-	static constexpr int Ctrl_Button  = 0;
-	static constexpr int Ctrl_Num     = 1;
-
 	Toggles();
+
+	virtual Device* CreateDevice() override { return new ToggleDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ToggleDeviceUI(device); }
 	
 protected:
@@ -34,4 +50,3 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
-*/

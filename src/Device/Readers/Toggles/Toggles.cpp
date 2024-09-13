@@ -2,7 +2,7 @@
 #include "Device/DeviceMessage.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
-/*
+
 //
 //
 //
@@ -10,23 +10,23 @@
 const bool TogglesNoisy = false;
 
 //
-//
+// most of this class, at least, is very similar to Buttons
 //
 
 void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	UIToggleButton* button = factory->CreateToggleButton();
+	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 
-	uiState.mControls.resize(Toggles::Ctrl_Num);
-	uiState.mControls[Toggles::Ctrl_Button] = button;
+	mButton = factory->CreateToggleButton();
+	uiState.mControls.push_back(mButton);
 
     #ifdef USE_BINDING
-    BindDeviceProperty(DeviceFactory::Prop_Name,    &button->mLabel,   false);
-    BindDeviceProperty(Toggles::Prop_Enabled,       &button->mPressed, USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(toggleDevice, &toggleDevice->mName,    mButton, &mButton->mLabel,   false);
+	PropertyBinding::Bind(toggleDevice, &toggleDevice->mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
 	#endif
-	// see comment in ButtonDeviceUI::CreateUIControls()
-	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeX, &button->mSizeX);
-	CopyAssignedDeviceProperty(DeviceFactory::Prop_SizeY, &button->mSizeY);
+	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
+	if (toggleDevice->mSizeX.Get() != UIControl::Auto) mButton->mSizeX = toggleDevice->mSizeX.Get();
+	if (toggleDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = toggleDevice->mSizeY.Get();
 }
 
 void ToggleDeviceUI::GetUIState(UIState& uiState) const
@@ -43,12 +43,13 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void ToggleDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	assert(controlID == Toggles::Ctrl_Button);
+	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
+	assert(control == mButton);
 
 	#ifdef USE_BINDING
-	message.mChangedPropID = Toggles::Prop_Enabled;
+	message.mChangedProperty = &toggleDevice->mEnabled;
 	#else
 	// read ui
 	bool pressed = uiState.ToggleButton(controlID).mPressed.GetBool();
@@ -71,11 +72,6 @@ void ToggleDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 Toggles::Toggles()
 	: Reader("toggle")
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Enabled]    = PropertyDef("enabled",    false);
-	mDefs[Prop_CheckCmd]   = PropertyDef("checkCmd",   "",   PropertyDef::Flag_Mandatory);
-	mDefs[Prop_EnableCmd]  = PropertyDef("enableCmd",  "",   PropertyDef::Flag_Mandatory);
-	mDefs[Prop_DisableCmd] = PropertyDef("disableCmd", "",   PropertyDef::Flag_Mandatory);
 }
 
 bool Toggles::Read(const HNode& deviceNode, Device* device)
@@ -107,7 +103,8 @@ bool Toggles::Read(const HNode& deviceNode, Device* device)
 
 void Toggles::Worker_UpdateState(Device* device)
 {
-	std::string cmd = device->mPropertyData[Prop_CheckCmd].GetString();
+	ToggleDevice* toggleDevice = (ToggleDevice*)device;
+	std::string cmd = toggleDevice->mCheckCmd.Get();
 
 	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
 	// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
@@ -117,28 +114,24 @@ void Toggles::Worker_UpdateState(Device* device)
 	if (TogglesNoisy)
 		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
-	device->Property(Prop_Enabled).SetBool(enabled);
+	toggleDevice->mEnabled = enabled;
 }
 
 bool Toggles::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	int propID = deviceMessage.mChangedPropID;
-	assert(propID == Prop_Enabled);
+	ToggleDevice* toggleDevice = (ToggleDevice*)deviceMessage.mDevice;
+	assert(deviceMessage.mChangedProperty == &toggleDevice->mEnabled);
 
-	Device* toggleDevice = deviceMessage.mDevice;
-	bool pressed = toggleDevice->Property(propID).GetBool();
+	bool pressed = toggleDevice->mEnabled.Get();
+	const char* cmd = pressed ? toggleDevice->mEnableCmd.Get() : toggleDevice->mDisableCmd.Get();
 
-	int cmdProp = pressed ? Prop_EnableCmd : Prop_DisableCmd;
-	std::string cmd = toggleDevice->mPropertyData[cmdProp].GetString();
-
-	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
+	int ret = Exec::Run(cmd, !TogglesNoisy);
 
 	if (TogglesNoisy)
-		printf("Toggles: click: %s returned %d\n", cmd.c_str(), ret);
+		printf("Toggles: click: %s returned %d\n", cmd, ret);
 
 	// note: we'll leave the button state in the 'new' state and assume it worked
 	// rather than Refresh()ing now
 
 	return true;
 }
-*/
