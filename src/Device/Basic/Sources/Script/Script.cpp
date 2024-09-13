@@ -4,29 +4,28 @@
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include "Util/CRC32.h"
-/*
+
 //
 //
 //
 
 void ScriptDeviceUI::GetUIState(UIState& uiState) const
 {
+	ScriptDevice* device = (ScriptDevice*)mDevice;
+
 	BasicDeviceUI::GetUIState(uiState);
 
 	// read properties
-	const bool hasValue = Property(ScriptSource::Prop_HasValue).GetBool();
+	const bool hasValue = device->mHasValue.Get();
 
 	// update ui
 	if (mDevice->mValid)
-	{
-		UISlider& uiSlider = GetUIValueSlider(uiState);
-		uiSlider.mVisible &= hasValue;
-	}
+		mSlider->mVisible &= hasValue;
 }
 
-void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void ScriptDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(controlID, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, uiState, message);
 }
 
 //
@@ -36,9 +35,6 @@ void ScriptDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig)
 	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
 {
- 	mDefs.resize(Prop_Num);
-	mDefs[Prop_HasValue] = PropertyDef("hasValue", true);
-
 	// it's probably sane to know the available properties at this point, so we need to run the script
 	// in practice we only need the first line; the comment line
 
@@ -70,7 +66,7 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 				int propertyIndex = 0;
 				while(token)
 				{
-					PropertyDef::EType type = PropertyDef::EType::Num;
+					PropertyType type = PropertyType::Invalid;
 					char* name = token;
 					char* typeString = strchr(name, ':');
 					if (typeString)
@@ -78,13 +74,13 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 						*typeString++ = 0;
 
 						if (!strcmp(typeString, "bool"))
-							type = PropertyDef::EType::Bool;
+							type = PropertyType::Bool;
 						else if (!strcmp(typeString, "int"))
-							type = PropertyDef::EType::Int;
+							type = PropertyType::Int;
 						else if (!strcmp(typeString, "float"))
-							type = PropertyDef::EType::Float;
+							type = PropertyType::Float;
 						else if (!strcmp(typeString, "string"))
-							type = PropertyDef::EType::String;
+							type = PropertyType::FixedString;
 						else
 							assert(false); // unrecognised type
 					}
@@ -168,13 +164,13 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			assert(id);
 			assert(name);
 
-			Device* device = CreateDevice();
+			ScriptDevice* device = (ScriptDevice*)CreateDevice();
 			device->mIniID = name; // following HueSource design, copy name here
 			device->mSourceID = id;
-			device->Property(Prop_Name).SetString(name);
-			device->Property(Prop_Enabled).SetBool(enabled);
-			device->Property(Prop_Value).SetFloat(value);
-			device->Property(Prop_HasValue).SetBool(hasValue);
+			device->mName.Set(name);
+			device->mEnabled.Set(enabled);
+			device->mValue.Set(value);
+			device->mHasValue.Set(hasValue);
 
 			devices.push_back(device);
 		}
@@ -185,28 +181,22 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 bool ScriptSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	Device* scriptDevice = deviceMessage.mDevice;
+	ScriptDevice* scriptDevice = (ScriptDevice*)deviceMessage.mDevice;
 	const char* deviceID = deviceMessage.mDevice->mSourceID.c_str();
-	const int propID = deviceMessage.mChangedPropID;
 	bool ok = true;
 	
-	const char* propName = deviceMessage.mDevice->mPropertyDefs[propID].GetName();
+	const PropertyDef* propDef = scriptDevice->GetPropDefFor(deviceMessage.mChangedProperty);
+	const char* propName = propDef->mName;
 	char cmd[512];
 	sprintf(cmd, "%s set %s %s ", mScript.c_str(), deviceID, propName);
 
-	switch(propID)
-	{
-	case Prop_Enabled:
-		strcat(cmd, scriptDevice->Property(propID).GetBool() ? "True" : "False");
-		break;
+	if (deviceMessage.mChangedProperty == &scriptDevice->mEnabled)
+		strcat(cmd, scriptDevice->mEnabled.Get() ? "True" : "False");
+	else if (deviceMessage.mChangedProperty == &scriptDevice->mValue)
+		sprintf(cmd + strlen(cmd), "%.02f", scriptDevice->mValue.Get());
 
-	case Prop_Value:
-		sprintf(cmd + strlen(cmd), "%.02f", scriptDevice->Property(propID).GetFloat());
-		break;
-	}
-
-	system(cmd);
+	int ret = system(cmd);
+	ok = (ret == 0);
 
 	return true;
 }
-*/

@@ -4,25 +4,38 @@
 
 struct ConfigFileSection;
 class  Curl;
-/*
+
 class ScriptDeviceUI : public BasicDeviceUI
 {
 public:
 	ScriptDeviceUI(Device* device) : BasicDeviceUI(device) {}
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+};
+
+struct ScriptDevice : BasicDevice
+{
+	ScriptDevice(DeviceFactory* owner) : BasicDevice(owner) {}
+
+	BoolPropertyData mHasValue = BoolPropertyData(true);
+
+    virtual THash GetType() const override { return 'DSCR'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+		BasicDevice::Reflect(data);
+        data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue)));
+    }
 };
 
 class ScriptSource : public Source
 {
 public:
-	static constexpr int Prop_HasValue= BasicProp_Num + 0;
-	static constexpr int Prop_Num     = BasicProp_Num + 1;
-
 	ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig);
 
-	virtual const char* GetName() const override { return mAlias.c_str(); }
+	virtual Device* CreateDevice() override { return new ScriptDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }
+
+	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
@@ -37,4 +50,3 @@ private:
 	int mEnabledIndex = -1;
 	int mValueIndex = -1;
 };
-*/

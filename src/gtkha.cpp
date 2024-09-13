@@ -302,7 +302,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 	// also note that they have a section pointer passed to them
 	AddSource(new NestSource(secretsConfig));
 	
-	/*#ifdef USE_SCRIPTS
+	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
 	// since we can iterate matching sections, we can also pass the section pointer to each instance
 	for(const ConfigFileSection& moduleSection : modulesConfig.GetSections())
@@ -316,7 +316,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 			AddSource(new ScriptSource(secretsConfig, moduleSection));
 		}
 	}
-	#endif*/
+	#endif
 
 	// add module sources via another vector, so we can still validate them
 	{

@@ -5,6 +5,7 @@
 // PropertyType is not extensible, all types must be declared here
 enum class PropertyType
 {
+    Invalid = -1,
     Int,
     Float,
     Bool,
