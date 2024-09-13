@@ -65,10 +65,10 @@ std::string Curl::Get(const char* url, const Curl::Headers* headers, const bool 
 
 	CURLcode res = curl_easy_perform(curl);
 	if (res != CURLE_OK)
-		printf("failed with %d\n", res);
+		printf("curl: failed with %d\n", res);
 	#ifdef NOISY_CURL
 	else
-		printf("returned: %s\n", result.c_str());
+		printf("curl: returned text %s\n", result.c_str());
 	#endif
 
 	curl_easy_cleanup(curl);
@@ -107,10 +107,10 @@ std::string Curl::Put(const char* url, const Headers* headers, const char* data,
 
 	CURLcode res = curl_easy_perform(curl);
 	if (res != CURLE_OK)
-		printf("reqeust to %s failed with %d\n", url, res);
+		printf("curl: reqeust to %s failed with %d\n", url, res);
 	#ifdef NOISY_CURL
 	else
-		printf("returned: %s\n", result.c_str());
+		printf("curl: returned text %s\n", result.c_str());
 	#endif
 
 	curl_easy_cleanup(curl);

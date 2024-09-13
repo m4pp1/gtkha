@@ -3,7 +3,6 @@
 #include "Device/Basic/BasicDeviceUI.h"
 
 struct ConfigFileSection;
-class  Curl;
 
 class ScriptDeviceUI : public BasicDeviceUI
 {
@@ -23,7 +22,7 @@ struct ScriptDevice : BasicDevice
     virtual void Reflect(PropReflectData& data) const override
     {
 		BasicDevice::Reflect(data);
-        data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue)));
+        data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue), PropertyDef::Flag_Script));
     }
 };
 
@@ -45,8 +44,13 @@ protected:
 private:
 	std::string mScript;
 	std::string mAlias;
-	int mIDIndex = -1;
-	int mNameIndex = -1;
-	int mEnabledIndex = -1;
-	int mValueIndex = -1;
+
+	// likely we could move a lot of this data and logic into a helper class
+	// would allow Reader to support similar data
+	PropReflectData mDeviceReflectData;
+	static constexpr int def_not_found = -1;
+	static constexpr int def_id = -2;
+	std::vector<int> mDeviceToScriptIndex;
+	std::vector<int> mScriptToDeviceIndex;
+	int mIDScriptIndex;
 };

@@ -42,13 +42,26 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 	{
 		mScript = script;
 
+		// reflect a template device to gather Properties relevent to Script
+		mDeviceReflectData.mDefs.clear();
+		{
+			Device* templateDevice = CreateDevice();
+			PropReflectData templateReflectData;
+			templateDevice->Reflect(templateReflectData);
+
+			for(const PropertyDef& def : templateReflectData.mDefs)
+				if (def.mFlags & PropertyDef::Flag_Script)
+					mDeviceReflectData.Add(def);
+
+			delete templateDevice;
+		}
+		mDeviceToScriptIndex.clear();
+		mDeviceToScriptIndex.resize(mDeviceReflectData.mDefs.size(), def_not_found);
+		mScriptToDeviceIndex.clear();
+		mScriptToDeviceIndex.resize(mDeviceReflectData.mDefs.size(), def_not_found);
+		mIDScriptIndex = def_not_found;
+
 		// TODO: 
-		// - ScriptSource derives Source which derives BasicDeviceFactory 
-		//   so is working on the shonky assumption that we have the defs defined in that constructor, and also that they are in that order
-		// - possibly we should instead be trying to match ours against that?
-		//   if we just stored off property indices in this loop, then we can map them in the actual value read in Worker_Populate()
-		//   then they'll be available in our GetUIState() impl which calls the base version
-		//mDefs.clear(); << if we do create our own Defs, then HasValue is redundant
 		// we probably need some context as to whether we're being created in a grid or a gutter, ie. do we *need* two controls
 		
 		std::string list = mScript + " list"; // -list or list?
@@ -62,10 +75,10 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 				buf[strlen(buf)-1] = 0; // remove \n
 
 				assert(buf[0] == '#');
-				char* token = strtok(&buf[1], delimit);
-				int propertyIndex = 0;
-				while(token)
+				int scriptIndex = 0;
+				for(char* token = strtok(&buf[1], delimit); token; token = strtok(nullptr, delimit), scriptIndex++)
 				{
+					// read name and type pair
 					PropertyType type = PropertyType::Invalid;
 					char* name = token;
 					char* typeString = strchr(name, ':');
@@ -87,24 +100,52 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 					else
 						assert(false); // no type specifier
 
-					//mDefs.push_back(PropertyDef(name, type));
-					// match against the values in BasicDeviceFactory ctor for now
-					if (!strcmp(name, "id"))
-						mIDIndex = propertyIndex;
-					else if (!strcmp(name, "name"))
-						mNameIndex = propertyIndex;
-					else if (!strcmp(name, "enabled"))
-						mEnabledIndex = propertyIndex;
-					else if (!strcmp(name, "value"))
-						mValueIndex = propertyIndex;
-					// else print 'ignoring NAME'
+					// match name against defs
+					int deviceIndex = -1;
+					for(int deviceIndexSearch = 0; deviceIndexSearch < (int)mDeviceReflectData.mDefs.size(); ++deviceIndexSearch)
+					{
+						const PropertyDef& def = mDeviceReflectData.mDefs[deviceIndexSearch];
+						if (!strcmp(def.mName, name))
+							deviceIndex = deviceIndexSearch;
+						else if (!strcmp(def.mName, "label") && !strcmp(name, "name"))
+							deviceIndex = deviceIndexSearch; // fudge for script using 'name', it's property is still called 'label'
+					}
 
-					token = strtok(nullptr, delimit);
-					propertyIndex++;
+					if (deviceIndex != -1)
+					{
+						mScriptToDeviceIndex[scriptIndex] = deviceIndex;
+						mDeviceToScriptIndex[deviceIndex] = scriptIndex;
+					}
+					else if (!strcmp(name, "id"))
+					 	mIDScriptIndex = scriptIndex;
+					else
+						assertm("%s: script produced unrecognised data", name);
 				}
 			}
 
 			pclose(pipe);
+
+			// check ScriptMandatory properties were satisfied
+			bool ok = true;
+			for(int deviceIndex = 0; deviceIndex < mDeviceToScriptIndex.size(); ++deviceIndex)
+			{
+				const PropertyDef& def = mDeviceReflectData.mDefs[deviceIndex];
+
+				if (mDeviceToScriptIndex[deviceIndex] == -1 &&
+					def.mFlags & PropertyDef::Flag_ScriptMandatory)
+				{
+					printf("%s: script did not provide data", def.mName);
+					ok = false;
+				}
+			}
+			if (mIDScriptIndex == -1)
+			{
+				printf("id: script did not provide data");
+				ok = false;
+			}
+
+			if (!ok)
+				exit(1);
 		}
 		else
 			printf("failed to execute: %s\n", list.c_str());
@@ -141,38 +182,67 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			float value = 0;
 			bool hasValue = true;
 
-			char* token = strtok(buf, delimit);
-			int propertyIndex = 0;
-			while(token)
+			ScriptDevice* device = (ScriptDevice*)CreateDevice();
+			int scriptIndex = 0;
+			for(char* token = strtok(buf, delimit); token; token = strtok(nullptr, delimit), scriptIndex++)
 			{
-				if (propertyIndex == mIDIndex)
-					id = token;
-				else if (propertyIndex == mNameIndex)
-					name = token;
-				else if (propertyIndex == mEnabledIndex)
-					enabled = !strcmp(token, "True");
-				else if (propertyIndex == mValueIndex)
-					if (!strcmp(token, "None"))
-						hasValue = false;
-					else
-						value = atof(token);
+				if (scriptIndex == mIDScriptIndex)
+				{
+					device->mSourceID = token;
+				}
+				else
+				{
+					const int deviceIndex = mScriptToDeviceIndex[scriptIndex];
+					const PropertyDef& def = mDeviceReflectData.mDefs[deviceIndex];
 
-				token = strtok(nullptr, delimit);
-				propertyIndex++;
+					switch(def.mType)
+					{
+					case PropertyType::Bool:
+						{
+							// TODO: Need to find somewhere more generic to do this. Reader::CreateDeviceFromHNode() does something similar
+							BoolPropertyData* out = (BoolPropertyData*)((char*)device + def.mOffset);
+							bool value = !strcmp(token, "True");
+							out->Set(value);
+						}
+						break;
+					case PropertyType::Int:
+						{
+							IntPropertyData* out = (IntPropertyData*)((char*)device + def.mOffset);
+							int value = atoi(token);
+							out->Set(value);
+						}
+						break;
+					case PropertyType::Float:
+						{
+							FloatPropertyData* out = (FloatPropertyData*)((char*)device + def.mOffset);
+							bool noneValue = !strcmp(token, "None");
+							bool hasValue = !noneValue;
+							float value = hasValue ? atof(token) : 0.0f;
+							out->Set(value);
+						}
+						break;
+					case PropertyType::FixedString:
+						{
+							FixedStringPropertyData* out = (FixedStringPropertyData*)((char*)device + def.mOffset);
+							char* value = token;
+							out->Set(value);
+						}
+						break;
+					}
+				}
 			}
 
-			assert(id);
-			assert(name);
+			if (scriptIndex == mScriptToDeviceIndex.size())
+			{
+				device->mIniID = device->mName.Get();
 
-			ScriptDevice* device = (ScriptDevice*)CreateDevice();
-			device->mIniID = name; // following HueSource design, copy name here
-			device->mSourceID = id;
-			device->mName.Set(name);
-			device->mEnabled.Set(enabled);
-			device->mValue.Set(value);
-			device->mHasValue.Set(hasValue);
-
-			devices.push_back(device);
+				devices.push_back(device);
+			}
+			else
+			{
+				assert(false); // not all fields from header were provided
+				delete device;
+			}
 		}
 
 		pclose(pipe);

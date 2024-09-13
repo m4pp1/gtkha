@@ -14,7 +14,7 @@ public:
     virtual void Reflect(PropReflectData& data) const override
     {
         Device::Reflect(data);
-        data.Add(PropertyDef("enabled", PropertyType::Bool,  offsetof(BasicDevice, mEnabled), sizeof(mEnabled)));
-        data.Add(PropertyDef("value",   PropertyType::Float, offsetof(BasicDevice, mValue),   sizeof(mValue)));
+        data.Add(PropertyDef("enabled", PropertyType::Bool,  offsetof(BasicDevice, mEnabled), sizeof(mEnabled), PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory));
+        data.Add(PropertyDef("value",   PropertyType::Float, offsetof(BasicDevice, mValue),   sizeof(mValue),   PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory));
     }
 };
