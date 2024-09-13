@@ -4,39 +4,58 @@
 #include "Device/DeviceUI.h"
 
 //#define SELECT_HAS_LABEL
-/*
+
 class SelectDeviceUI : public DeviceUI
 {
 public:
 	SelectDeviceUI(Device* device) : DeviceUI(device) {}
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message) override;
+	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+
+private:
+	#ifdef SELECT_HAS_LABEL
+	UILabel* mLabel;
+	#endif
+	UISelect* mSelect;
+};
+
+struct SelectDevice : public Device
+{
+	SelectDevice(DeviceFactory* owner) : Device(owner) {}
+
+	IntPropertyData         mSelected = IntPropertyData(-1); // TODO: presumably things like this don't need to be properties any more (unless we're able to bind them to the UIControl property)
+	FixedStringPropertyData mEnumCmd;
+	FixedStringPropertyData mSetCmd;
+
+	// TODO: obviously this type is not represented as PropertyData so can't be bound
+	// let's at least use the same type as the UIControl though
+	std::vector<UISelect::Pair> mOptions;
+
+    virtual THash GetType() const override { return 'RSEL'; }
+    virtual void Reflect(PropReflectData& data) const override
+    {
+		Device::Reflect(data);
+        data.Add(PropertyDef("selected",   PropertyType::Int ,        offsetof(SelectDevice, mSelected), sizeof(mSelected), PropertyDef::Flag_Ignore));
+        data.Add(PropertyDef("enumCmd",    PropertyType::FixedString, offsetof(SelectDevice, mEnumCmd),  sizeof(mEnumCmd),  PropertyDef::Flag_Mandatory));
+        data.Add(PropertyDef("setCmd",     PropertyType::FixedString, offsetof(SelectDevice, mSetCmd),   sizeof(mSetCmd),   PropertyDef::Flag_Mandatory));
+    }
+
+	virtual void RefreshFrom(const Device& srcDevice) override
+	{
+		Device::RefreshFrom(srcDevice);
+
+		SelectDevice& selectDevice = (SelectDevice&)srcDevice;
+		mOptions = selectDevice.mOptions;
+	}
 };
 
 class Selects : public Reader
 {
 public:
-	static constexpr int Max_Options = 4;
-
-	static constexpr int Prop_Selected   = BaseProp_Num + 0;
-	static constexpr int Prop_EnumCmd    = BaseProp_Num + 1;
-	static constexpr int Prop_SetCmd     = BaseProp_Num + 2;
-	static constexpr int Prop_NumOptions = BaseProp_Num + 3;
-	static constexpr int Prop_Text0      = BaseProp_Num + 4;
-	static constexpr int Prop_ID0        = Prop_Text0 + Max_Options;
-	static constexpr int Prop_Num        = Prop_ID0 + Max_Options;
-
-	#ifdef SELECT_HAS_LABEL
-	static constexpr int Ctrl_Label   = 0;
-	static constexpr int Ctrl_Select  = 1;
-	static constexpr int Ctrl_Num     = 2;
-	#else
-	static constexpr int Ctrl_Select  = 0;
-	static constexpr int Ctrl_Num     = 1;
-	#endif
-
 	Selects();
+
+	virtual Device* CreateDevice() override { return new SelectDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SelectDeviceUI(device); }
 	
 protected:
@@ -46,4 +65,3 @@ protected:
 private:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 };
-*/

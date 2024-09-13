@@ -3,7 +3,7 @@
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 #include <stdlib.h>
-/*
+
 //
 //
 //
@@ -16,18 +16,22 @@ const bool SelectsNoisy = false;
 
 void SelectDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
-	uiState.mControls.resize(Selects::Ctrl_Num);
+	SelectDevice* selectDevice = (SelectDevice*)mDevice;
+
 	#ifdef SELECT_HAS_LABEL
-	uiState.mControls[Selects::Ctrl_Label] = factory->CreateLabel();
+	mLabel = factory->CreateLabel();
+	uiState.mControls.push_back(mLabel);
 	#endif
-	uiState.mControls[Selects::Ctrl_Select] = factory->CreateSelect();
+	
+	mSelect = factory->CreateSelect();
+	uiState.mControls.push_back(mSelect);
 }
 
 void SelectDeviceUI::GetUIState(UIState& uiState) const
 {
+	SelectDevice* selectDevice = (SelectDevice*)mDevice;
+
 	// read properties
-	int selected = Property(Selects::Prop_Selected).GetInt();
-	int num = Property(Selects::Prop_NumOptions).GetInt();
 
 	// update ui
 	#ifdef SELECT_HAS_LABEL
@@ -37,36 +41,28 @@ void SelectDeviceUI::GetUIState(UIState& uiState) const
 	uiLabel.mLabel = mDevice->mPrettyName;
 	#endif
 
-	UISelect& uiSelect = uiState.Select(Selects::Ctrl_Select);
-	uiSelect.mVisible = true;
-	uiSelect.mEnabled = mDevice->mValid;
+	mSelect->mVisible = true;
+	mSelect->mEnabled = selectDevice->mValid;
 
-	uiSelect.mOptions.clear();
-	for(int i = 0; i < num; ++i)
-	{
-		UISelect::Pair pair;
-		pair.mID = Property(Selects::Prop_ID0 + i).GetString();
-		pair.mText = Property(Selects::Prop_Text0 + i).GetString();
-		uiSelect.mOptions.push_back(pair);
-	}
-	uiSelect.mSelected = selected;
+	mSelect->mOptions = selectDevice->mOptions;
+	mSelect->mSelected = selectDevice->mSelected.Get();
 }
 
-void SelectDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessage& message)
+void SelectDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
-	assert(controlID == Selects::Ctrl_Select);
+	SelectDevice* selectDevice = (SelectDevice*)mDevice;
+	assert(control == mSelect);
 
 	// read ui
-	int selected = uiState.Select(controlID).mSelected;
+	int selected = mSelect->mSelected;
 
 	// update other ui elements
 
 	// update device property
-	int propID = Selects::Prop_Selected;
-	Property(propID).SetInt(selected);
+	selectDevice->mSelected = selected;
 
 	// setup message
-	message.mChangedPropID = propID;
+	message.mChangedProperty = &selectDevice->mSelected; // TODO: is this weird? here the property is a property of the Device rather than the UIControl
 }
 
 //
@@ -76,22 +72,6 @@ void SelectDeviceUI::UIStateChanged(int controlID, UIState& uiState, DeviceMessa
 Selects::Selects()
 	: Reader("select")
 {
-	mDefs.resize(Prop_Num);
-	mDefs[Prop_Selected]   = PropertyDef("selected",   -1, PropertyDef::Flag_Ignore);
-	mDefs[Prop_EnumCmd]    = PropertyDef("enumCmd",    "", PropertyDef::Flag_Mandatory);
-	mDefs[Prop_SetCmd]     = PropertyDef("setCmd",     "", PropertyDef::Flag_Mandatory);
-	mDefs[Prop_NumOptions] = PropertyDef("numOptions", 0,  PropertyDef::Flag_Ignore);
-
-	for(int i = 0; i < Max_Options; ++i)
-	{
-		char optName[256];
-
-		sprintf(optName, "id%d", i);
-		mDefs[i + Prop_ID0]   = PropertyDef(optName, "");
-
-		sprintf(optName, "text%d", i);
-		mDefs[i + Prop_Text0] = PropertyDef(optName, "");
-	}
 }
 
 bool Selects::Read(const HNode& deviceNode, Device* device)
@@ -124,14 +104,17 @@ bool Selects::Read(const HNode& deviceNode, Device* device)
 
 void Selects::Worker_UpdateState(Device* device)
 {
-	std::string cmd = device->mPropertyData[Prop_EnumCmd].GetString();
+	SelectDevice* selectDevice = (SelectDevice*)device;
+	const char* cmd = selectDevice->mEnumCmd.Get();
 
 	int selected = -1;
 	bool ok = true;
-	int num = 0;
+
+	selectDevice->mSelected = -1;
+	selectDevice->mOptions.clear();
 
 	Exec::TStringArray lines;
-	int ret = Exec::Run(cmd.c_str(), !SelectsNoisy, &lines);
+	int ret = Exec::Run(cmd, !SelectsNoisy, &lines);
 	if (ret == 0)
 	{
 		for(std::string& line : lines)
@@ -144,7 +127,7 @@ void Selects::Worker_UpdateState(Device* device)
 				if (*last == '*')
 				{
 					*last = 0;
-					selected = num;
+					selected = selectDevice->mOptions.size();
 				}
 
 				char* delimit = strchr(buf, ',');
@@ -155,38 +138,40 @@ void Selects::Worker_UpdateState(Device* device)
 					text = delimit + 1;
 				}
 
-				device->Property(Prop_ID0 + num).SetString(buf);
-				device->Property(Prop_Text0 + num).SetString(text);
-				num++;
+				UISelect::Pair pair;
+				pair.mID = buf;
+				pair.mText = text;
+				selectDevice->mOptions.push_back(pair);
 			}
 		}
 	}
+	else
+		ok = false;
 
-	if (num && selected == -1)
+	if (selectDevice->mOptions.size() && selected == -1)
 		selected = 0; // concession to user error
-	device->Property(Prop_NumOptions).SetInt(num);
 
 	if (SelectsNoisy)
-		printf("Selects: refresh: %s (selection %d) returned %d\n", cmd.c_str(), selected, ok);
+		printf("Selects: refresh: %s (selection %d) returned %d\n", cmd, selected, ok);
 
-	device->Property(Prop_Selected).SetInt(selected);
+	selectDevice->mSelected = selected;
 }
 
 bool Selects::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
-	int propID = deviceMessage.mChangedPropID;
-	assert(propID == Prop_Selected);
+	SelectDevice* selectDevice = (SelectDevice*)deviceMessage.mDevice;
+	assert(deviceMessage.mChangedProperty == &selectDevice->mSelected);
 
 	Device* toggleDevice = deviceMessage.mDevice;
-	int selected = toggleDevice->Property(Prop_Selected).GetInt();
-	int numOptions = toggleDevice->Property(Prop_NumOptions).GetInt();
+	int selected = selectDevice->mSelected.Get();
+	int numOptions = (int)selectDevice->mOptions.size();
 
 	if (selected >= 0 && selected < numOptions)
 	{
-		std::string cmd = toggleDevice->mPropertyData[Prop_SetCmd].GetString();
+		std::string cmd = selectDevice->mSetCmd.Get();
 		cmd += " ";
 
-		std::string param = toggleDevice->mPropertyData[Prop_ID0 + selected].GetString();
+		const std::string& param = selectDevice->mOptions[selected].mID;
 		cmd += param; // TODO: do we need to quote this?
 
 		if (SelectsNoisy == false)
@@ -205,4 +190,3 @@ bool Selects::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMes
 
 	return true;
 }
-*/
