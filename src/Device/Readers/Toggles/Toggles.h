@@ -28,10 +28,10 @@ struct ToggleDevice : Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		Device::Reflect(data);
-        data.Add(PropertyDef("enabled",    PropertyType::Bool,        offsetof(ToggleDevice, mEnabled),    sizeof(mEnabled),    PropertyDef::Flag_Ignore)); // i hadn't originally marked this as ignore, but i think it is
-        data.Add(PropertyDef("checkCmd",   PropertyType::FixedString, offsetof(ToggleDevice, mCheckCmd),   sizeof(mCheckCmd),   PropertyDef::Flag_Mandatory));
-        data.Add(PropertyDef("enableCmd",  PropertyType::FixedString, offsetof(ToggleDevice, mEnableCmd),  sizeof(mEnableCmd),  PropertyDef::Flag_Mandatory));
-        data.Add(PropertyDef("disableCmd", PropertyType::FixedString, offsetof(ToggleDevice, mDisableCmd), sizeof(mDisableCmd), PropertyDef::Flag_Mandatory));
+        _Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_Ignore); // i hadn't originally marked this as ignore, but i think it is
+        _Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_Mandatory);
+        _Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_Mandatory);
+        _Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_Mandatory);
     }
 };
 

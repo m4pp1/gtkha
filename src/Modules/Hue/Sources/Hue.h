@@ -37,8 +37,8 @@ struct HueDevice : BasicDevice
     virtual void Reflect(PropReflectData& data) const override
     {
 		BasicDevice::Reflect(data);
-        data.Add(PropertyDef("type",   PropertyType::Int,  offsetof(HueDevice, mType),          sizeof(mType)));
-        data.Add(PropertyDef("hasBri", PropertyType::Bool, offsetof(HueDevice, mHasBrightness), sizeof(mHasBrightness)));
+        _Add(data, "type",   &mType         );
+        _Add(data, "hasBri", &mHasBrightness);
     }
 };
 

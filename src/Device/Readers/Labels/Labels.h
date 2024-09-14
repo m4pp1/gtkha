@@ -28,9 +28,9 @@ struct LabelDevice : Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-        data.Add(PropertyDef("text",   PropertyType::FixedString, offsetof(LabelDevice, mText),   sizeof(mText),   PropertyDef::Flag_ParseText));
-        data.Add(PropertyDef("width",  PropertyType::Int,         offsetof(LabelDevice, mWidth),  sizeof(mWidth),  0));
-        data.Add(PropertyDef("getCmd", PropertyType::FixedString, offsetof(LabelDevice, mGetCmd), sizeof(mGetCmd), PropertyDef::Flag_Mandatory));
+        _Add(data, "text",   &mText,   PropertyDef::Flag_ParseText);
+        _Add(data, "width",  &mWidth,  0);
+        _Add(data, "getCmd", &mGetCmd, PropertyDef::Flag_Mandatory);
     }
 };
 

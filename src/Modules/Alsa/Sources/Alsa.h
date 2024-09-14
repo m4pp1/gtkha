@@ -34,11 +34,11 @@ struct AlsaDevice : BasicDevice
     virtual void Reflect(PropReflectData& data) const override
     {
 		BasicDevice::Reflect(data);
-        data.Add(PropertyDef("min",      PropertyType::Float,       offsetof(AlsaDevice, mMin),          sizeof(mMin)      ));
-        data.Add(PropertyDef("max",      PropertyType::Float,       offsetof(AlsaDevice, mMax),          sizeof(mMax)      ));
-        data.Add(PropertyDef("cardID",   PropertyType::FixedString, offsetof(AlsaDevice, mCardID),       sizeof(mCardID)   ));
-        data.Add(PropertyDef("elemName", PropertyType::FixedString, offsetof(AlsaDevice, mElemName),     sizeof(mElemName) ));
-        data.Add(PropertyDef("type",     PropertyType::Int,         offsetof(AlsaDevice, mType),         sizeof(mType)     ));
+        _Add(data, "min",      &mMin     );
+        _Add(data, "max",      &mMax     );
+        _Add(data, "cardID",   &mCardID  );
+        _Add(data, "elemName", &mElemName);
+        _Add(data, "type",     &mType    );
     }
 };
 

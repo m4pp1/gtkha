@@ -36,9 +36,9 @@ struct Device : Reflectable
 			PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText |
 			PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory;
 
-        data.Add(PropertyDef("label", PropertyType::FixedString, offsetof(Device, mName),  sizeof(mName ), labelFlags )); // TODO: text is 'label' for legacy reasons. decide on either Name or label
-        data.Add(PropertyDef("sizex", PropertyType::Int,         offsetof(Device, mSizeX), sizeof(mSizeX)));
-        data.Add(PropertyDef("sizey", PropertyType::Int,         offsetof(Device, mSizeY), sizeof(mSizeY)));
+		_Add(data, "label", &mName, labelFlags); // TODO: text is 'label' for legacy reasons. decide on either Name or label
+		_Add(data, "sizex", &mSizeX);
+		_Add(data, "sizey", &mSizeY);
     }
 
 	bool mValid = false;

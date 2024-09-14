@@ -43,7 +43,7 @@ struct MPDMainDevice : public Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		Device::Reflect(data);
-        data.Add(PropertyDef("playing", PropertyType::Bool, offsetof(MPDMainDevice, mPlaying), sizeof(mPlaying)));
+        _Add(data, "playing", &mPlaying);
     }
 };
 

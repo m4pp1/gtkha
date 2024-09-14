@@ -60,9 +60,8 @@ struct UIControl : Reflectable
     //virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
     virtual void Reflect(PropReflectData& data) const override
     {
-        // we could use macros here, but i'm a bit macro'd out after the last implementation
-        data.Add(PropertyDef("sizex", PropertyType::Int, offsetof(UIControl, mSizeX), sizeof(mSizeX)));
-        data.Add(PropertyDef("sizey", PropertyType::Int, offsetof(UIControl, mSizeY), sizeof(mSizeY)));
+		_Add(data, "sizex", &mSizeX);
+		_Add(data, "sizey", &mSizeY);
     }
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
@@ -108,9 +107,9 @@ struct UIButton : UIControl
     virtual void Reflect(PropReflectData& data) const override
     {
         UIControl::Reflect(data);
-        data.Add(PropertyDef("label",       PropertyType::FixedString, offsetof(UIButton, mLabel),       sizeof(mLabel      )));
-        data.Add(PropertyDef("labelSuffix", PropertyType::FixedString, offsetof(UIButton, mLabelSuffix), sizeof(mLabelSuffix)));
-        data.Add(PropertyDef("icon",        PropertyType::FixedString, offsetof(UIButton, mIcon),        sizeof(mIcon       )));
+		_Add(data, "label",       &mLabel);
+        _Add(data, "labelSuffix", &mLabelSuffix);
+        _Add(data, "icon",        &mIcon);
     }
 
     FixedStringPropertyData mLabel;       // EChildType::Text
@@ -147,10 +146,10 @@ struct UISlider : UIControl
     virtual void Reflect(PropReflectData& data) const override
     {
         UIControl::Reflect(data);
-        data.Add(PropertyDef("value", PropertyType::Float, offsetof(UISlider, mValue), sizeof(mValue)));
-        data.Add(PropertyDef("min",   PropertyType::Float, offsetof(UISlider, mMin  ), sizeof(mMin  )));
-        data.Add(PropertyDef("max",   PropertyType::Float, offsetof(UISlider, mMax  ), sizeof(mMax  )));
-        data.Add(PropertyDef("step",  PropertyType::Float, offsetof(UISlider, mStep ), sizeof(mStep )));
+        _Add(data, "value", &mValue);
+        _Add(data, "min",   &mMin  );
+        _Add(data, "max",   &mMax  );
+        _Add(data, "step",  &mStep );
     }
 
     FloatPropertyData mValue = FloatPropertyData(0.0f);

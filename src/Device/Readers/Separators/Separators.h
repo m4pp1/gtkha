@@ -26,7 +26,7 @@ struct SeparatorDevice : public Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-        data.Add(PropertyDef("orient", PropertyType::Int, offsetof(SeparatorDevice, mOrientation), sizeof(mOrientation), PropertyDef::Flag_Ignore)); // ignore until we can read enums
+        _Add(data, "orient", &mOrientation, PropertyDef::Flag_Ignore); // ignore until we can read enums
     }
 };
 

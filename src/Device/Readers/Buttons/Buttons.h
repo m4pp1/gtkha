@@ -27,9 +27,9 @@ struct ButtonDevice : Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		Device::Reflect(data); // TODO: how did image, label, separator work without this
-        data.Add(PropertyDef("labelSuffix", PropertyType::FixedString, offsetof(ButtonDevice, mLabelSuffix), sizeof(mLabelSuffix), PropertyDef::Flag_Ignore));
-        data.Add(PropertyDef("enabled",     PropertyType::Bool,        offsetof(ButtonDevice, mEnabled),     sizeof(mEnabled),     PropertyDef::Flag_Ignore));
-        data.Add(PropertyDef("clickCmd",    PropertyType::FixedString, offsetof(ButtonDevice, mClickCmd),    sizeof(mClickCmd),    PropertyDef::Flag_Mandatory));
+        _Add(data, "labelSuffix", &mLabelSuffix, PropertyDef::Flag_Ignore);
+        _Add(data, "enabled",     &mEnabled,     PropertyDef::Flag_Ignore);
+        _Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_Mandatory);
     }
 };
 

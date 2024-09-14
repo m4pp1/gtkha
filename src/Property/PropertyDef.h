@@ -77,6 +77,18 @@ struct Reflectable
     virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
     virtual void Reflect(PropReflectData& reflect) const = 0; // call reflect.Add() for members you want reflected
 
+    // Reflect() implementations can call
+    // - _Add(data, "label", &mName, labelFlags);
+    // rather than
+    // - refect.Add(PropertyDef("label", PropertyType::FixedString, offsetof(Device, mName),  sizeof(mName ), labelFlags ));
+    // untested with multiple inheritance where we aren't the first parent, and subsequent 'this' offsetting
+    template<typename T>
+    void _Add(PropReflectData& reflectData, const char* name, const T* propertyData, int flags = 0) const
+    {
+        static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
+        reflectData.Add(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags));
+    }
+
     // reflection data accessor
     // caches data using a static map with 'type' as the key
     const PropReflectData& GetReflectionData() const;

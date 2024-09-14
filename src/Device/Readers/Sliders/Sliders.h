@@ -28,9 +28,9 @@ struct SliderDevice : Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		Device::Reflect(data);
-        data.Add(PropertyDef("enabled", PropertyType::Float,       offsetof(SliderDevice, mValue),  sizeof(mValue),  PropertyDef::Flag_Ignore)); // i hadn't originally marked this as ignore, but i think it is
-        data.Add(PropertyDef("getCmd",  PropertyType::FixedString, offsetof(SliderDevice, mGetCmd), sizeof(mGetCmd), PropertyDef::Flag_Mandatory));
-        data.Add(PropertyDef("setCmd",  PropertyType::FixedString, offsetof(SliderDevice, mSetCmd), sizeof(mSetCmd), PropertyDef::Flag_Mandatory));
+        _Add(data, "enabled", &mValue,  PropertyDef::Flag_Ignore   ); // i hadn't originally marked this as ignore, but i think it is
+        _Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_Mandatory);
+        _Add(data, "setCmd",  &mSetCmd, PropertyDef::Flag_Mandatory);
     }
 };
 

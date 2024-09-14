@@ -40,9 +40,9 @@ struct Image : public Device
     virtual void Reflect(PropReflectData& data) const override
     {
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory); [see Prop_Text declaration]
-        data.Add(PropertyDef("url",    PropertyType::FixedString, offsetof(Image, mURL),    sizeof(mURL ),  PropertyDef::Flag_Mandatory));
-        data.Add(PropertyDef("width",  PropertyType::Int,         offsetof(Image, mWidth),  sizeof(mWidth)  ));
-        data.Add(PropertyDef("height", PropertyType::Int,         offsetof(Image, mHeight), sizeof(mHeight) ));
+        _Add(data, "url",    &mURL,    PropertyDef::Flag_Mandatory);
+        _Add(data, "width",  &mWidth);
+        _Add(data, "height", &mHeight);
     }
 };
 

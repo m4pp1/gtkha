@@ -27,7 +27,7 @@ struct NestDevice : BasicDevice
     virtual void Reflect(PropReflectData& data) const override
     {
 		BasicDevice::Reflect(data);
-        data.Add(PropertyDef("current", PropertyType::Float,  offsetof(NestDevice, mCurrent), sizeof(mCurrent)));
+        _Add(data, "current", &mCurrent);
     }
 };
 
