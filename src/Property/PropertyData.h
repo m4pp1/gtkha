@@ -5,97 +5,97 @@
 // PropertyType is not extensible, all types must be declared here
 enum class PropertyType
 {
-    Invalid = -1,
-    Int,
-    Float,
-    Bool,
-    FixedString,
+	Invalid = -1,
+	Int,
+	Float,
+	Bool,
+	FixedString,
 };
 
 // we want to avoid having virtual methods in PropBase as it bloats them with a vtable pointer
 // derived implementations expose Set()ters, really only so they can trigger binding updates
 struct PropertyData // fka PropertyData
 {
-    ~PropertyData()
-    {
-        PropertyBinding::Deleted(this);
-    }
+	~PropertyData()
+	{
+		PropertyBinding::Deleted(this);
+	}
 
-    void Updated()
-    {
-        PropertyBinding::Updated(this);
-    }
+	void Updated()
+	{
+		PropertyBinding::Updated(this);
+	}
 };
 
 struct IntPropertyData : PropertyData
 {
-    IntPropertyData() = default;
-    IntPropertyData(int value) { Set(value, false); } // pass false, nothing can have established a binding at this point
-    void Set(int value, bool update = true) { mValue = value; if (update) Updated(); }
-    int Get() const { return mValue; }
-    static constexpr PropertyType Type = PropertyType::Int;
+	IntPropertyData() = default;
+	IntPropertyData(int value) { Set(value, false); } // pass false, nothing can have established a binding at this point
+	void Set(int value, bool update = true) { mValue = value; if (update) Updated(); }
+	int Get() const { return mValue; }
+	static constexpr PropertyType Type = PropertyType::Int;
 
-    // can probably do this with macros. key thing is make sure you call 'Set' with false to avoid endless recursion
-    static void Copy(const PropertyData& from, PropertyData& to)
-    {
-        const IntPropertyData& afrom = (const IntPropertyData&)from;
-        IntPropertyData& ato = (IntPropertyData&)to;
+	// can probably do this with macros. key thing is make sure you call 'Set' with false to avoid endless recursion
+	static void Copy(const PropertyData& from, PropertyData& to)
+	{
+		const IntPropertyData& afrom = (const IntPropertyData&)from;
+		IntPropertyData& ato = (IntPropertyData&)to;
 
-        ato.Set(afrom.mValue, false);
-    }
+		ato.Set(afrom.mValue, false);
+	}
 
-    int mValue;
+	int mValue;
 };
 
 struct FloatPropertyData : PropertyData
 {
-    FloatPropertyData() = default;
-    FloatPropertyData(float value) { Set(value, false); }
-    void Set(float value, bool update = true) { mValue = value; if (update) Updated(); }
-    float Get() const { return mValue; }
-    static constexpr PropertyType Type = PropertyType::Float;
+	FloatPropertyData() = default;
+	FloatPropertyData(float value) { Set(value, false); }
+	void Set(float value, bool update = true) { mValue = value; if (update) Updated(); }
+	float Get() const { return mValue; }
+	static constexpr PropertyType Type = PropertyType::Float;
 
-    static void Copy(const PropertyData& from, PropertyData& to)
-    {
-        const FloatPropertyData& afrom = (const FloatPropertyData&)from;
-        FloatPropertyData& ato = (FloatPropertyData&)to;
+	static void Copy(const PropertyData& from, PropertyData& to)
+	{
+		const FloatPropertyData& afrom = (const FloatPropertyData&)from;
+		FloatPropertyData& ato = (FloatPropertyData&)to;
 
-        ato.Set(afrom.mValue, false);
-    }
+		ato.Set(afrom.mValue, false);
+	}
 
-    float mValue;
+	float mValue;
 };
 
 struct BoolPropertyData : PropertyData
 {
-    BoolPropertyData() = default;
-    BoolPropertyData(bool value) { Set(value, false); }
-    void Set(bool value, bool update = true) { mValue = value; if (update) Updated(); }
-    bool Get() const { return mValue; }
-    static constexpr PropertyType Type = PropertyType::Bool;
+	BoolPropertyData() = default;
+	BoolPropertyData(bool value) { Set(value, false); }
+	void Set(bool value, bool update = true) { mValue = value; if (update) Updated(); }
+	bool Get() const { return mValue; }
+	static constexpr PropertyType Type = PropertyType::Bool;
 
-    static void Copy(const PropertyData& from, PropertyData& to)
-    {
-        const BoolPropertyData& afrom = (const BoolPropertyData&)from;
-        BoolPropertyData& ato = (BoolPropertyData&)to;
+	static void Copy(const PropertyData& from, PropertyData& to)
+	{
+		const BoolPropertyData& afrom = (const BoolPropertyData&)from;
+		BoolPropertyData& ato = (BoolPropertyData&)to;
 
-        ato.Set(afrom.mValue, false);
-    }
+		ato.Set(afrom.mValue, false);
+	}
 
-    bool mValue;
+	bool mValue;
 };
 
 struct FixedStringPropertyData : PropertyData
 {
-    FixedStringPropertyData() = default;
+	FixedStringPropertyData() = default;
 	FixedStringPropertyData(std::string& text) { Set(text, false); }
-    FixedStringPropertyData(const char* text) { Set(text, false); }
-    void Set(const std::string& text, bool update = true)
+	FixedStringPropertyData(const char* text) { Set(text, false); }
+	void Set(const std::string& text, bool update = true)
 	{
 		Set(text.c_str());
 	}
 	void Set(const char* text, bool update = true)
-    {
+	{
 		size_t len = strlen(text);
 		if (len < FixedStringLength)
 			strcpy(mText, text);
@@ -107,22 +107,22 @@ struct FixedStringPropertyData : PropertyData
 			mText[len] = 0;
 		}
 
-        if (update)
-            Updated();
-    }
-    const char* Get() const { return mText; }
-    static constexpr PropertyType Type = PropertyType::FixedString;
+		if (update)
+			Updated();
+	}
+	const char* Get() const { return mText; }
+	static constexpr PropertyType Type = PropertyType::FixedString;
 
-    static void Copy(const PropertyData& from, PropertyData& to)
-    {
-        const FixedStringPropertyData& afrom = (const FixedStringPropertyData&)from;
-        FixedStringPropertyData& ato = (FixedStringPropertyData&)to;
+	static void Copy(const PropertyData& from, PropertyData& to)
+	{
+		const FixedStringPropertyData& afrom = (const FixedStringPropertyData&)from;
+		FixedStringPropertyData& ato = (FixedStringPropertyData&)to;
 
-        ato.Set(afrom.mText, false);
-    }
+		ato.Set(afrom.mText, false);
+	}
 
 	static const size_t FixedStringLength = 512; // Size is preferable?
-    char mText[FixedStringLength] = { 0 };
+	char mText[FixedStringLength] = { 0 };
 };
 
 #if 0
@@ -131,18 +131,18 @@ struct FixedStringPropertyData : PropertyData
 // this uses a fixed size array, but we can use std::vector<> now it's possible to implement copy functions (rather than relying on memcpy)
 struct PropStringArray : PropBase
 {
-    //std::vector<PropFixedString> mStrings;
-    PropStringArray(const size_t num)
-        : mNum(num)
-    {
-        mBuf = new PropFixedString[num];
-    }
-    ~PropStringArray()
-    {
-        delete[] mBuf;
-    }
-    PropFixedString* mBuf;
-    size_t mNum;
+	//std::vector<PropFixedString> mStrings;
+	PropStringArray(const size_t num)
+		: mNum(num)
+	{
+		mBuf = new PropFixedString[num];
+	}
+	~PropStringArray()
+	{
+		delete[] mBuf;
+	}
+	PropFixedString* mBuf;
+	size_t mNum;
 };
 #endif
 

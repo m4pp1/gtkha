@@ -39,12 +39,12 @@ struct MPDMainDevice : public Device
 	
 	BoolPropertyData mPlaying = BoolPropertyData(false);
 
-    virtual THash GetType() const override { return 'DMPD'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'DMPD'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		Device::Reflect(data);
-        _Add(data, "playing", &mPlaying);
-    }
+		_Add(data, "playing", &mPlaying);
+	}
 };
 
 class MPDMainSource : public Source

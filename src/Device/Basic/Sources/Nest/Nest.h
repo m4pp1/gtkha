@@ -23,12 +23,12 @@ struct NestDevice : BasicDevice
 
 	FloatPropertyData mCurrent = FloatPropertyData(0.0f);
 
-    virtual THash GetType() const override { return 'DNES'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'DNES'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		BasicDevice::Reflect(data);
-        _Add(data, "current", &mCurrent);
-    }
+		_Add(data, "current", &mCurrent);
+	}
 };
 
 class NestSource : public Source

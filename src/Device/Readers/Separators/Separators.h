@@ -22,12 +22,12 @@ struct SeparatorDevice : public Device
 
 	IntPropertyData mOrientation;
 
-    virtual THash GetType() const override { return 'RSEP'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RSEP'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-        _Add(data, "orient", &mOrientation, PropertyDef::Flag_Ignore); // ignore until we can read enums
-    }
+		_Add(data, "orient", &mOrientation, PropertyDef::Flag_Ignore); // ignore until we can read enums
+	}
 };
 
 class Separators : public Reader

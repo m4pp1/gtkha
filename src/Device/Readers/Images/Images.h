@@ -36,14 +36,14 @@ struct Image : public Device
 	IntPropertyData         mWidth  = IntPropertyData(DefaultWidth);
 	IntPropertyData         mHeight = IntPropertyData(DefaultHeight);
 
-    virtual THash GetType() const override { return 'RIMG'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RIMG'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory); [see Prop_Text declaration]
-        _Add(data, "url",    &mURL,    PropertyDef::Flag_Mandatory);
-        _Add(data, "width",  &mWidth);
-        _Add(data, "height", &mHeight);
-    }
+		_Add(data, "url",    &mURL,    PropertyDef::Flag_Mandatory);
+		_Add(data, "width",  &mWidth);
+		_Add(data, "height", &mHeight);
+	}
 };
 
 class Images : public Reader

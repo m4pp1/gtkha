@@ -24,14 +24,14 @@ struct LabelDevice : Device
 	IntPropertyData         mWidth  = IntPropertyData(UIControl::Auto);
 	FixedStringPropertyData mGetCmd;
 
-    virtual THash GetType() const override { return 'RLAB'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RLAB'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-        _Add(data, "text",   &mText,   PropertyDef::Flag_ParseText);
-        _Add(data, "width",  &mWidth,  0);
-        _Add(data, "getCmd", &mGetCmd, PropertyDef::Flag_Mandatory);
-    }
+		_Add(data, "text",   &mText,   PropertyDef::Flag_ParseText);
+		_Add(data, "width",  &mWidth,  0);
+		_Add(data, "getCmd", &mGetCmd, PropertyDef::Flag_Mandatory);
+	}
 };
 
 class Labels : public Reader

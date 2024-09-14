@@ -24,14 +24,14 @@ struct SliderDevice : Device
 	FixedStringPropertyData mGetCmd;
 	FixedStringPropertyData mSetCmd;
 
-    virtual THash GetType() const override { return 'RSLI'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RSLI'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		Device::Reflect(data);
-        _Add(data, "enabled", &mValue,  PropertyDef::Flag_Ignore   ); // i hadn't originally marked this as ignore, but i think it is
-        _Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_Mandatory);
-        _Add(data, "setCmd",  &mSetCmd, PropertyDef::Flag_Mandatory);
-    }
+		_Add(data, "enabled", &mValue,  PropertyDef::Flag_Ignore   ); // i hadn't originally marked this as ignore, but i think it is
+		_Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_Mandatory);
+		_Add(data, "setCmd",  &mSetCmd, PropertyDef::Flag_Mandatory);
+	}
 };
 
 class Sliders : public Reader

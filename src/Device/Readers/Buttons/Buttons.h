@@ -23,14 +23,14 @@ struct ButtonDevice : Device
 	BoolPropertyData        mEnabled     = BoolPropertyData(false);
 	FixedStringPropertyData mClickCmd;
 
-    virtual THash GetType() const override { return 'RBUT'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RBUT'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		Device::Reflect(data); // TODO: how did image, label, separator work without this
-        _Add(data, "labelSuffix", &mLabelSuffix, PropertyDef::Flag_Ignore);
-        _Add(data, "enabled",     &mEnabled,     PropertyDef::Flag_Ignore);
-        _Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_Mandatory);
-    }
+		_Add(data, "labelSuffix", &mLabelSuffix, PropertyDef::Flag_Ignore);
+		_Add(data, "enabled",     &mEnabled,     PropertyDef::Flag_Ignore);
+		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_Mandatory);
+	}
 };
 
 class Buttons : public Reader

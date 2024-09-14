@@ -6,7 +6,7 @@ TCopyMap gTypeCopy;
 
 static void RegisterTypeCopy(const PropertyType type, TCopyFunc copyFunc)
 {
-    gTypeCopy.emplace(type, copyFunc);
+	gTypeCopy.emplace(type, copyFunc);
 }
 
 // ideally would be automatically triggered during startup eg. via static, didn't work when i tried it
@@ -21,14 +21,14 @@ void PropertyData_RegisterCopyFuncs()
 // possibly it would make more sense to have the whole def, this will suffice
 void PropertyData_Copy(PropertyType type, PropertyData* from, PropertyData* to, bool triggerUpdate)
 {
-    assert(from); // refs are preferable?
-    assert(to);
+	assert(from); // refs are preferable?
+	assert(to);
 
-    assert(gTypeCopy.find(type) != gTypeCopy.end());
-    TCopyFunc func = gTypeCopy[type];
-    (*func)(*from, *to);
+	assert(gTypeCopy.find(type) != gTypeCopy.end());
+	TCopyFunc func = gTypeCopy[type];
+	(*func)(*from, *to);
 
-    // trigger callback
-    if (triggerUpdate)
-        to->Updated();
+	// trigger callback
+	if (triggerUpdate)
+		to->Updated();
 }

@@ -11,7 +11,7 @@ namespace PropertyBinding
 {
 	void Done();
 
-    void Bind(
+	void Bind(
 		Reflectable* srcContainer, PropertyData* srcProperty, 
 		Reflectable* dstContainer, PropertyData* dstProperty,
 		const bool biDirectional);

@@ -5,13 +5,13 @@
 // Should this be a static class with Static_ methods instead?
 namespace PropertyBinding
 {
-    struct Binding
-    {
-        PropertyData*      mSrcProp;
-        const PropertyDef* mSrcDef;
-        PropertyData*      mDstProp;
-        const PropertyDef* mDstDef;
-    };
+	struct Binding
+	{
+		PropertyData*      mSrcProp;
+		const PropertyDef* mSrcDef;
+		PropertyData*      mDstProp;
+		const PropertyDef* mDstDef;
+	};
 
 	// Naively assume only one src->dst
 	typedef std::map<PropertyData*, Binding> TBindingMap;
@@ -24,10 +24,10 @@ namespace PropertyBinding
 
 	void Copy(PropertyData* srcProperty, bool triggerUpdate)
 	{
-        TBindingMap::iterator iter = mBindings.find(srcProperty);
-        if (iter != mBindings.end())
-        {
-            const Binding& binding = iter->second;
+		TBindingMap::iterator iter = mBindings.find(srcProperty);
+		if (iter != mBindings.end())
+		{
+			const Binding& binding = iter->second;
 
 			PropertyData_Copy(
 				binding.mSrcDef->mType, 
@@ -35,35 +35,35 @@ namespace PropertyBinding
 				binding.mDstProp,
 				triggerUpdate);
 
-            printf("updated\n");
-        }
+			printf("updated\n");
+		}
 	}
 
-    void Bind(
-        Reflectable* srcContainer, PropertyData* srcProperty,
-        Reflectable* dstContainer, PropertyData* dstProperty,
+	void Bind(
+		Reflectable* srcContainer, PropertyData* srcProperty,
+		Reflectable* dstContainer, PropertyData* dstProperty,
 		const bool biDirectional)
-    {
-        const PropertyDef* srcDef = srcContainer->GetPropDefFor(srcProperty);
-        const PropertyDef* dstDef = dstContainer->GetPropDefFor(dstProperty);
-        assert(srcDef->mType == dstDef->mType);
+	{
+		const PropertyDef* srcDef = srcContainer->GetPropDefFor(srcProperty);
+		const PropertyDef* dstDef = dstContainer->GetPropDefFor(dstProperty);
+		assert(srcDef->mType == dstDef->mType);
 
-        Binding bind;
-        bind.mSrcProp = srcProperty;
-        bind.mSrcDef  = srcDef;
-        bind.mDstProp = dstProperty;
-        bind.mDstDef  = dstDef;
-        mBindings.emplace(srcProperty, bind);
+		Binding bind;
+		bind.mSrcProp = srcProperty;
+		bind.mSrcDef  = srcDef;
+		bind.mDstProp = dstProperty;
+		bind.mDstDef  = dstDef;
+		mBindings.emplace(srcProperty, bind);
 
 		if (biDirectional)
 		{
 			std::swap(bind.mSrcProp, bind.mDstProp);
 			std::swap(bind.mSrcDef,  bind.mDstDef);
-        	mBindings.emplace(dstProperty, bind);
+			mBindings.emplace(dstProperty, bind);
 		}
 
 		Copy(srcProperty, false); // i can't see the point of passing true here either
-    }
+	}
 
 	void Deleted(PropertyData* from)
 	{

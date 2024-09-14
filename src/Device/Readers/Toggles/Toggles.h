@@ -24,15 +24,15 @@ struct ToggleDevice : Device
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
 
-    virtual THash GetType() const override { return 'RTOG'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RTOG'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		Device::Reflect(data);
-        _Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_Ignore); // i hadn't originally marked this as ignore, but i think it is
-        _Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_Mandatory);
-        _Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_Mandatory);
-        _Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_Mandatory);
-    }
+		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_Ignore); // i hadn't originally marked this as ignore, but i think it is
+		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_Mandatory);
+		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_Mandatory);
+		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_Mandatory);
+	}
 };
 
 class Toggles : public Reader

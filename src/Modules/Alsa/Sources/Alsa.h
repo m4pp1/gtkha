@@ -30,16 +30,16 @@ struct AlsaDevice : BasicDevice
 	FixedStringPropertyData mElemName;
 	IntPropertyData         mType = IntPropertyData((int)EType::None);
 
-    virtual THash GetType() const override { return 'DALS'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'DALS'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		BasicDevice::Reflect(data);
-        _Add(data, "min",      &mMin     );
-        _Add(data, "max",      &mMax     );
-        _Add(data, "cardID",   &mCardID  );
-        _Add(data, "elemName", &mElemName);
-        _Add(data, "type",     &mType    );
-    }
+		_Add(data, "min",      &mMin     );
+		_Add(data, "max",      &mMax     );
+		_Add(data, "cardID",   &mCardID  );
+		_Add(data, "elemName", &mElemName);
+		_Add(data, "type",     &mType    );
+	}
 };
 
 class AlsaSource : public Source

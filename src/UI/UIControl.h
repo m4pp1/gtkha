@@ -40,7 +40,7 @@ struct UIControl : Reflectable
 	
 	// possibly we can merge this with Reflectable interface?
 	EControlType mType;
-    bool IsA(const EControlType type) const;
+	bool IsA(const EControlType type) const;
 
 	bool mVisible = true;
 	bool mEnabled = true; // interactive
@@ -57,12 +57,12 @@ struct UIControl : Reflectable
 	IntPropertyData mSizeX = IntPropertyData(Auto);
 	IntPropertyData mSizeY = IntPropertyData(Auto);
 
-    //virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	//virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		_Add(data, "sizex", &mSizeX);
 		_Add(data, "sizey", &mSizeY);
-    }
+	}
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
 	// store something platform specific here for the factory and internals to manage
@@ -75,14 +75,14 @@ struct UILabel : UIControl
 
 	UILabel() : UIControl(EControlType::Label) {}
 
-    virtual THash GetType() const override { return 'CLAB'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
-        data.Add(PropertyDef("label", PropertyType::FixedString, offsetof(UILabel, mLabel), sizeof(mLabel)));
-    }
+	virtual THash GetType() const override { return 'CLAB'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
+		data.Add(PropertyDef("label", PropertyType::FixedString, offsetof(UILabel, mLabel), sizeof(mLabel)));
+	}
 
-    FixedStringPropertyData mLabel;
+	FixedStringPropertyData mLabel;
 };
 
 static constexpr int ButtonWidth  = 100;
@@ -103,17 +103,17 @@ struct UIButton : UIControl
 		mSizeY.Set(ButtonHeight);
 	}
 
-    virtual THash GetType() const override { return 'CBUT'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CBUT'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 		_Add(data, "label",       &mLabel);
-        _Add(data, "labelSuffix", &mLabelSuffix);
-        _Add(data, "icon",        &mIcon);
-    }
+		_Add(data, "labelSuffix", &mLabelSuffix);
+		_Add(data, "icon",        &mIcon);
+	}
 
-    FixedStringPropertyData mLabel;       // EChildType::Text
-    FixedStringPropertyData mLabelSuffix; // EChildType::Text
+	FixedStringPropertyData mLabel;       // EChildType::Text
+	FixedStringPropertyData mLabelSuffix; // EChildType::Text
 	FixedStringPropertyData mIcon;        // EChildType::Icon
 };
 
@@ -125,14 +125,14 @@ struct UIToggleButton : UIButton
 		mType = EControlType::ToggleButton;
 	}
 
-    virtual THash GetType() const override { return 'CTOG'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIButton::Reflect(data);
-        data.Add(PropertyDef("pressed", PropertyType::Bool, offsetof(UIToggleButton, mPressed), sizeof(mPressed)));
-    }
+	virtual THash GetType() const override { return 'CTOG'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIButton::Reflect(data);
+		data.Add(PropertyDef("pressed", PropertyType::Bool, offsetof(UIToggleButton, mPressed), sizeof(mPressed)));
+	}
 
-    BoolPropertyData mPressed = BoolPropertyData(false);
+	BoolPropertyData mPressed = BoolPropertyData(false);
 };
 
 struct UISlider : UIControl
@@ -142,22 +142,22 @@ struct UISlider : UIControl
 		mSizeX.Set(SliderWidth);
 	}
 
-    virtual THash GetType() const override { return 'CSLI'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
-        _Add(data, "value", &mValue);
-        _Add(data, "min",   &mMin  );
-        _Add(data, "max",   &mMax  );
-        _Add(data, "step",  &mStep );
-    }
+	virtual THash GetType() const override { return 'CSLI'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
+		_Add(data, "value", &mValue);
+		_Add(data, "min",   &mMin  );
+		_Add(data, "max",   &mMax  );
+		_Add(data, "step",  &mStep );
+	}
 
-    FloatPropertyData mValue = FloatPropertyData(0.0f);
+	FloatPropertyData mValue = FloatPropertyData(0.0f);
 
 	// only valid for UI_GetState
-    FloatPropertyData mMin  = FloatPropertyData(0.0f);
-    FloatPropertyData mMax  = FloatPropertyData(1.0f);
-    FloatPropertyData mStep = FloatPropertyData(0.1f);
+	FloatPropertyData mMin  = FloatPropertyData(0.0f);
+	FloatPropertyData mMax  = FloatPropertyData(1.0f);
+	FloatPropertyData mStep = FloatPropertyData(0.1f);
 };
 
 struct UISelect : UIControl
@@ -168,10 +168,10 @@ struct UISelect : UIControl
 		mSizeX.Set(ButtonWidth);
 	}
 
-    virtual THash GetType() const override { return 'CSEL'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CSEL'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 	}
 
 	int mSelected = -1;
@@ -187,10 +187,10 @@ struct UIImage : UIControl
 {
 	UIImage() : UIControl(EControlType::Image) {}
 
-    virtual THash GetType() const override { return 'CIMG'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CIMG'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 	}
 
 	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
@@ -200,10 +200,10 @@ struct UIContainer : UIControl
 {
 	UIContainer(EControlType type) : UIControl(type) {}
 
-    virtual THash GetType() const override { return 'CCON'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CCON'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 	}
 
 	struct Setup
@@ -230,10 +230,10 @@ struct UIBoxContainer : UIContainer
 {
 	UIBoxContainer() : UIContainer(EControlType::BoxContainer) {}
 
-    virtual THash GetType() const override { return 'CBOX'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CBOX'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 	}
 
 	struct Setup : UIContainer::Setup
@@ -274,21 +274,21 @@ struct UISeparator : UIControl
 {
 	UISeparator() : UIControl(EControlType::Separator) {}
 
-    virtual THash GetType() const override { return 'CSEP'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
-        UIControl::Reflect(data);
+	virtual THash GetType() const override { return 'CSEP'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
+		UIControl::Reflect(data);
 	}
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts
 inline bool UIControl::IsA(const EControlType type) const
 {
-    if (type == mType)
-        return true;
+	if (type == mType)
+		return true;
 
-    if (mType == EControlType::ToggleButton && type == EControlType::Button)
-        return true;
+	if (mType == EControlType::ToggleButton && type == EControlType::Button)
+		return true;
 
-    return false;
+	return false;
 }

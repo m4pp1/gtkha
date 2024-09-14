@@ -8,63 +8,63 @@ struct PropertyDef
 	static constexpr int Flag_Ignore    = 0x0001; // if we're loading from config, don't attempt to read this
 	static constexpr int Flag_Mandatory = 0x0002; // if we're loading from config, error if this property was undefined
 	static constexpr int Flag_ParseText = 0x0004; // if we're loading from config, run string through ParseText()
-    static constexpr int Flag_Script          = 0x0008; // if populating data from Script output, try to fill this value
-    static constexpr int Flag_ScriptMandatory = 0x0010; // if populating data from Script output, error if there was no column data for this
+	static constexpr int Flag_Script          = 0x0008; // if populating data from Script output, try to fill this value
+	static constexpr int Flag_ScriptMandatory = 0x0010; // if populating data from Script output, error if there was no column data for this
 
-    PropertyDef(const char* name, PropertyType type, int offset, size_t size, int flags = 0)
-        : mName(name)
-        , mType(type)
-        , mOffset(offset)
-        , mSize(size)
-        , mFlags(flags)
-    {
-        //printf("ctor\n");
-    }
+	PropertyDef(const char* name, PropertyType type, int offset, size_t size, int flags = 0)
+		: mName(name)
+		, mType(type)
+		, mOffset(offset)
+		, mSize(size)
+		, mFlags(flags)
+	{
+		//printf("ctor\n");
+	}
 
-    PropertyDef(const PropertyDef& other)
-    {
-        //printf("copy\n");
-        memcpy(this, &other, sizeof(other));
-    }
+	PropertyDef(const PropertyDef& other)
+	{
+		//printf("copy\n");
+		memcpy(this, &other, sizeof(other));
+	}
 
-    ~PropertyDef()
-    {
-        //printf("dtor\n");
-    }
+	~PropertyDef()
+	{
+		//printf("dtor\n");
+	}
 
-    const char* mName;
-    PropertyType mType;
-    int mOffset;
-    size_t mSize;
-    int mFlags;
+	const char* mName;
+	PropertyType mType;
+	int mOffset;
+	size_t mSize;
+	int mFlags;
 };
 
 // reflection data for a Reflectable
 struct PropReflectData
 {
-    typedef std::vector<PropertyDef> TDefArray;
-    TDefArray mDefs;
+	typedef std::vector<PropertyDef> TDefArray;
+	TDefArray mDefs;
 
-    void Add(const PropertyDef& def)
-    {
-        // possibly temporary sanity check: more of an issue for PropertyData_Copy() than anything else
-        switch(def.mType)
-        {
-        case PropertyType::Int:         assert(def.mSize == sizeof(IntPropertyData));         break;
-        case PropertyType::Float:       assert(def.mSize == sizeof(FloatPropertyData));       break;
-        case PropertyType::Bool:        assert(def.mSize == sizeof(BoolPropertyData));        break;
-        case PropertyType::FixedString: assert(def.mSize == sizeof(FixedStringPropertyData)); break;
-        default:                        assert(false);                                        break;
-        }
+	void Add(const PropertyDef& def)
+	{
+		// possibly temporary sanity check: more of an issue for PropertyData_Copy() than anything else
+		switch(def.mType)
+		{
+		case PropertyType::Int:         assert(def.mSize == sizeof(IntPropertyData));         break;
+		case PropertyType::Float:       assert(def.mSize == sizeof(FloatPropertyData));       break;
+		case PropertyType::Bool:        assert(def.mSize == sizeof(BoolPropertyData));        break;
+		case PropertyType::FixedString: assert(def.mSize == sizeof(FixedStringPropertyData)); break;
+		default:                        assert(false);                                        break;
+		}
 
-        mDefs.push_back(def);
-    }
+		mDefs.push_back(def);
+	}
 
-    void Log() const
-    {
-        for(const PropertyDef& def : mDefs)
-            printf("%s %d\n", def.mName, def.mOffset);
-    }
+	void Log() const
+	{
+		for(const PropertyDef& def : mDefs)
+			printf("%s %d\n", def.mName, def.mOffset);
+	}
 };
 
 // class which can be reflected
@@ -73,40 +73,40 @@ struct PropReflectData
 typedef unsigned int THash;
 struct Reflectable
 {
-    // derived classes implement these (rename GetType() to GetReflectableType()?)
-    virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
-    virtual void Reflect(PropReflectData& reflect) const = 0; // call reflect.Add() for members you want reflected
+	// derived classes implement these (rename GetType() to GetReflectableType()?)
+	virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
+	virtual void Reflect(PropReflectData& reflect) const = 0; // call reflect.Add() for members you want reflected
 
-    // Reflect() implementations can call
-    // - _Add(data, "label", &mName, labelFlags);
-    // rather than
-    // - refect.Add(PropertyDef("label", PropertyType::FixedString, offsetof(Device, mName),  sizeof(mName ), labelFlags ));
-    // untested with multiple inheritance where we aren't the first parent, and subsequent 'this' offsetting
-    template<typename T>
-    void _Add(PropReflectData& reflectData, const char* name, const T* propertyData, int flags = 0) const
-    {
-        static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
-        reflectData.Add(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags));
-    }
+	// Reflect() implementations can call
+	// - _Add(data, "label", &mName, labelFlags);
+	// rather than
+	// - refect.Add(PropertyDef("label", PropertyType::FixedString, offsetof(Device, mName),  sizeof(mName ), labelFlags ));
+	// untested with multiple inheritance where we aren't the first parent, and subsequent 'this' offsetting
+	template<typename T>
+	void _Add(PropReflectData& reflectData, const char* name, const T* propertyData, int flags = 0) const
+	{
+		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
+		reflectData.Add(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags));
+	}
 
-    // reflection data accessor
-    // caches data using a static map with 'type' as the key
-    const PropReflectData& GetReflectionData() const;
+	// reflection data accessor
+	// caches data using a static map with 'type' as the key
+	const PropReflectData& GetReflectionData() const;
 
-    // property definition lookup
-    // required for bindings
-    // propBase should be a member inside 'this'
-    const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
+	// property definition lookup
+	// required for bindings
+	// propBase should be a member inside 'this'
+	const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
 };
 
 inline std::string FourCC(THash type)
 {
-    char text[5];
-    text[0] = (type >> 24);
-    text[1] = (type >> 16) & 0xff;
-    text[2] = (type >> 8)  & 0xff;
-    text[3] = (type >> 0)  & 0xff;
-    text[4] = 0;
-    return std::string(text);
+	char text[5];
+	text[0] = (type >> 24);
+	text[1] = (type >> 16) & 0xff;
+	text[2] = (type >> 8)  & 0xff;
+	text[3] = (type >> 0)  & 0xff;
+	text[4] = 0;
+	return std::string(text);
 }
 

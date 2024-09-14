@@ -29,9 +29,9 @@ struct Device : Reflectable
 	IntPropertyData         mSizeX = IntPropertyData(-1);
 	IntPropertyData         mSizeY = IntPropertyData(-1);
 
-    virtual THash GetType() const override { return 'DDEV'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'DDEV'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		const int labelFlags = 
 			PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText |
 			PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory;
@@ -39,7 +39,7 @@ struct Device : Reflectable
 		_Add(data, "label", &mName, labelFlags); // TODO: text is 'label' for legacy reasons. decide on either Name or label
 		_Add(data, "sizex", &mSizeX);
 		_Add(data, "sizey", &mSizeY);
-    }
+	}
 
 	bool mValid = false;
 

@@ -32,14 +32,14 @@ struct SelectDevice : public Device
 	// let's at least use the same type as the UIControl though
 	std::vector<UISelect::Pair> mOptions;
 
-    virtual THash GetType() const override { return 'RSEL'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'RSEL'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		Device::Reflect(data);
-        _Add(data, "selected",   &mSelected, PropertyDef::Flag_Ignore);
-        _Add(data, "enumCmd",    &mEnumCmd,  PropertyDef::Flag_Mandatory);
-        _Add(data, "setCmd",     &mSetCmd,   PropertyDef::Flag_Mandatory);
-    }
+		_Add(data, "selected",   &mSelected, PropertyDef::Flag_Ignore);
+		_Add(data, "enumCmd",    &mEnumCmd,  PropertyDef::Flag_Mandatory);
+		_Add(data, "setCmd",     &mSetCmd,   PropertyDef::Flag_Mandatory);
+	}
 
 	virtual void RefreshFrom(const Device& srcDevice) override
 	{

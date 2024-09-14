@@ -18,12 +18,12 @@ struct ScriptDevice : BasicDevice
 
 	BoolPropertyData mHasValue = BoolPropertyData(true);
 
-    virtual THash GetType() const override { return 'DSCR'; }
-    virtual void Reflect(PropReflectData& data) const override
-    {
+	virtual THash GetType() const override { return 'DSCR'; }
+	virtual void Reflect(PropReflectData& data) const override
+	{
 		BasicDevice::Reflect(data);
-        data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue), PropertyDef::Flag_Script));
-    }
+		data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue), PropertyDef::Flag_Script));
+	}
 };
 
 class ScriptSource : public Source
