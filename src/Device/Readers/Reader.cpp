@@ -17,7 +17,7 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 	const PropReflectData& reflectionData = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
 	for(const PropertyDef& def : reflectionData.mDefs)
 	{
-		PropertyData* data = (PropertyData*) ((char*)device + def.mOffset); // pointer maths, per Device::RefreshFrom()
+		PropertyData* data = (PropertyData*) ((char*)device + def.mOffset); // #ptrmaths per Device::RefreshFrom()
 		const char* defName = def.mName;
 		const int flags = def.mFlags;
 		
