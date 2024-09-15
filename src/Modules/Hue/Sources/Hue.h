@@ -47,7 +47,7 @@ class HueSource : public Source
 public:
 	HueSource(const SecretsReader& secretsConfig);
 
-	virtual Device* CreateDevice() override { return new HueDevice(this); } // TODO: how did it compile without this line?!
+	virtual Device* CreateDevice() override { return new HueDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new HueDeviceUI(device); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
