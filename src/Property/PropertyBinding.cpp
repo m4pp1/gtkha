@@ -35,7 +35,7 @@ namespace PropertyBinding
 				binding.mDstProp,
 				triggerUpdate);
 
-			printf("updated\n");
+			if (LogProperty) printf("updated\n");
 		}
 	}
 

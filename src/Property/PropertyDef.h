@@ -3,6 +3,8 @@
 #include "Property/PropertyData.h"
 #include <cstddef> // for offsetof()
 
+constexpr bool LogProperty = false;
+
 struct PropertyDef
 {
 	static constexpr int Flag_ConfigIgnore    = 0x0001; // if we're loading from config, don't attempt to read this
@@ -19,18 +21,18 @@ struct PropertyDef
 		, mSize(size)
 		, mFlags(flags)
 	{
-		//printf("ctor\n");
+		if (LogProperty) printf("ctor\n");
 	}
 
 	PropertyDef(const PropertyDef& other)
 	{
-		//printf("copy\n");
+		if (LogProperty) printf("copy ctor\n");
 		memcpy(this, &other, sizeof(other));
 	}
 
 	~PropertyDef()
 	{
-		//printf("dtor\n");
+		if (LogProperty) printf("dtor\n");
 	}
 
 	const char* mName;
@@ -110,4 +112,3 @@ inline std::string FourCC(THash type)
 	text[4] = 0;
 	return std::string(text);
 }
-
