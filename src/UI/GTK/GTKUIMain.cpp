@@ -43,7 +43,7 @@ public:
 		for(int i = 0; i < Controls.size(); ++i)
 		{
 			GtkUIControl* native = (GtkUIControl*)Controls[i]->mImpl;
-			native->ApplyLayout(*Controls[i], Controls);
+			native->ApplyLayout(*Controls[i]);
 		}
 	}
 

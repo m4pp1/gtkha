@@ -13,7 +13,7 @@ public:
 
 	//
 	virtual void ConnectSignals(void* callbackData) {}
-	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls);
+	virtual void ApplyLayout(const UIControl& uiControl);
 	virtual bool IsContainer() const { return false; }
 	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
 	bool GetNeedsAdd() const { return mNeedsAdd; }

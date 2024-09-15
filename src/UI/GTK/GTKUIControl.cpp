@@ -8,7 +8,7 @@ GtkUIControl::GtkUIControl(const GtkUIFactoryState& globals, const UIControl& ui
 	mCallbackData.mUIControl = (UIControl*)&uiState;
 }
 
-void GtkUIControl::ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls)
+void GtkUIControl::ApplyLayout(const UIControl& uiControl)
 {
 	static_assert(UIControl::Auto == -1); // sanity check Auto maps to gtk's auto-size
 	if (uiControl.mSizeX.mValue != -1 || 

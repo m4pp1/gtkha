@@ -18,8 +18,7 @@ public:
 		mWidget = box;
 	}
 
-	// TODO: we don't need controls[] any more
-	virtual void ApplyLayout(const UIControl& uiControl, std::vector<UIControl*>& controls) override
+	virtual void ApplyLayout(const UIControl& uiControl) override
 	{
 		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
 		GtkBox* parentWidget = GTK_BOX(mWidget);
