@@ -79,7 +79,7 @@ struct UILabel : UIControl
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		UIControl::Reflect(data);
-		data.Add(PropertyDef("label", PropertyType::FixedString, offsetof(UILabel, mLabel), sizeof(mLabel)));
+		_Add(data, "label", &mLabel);
 	}
 
 	FixedStringPropertyData mLabel;
@@ -129,7 +129,7 @@ struct UIToggleButton : UIButton
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		UIButton::Reflect(data);
-		data.Add(PropertyDef("pressed", PropertyType::Bool, offsetof(UIToggleButton, mPressed), sizeof(mPressed)));
+		_Add(data, "pressed", &mPressed);
 	}
 
 	BoolPropertyData mPressed = BoolPropertyData(false);
