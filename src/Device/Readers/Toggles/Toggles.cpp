@@ -24,7 +24,7 @@ void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	PropertyBinding::Bind(toggleDevice, &toggleDevice->mName,    mButton, &mButton->mLabel,   false);
 	PropertyBinding::Bind(toggleDevice, &toggleDevice->mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
 	#endif
-	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
+	// TODO: #copyassigned used to handle this, the quirk is we need to know where to copy it
 	if (toggleDevice->mSizeX.Get() != UIControl::Auto) mButton->mSizeX = toggleDevice->mSizeX.Get();
 	if (toggleDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = toggleDevice->mSizeY.Get();
 }

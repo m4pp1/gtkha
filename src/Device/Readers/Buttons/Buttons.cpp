@@ -24,7 +24,7 @@ void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 		false);
 	#endif
 	
-	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
+	// TODO: #copyassigned used to handle this, the quirk is we need to know where to copy it
 	if (buttonDevice->mSizeX.Get() != UIControl::Auto) mButton->mSizeX = buttonDevice->mSizeX.Get();
 	if (buttonDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = buttonDevice->mSizeY.Get();
 }
