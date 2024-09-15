@@ -33,17 +33,32 @@ public:
 	virtual ~UIControlImpl() {}
 };
 
+// - UIControl holds the various Properties for an individual control.
+// - This state is propogated to its associated UIControlImpl class via UIState.
+//   Can we use binding to achieve this too?
 struct UIControl : Reflectable
 {
 	UIControl(EControlType type) : mType(type) {}
 	virtual ~UIControl() { delete mImpl; }
 	
-	// possibly we can merge this with Reflectable interface?
+	// #ControlType: possibly we can merge this with Reflectable interface?
+	// - EControlType and 'FourCC GetType()' are kinda equivalent,
+	//   it would be nice if we could lose one of these.
+	// - We have a UIControl casting mechanism in UIState.h,
+	//   but no implicit relationship established between EControlType::X and UIX.
+	//   They are held together with macro glue there
+	// - The nice thing about IsA(), is it has the potential to handle hierachies,
+	//   which GetType() cannot.
+	//   Our IsA() is hardcoded at the bottom, but as it's only used in asserts
+	//   that's possibly unnecessarily low-tech
+	// - We managed to do some fancy templating with XPropertyData::Type,
+	//   std::is_base_of<> in Reflectable::_Add(). Can we do anything there.
+	//   I've also not touched traits.
 	EControlType mType;
 	bool IsA(const EControlType type) const;
 
 	bool mVisible = true;
-	bool mEnabled = true; // interactive
+	bool mEnabled = true; // strictly, this means 'interactive'
 
 	// original comment:
 	// painted myself into a corner here - there's no simple way of getting these to a constructor for derived types,

@@ -16,6 +16,7 @@ struct UIState
 			delete control;
 	}
 #if 1
+	// See #ControlType
 	// we'll keep these; the typesafe casts
 	// we don't need any of the methods to refer to things by index in mControls[] though afaics
 	// also there's no real need for these methods to exist here, but they're helpful /somewhere/
