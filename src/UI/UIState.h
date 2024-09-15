@@ -15,11 +15,9 @@ struct UIState
 		for(UIControl* control : mControls)
 			delete control;
 	}
-#if 1
+
 	// See #ControlType
-	// we'll keep these; the typesafe casts
-	// we don't need any of the methods to refer to things by index in mControls[] though afaics
-	// also there's no real need for these methods to exist here, but they're helpful /somewhere/
+	// Macro shenanigans to maintain EControlType::X to class UIX relationship
 
 	#define DEFINE_CONTROL_FIDDLY(CONTROL_CLASS, CONTROL_TYPE, METHOD_NAME) \
 		/* eg. static const UIButton& ToButton(const UIControl& control) */ \
@@ -47,57 +45,7 @@ struct UIState
 
 	#undef DEFINE_CONTROL
 	#undef DEFINE_CONTROL_FIDDLY
-#else
-	// UIControl accessors for DeviceUI methods
-	const UIControl& Control(int controlID) const
-	{
-		assert(controlID < mControls.size());
-		UIControl* control = mControls[controlID];
-		assert(control);
-		return *control;
-	}
 
-	// eg. DEFINE_CONTROL_FIDDLY(UIToggleButton, ToggleButton, ToggleButton)
-	#define DEFINE_CONTROL_FIDDLY(CONTROL_CLASS, CONTROL_TYPE, METHOD_NAME) \
-		/* eg. static const UIButton& ToButton(const UIControl& control) */ \
-		static const CONTROL_CLASS& To##METHOD_NAME(const UIControl& control) \
-		{ \
-			assert(control.IsA(EControlType::CONTROL_TYPE)); \
-			return (const CONTROL_CLASS&)control; \
-		} \
-		/* eg. static UIButton& ToButton(UIControl& control) */ \
-		static CONTROL_CLASS& To##METHOD_NAME(UIControl& control) \
-		{ \
-			assert(control.IsA(EControlType::CONTROL_TYPE)); \
-			return (CONTROL_CLASS&)control; \
-		} \
-		/* eg. const UIButton& Button(int controlID) const */ \
-		const CONTROL_CLASS& METHOD_NAME(int controlID) const \
-		{ \
-			const UIControl& baseControl = Control(controlID); \
-			const CONTROL_CLASS& control = To##METHOD_NAME(baseControl); \
-			return (CONTROL_CLASS&)control; \
-		} \
-		/* eg. UIButton& Button(int controlID) */ \
-		CONTROL_CLASS& METHOD_NAME(int controlID) \
-		{ \
-			const UIState* ConstThis = (const UIState*)this; \
-			const CONTROL_CLASS& ConstControl = ConstThis->METHOD_NAME(controlID); \
-			return const_cast<CONTROL_CLASS&>(ConstControl); \
-		}
-	#define DEFINE_CONTROL(X) DEFINE_CONTROL_FIDDLY(UI##X, X, X)
-
-		DEFINE_CONTROL(ToggleButton)
-		DEFINE_CONTROL(Button)
-		DEFINE_CONTROL(Slider)
-		DEFINE_CONTROL(Label)
-		DEFINE_CONTROL(Select)
-		DEFINE_CONTROL(Image)
-		DEFINE_CONTROL(BoxContainer)
-
-	#undef DEFINE_CONTROL
-	#undef DEFINE_CONTROL_FIDDLY
-#endif
 	// since we have a hierarchy of UIControl classes, we need to use pointers
 	std::vector<UIControl*> mControls;
 	
