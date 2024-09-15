@@ -21,7 +21,7 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 		const char* defName = def.mName;
 		const int flags = def.mFlags;
 		
-		if (flags & PropertyDef::Flag_Ignore)
+		if (flags & PropertyDef::Flag_ConfigIgnore)
 			;
 		else if (const char* text = deviceNode.GetValue(defName))
 		{
@@ -43,7 +43,7 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 				if (FixedStringPropertyData* typedData = (FixedStringPropertyData*)data)
 				{
 					label = text;
-					if (flags & PropertyDef::Flag_ParseText)
+					if (flags & PropertyDef::Flag_ConfigParseText)
 						typedData->Set(ParseText(text));
 					else
 						typedData->Set(text);
@@ -54,7 +54,7 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 				break;
 			}
 		}
-		else if (flags & PropertyDef::Flag_Mandatory)
+		else if (flags & PropertyDef::Flag_ConfigMandatory)
 		{
 			printf("%s: missing param from section=%s (label=%s)\n", defName, deviceNode.GetID(), label); // TODO: config file name
 			error = true;

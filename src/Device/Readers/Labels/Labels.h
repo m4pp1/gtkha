@@ -27,10 +27,10 @@ struct LabelDevice : Device
 	virtual THash GetType() const override { return 'RLAB'; }
 	virtual void Reflect(PropReflectData& data) const override
 	{
-		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-		_Add(data, "text",   &mText,   PropertyDef::Flag_ParseText);
+		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "text",   &mText,   PropertyDef::Flag_ConfigParseText);
 		_Add(data, "width",  &mWidth,  0);
-		_Add(data, "getCmd", &mGetCmd, PropertyDef::Flag_Mandatory);
+		_Add(data, "getCmd", &mGetCmd, PropertyDef::Flag_ConfigMandatory);
 	}
 };
 

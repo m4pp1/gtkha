@@ -25,8 +25,8 @@ struct SeparatorDevice : public Device
 	virtual THash GetType() const override { return 'RSEP'; }
 	virtual void Reflect(PropReflectData& data) const override
 	{
-		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_Mandatory);
-		_Add(data, "orient", &mOrientation, PropertyDef::Flag_Ignore); // ignore until we can read enums
+		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "orient", &mOrientation, PropertyDef::Flag_ConfigIgnore); // ignore until we can read enums
 	}
 };
 

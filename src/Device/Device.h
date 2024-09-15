@@ -33,7 +33,7 @@ struct Device : Reflectable
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		const int labelFlags = 
-			PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText |
+			PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText |
 			PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory | 
 			// retain the original name, changing it just confuses matters.
 			// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either

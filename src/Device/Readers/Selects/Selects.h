@@ -36,9 +36,9 @@ struct SelectDevice : public Device
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		Device::Reflect(data);
-		_Add(data, "selected",   &mSelected, PropertyDef::Flag_Ignore);
-		_Add(data, "enumCmd",    &mEnumCmd,  PropertyDef::Flag_Mandatory);
-		_Add(data, "setCmd",     &mSetCmd,   PropertyDef::Flag_Mandatory);
+		_Add(data, "selected",   &mSelected, PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "enumCmd",    &mEnumCmd,  PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "setCmd",     &mSetCmd,   PropertyDef::Flag_ConfigMandatory);
 	}
 
 	virtual void RefreshFrom(const Device& srcDevice) override
