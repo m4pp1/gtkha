@@ -19,7 +19,7 @@ struct ToggleDevice : Device
 {
 	ToggleDevice(DeviceFactory* owner) : Device(owner) {}
 
-	BoolPropertyData mEnabled = BoolPropertyData(false);
+	BoolPropertyData        mEnabled = BoolPropertyData(false);
 	FixedStringPropertyData mCheckCmd;
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
@@ -28,7 +28,7 @@ struct ToggleDevice : Device
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		Device::Reflect(data);
-		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore); // i hadn't originally marked this as ignore, but i think it is
+		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
 		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);
