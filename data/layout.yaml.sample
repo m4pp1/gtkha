@@ -115,8 +115,7 @@ _gutter:
       width: 80
       getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
 
-    separator: 
-      label: dummy3
+    separator:
       orient: horizontal
 
     mpdmain:
@@ -124,7 +123,6 @@ _gutter:
       label: MPD
 
     separator:
-      label: dummy4
       orient: horizontal
 
     # https://wiki.archlinux.org/title/Display_Power_Management_Signaling

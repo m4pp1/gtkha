@@ -63,6 +63,15 @@ struct PropReflectData
 		mDefs.push_back(def);
 	}
 
+	PropertyDef* Find(const char* name)
+	{
+		for(PropertyDef& def : mDefs)
+			if (!strcmp(def.mName, name))
+				return &def;
+		assert(false);
+		return nullptr;
+	}
+
 	void Log() const
 	{
 		for(const PropertyDef& def : mDefs)

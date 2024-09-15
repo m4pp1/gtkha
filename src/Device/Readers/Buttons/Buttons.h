@@ -24,7 +24,7 @@ struct ButtonDevice : Device
 	virtual THash GetType() const override { return 'RBUT'; }
 	virtual void Reflect(PropReflectData& data) const override
 	{
-		Device::Reflect(data); // TODO: how did image, label, separator work without this
+		Device::Reflect(data);
 		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
 	}
 };

@@ -39,7 +39,9 @@ struct Image : public Device
 	virtual THash GetType() const override { return 'RIMG'; }
 	virtual void Reflect(PropReflectData& data) const override
 	{
-		// eek, how: mDefs[Prop_Name].ClrFlagMask(PropertyDef::Flag_ConfigMandatory); [see Prop_Text declaration]
+		Device::Reflect(data);
+		data.Find("label")->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
+
 		_Add(data, "url",    &mURL,    PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "width",  &mWidth);
 		_Add(data, "height", &mHeight);
