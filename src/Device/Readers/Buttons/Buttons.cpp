@@ -17,12 +17,13 @@ void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	mButton = button;
 	uiState.mControls.push_back(button);
 
-	#ifdef USE_BINDING // TODO: mLabelSuffix is not being used
+	#ifdef USE_BINDING
 	PropertyBinding::Bind(
 		buttonDevice, &buttonDevice->mName, 
 		mButton,      &mButton->mLabel, 
 		false);
 	#endif
+	
 	// potentially we could handle this generically, eg. in Readers base, if we add a virtual UIControl* GetMainControl() = 0;
 	if (buttonDevice->mSizeX.Get() != UIControl::Auto) mButton->mSizeX = buttonDevice->mSizeX.Get();
 	if (buttonDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = buttonDevice->mSizeY.Get();
@@ -52,7 +53,7 @@ void ButtonDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, Device
 
 	// setup message
 	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
-	message.mChangedProperty = &buttonDevice->mEnabled;
+	message.mChangedProperty = &buttonDevice->mClickCmd; // arbitrary choice: we need to set this to something to get a message generated
 }
 
 //
@@ -67,7 +68,6 @@ Buttons::Buttons()
 bool Buttons::Read(const HNode& deviceNode, Device* device)
 {
 	#ifdef READER_SERIALIZE_PROPERTIES	
-	//DEFAULTS_IN_DEFS:device->mPropertyData[Prop_LabelSuffix].SetString("");
 	return true;
 	#else
 	const char* label = deviceNode.GetValue("label");
@@ -95,7 +95,7 @@ void Buttons::Worker_UpdateState(Device* device)
 bool Buttons::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
 	ButtonDevice* buttonDevice = (ButtonDevice*)deviceMessage.mDevice;
-	assert(deviceMessage.mChangedProperty == &buttonDevice->mEnabled);
+	assert(deviceMessage.mChangedProperty == &buttonDevice->mClickCmd);
 
 	std::string cmd = buttonDevice->mClickCmd.Get();
 	int ret = Exec::Run(cmd.c_str(), !ButtonsNoisy);
