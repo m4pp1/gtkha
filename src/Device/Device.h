@@ -34,7 +34,10 @@ struct Device : Reflectable
 	{
 		const int labelFlags = 
 			PropertyDef::Flag_Mandatory | PropertyDef::Flag_ParseText |
-			PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory;
+			PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory | 
+			// retain the original name, changing it just confuses matters.
+			// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
+			PropertyDef::Flag_DontRefreshCopy;
 
 		_Add(data, "label", &mName, labelFlags); // TODO: text is 'label' for legacy reasons. decide on either Name or label
 		_Add(data, "sizex", &mSizeX);
@@ -62,13 +65,8 @@ struct Device : Reflectable
 		const PropReflectData& data = GetReflectionData(); // cache this?
 		for(const PropertyDef& def : data.mDefs)
 		{
-			if (def.mName == "label")
-			{
-				// retain the original Prop_Name, changing it just confuses matters
-				// a quirk is in RefreshHandler::Worker_HandleMessage() for mReaderDevices[], to make the temp clone to copy from, but this doesn't need it either
-				// TODO: by index is not good, this should be a property id check, even if that means we have to move this method to .cpp
+			if (def.mFlags & PropertyDef::Flag_DontRefreshCopy)
 				continue;
-			}
 
 			// we could do with some helpers for this
 			// note: similar pointer maths in GetPropDefFor()

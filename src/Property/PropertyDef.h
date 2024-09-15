@@ -10,6 +10,7 @@ struct PropertyDef
 	static constexpr int Flag_ParseText = 0x0004; // if we're loading from config, run string through ParseText()
 	static constexpr int Flag_Script          = 0x0008; // if populating data from Script output, try to fill this value
 	static constexpr int Flag_ScriptMandatory = 0x0010; // if populating data from Script output, error if there was no column data for this
+	static constexpr int Flag_DontRefreshCopy = 0x0020;
 
 	PropertyDef(const char* name, PropertyType type, int offset, size_t size, int flags = 0)
 		: mName(name)
