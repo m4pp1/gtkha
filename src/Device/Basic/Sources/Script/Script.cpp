@@ -199,7 +199,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 					{
 					case PropertyType::Bool:
 						{
-							// TODO: Need to find somewhere more generic to do this. Reader::CreateDeviceFromHNode() does something similar
+							// TODO: Need to find somewhere more generic to do this. Reader::CreateDeviceFromHNode() does something similar #ptrmaths
 							BoolPropertyData* out = (BoolPropertyData*)((char*)device + def.mOffset);
 							bool value = !strcmp(token, "True");
 							out->Set(value);

@@ -98,7 +98,7 @@ struct Reflectable
 	void _Add(PropReflectData& reflectData, const char* name, const T* propertyData, int flags = 0) const
 	{
 		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
-		reflectData.Add(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags));
+		reflectData.Add(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags)); // #ptrmaths
 	}
 
 	// reflection data accessor

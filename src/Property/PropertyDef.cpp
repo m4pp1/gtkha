@@ -24,7 +24,7 @@ const PropertyDef* Reflectable::GetPropDefFor(const PropertyData* propBase) cons
 	const PropReflectData& data = GetReflectionData();
 	std::string debugType = FourCC(GetType()); // concession towards terrible assert()
 
-	int propOffset = (char*)propBase - (char*)this;
+	int propOffset = (char*)propBase - (char*)this; // #ptrmaths
 
 	for(const PropertyDef& def : data.mDefs)
 		if (def.mOffset == propOffset)
