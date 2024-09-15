@@ -28,7 +28,7 @@ struct SeparatorDevice : public Device
 		Device::Reflect(data);
 		data.Find("label")->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
 
-		_Add(data, "orient", &mOrientation, PropertyDef::Flag_ConfigIgnore); // ignore until we can read enums
+		_Add(data, "orient", &mOrientation, PropertyDef::Flag_ConfigIgnore); // TODO: ignore until we can read enums
 	}
 };
 
