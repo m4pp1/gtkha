@@ -25,7 +25,7 @@ struct ToggleDevice : Device
 	FixedStringPropertyData mDisableCmd;
 
 	virtual THash GetType() const override { return 'RTOG'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);

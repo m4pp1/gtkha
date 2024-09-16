@@ -22,7 +22,7 @@ struct ButtonDevice : Device
 	FixedStringPropertyData mClickCmd;
 
 	virtual THash GetType() const override { return 'RBUT'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);

@@ -73,7 +73,7 @@ struct UIControl : Reflectable
 	IntPropertyData mSizeY = IntPropertyData(Auto);
 
 	//virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "sizex", &mSizeX);
 		_Add(data, "sizey", &mSizeY);
@@ -91,7 +91,7 @@ struct UILabel : UIControl
 	UILabel() : UIControl(EControlType::Label) {}
 
 	virtual THash GetType() const override { return 'CLAB'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 		_Add(data, "label", &mLabel);
@@ -119,7 +119,7 @@ struct UIButton : UIControl
 	}
 
 	virtual THash GetType() const override { return 'CBUT'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 		_Add(data, "label",       &mLabel);
@@ -141,7 +141,7 @@ struct UIToggleButton : UIButton
 	}
 
 	virtual THash GetType() const override { return 'CTOG'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIButton::Reflect(data);
 		_Add(data, "pressed", &mPressed);
@@ -158,7 +158,7 @@ struct UISlider : UIControl
 	}
 
 	virtual THash GetType() const override { return 'CSLI'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 		_Add(data, "value", &mValue);
@@ -184,7 +184,7 @@ struct UISelect : UIControl
 	}
 
 	virtual THash GetType() const override { return 'CSEL'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 	}
@@ -203,7 +203,7 @@ struct UIImage : UIControl
 	UIImage() : UIControl(EControlType::Image) {}
 
 	virtual THash GetType() const override { return 'CIMG'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 	}
@@ -216,7 +216,7 @@ struct UIContainer : UIControl
 	UIContainer(EControlType type) : UIControl(type) {}
 
 	virtual THash GetType() const override { return 'CCON'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 	}
@@ -246,7 +246,7 @@ struct UIBoxContainer : UIContainer
 	UIBoxContainer() : UIContainer(EControlType::BoxContainer) {}
 
 	virtual THash GetType() const override { return 'CBOX'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 	}
@@ -290,7 +290,7 @@ struct UISeparator : UIControl
 	UISeparator() : UIControl(EControlType::Separator) {}
 
 	virtual THash GetType() const override { return 'CSEP'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 	}

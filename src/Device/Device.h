@@ -30,7 +30,7 @@ struct Device : Reflectable
 	IntPropertyData         mSizeY = IntPropertyData(-1);
 
 	virtual THash GetType() const override { return 'DDEV'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		const int labelFlags = 
 			PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText |
@@ -62,7 +62,7 @@ struct Device : Reflectable
 		mSourceID = srcDevice.mSourceID;
 		mValid = true;
 
-		const PropReflectData& data = GetReflectionData(); // cache this?
+		const Reflectable::Data& data = GetReflectionData(); // cache this?
 		for(const PropertyDef& def : data.mDefs)
 		{
 			if (def.mFlags & PropertyDef::Flag_DontRefreshCopy)

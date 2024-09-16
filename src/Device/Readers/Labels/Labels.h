@@ -25,7 +25,7 @@ struct LabelDevice : Device
 	FixedStringPropertyData mGetCmd;
 
 	virtual THash GetType() const override { return 'RLAB'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		data.Find("label")->mFlags &= ~PropertyDef::Flag_ConfigMandatory;

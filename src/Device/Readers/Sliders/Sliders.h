@@ -25,7 +25,7 @@ struct SliderDevice : Device
 	FixedStringPropertyData mSetCmd;
 
 	virtual THash GetType() const override { return 'RSLI'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "enabled", &mValue,  PropertyDef::Flag_ConfigIgnore   );

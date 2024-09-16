@@ -31,7 +31,7 @@ struct AlsaDevice : BasicDevice
 	IntPropertyData         mType = IntPropertyData((int)EType::None);
 
 	virtual THash GetType() const override { return 'DALS'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		BasicDevice::Reflect(data);
 		_Add(data, "min",      &mMin     );

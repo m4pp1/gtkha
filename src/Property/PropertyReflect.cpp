@@ -1,16 +1,16 @@
 #include "Property/PropertyReflect.h"
 
-typedef std::map<THash, PropReflectData*> TReflectionMap;
+typedef std::map<THash, Reflectable::Data*> TReflectionMap;
 TReflectionMap gReflectionMap;
 
-const PropReflectData& Reflectable::GetReflectionData() const
+const Reflectable::Data& Reflectable::GetReflectionData() const
 {
 	THash type = GetType();
 	TReflectionMap::const_iterator iter = gReflectionMap.find(type);
 
 	if (iter == gReflectionMap.end())
 	{
-		PropReflectData* data = new PropReflectData;
+		Reflectable::Data* data = new Reflectable::Data;
 
 		Reflect(*data);
 		gReflectionMap.emplace(type, data);
@@ -21,7 +21,7 @@ const PropReflectData& Reflectable::GetReflectionData() const
 
 const PropertyDef* Reflectable::GetPropDefFor(const PropertyData* propBase) const
 {
-	const PropReflectData& data = GetReflectionData();
+	const Reflectable::Data& data = GetReflectionData();
 	std::string debugType = FourCC(GetType()); // concession towards terrible assert()
 
 	int propOffset = (char*)propBase - (char*)this; // #ptrmaths

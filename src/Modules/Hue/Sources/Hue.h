@@ -34,7 +34,7 @@ struct HueDevice : BasicDevice
 	BoolPropertyData mHasBrightness = BoolPropertyData(true); // TODO: HACKed this to true, because nothing is monitoring the binding
 
 	virtual THash GetType() const override { return 'DHUE'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		BasicDevice::Reflect(data);
 		_Add(data, "type",   &mType         );

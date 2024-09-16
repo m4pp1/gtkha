@@ -46,7 +46,7 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 		mDeviceReflectData.mDefs.clear();
 		{
 			Device* templateDevice = CreateDevice();
-			PropReflectData templateReflectData;
+			Reflectable::Data templateReflectData;
 			templateDevice->Reflect(templateReflectData);
 
 			for(const PropertyDef& def : templateReflectData.mDefs)

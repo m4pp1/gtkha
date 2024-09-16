@@ -14,7 +14,7 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 	#ifdef READER_SERIALIZE_PROPERTIES
 	bool error = false;
 	const char* label = nullptr;
-	const PropReflectData& reflectionData = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
+	const Reflectable::Data& reflectionData = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
 	for(const PropertyDef& def : reflectionData.mDefs)
 	{
 		PropertyData* data = (PropertyData*) ((char*)device + def.mOffset); // #ptrmaths per Device::RefreshFrom()

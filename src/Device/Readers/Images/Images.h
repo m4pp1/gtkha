@@ -37,7 +37,7 @@ struct Image : public Device
 	IntPropertyData         mHeight = IntPropertyData(DefaultHeight);
 
 	virtual THash GetType() const override { return 'RIMG'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		data.Find("label")->mFlags &= ~PropertyDef::Flag_ConfigMandatory;

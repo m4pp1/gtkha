@@ -33,7 +33,7 @@ struct SelectDevice : public Device
 	std::vector<UISelect::Pair> mOptions;
 
 	virtual THash GetType() const override { return 'RSEL'; }
-	virtual void Reflect(PropReflectData& data) const override
+	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "selected",   &mSelected, PropertyDef::Flag_ConfigIgnore);
