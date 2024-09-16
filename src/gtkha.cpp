@@ -51,7 +51,6 @@
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 #include "UnitTests.h"
-#include "Property/Property2.h"
 
 #define USE_SPARKFUN
 #define DEBUG_MEMORY
@@ -957,11 +956,6 @@ void ListDevicesFromPopulate()
 
 int main(int argc,char** argv)
 {
-	#if 0
-	PropertyMain();
-	exit(0);
-	#endif
-
 	#if 0
 	while(true) // debug leak in wf-panel-pi: pulse.c pa_cb_subscription() should only g_idle_add() if (!vol->pa_idle_timer)
 		system("pactl list | grep -c module-loopback");
