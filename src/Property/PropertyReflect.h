@@ -21,26 +21,26 @@ inline std::string FourCC(THash type)
 // - while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
 struct Reflectable
 {
-    struct Data
-    {
-        typedef std::vector<PropertyDef> TDefArray;
-        TDefArray mDefs;
+	struct Data
+	{
+		typedef std::vector<PropertyDef> TDefArray;
+		TDefArray mDefs;
 
-        PropertyDef* Find(const char* name)
-        {
-            for(PropertyDef& def : mDefs)
-                if (!strcmp(def.mName, name))
-                    return &def;
-            assert(false);
-            return nullptr;
-        }
+		PropertyDef* Find(const char* name)
+		{
+			for(PropertyDef& def : mDefs)
+				if (!strcmp(def.mName, name))
+					return &def;
+			assert(false);
+			return nullptr;
+		}
 
-        void Log() const
-        {
-            for(const PropertyDef& def : mDefs)
-                printf("%s %d\n", def.mName, def.mOffset);
-        }
-    };
+		void Log() const
+		{
+			for(const PropertyDef& def : mDefs)
+				printf("%s %d\n", def.mName, def.mOffset);
+		}
+	};
 
 	// derived classes implement these (rename GetType() to GetReflectableType()?)
 	virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
