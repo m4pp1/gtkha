@@ -22,7 +22,7 @@ struct ScriptDevice : BasicDevice
 	virtual void Reflect(PropReflectData& data) const override
 	{
 		BasicDevice::Reflect(data);
-		data.Add(PropertyDef("hasValue", PropertyType::Bool, offsetof(ScriptDevice, mHasValue), sizeof(mHasValue), PropertyDef::Flag_Script));
+		_Add(data, "hasValue", &mHasValue, PropertyDef::Flag_Script);
 	}
 };
 

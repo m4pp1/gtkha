@@ -51,7 +51,7 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 
 			for(const PropertyDef& def : templateReflectData.mDefs)
 				if (def.mFlags & PropertyDef::Flag_Script)
-					mDeviceReflectData.Add(def);
+					mDeviceReflectData.mDefs.push_back(def);
 
 			delete templateDevice;
 		}
