@@ -1,6 +1,6 @@
 #include "Property/PropertyBinding.h"
 #include "Property/PropertyData.h"
-#include "Property/PropertyDef.h"
+#include "Property/PropertyReflect.h"
 
 // Should this be a static class with Static_ methods instead?
 namespace PropertyBinding

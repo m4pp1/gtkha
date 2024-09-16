@@ -1,4 +1,4 @@
-#include "PropertyDef.h"
+#include "Property/PropertyReflect.h"
 
 typedef std::map<THash, PropReflectData*> TReflectionMap;
 TReflectionMap gReflectionMap;

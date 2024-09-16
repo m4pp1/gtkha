@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Property/PropertyDef.h"
+#include "Property/PropertyReflect.h"
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 
