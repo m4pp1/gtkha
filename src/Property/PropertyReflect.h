@@ -53,7 +53,8 @@ struct Reflectable
 	void _Add(Data& reflectData, const char* name, const T* propertyData, int flags = 0) const
 	{
 		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
-		reflectData.mDefs.push_back(PropertyDef(name, T::Type, (char*)propertyData - (char*)this, sizeof(*propertyData), flags)); // #ptrmaths
+		int offset = GetPropOffset(propertyData);
+		reflectData.mDefs.push_back(PropertyDef(name, T::Type, offset, sizeof(*propertyData), flags));
 	}
 
 	// reflection data accessor
@@ -64,6 +65,11 @@ struct Reflectable
 	// required for bindings
 	// propBase should be a member inside 'this'
 	const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
+
+	int GetPropOffset(const PropertyData* propBase) const
+	{
+		return (char*)propBase - (char*)this;
+	}
 
 	// simple abstraction of pointer maths
 	PropertyData* GetPropDataFor(const PropertyDef& def)
