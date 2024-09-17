@@ -64,4 +64,18 @@ struct Reflectable
 	// required for bindings
 	// propBase should be a member inside 'this'
 	const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
+
+	// typesafe property data lookup
+	template<typename T>
+	T* GetPropDataFor(const PropertyDef& def)
+	{
+		static_assert(std::is_base_of<PropertyData, T>());
+		if (def.mType == T::Type)
+		{
+			const char* base = (const char*)this;
+			return (T*)(base + def.mOffset);
+		}
+		assertm(false, "GetPropDataFor(%s) requested type %d but def.mType %d\n", def.mName, T::Type, def.mType);
+		return nullptr;
+	}
 };

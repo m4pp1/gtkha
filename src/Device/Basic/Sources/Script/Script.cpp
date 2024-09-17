@@ -198,23 +198,22 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 					switch(def.mType)
 					{
 					case PropertyType::Bool:
+						if (BoolPropertyData* out = device->GetPropDataFor<BoolPropertyData>(def))
 						{
-							// TODO: Need to find somewhere more generic to do this. Reader::CreateDeviceFromHNode() does something similar #ptrmaths
-							BoolPropertyData* out = (BoolPropertyData*)((char*)device + def.mOffset);
 							bool value = !strcmp(token, "True");
 							out->Set(value);
 						}
 						break;
 					case PropertyType::Int:
+						if (IntPropertyData* out = device->GetPropDataFor<IntPropertyData>(def))
 						{
-							IntPropertyData* out = (IntPropertyData*)((char*)device + def.mOffset);
 							int value = atoi(token);
 							out->Set(value);
 						}
 						break;
 					case PropertyType::Float:
+						if (FloatPropertyData* out = device->GetPropDataFor<FloatPropertyData>(def))
 						{
-							FloatPropertyData* out = (FloatPropertyData*)((char*)device + def.mOffset);
 							bool noneValue = !strcmp(token, "None");
 							bool hasValue = !noneValue;
 							float value = hasValue ? atof(token) : 0.0f;
@@ -222,8 +221,8 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 						}
 						break;
 					case PropertyType::FixedString:
+						if (FixedStringPropertyData* out = device->GetPropDataFor<FixedStringPropertyData>(def))
 						{
-							FixedStringPropertyData* out = (FixedStringPropertyData*)((char*)device + def.mOffset);
 							char* value = token;
 							out->Set(value);
 						}

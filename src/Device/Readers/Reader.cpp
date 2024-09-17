@@ -17,7 +17,6 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 	const Reflectable::Data& reflectionData = device->GetReflectionData(); // cache this? [per Device::RefreshFrom()]
 	for(const PropertyDef& def : reflectionData.mDefs)
 	{
-		PropertyData* data = (PropertyData*) ((char*)device + def.mOffset); // #ptrmaths per Device::RefreshFrom()
 		const char* defName = def.mName;
 		const int flags = def.mFlags;
 		
@@ -28,19 +27,19 @@ Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 			switch(def.mType)
 			{
 			case PropertyType::Bool:
-				if (BoolPropertyData* typedData = (BoolPropertyData*)data)
+				if (BoolPropertyData* typedData = device->GetPropDataFor<BoolPropertyData>(def))
 					typedData->Set(!strcmp(text,"true") || atoi(text)==1);
 				break;
 			case PropertyType::Int:
-				if (IntPropertyData* typedData = (IntPropertyData*)data)
+				if (IntPropertyData* typedData = device->GetPropDataFor<IntPropertyData>(def))
 					typedData->Set(atoi(text));
 				break;
 			case PropertyType::Float:
-				if (FloatPropertyData* typedData = (FloatPropertyData*)data)
+				if (FloatPropertyData* typedData = device->GetPropDataFor<FloatPropertyData>(def))
 					typedData->Set(atof(text));
 				break;
 			case PropertyType::FixedString:
-				if (FixedStringPropertyData* typedData = (FixedStringPropertyData*)data)
+				if (FixedStringPropertyData* typedData = device->GetPropDataFor<FixedStringPropertyData>(def))
 				{
 					label = text;
 					if (flags & PropertyDef::Flag_ConfigParseText)
