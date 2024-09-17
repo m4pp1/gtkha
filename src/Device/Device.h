@@ -68,10 +68,8 @@ struct Device : Reflectable
 			if (def.mFlags & PropertyDef::Flag_DontRefreshCopy)
 				continue;
 
-			// we could do with some helpers for this #ptrmaths
-			// note: similar pointer maths in GetPropDefFor()
-			PropertyData* srcData = (PropertyData*) ((char*)&srcDevice + def.mOffset);
-			PropertyData* dstData = (PropertyData*) ((char*)this       + def.mOffset);
+			const PropertyData* srcData = srcDevice.GetPropDataFor(def);
+			PropertyData* dstData = GetPropDataFor(def);
 			PropertyData_Copy(def.mType, srcData, dstData);
 		}
 	}

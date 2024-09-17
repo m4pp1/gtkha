@@ -19,7 +19,7 @@ void PropertyData_RegisterCopyFuncs()
 }
 
 // possibly it would make more sense to have the whole def, this will suffice
-void PropertyData_Copy(PropertyType type, PropertyData* from, PropertyData* to, bool triggerUpdate)
+void PropertyData_Copy(PropertyType type, const PropertyData* from, PropertyData* to, bool triggerUpdate)
 {
 	assert(from); // refs are preferable?
 	assert(to);

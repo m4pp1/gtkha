@@ -65,6 +65,16 @@ struct Reflectable
 	// propBase should be a member inside 'this'
 	const PropertyDef* GetPropDefFor(const PropertyData* propBase) const;
 
+	// simple abstraction of pointer maths
+	PropertyData* GetPropDataFor(const PropertyDef& def)
+	{
+		return (PropertyData*)((char*)this + def.mOffset);
+	}
+	const PropertyData* GetPropDataFor(const PropertyDef& def) const
+	{
+		return (const PropertyData*)((char*)this + def.mOffset);
+	}
+
 	// typesafe property data lookup
 	template<typename T>
 	T* GetPropDataFor(const PropertyDef& def)

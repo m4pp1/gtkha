@@ -147,4 +147,4 @@ struct PropStringArray : PropBase
 #endif
 
 void PropertyData_RegisterCopyFuncs();
-void PropertyData_Copy(PropertyType type, PropertyData* from, PropertyData* to, bool triggerUpdate = true);
+void PropertyData_Copy(PropertyType type, const PropertyData* from, PropertyData* to, bool triggerUpdate = true);
