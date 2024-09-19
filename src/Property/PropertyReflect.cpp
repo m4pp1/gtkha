@@ -3,6 +3,14 @@
 typedef std::map<THash, Reflectable::Data*> TReflectionMap;
 TReflectionMap gReflectionMap;
 
+void Reflectable::Static_Done()
+{
+	for(const std::pair<THash, Reflectable::Data*>& pair : gReflectionMap)
+		delete pair.second;
+
+	gReflectionMap.clear();
+}
+
 const Reflectable::Data& Reflectable::GetReflectionData() const
 {
 	THash type = GetType();

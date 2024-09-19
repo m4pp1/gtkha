@@ -45,7 +45,7 @@ struct SelectDevice : public Device
 	{
 		Device::RefreshFrom(srcDevice);
 
-		SelectDevice& selectDevice = (SelectDevice&)srcDevice;
+		const SelectDevice& selectDevice = (const SelectDevice&)srcDevice;
 		mOptions = selectDevice.mOptions;
 	}
 };

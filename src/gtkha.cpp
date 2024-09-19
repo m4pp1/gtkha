@@ -1041,6 +1041,7 @@ int main(int argc,char** argv)
 	FreeSources();
 	Page::Static_Done();
 	PropertyBinding::Done();
+	Reflectable::Static_Done();
 	ModuleRegistry::Static_Done();
 
 	return status;

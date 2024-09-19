@@ -21,6 +21,9 @@ inline std::string FourCC(THash type)
 // - while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
 struct Reflectable
 {
+	virtual ~Reflectable() {}
+	static void Static_Done();
+
 	struct Data
 	{
 		typedef std::vector<PropertyDef> TDefArray;
