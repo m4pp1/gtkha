@@ -68,6 +68,23 @@ void MPDChooserUI::GetUIState(UIState& uiState) const
 
 void MPDChooserUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
 {
+	if (control == mHomeButton)
+	{
+		printf("home\n");
+	}
+	else if (control == mUpButton)
+	{
+		printf("up\n");
+	}
+	else if (control == mListbox)
+	{
+		printf("listbox %d\n", mListbox->mSelected);
+	}
+	else if (control == mLoadButton)
+	{
+		printf("load\n");
+	}
+
 	// don't call Worker_HandleMessage()
     message.mChangedProperty = DeviceMessage::PropNone;
 }

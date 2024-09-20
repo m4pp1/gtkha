@@ -22,7 +22,9 @@ public:
 
 	virtual void ConnectSignals(void* callbackData) override
 	{
-		/*g_signal_connect(mWidget, "changed", G_CALLBACK(Static_DeviceChanged), callbackData);*/
+		// we can't connect row-selected here, as mListbox is recreated every time the contents changes
+		// so we'll just save off the pointer
+		mCallbackData = callbackData;
 	}
 
 	virtual void Read(UIControl& control) const override
@@ -30,6 +32,13 @@ public:
 		UIListbox& list = UIState::ToListbox(control);
 
 		GtkUIControl::Read(control);
+
+		GtkListBoxRow* row = gtk_list_box_get_selected_row(GTK_LIST_BOX(mListbox));
+		int selected = -1;
+		for(int i = 0; i < mRows.size(); ++i)
+			if (mRows[i].mRow == GTK_WIDGET(row))
+				selected = i;
+		list.mSelected = selected;
 
 		//select.mSelected = gtk_combo_box_get_active(GTK_COMBO_BOX(mWidget));
 	}
@@ -56,6 +65,14 @@ public:
 	}
 
 private:
+	void* mCallbackData = nullptr;
+	static void StaticRowSelected(GtkListBox* widget, GtkListBoxRow* row, gpointer userData)
+	{
+		// ideally: ((Chooser*)userData)->RowSelected(self, row, userData);
+		// however, my message mechanic doesn't support getting any other data through, so we'll just have to get it again in Read()
+		Static_SendMessage(GTK_WIDGET(widget), userData);
+	}
+
 	GtkWidget* mScroll = nullptr;
 	GtkWidget* mListbox = nullptr;
 
@@ -132,7 +149,7 @@ private:
 		// create listbox
 		if (mListbox = gtk_list_box_new())
 		{
-			//g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), mCallbackData);
 			//mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
 
 			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
