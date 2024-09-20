@@ -1,11 +1,11 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
 
-constexpr bool gChooserDebug = false;
-
 class GtkUIListbox : public GtkUIControl
 {
 public:
+	static constexpr bool gChooserDebug = false;
+
 	GtkUIListbox(const GtkUIFactoryState& globals, const UIListbox& uiState)
 		: GtkUIControl(globals, uiState)
 	{
@@ -41,7 +41,7 @@ public:
 				selected = i;
 		list.mSelected = selected;
 	}
-	
+
 	virtual void Write(const UIControl& control) override
 	{
 		const UIListbox& list = UIState::ToListbox(control);
@@ -182,7 +182,6 @@ private:
 
 			Row row;
 			row.mName = label;
-			//row.mIsDir = isDir;
 			row.mRow = rowWidget;
 			row.mLabel = labelWidget;
 			mRows.push_back(row);
