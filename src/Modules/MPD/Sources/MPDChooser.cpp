@@ -12,6 +12,9 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	mPathLabel  = factory->CreateLabel();
 	mUpButton   = factory->CreateButton(UIButton::EChildType::Icon, "go-up");
 
+	mHomeButton->mSizeX = mUpButton->mSizeX = UIControl::Auto;
+	mHomeButton->mSizeY = mUpButton->mSizeY = UIControl::Auto;
+
     if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(EOrientation::Vertical))
 	{
 		if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
