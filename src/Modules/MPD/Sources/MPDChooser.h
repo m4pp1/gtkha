@@ -14,29 +14,22 @@ public:
 	{
 	}
 
-	MPDModule& mMPD;
-
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
 
+	MPDModule& mMPD;
+	
 	UIButton*       mHomeButton;
 	UILabel*        mPathLabel;
 	UIButton*       mUpButton;
 	UIBoxContainer* mTopRow;
 
+	UILabel*        mListbox;
 
-	/*UILabel*        mLabelPre;
-	UILabel*        mLabelMain;
-	UILabel*        mLabelPost;
-	UISlider*       mSeekBar;
-	UIButton*       mButtonPrev;
-	UIToggleButton* mButtonPlay;
-	UIButton*       mButtonNext;
+	UIButton*       mLoadButton;
 
 	UIBoxContainer* mVertical;
-	UIBoxContainer* mTopRow;
-	UIBoxContainer* mBotRow;*/
 };
 
 struct MPDChooserDevice : public Device

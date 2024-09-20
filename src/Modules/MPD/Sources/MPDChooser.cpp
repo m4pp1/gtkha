@@ -12,23 +12,42 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	mPathLabel  = factory->CreateLabel();
 	mUpButton   = factory->CreateButton(UIButton::EChildType::Icon, "go-up");
 
-	if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
+    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(EOrientation::Vertical))
 	{
-		top->AddChild(mHomeButton, false, false, 5);
-		top->AddChild(mPathLabel,  true,  true,  5);
-		top->AddChild(mUpButton,   false, false, 5);
-		mTopRow = factory->CreateBoxContainer(top);
+		if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
+		{
+			top->AddChild(mHomeButton, false, false, 5);
+			top->AddChild(mPathLabel,  true,  true,  5);
+			top->AddChild(mUpButton,   false, false, 5);
+			mTopRow = factory->CreateBoxContainer(top);
+		}
+
+		mListbox = factory->CreateLabel();
+
+		mLoadButton = factory->CreateButton(UIButton::EChildType::Text, "Load");
+		mLoadButton->mSizeY = UIControl::Auto;
+
+		vertical->AddChild(mTopRow,     false, false, 5);
+		vertical->AddChild(mListbox,    true,  true,  5);
+		vertical->AddChild(mLoadButton, false, false, 5);
+		mVertical = factory->CreateBoxContainer(vertical);
 	}
 
 	uiState.mControls.push_back(mHomeButton);
 	uiState.mControls.push_back(mPathLabel);
 	uiState.mControls.push_back(mUpButton);
     uiState.mControls.push_back(mTopRow);
+	uiState.mControls.push_back(mListbox);
+	uiState.mControls.push_back(mLoadButton);
+	uiState.mControls.push_back(mVertical);
+
+    uiState.mUseExpandPackingInParent = true; // see comment in UIState
 }
 
 void MPDChooserUI::GetUIState(UIState& uiState) const
 {
 	mPathLabel->mLabel.Set("this is a path");
+	mListbox->mLabel.Set("this is a list");
 }
 
 void MPDChooserUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
