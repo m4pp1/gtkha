@@ -41,6 +41,7 @@ public:
 				selected = i;
 		list.mSelected = selected;
 	}
+	
 	virtual void Write(const UIControl& control) override
 	{
 		const UIListbox& list = UIState::ToListbox(control);
@@ -76,36 +77,6 @@ private:
 		GtkWidget* mLabel;
 	};
 	std::vector<Row> mRows;
-
-	// pango: https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
-	struct Pango
-	{
-		Pango()
-		{
-			mAttrList = pango_attr_list_new();
-			mFontDesc = pango_font_description_new();
-			pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
-			PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
-			pango_attr_list_insert(mAttrList, attr);
-		}
-		~Pango()
-		{
-			pango_font_description_free(mFontDesc); mFontDesc = nullptr;
-
-			if (GSList* list = pango_attr_list_get_attributes(mAttrList))
-			{
-				for(GSList* item = list; item; item = item->next)
-				{
-					pango_attribute_destroy((PangoAttribute*)item->data);
-				}
-				g_slist_free(list);
-			}
-			pango_attr_list_unref(mAttrList); mAttrList = nullptr;
-		}
-
-		PangoAttrList* mAttrList;
-		PangoFontDescription* mFontDesc;
-	} mPango;
 
 	void PopulateListbox(const UIListbox& uiState)
 	{
@@ -229,6 +200,36 @@ private:
 
 		return nullptr;
 	}
+
+	// pango: https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
+	struct Pango
+	{
+		Pango()
+		{
+			mAttrList = pango_attr_list_new();
+			mFontDesc = pango_font_description_new();
+			pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+			PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
+			pango_attr_list_insert(mAttrList, attr);
+		}
+		~Pango()
+		{
+			pango_font_description_free(mFontDesc); mFontDesc = nullptr;
+
+			if (GSList* list = pango_attr_list_get_attributes(mAttrList))
+			{
+				for(GSList* item = list; item; item = item->next)
+				{
+					pango_attribute_destroy((PangoAttribute*)item->data);
+				}
+				g_slist_free(list);
+			}
+			pango_attr_list_unref(mAttrList); mAttrList = nullptr;
+		}
+
+		PangoAttrList* mAttrList;
+		PangoFontDescription* mFontDesc;
+	} mPango;
 
 	class ScrollTo
 	{
