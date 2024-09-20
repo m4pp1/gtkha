@@ -56,13 +56,10 @@ struct MPDChooserDevice : public Device
 {
 	MPDChooserDevice(DeviceFactory* owner) : Device(owner) {}
 	
-	//BoolPropertyData mPlaying = BoolPropertyData(false);
-
 	virtual THash GetType() const override { return 'DCHO'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
-		//_Add(data, "playing", &mPlaying);
 	}
 };
 

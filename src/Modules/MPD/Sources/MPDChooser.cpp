@@ -5,7 +5,21 @@
 #include <dirent.h>
 
 //
-//
+// TODO:
+// - we still have some abstraction problems here, but at least
+//   - we're not using gtk directly as we did in the original Chooser implementation, 
+//     due to the immaturity of my ui abstraction at the time
+//   - we've split up the bulk of the directory iteration work from the underlying ui
+// - code placement:
+//   most of the logic is managed in the DeviceUI implementation, generally this would be done via device messages to the Source.
+//   Sources should really be stateless, so that doesn't fit well.
+//   it's probably better off in the Device, though ours is currently empty.
+//   a problem there is we'd generally indicate what has changed via Message.mChangedProperty, 
+//   but our Device wouldn't have things like HomeButton and iirc the DeviceUI is not available in the Source
+// - list management:
+//   - PopulateListbox() writes mRows[] etc
+//   - GetUIState() then copies /that/ to mLabel
+//   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
 MPDChooserUI::MPDChooserUI(Device* device, MPDModule& mpd)
@@ -220,7 +234,6 @@ void MPDChooserSource::Worker_Populate(DeviceMessageWorkerData& workerData, std:
         device->mSourceID = "chooser";   // handle to identify Device (unused here)
         device->mIniID = "chooser";      // we'll match against this in the ini file
     	device->mName.Set("chooser");    // label (unused here)
-        //device->mPlaying.mValue = false; // unused at time of writing, but retaining
 
         devices.push_back(device);
     }
