@@ -8,17 +8,36 @@ class MPDModule;
 class MPDChooserUI : public DeviceUI
 {
 public:
-	MPDChooserUI(Device* device, MPDModule& mpd)
-		: DeviceUI(device)
-		, mMPD(mpd)
-	{
-	}
+	MPDChooserUI(Device* device, MPDModule& mpd);
 
 	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
 	virtual void GetUIState(UIState& uiState) const override;
 	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
 
+private:
+	void PopulateListbox(const char* focus = nullptr);
+	bool ChangeDirectory(const char* relativePath);
+
+private:
 	MPDModule& mMPD;
+
+	std::string mHomePath;
+	std::string mCurrPath;
+	struct Row
+	{
+		static bool comparitor(const Row& a, const Row& b)
+		{
+			if ((int)a.mIsDir < (int)b.mIsDir)
+				return false;
+
+			return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
+		}
+
+		std::string mName;
+		bool mIsDir = false;
+	};
+	std::vector<Row> mRows;
+	int mRowScrollIndex = -1;
 	mutable bool mDirty = true;
 
 	UIButton*       mHomeButton;
