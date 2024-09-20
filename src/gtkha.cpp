@@ -42,11 +42,7 @@
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
 #ifdef USE_MPD
-	#include "Modules/MPD/MPDModule.h"
-	//#define USE_MPD_CHOOSER
-	#ifdef USE_MPD_CHOOSER
-	#include "Modules/MPD/Chooser.h"
-	#endif
+#include "Modules/MPD/MPDModule.h"
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -77,9 +73,6 @@ std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
 #ifdef USE_MPD
 MPDModule* gMPD = nullptr;
-#endif
-#ifdef USE_MPD_CHOOSER
-Chooser* gChooser = nullptr;
 #endif
 int gTimerHandle;
 ScreenSaverModule* gScreenSaverModule = nullptr;
@@ -118,12 +111,6 @@ void AddModules(const ModulesReader& config)
 			assert(false);
 		}
 	}
-
-	// remaining cruft
-	#ifdef USE_MPD_CHOOSER
-	if (gMPD = ModuleRegistry::Static_Find<MPDModule>())
-		gChooser = new Chooser(*gMPD);
-	#endif
 
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 }
@@ -426,11 +413,6 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 							bHandled = true;
 						}
 	
-				#ifdef USE_MPD_CHOOSER
-				if (sectionName == "chooser")
-					bHandled = true; // hack: chooser isn't implemented properly yet
-				#endif
-
 				#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 				assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
 				#else
@@ -672,19 +654,11 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 
 	// pick layout
 	EPageLayout layout = EPageLayout::Default;
-	#ifdef USE_MPD_CHOOSER
-	#else
 	if (page.mLayout == "gutter")
 		layout = EPageLayout::Gutter;
-	#endif
 
 	// add contents
 	InitLiveDevicesForPage(vbox, provider, page, layout);
-
-	#ifdef USE_MPD_CHOOSER
-	if (page.mName == "Play" && gChooser) // TODO: filthy hardcode
-		gChooser->Attach(window, vbox, provider, true);
-	#endif
 
 	// add vbox to stack
 	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
@@ -822,11 +796,6 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 void GtkShutdown()
 {
 	printf("shutdown\n");
-
-	#ifdef USE_MPD_CHOOSER
-	if (gChooser)
-		gChooser->Detach();
-	#endif
 
 	g_object_unref(gApplicatonState.mProvider);
 	delete gApplicatonState.mSidebar;

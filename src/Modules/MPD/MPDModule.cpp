@@ -100,7 +100,7 @@ void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Sourc
 {
 	sources.push_back(new MPDVolumeSource (secretsConfig, *this));
 	sources.push_back(new MPDMainSource   (secretsConfig, *this));
-	sources.push_back(new MPDChooserSource(secretsConfig, *this)); // won't work if USE_MPD_CHOOSER is defined in main
+	sources.push_back(new MPDChooserSource(secretsConfig, *this));
 }
 
 bool MPDModule::IsConnected() const
