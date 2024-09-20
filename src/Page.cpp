@@ -27,6 +27,9 @@ Page* Page::Static_Add(const HNode& pageNode)
 		if (const char* value = pageNode.GetValue("icon"))
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
+		if (const char* layout = pageNode.GetValue("layout"))
+			page->mLayout = layout;
+
 		gPages.push_back(page);
 	}
 	else

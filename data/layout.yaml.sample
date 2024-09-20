@@ -70,6 +70,7 @@ Audio:
 
 Play:
   icon: media-optical
+  layout: gutter
   0: # per _gutter, kinda a hack as we don't use a grid iirc
     chooser:
       id: chooser
@@ -111,6 +112,7 @@ Output:
       clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
 
 _gutter:
+  layout: gutter # at time of writing, this isn't actually necessary #gutterhack
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
     label:
       width: 80

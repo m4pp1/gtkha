@@ -662,7 +662,7 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 {
 	const char* pageName = page.mName.c_str();
 	if (*pageName =='_')
-		return; // page names starting _ will be handled elsewhere (potentially "gutter")
+		return; // page names starting _ will be handled elsewhere (potentially "gutter") #gutterhack
 
 	printf("add page %s\n", pageName);
 
@@ -670,11 +670,11 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	assert(vbox);
 
-	// pick layout (TODO: take from config)
+	// pick layout
 	EPageLayout layout = EPageLayout::Default;
 	#ifdef USE_MPD_CHOOSER
 	#else
-	if (page.mName == "Play") // TODO: filthy hardcode
+	if (page.mLayout == "gutter")
 		layout = EPageLayout::Gutter;
 	#endif
 
@@ -796,7 +796,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	// add gutter
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		// add gutter controls
+		// add gutter controls #gutterhack
 		if (const Page* page = Page::Static_Find("_gutter"))
 			InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
 

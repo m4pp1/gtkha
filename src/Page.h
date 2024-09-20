@@ -7,6 +7,7 @@ struct Page
 {
 	std::string mName;
 	std::string mIcon;
+	std::string mLayout;
 
 	static void Static_Init();
 	static void Static_Done();
