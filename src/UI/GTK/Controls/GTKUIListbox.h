@@ -116,10 +116,6 @@ private:
 		PangoFontDescription* mFontDesc;
 	} mPango;
 
-	// scrollto
-	GtkWidget* mScrollRow = nullptr;
-	gulong mListboxDrawSignalHandler = 0;
-
 	void PopulateListbox(const UIListbox& uiState)
 	{
 		struct Helper
@@ -149,8 +145,11 @@ private:
 		// create listbox
 		if (mListbox = gtk_list_box_new())
 		{
+			// row-selected will go to gtkha messaging, so userdata should be gtkhas
 			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), mCallbackData);
-			//mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
+
+			// draw will only go here, so just use a this pointer
+			mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
 
 			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
 		}
@@ -167,9 +166,15 @@ private:
 
 		if (gChooserDebug) printf("chooser: add\n");
 		#if 1
+		mScrollRow = nullptr;
+		int index = 0;
 		for(const UIListbox::Row& rowIn : uiState.mRows)
 		{
 			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mLarge);
+			if (index == uiState.mScrollIndex)
+				mScrollRow = newRow;
+
+			index++;
 		}
 		#else
 		const char* dirname = mCurrPath.c_str();
@@ -295,4 +300,56 @@ private:
 		GtkUISelect* pThis = (GtkUISelect*)data;
 		gtk_combo_box_popup(GTK_COMBO_BOX(pThis->mWidget));
 	}*/
+
+	// scrollto
+	GtkWidget* mScrollRow = nullptr;
+	gulong mListboxDrawSignalHandler = 0;
+
+	static bool StaticDraw(GtkWidget* widget, cairo_t* cr, gpointer userData)
+	{
+		return ((GtkUIListbox*)userData)->Draw(widget, cr);
+	}
+
+	bool Draw(GtkWidget* widget, cairo_t* cr)
+	{
+		if (ScrollListbox())
+		{
+			g_signal_handler_disconnect(mListbox, mListboxDrawSignalHandler);
+			mListboxDrawSignalHandler = 0;
+		}
+
+		return false;
+	}
+
+	bool ScrollListbox()
+	{
+		if (mScrollRow)
+		{
+			// https://stackoverflow.com/questions/62453446/scroll-to-selected-row-in-gtklistbox
+			// approach basically works, but my listbox is wrapped in a scroll, so we need to use the scroll instead of the listbox
+			// various other approaches use g_idle_add(), i've hooked the draw signal, i suspect we no longer need the 'if'
+			gint x, y;
+			if (gtk_widget_translate_coordinates(mScrollRow, mScroll, 0, 0, &x, &y) && y >= 0)
+			{
+				#if 0
+				// in the sample code this is used to scroll 'up a bit', ie. subtract prefh*2
+				// maybe we want the item to be in the centre of the screen?
+				gint minw, prefh;
+				gtk_widget_get_preferred_height(mScrollRow, &minw, &prefh);
+				printf("%d,%d\n", minw, prefh);
+				#endif
+
+				GtkAdjustment* adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(mScroll));
+				gtk_adjustment_set_value(adjustment, y);
+
+				mScrollRow = nullptr;
+			}
+			else
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 };

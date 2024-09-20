@@ -77,6 +77,7 @@ void MPDChooserUI::GetUIState(UIState& uiState) const
 			listRow.mLarge = row.mIsDir;
 			mListbox->mRows.push_back(listRow);
 		}
+		mListbox->mScrollIndex = mRowScrollIndex;
 	}
 }
 
@@ -148,16 +149,17 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 			if (!strcmp(name, ".") || !strcmp(name, ".."))
 				continue;
 
-			bool isRow = false;
-			if (focus && !strcmp(name, focus))
-				mRowScrollIndex = mRows.size();
-
 			Row row;
 			row.mName = dirent->d_name;
 			row.mIsDir = (dirent->d_type & DT_DIR);
 			mRows.push_back(row);
 		}
 		std::sort(mRows.begin(), mRows.end(), Row::comparitor);
+
+		if (focus)
+			for(int rowIndex = 0; rowIndex < mRows.size(); rowIndex++)
+				if (mRows[rowIndex].mName == focus)
+					mRowScrollIndex = rowIndex;
 
 		closedir(dir);
 	}

@@ -197,6 +197,7 @@ struct UIListbox : UIControl
 	int mSelected = -1;
 	typedef std::vector<Row> TRowVector;
 	TRowVector mRows;
+	int mScrollIndex = -1;
 	mutable bool mDirty = false;
 };
 
