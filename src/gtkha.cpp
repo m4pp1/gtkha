@@ -42,8 +42,11 @@
 #include "LiveDevice.h"
 #include "Property/PropertyBinding.h"
 #ifdef USE_MPD
-#include "Modules/MPD/MPDModule.h"
-#include "Modules/MPD/Chooser.h"
+	#include "Modules/MPD/MPDModule.h"
+	//#define USE_MPD_CHOOSER
+	#ifdef USE_MPD_CHOOSER
+	#include "Modules/MPD/Chooser.h"
+	#endif
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -51,6 +54,7 @@
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 #include "UnitTests.h"
+
 
 #define USE_SPARKFUN
 #define DEBUG_MEMORY
@@ -73,6 +77,8 @@ std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
 #ifdef USE_MPD
 MPDModule* gMPD = nullptr;
+#endif
+#ifdef USE_MPD_CHOOSER
 Chooser* gChooser = nullptr;
 #endif
 int gTimerHandle;
@@ -114,7 +120,7 @@ void AddModules(const ModulesReader& config)
 	}
 
 	// remaining cruft
-	#ifdef USE_MPD
+	#ifdef USE_MPD_CHOOSER
 	if (gMPD = ModuleRegistry::Static_Find<MPDModule>())
 		gChooser = new Chooser(*gMPD);
 	#endif
@@ -420,14 +426,16 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 							bHandled = true;
 						}
 	
+				#ifdef USE_MPD_CHOOSER
 				if (sectionName == "chooser")
 					bHandled = true; // hack: chooser isn't implemented properly yet
+				#endif
 
 				#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 				assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
 				#else
 				if (!bHandled)
-					printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
+					printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str()); // we _might_ have found a matching source
 				#endif
 			}
 		}
@@ -662,10 +670,18 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	assert(vbox);
 
-	// add contents
-	InitLiveDevicesForPage(vbox, provider, page, EPageLayout::Default);
+	// pick layout (TODO: take from config)
+	EPageLayout layout = EPageLayout::Default;
+	#ifdef USE_MPD_CHOOSER
+	#else
+	if (page.mName == "Play") // TODO: filthy hardcode
+		layout = EPageLayout::Gutter;
+	#endif
 
-	#ifdef USE_MPD
+	// add contents
+	InitLiveDevicesForPage(vbox, provider, page, layout);
+
+	#ifdef USE_MPD_CHOOSER
 	if (page.mName == "Play" && gChooser) // TODO: filthy hardcode
 		gChooser->Attach(window, vbox, provider, true);
 	#endif
@@ -807,7 +823,7 @@ void GtkShutdown()
 {
 	printf("shutdown\n");
 
-	#ifdef USE_MPD
+	#ifdef USE_MPD_CHOOSER
 	if (gChooser)
 		gChooser->Detach();
 	#endif

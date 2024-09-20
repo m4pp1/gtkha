@@ -60,6 +60,7 @@
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
 #include "Modules/MPD/Sources/MPDVolume.h"
+#include "Modules/MPD/Sources/MPDChooser.h"
 
 #include <mpd/connection.h>
 #include <mpd/player.h>
@@ -97,8 +98,9 @@ void MPDModule::WriteINI()
 
 void MPDModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	sources.push_back(new MPDVolumeSource(secretsConfig, *this));
-	sources.push_back(new MPDMainSource  (secretsConfig, *this));
+	sources.push_back(new MPDVolumeSource (secretsConfig, *this));
+	sources.push_back(new MPDMainSource   (secretsConfig, *this));
+	sources.push_back(new MPDChooserSource(secretsConfig, *this)); // won't work if USE_MPD_CHOOSER is defined in main
 }
 
 bool MPDModule::IsConnected() const

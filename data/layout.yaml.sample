@@ -72,6 +72,7 @@ Play:
   icon: media-optical
   0: # per _gutter, kinda a hack as we don't use a grid iirc
     chooser:
+      id: chooser
 
 Camera:
   icon: camera-web # camera-photo
