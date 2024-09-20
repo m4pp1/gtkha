@@ -19,13 +19,14 @@ public:
 	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
 
 	MPDModule& mMPD;
-	
+	mutable bool mDirty = true;
+
 	UIButton*       mHomeButton;
 	UILabel*        mPathLabel;
 	UIButton*       mUpButton;
 	UIBoxContainer* mTopRow;
 
-	UILabel*        mListbox;
+	UIListbox*      mListbox;
 
 	UIButton*       mLoadButton;
 

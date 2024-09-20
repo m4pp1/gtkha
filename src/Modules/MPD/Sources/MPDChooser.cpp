@@ -25,7 +25,7 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 			mTopRow = factory->CreateBoxContainer(top);
 		}
 
-		mListbox = factory->CreateLabel();
+		mListbox = factory->CreateListbox();
 
 		mLoadButton = factory->CreateButton(UIButton::EChildType::Text, "Load");
 		mLoadButton->mSizeY = UIControl::Auto;
@@ -50,7 +50,20 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 void MPDChooserUI::GetUIState(UIState& uiState) const
 {
 	mPathLabel->mLabel.Set("this is a path");
-	mListbox->mLabel.Set("this is a list");
+
+	mListbox->mRows.clear();
+	for(int i = 0; i < 64; ++i)
+	{
+		char text[64];
+		sprintf(text, "woo yay %d", i);
+
+		UIListbox::Row row;
+		row.mText = text;
+		row.mLarge = ((i % 2) == 0);
+		mListbox->mRows.push_back(row);
+	}
+	mListbox->mDirty = mDirty;
+	mDirty = false;
 }
 
 void MPDChooserUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)

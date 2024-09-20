@@ -39,6 +39,7 @@ struct UIState
 		DEFINE_CONTROL(Button)
 		DEFINE_CONTROL(Slider)
 		DEFINE_CONTROL(Label)
+		DEFINE_CONTROL(Listbox)
 		DEFINE_CONTROL(Select)
 		DEFINE_CONTROL(Image)
 		DEFINE_CONTROL(BoxContainer)

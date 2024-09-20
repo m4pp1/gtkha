@@ -14,6 +14,7 @@ enum class EControlType
 	Button,
 	ToggleButton,
 	Slider,
+	Listbox,
 	Select,
 	Image,
 	BoxContainer,
@@ -175,6 +176,31 @@ struct UISlider : UIControl
 	FloatPropertyData mStep = FloatPropertyData(0.1f);
 };
 
+struct UIListbox : UIControl
+{
+	UIListbox()
+		: UIControl(EControlType::Listbox)
+	{
+	}
+
+	virtual THash GetType() const override { return 'CLST'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIControl::Reflect(data);
+	}
+
+	struct Row
+	{
+		std::string mText;
+		bool mLarge = false; // TODO: flags?
+	};
+	int mSelected = 0;
+	typedef std::vector<Row> TRowVector;
+	TRowVector mRows;
+	mutable bool mDirty = false;
+};
+
+// there's definitely some scope for UISelect deriving UIListbox (if we split mOptions into mIDs[] and mLabels[])
 struct UISelect : UIControl
 {
 	UISelect()

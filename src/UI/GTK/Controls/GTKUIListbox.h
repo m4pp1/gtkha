@@ -1,0 +1,281 @@
+#pragma once
+#include "UI/GTK/GTKUIControl.h"
+
+constexpr bool gChooserDebug = false;
+
+class GtkUIListbox : public GtkUIControl
+{
+public:
+	GtkUIListbox(const GtkUIFactoryState& globals, const UIListbox& uiState)
+		: GtkUIControl(globals, uiState)
+	{
+		mScroll = gtk_scrolled_window_new(nullptr, nullptr);
+
+		// TODO: filthy hardcode
+		if (GtkWidget* bar = gtk_scrolled_window_get_vscrollbar(GTK_SCROLLED_WINDOW(mScroll)))
+			gtk_widget_set_size_request(bar, 50, -1); 
+
+		PopulateListbox(uiState);
+
+		mWidget = mScroll;
+	}
+
+	virtual void ConnectSignals(void* callbackData) override
+	{
+		/*g_signal_connect(mWidget, "changed", G_CALLBACK(Static_DeviceChanged), callbackData);*/
+	}
+
+	virtual void Read(UIControl& control) const override
+	{
+		UIListbox& list = UIState::ToListbox(control);
+
+		GtkUIControl::Read(control);
+
+		//select.mSelected = gtk_combo_box_get_active(GTK_COMBO_BOX(mWidget));
+	}
+	virtual void Write(const UIControl& control) override
+	{
+		const UIListbox& list = UIState::ToListbox(control);
+
+		GtkUIControl::Write(control);
+
+		if (list.mDirty)
+		{
+			list.mDirty = false;
+
+			PopulateListbox(list);
+		}
+
+		/*gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(mWidget));
+		for(const UISelect::Pair& pair : select.mOptions)
+		{
+			gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(mWidget), pair.mID.c_str(), pair.mText.c_str());
+		}
+
+		gtk_combo_box_set_active(GTK_COMBO_BOX(mWidget), select.mSelected);*/
+	}
+
+private:
+	GtkWidget* mScroll = nullptr;
+	GtkWidget* mListbox = nullptr;
+
+	// native row representation
+	struct Row
+	{
+		std::string mName;
+
+		GtkWidget* mRow;
+		GtkWidget* mLabel;
+	};
+	std::vector<Row> mRows;
+
+	// pango: https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
+	struct Pango
+	{
+		Pango()
+		{
+			mAttrList = pango_attr_list_new();
+			mFontDesc = pango_font_description_new();
+			pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+			PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
+			pango_attr_list_insert(mAttrList, attr);
+		}
+		~Pango()
+		{
+			pango_font_description_free(mFontDesc); mFontDesc = nullptr;
+
+			if (GSList* list = pango_attr_list_get_attributes(mAttrList))
+			{
+				for(GSList* item = list; item; item = item->next)
+				{
+					pango_attribute_destroy((PangoAttribute*)item->data);
+				}
+				g_slist_free(list);
+			}
+			pango_attr_list_unref(mAttrList); mAttrList = nullptr;
+		}
+
+		PangoAttrList* mAttrList;
+		PangoFontDescription* mFontDesc;
+	} mPango;
+
+	// scrollto
+	GtkWidget* mScrollRow = nullptr;
+	gulong mListboxDrawSignalHandler = 0;
+
+	void PopulateListbox(const UIListbox& uiState)
+	{
+		struct Helper
+		{
+			static void Log(GtkWidget* widget, gpointer data)
+			{
+				printf("- %p\n", widget);
+			}
+		};
+
+		// remove old listbox
+		// listbox generates gtk errors if you remove all its contents from a callback
+		// - you can do some cool things with model, 
+		//	 https://github.com/ToshioCP/Gtk4-tutorial/blob/main/gfm/sec29.md
+		//	 but it requires exposing the symbol table for the reflection to work
+		// - i noticed that file chooser just recreates the model in 
+		//	 update_current_folder_get_info_cb()
+		//	 so i'm going with a simple design like that
+		if (mListbox)
+		{
+			mRows.clear();
+
+			gtk_container_remove(GTK_CONTAINER(mScroll), mListbox);
+			mListbox = nullptr;
+		}
+
+		// create listbox
+		if (mListbox = gtk_list_box_new())
+		{
+			//g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), this);
+			//mListboxDrawSignalHandler = g_signal_connect(mListbox, "draw", G_CALLBACK(StaticDraw), this);
+
+			gtk_container_add(GTK_CONTAINER(mScroll), mListbox);
+		}
+
+		gtk_widget_set_visible(mListbox, true);
+
+		// populate listbox
+		// https://fossies.org/linux/gtk+/examples/listbox-dnd.c
+		if (gChooserDebug)
+		{
+			printf("chooser: foreach after remove\n");
+			gtk_container_foreach(GTK_CONTAINER(mListbox), Helper::Log, this);
+		}
+
+		if (gChooserDebug) printf("chooser: add\n");
+		#if 1
+		for(const UIListbox::Row& rowIn : uiState.mRows)
+		{
+			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mLarge);
+		}
+		#else
+		const char* dirname = mCurrPath.c_str();
+		if (DIR* dir = opendir(dirname))
+		{
+			struct CleanEntry
+			{
+				static bool comparitor(const CleanEntry& a, const CleanEntry& b)
+				{
+					if ((int)a.mIsDir < (int)b.mIsDir)
+						return false;
+
+					return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
+				}
+
+				std::string mName;
+				bool mIsDir;
+			};
+
+			std::vector<CleanEntry> cleanEntries;
+			while(dirent* dirent = readdir(dir))
+			{
+				CleanEntry cleanEntry;
+				cleanEntry.mName = dirent->d_name;
+				cleanEntry.mIsDir = (dirent->d_type & DT_DIR);
+				cleanEntries.push_back(cleanEntry);
+			}
+			std::sort(cleanEntries.begin(), cleanEntries.end(), CleanEntry::comparitor);
+
+			for(const CleanEntry& entry : cleanEntries)
+			{
+				if (entry.mName == "." || entry.mName == "..")
+					continue;
+
+				bool isRow = false;
+				if (focus && entry.mName == focus)
+					isRow = true;
+
+				GtkWidget* newRow = AddRow(entry.mName.c_str(), entry.mIsDir);
+				if (focus && entry.mName == focus)
+					mScrollRow = newRow;
+			}
+
+			closedir(dir);
+		}
+		else
+			printf("mpd: opendir(%s) failed\n", dirname);
+		#endif
+
+		if (gChooserDebug) 
+		{
+			printf("chooser: foreach after add\n");
+			gtk_container_foreach(GTK_CONTAINER(mListbox), Helper::Log, this);
+		}
+
+		//
+		/*gtk_label_set_text(GTK_LABEL(mPathWidget), mCurrPath.c_str());*/
+	
+	}
+
+	GtkWidget* AddRow(const char* label, const bool isDir)
+	{
+		if (GtkWidget* rowWidget = gtk_list_box_row_new())
+		{
+			GtkWidget* labelWidget;
+
+			// i'm definitely getting non-utf8 back from readdir() under wsl2, eg. trentem<\xf8>ller
+			// attempts to convert readdir() results into utf-8, all fail. despite this indicating it's exactly what you need
+			// https://web.mit.edu/barnowl/share/gtk-doc/html/glib/glib-Character-Set-Conversion.html
+			// also tried direct from the readdir() call, no change
+			//
+			//gchar* utf8label = g_convert(label, -1, "ISO-8859-1", "UTF-8", nullptr, nullptr, nullptr);
+			//gchar* utf8label = g_locale_to_utf8(label, -1, nullptr, nullptr, nullptr);
+			GError* error = nullptr;
+			gchar* utf8label = g_filename_to_utf8(label, -1, nullptr, nullptr, &error);
+
+			if (labelWidget = gtk_label_new(utf8label ? utf8label : label))
+			{
+				if (isDir)
+					gtk_label_set_attributes(GTK_LABEL(labelWidget), mPango.mAttrList);
+
+				gtk_widget_set_halign(labelWidget, GTK_ALIGN_START);
+
+				constexpr bool cropStart = false;
+				PangoEllipsizeMode mode = cropStart ? PANGO_ELLIPSIZE_START : PANGO_ELLIPSIZE_END;
+				gtk_label_set_ellipsize(GTK_LABEL(labelWidget), mode);
+				gtk_widget_set_hexpand(labelWidget, false);
+
+				gtk_container_add(GTK_CONTAINER(rowWidget), labelWidget);
+			}
+
+			gtk_list_box_insert(GTK_LIST_BOX(mListbox), rowWidget, -1);
+
+			Row row;
+			row.mName = label;
+			//row.mIsDir = isDir;
+			row.mRow = rowWidget;
+			row.mLabel = labelWidget;
+			mRows.push_back(row);
+
+			gtk_widget_set_visible(labelWidget, true);
+			gtk_widget_set_visible(rowWidget, true);
+
+			if (gChooserDebug) printf("- added row %p\n", row);
+
+			if (utf8label)
+				g_free(utf8label);
+
+			return rowWidget;
+		}
+
+		return nullptr;
+	}
+
+	/*static void Static_DeviceChanged(GtkWidget *widget, gpointer data)
+	{
+		Static_SendMessage(widget, data);
+	}
+
+	static void Static_Clicked(GtkWidget* widget, gpointer data)
+	{
+		// widget will be a pointer to the button we clicked
+		GtkUISelect* pThis = (GtkUISelect*)data;
+		gtk_combo_box_popup(GTK_COMBO_BOX(pThis->mWidget));
+	}*/
+};
