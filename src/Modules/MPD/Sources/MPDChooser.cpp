@@ -21,7 +21,7 @@ MPDChooserUI::MPDChooserUI(Device* device, MPDModule& mpd)
 void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 {
 	mHomeButton = factory->CreateButton(UIButton::EChildType::Icon, "go-home");
-	mPathLabel  = factory->CreateLabel();
+	mPathLabel  = factory->CreateLabel(UILabel::EEllipsize::Start);
 	mUpButton   = factory->CreateButton(UIButton::EChildType::Icon, "go-up");
 
 	mHomeButton->mSizeX = mUpButton->mSizeX = UIControl::Auto;
@@ -126,6 +126,8 @@ void MPDChooserUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMe
 	else if (control == mLoadButton)
 	{
 		printf("load\n");
+
+		mMPD.PlayDirectory(mCurrPath.c_str());
 	}
 
 	// don't call Worker_HandleMessage()
