@@ -13,11 +13,10 @@ struct PropertyDef
 	static constexpr int Flag_ScriptMandatory = 0x0010; // if populating data from Script output, error if there was no column data for this
 	static constexpr int Flag_DontRefreshCopy = 0x0020;
 
-	PropertyDef(const char* name, PropertyType type, int offset, size_t size, int flags = 0)
+	PropertyDef(const char* name, PropertyType type, int offset, int flags = 0)
 		: mName(name)
 		, mType(type)
 		, mOffset(offset)
-		, mSize(size)
 		, mFlags(flags)
 	{
 		if (LogProperty) printf("ctor\n");
@@ -37,6 +36,5 @@ struct PropertyDef
 	const char* mName;
 	PropertyType mType;
 	int mOffset;
-	size_t mSize;
 	int mFlags;
 };

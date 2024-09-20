@@ -57,7 +57,7 @@ struct Reflectable
 	{
 		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
 		int offset = GetPropOffset(propertyData);
-		reflectData.mDefs.push_back(PropertyDef(name, T::Type, offset, sizeof(*propertyData), flags));
+		reflectData.mDefs.push_back(PropertyDef(name, T::Type, offset, flags));
 	}
 
 	// reflection data accessor
