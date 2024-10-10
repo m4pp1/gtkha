@@ -70,6 +70,8 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 	PopulateListbox();
 }
 
+// #mpd-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
+// a more consistent implementation would be to store mRows (actually: all state) in the Device.
 void MPDChooserUI::CopyDeviceStateToUIControls() const
 {
 	if (mDirty)

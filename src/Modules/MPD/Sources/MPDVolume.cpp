@@ -5,6 +5,9 @@
 //
 //
 
+// #mpd-deviation: this calls MPDModule methods directly
+// - possibly instead it could read from properties of a Device (or using bindings)
+// - however, since multiple DeviceUIs read similar values, there wouldn't be a 1:1 mapping
 void MPDVolumeDeviceUI::CopyDeviceStateToUIControls() const
 {
 	BasicDeviceUI::CopyDeviceStateToUIControls();

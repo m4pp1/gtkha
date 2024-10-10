@@ -72,6 +72,13 @@ MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
     AddControl(mBotRow);
 }
 
+// #mpd-deviation: this has always been weird :P
+// - the intention has always been to avoid having to create
+//   a temporary struct to communicate information between
+//   the thing acquiring the information (MPDModule) and this UI.
+// - however, this creates the weird quirk of us having a 
+//   module which makes UI calls
+// - probably at some point we should just accept we need a temporary
 void MPDMainUI::CopyDeviceStateToUIControls() const
 {
     mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
