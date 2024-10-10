@@ -6,7 +6,6 @@
 #define NO_EJECT
 
 struct mpd_connection;
-struct UIState;
 
 class MPDModule : public Module
 {

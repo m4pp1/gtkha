@@ -15,13 +15,13 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UIImage& image = UIState::ToImage(control);
+		UIImage& image = UICast::ToImage(control);
 
 		GtkUIControl::Read(image);
 	}
 	virtual void Write(const UIControl& control) override
 	{
-		const UIImage& image = UIState::ToImage(control);
+		const UIImage& image = UICast::ToImage(control);
 
 		GtkUIControl::Write(image);
 

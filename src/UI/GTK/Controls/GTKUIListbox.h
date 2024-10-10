@@ -30,7 +30,7 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UIListbox& list = UIState::ToListbox(control);
+		UIListbox& list = UICast::ToListbox(control);
 
 		GtkUIControl::Read(control);
 
@@ -44,7 +44,7 @@ public:
 
 	virtual void Write(const UIControl& control) override
 	{
-		const UIListbox& list = UIState::ToListbox(control);
+		const UIListbox& list = UICast::ToListbox(control);
 
 		GtkUIControl::Write(control);
 

@@ -38,13 +38,13 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UIButton& button = UIState::ToButton(control);
+		UIButton& button = UICast::ToButton(control);
 
 		GtkUIControl::Read(button);
 	}
 	virtual void Write(const UIControl& control) override
 	{
-		const UIButton& button = UIState::ToButton(control);
+		const UIButton& button = UICast::ToButton(control);
 
 		GtkUIControl::Write(button);
 
@@ -87,7 +87,7 @@ public:
 
 	virtual void Read(UIControl& control) const override
 	{
-		UIToggleButton& button = UIState::ToToggleButton(control);
+		UIToggleButton& button = UICast::ToToggleButton(control);
 
 		button.mPressed.Set(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget)));
 
@@ -96,7 +96,7 @@ public:
 
 	virtual void Write(const UIControl& control) override
 	{
-		const UIToggleButton& button = UIState::ToToggleButton(control);
+		const UIToggleButton& button = UICast::ToToggleButton(control);
 
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed.mValue);
 

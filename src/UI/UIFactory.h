@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "UI/UIState.h"
+#include "UI/UIControl.h"
 
 class UIFactory
 {

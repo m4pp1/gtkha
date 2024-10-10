@@ -34,7 +34,6 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mPage(page)
 	, mColumn(column)
 	, mDeviceUI(device->mOwner->CreateDeviceUI(device)) // TODO: probably we can defer creation until CreateUI()
-	, mUIState()
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
 }
@@ -113,10 +112,10 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 			control->mEnabled = true; // doesn't seem any point disabling these
 			break;
 		case EControlType::ToggleButton:
-			UIState::ToToggleButton(*control).mPressed.Set(false);
+			UICast::ToToggleButton(*control).mPressed.Set(false);
 			break;
 		case EControlType::Slider:
-			UIState::ToSlider(*control).mValue.Set(0.0f);
+			UICast::ToSlider(*control).mValue.Set(0.0f);
 			break;
 		}
 	}
@@ -125,7 +124,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 	gUIMain->ApplyLayout(controls);
 
 	// Write UIState to native controls
-	WriteStateToUI(mUIState);
+	WriteStateToUI();
 
 	// Set output data
 	useExpandPackingInParent = mDeviceUI->UseExpandPackingInParent();
@@ -151,20 +150,20 @@ void LiveDevice::PostCreate()
 		mPage->mName.c_str());
 
 	// no point updating the state, just re-apply it
-	WriteStateToUI(mUIState);
+	WriteStateToUI();
 }
 
 //
 // (abstract) UIState <-> GTK: called internally in several places
 //
 
-void LiveDevice::ReadStateFromUI(UIState& uiState) // TODO: don't need uiState
+void LiveDevice::ReadStateFromUI()
 {
 	std::vector<UIControl*> controls = mDeviceUI->GetControls(); // TODO: can be const?
 	gUIMain->ReadStateFromNative(controls);
 }
 
-void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
+void LiveDevice::WriteStateToUI(bool isRefresh)
 {
 	if (Refresh_SetChangedAndCheckCanApply(isRefresh))
 	{
@@ -208,7 +207,7 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	message->mDevice = mDevice;
 
 	// read Gtk state into abstract UIState
-	ReadStateFromUI(mUIState);
+	ReadStateFromUI();
 
 	// notify Device of UIState change, so it can
 	// - read modified state
@@ -222,7 +221,7 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	assert(message->mChangedProperty != nullptr);
 
 	// write updated UIState back to Gtk
-	WriteStateToUI(mUIState);
+	WriteStateToUI();
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
 	if (message->mChangedProperty != DeviceMessage::PropNone)
@@ -323,7 +322,7 @@ void LiveDevice::RefreshUIFromDevice()
 	mDeviceUI->GetUIState();
 
 	// apply it to the gtk ui
-	WriteStateToUI(mUIState, true); // TODO: passing mUIState is presumably redundant, ideally we can just pass controls[] instead
+	WriteStateToUI(true); // TODO: pass controls[] instead
 }
 
 //

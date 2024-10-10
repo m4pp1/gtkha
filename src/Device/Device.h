@@ -4,7 +4,6 @@
 
 struct DeviceMessage;
 class  DeviceFactory;
-struct UIState;
 
 // Device instance
 // - goal is that this is purely data, which is manipulated by their Owner

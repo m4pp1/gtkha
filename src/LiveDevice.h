@@ -1,9 +1,7 @@
 #pragma once
 #include "common.h"
 #include "UI/UIFactory.h"
-#include "UI/UIState.h"
 
-struct UIState;
 class  Device;
 class  DeviceUI;
 struct Page;
@@ -41,15 +39,13 @@ private:
 	const Page* mPage;
 	int mColumn;
 	DeviceUI* mDeviceUI;
-	UIState mUIState; // TODO: remove me
 	bool mSyncUpdate;
 
-	void ReadStateFromUI(UIState& uiState);
-	void WriteStateToUI(const UIState& uiState, bool isRefresh = false);
+	void ReadStateFromUI();
+	void WriteStateToUI(bool isRefresh = false);
 	void RefreshUIFromDevice();
 
 	void ProcessEvent(UIControl* control);
-	void UninitFillUIState(UIState& uiState);
 
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);
 

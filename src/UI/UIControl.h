@@ -45,7 +45,7 @@ struct UIControl : Reflectable
 	// #ControlType: possibly we can merge this with Reflectable interface?
 	// - EControlType and 'FourCC GetType()' are kinda equivalent,
 	//   it would be nice if we could lose one of these.
-	// - We have a UIControl casting mechanism in UIState.h,
+	// - We have a UIControl casting mechanism <at the bottom of this file>
 	//   but no implicit relationship established between EControlType::X and UIX.
 	//   They are held together with macro glue there
 	// - The nice thing about IsA(), is it has the potential to handle hierachies,
@@ -334,3 +334,38 @@ inline bool UIControl::IsA(const EControlType type) const
 
 	return false;
 }
+
+
+struct UICast
+{
+	// See #ControlType
+	// Macro shenanigans to maintain EControlType::X to class UIX relationship
+
+	#define DEFINE_CONTROL_FIDDLY(CONTROL_CLASS, CONTROL_TYPE, METHOD_NAME) \
+		/* eg. static const UIButton& ToButton(const UIControl& control) */ \
+		static const CONTROL_CLASS& To##METHOD_NAME(const UIControl& control) \
+		{ \
+			assert(control.IsA(EControlType::CONTROL_TYPE)); \
+			return (const CONTROL_CLASS&)control; \
+		} \
+		/* eg. static UIButton& ToButton(UIControl& control) */ \
+		static CONTROL_CLASS& To##METHOD_NAME(UIControl& control) \
+		{ \
+			assert(control.IsA(EControlType::CONTROL_TYPE)); \
+			return (CONTROL_CLASS&)control; \
+		}
+
+	#define DEFINE_CONTROL(X) DEFINE_CONTROL_FIDDLY(UI##X, X, X)
+
+		DEFINE_CONTROL(ToggleButton)
+		DEFINE_CONTROL(Button)
+		DEFINE_CONTROL(Slider)
+		DEFINE_CONTROL(Label)
+		DEFINE_CONTROL(Listbox)
+		DEFINE_CONTROL(Select)
+		DEFINE_CONTROL(Image)
+		DEFINE_CONTROL(BoxContainer)
+
+	#undef DEFINE_CONTROL
+	#undef DEFINE_CONTROL_FIDDLY
+};
