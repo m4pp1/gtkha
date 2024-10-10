@@ -8,9 +8,8 @@ class MPDModule;
 class MPDChooserUI : public DeviceUI
 {
 public:
-	MPDChooserUI(Device* device, MPDModule& mpd);
+	MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd);
 
-	virtual void CreateUIControls(UIFactory* factory) override;
 	virtual bool UseExpandPackingInParent() const override { return true; }
 
 	virtual void GetUIState() const override;
@@ -71,7 +70,7 @@ public:
 	MPDChooserSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
 	virtual Device* CreateDevice() override { return new MPDChooserDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDChooserUI(device, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDChooserUI(device, uiFactory, mMPD); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 

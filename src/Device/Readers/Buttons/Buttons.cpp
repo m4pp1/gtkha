@@ -9,10 +9,11 @@ const bool ButtonsNoisy = false;
 //
 //
 
-void ButtonDeviceUI::CreateUIControls(UIFactory* factory)
+ButtonDeviceUI::ButtonDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
-	UIButton* button = factory->CreateButton();
+	UIButton* button = uiFactory->CreateButton();
 
 	AddControl(mButton = button);
 

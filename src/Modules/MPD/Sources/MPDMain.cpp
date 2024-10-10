@@ -6,17 +6,19 @@
 //
 //
 
-void MPDMainUI::CreateUIControls(UIFactory* factory)
+MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+	: DeviceUI(device, uiFactory)
+	, mMPD(mpd)
 {
-	mLabelPre  = factory->CreateLabel();
-	mLabelMain = factory->CreateLabel(UILabel::EEllipsize::Start);
-	mLabelPost = factory->CreateLabel();
+	mLabelPre  = uiFactory->CreateLabel();
+	mLabelMain = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
+	mLabelPost = uiFactory->CreateLabel();
 
-    mSeekBar  = factory->CreateSlider(false);
+    mSeekBar  = uiFactory->CreateSlider(false);
 
-    mButtonPrev = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
-    mButtonPlay = factory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
-    mButtonNext = factory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
+    mButtonPrev = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
+    mButtonPlay = uiFactory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
+    mButtonNext = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
 
     const int PrePostLabelWidth = 80;
     mLabelPre ->mSizeX.Set(PrePostLabelWidth);
@@ -41,7 +43,7 @@ void MPDMainUI::CreateUIControls(UIFactory* factory)
             top->AddChild(mLabelPre , false, false, 5);
             top->AddChild(mLabelMain, true,  true,  5);
             top->AddChild(mLabelPost, false, false, 5);
-            mTopRow = factory->CreateBoxContainer(top);
+            mTopRow = uiFactory->CreateBoxContainer(top);
         }
 
         if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
@@ -50,12 +52,12 @@ void MPDMainUI::CreateUIControls(UIFactory* factory)
             bot->AddChild(mButtonPrev, false, false, ControlGap);
             bot->AddChild(mButtonPlay, false, false, ControlGap);
             bot->AddChild(mButtonNext, false, false, ControlGap);
-            mBotRow = factory->CreateBoxContainer(bot);
+            mBotRow = uiFactory->CreateBoxContainer(bot);
         }
 
         vertical->AddChild(mTopRow);
         vertical->AddChild(mBotRow);
-        mVertical = factory->CreateBoxContainer(vertical);
+        mVertical = uiFactory->CreateBoxContainer(vertical);
     }
 
     AddControl(mLabelPre);

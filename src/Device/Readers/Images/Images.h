@@ -10,10 +10,9 @@ class BufferMJPEG;
 class ImageDeviceUI : public DeviceUI
 {
 public:
-	ImageDeviceUI(Device* device);
+	ImageDeviceUI(Device* device, UIFactory* uiFactory);
 	~ImageDeviceUI();
 
-	virtual void CreateUIControls(UIFactory* factory) override;
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -53,7 +52,7 @@ class Images : public Reader
 public:
 	Images();
 	virtual Device* CreateDevice() override { return new Image(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ImageDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ImageDeviceUI(device, uiFactory); }
 
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

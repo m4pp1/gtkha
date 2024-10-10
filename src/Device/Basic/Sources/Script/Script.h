@@ -7,7 +7,7 @@ struct ConfigFileSection;
 class ScriptDeviceUI : public BasicDeviceUI
 {
 public:
-	ScriptDeviceUI(Device* device) : BasicDeviceUI(device) {}
+	ScriptDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 };
@@ -32,7 +32,7 @@ public:
 	ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig);
 
 	virtual Device* CreateDevice() override { return new ScriptDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ScriptDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ScriptDeviceUI(device, uiFactory); }
 
 	virtual const char* GetName() const override { return mAlias.c_str(); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;

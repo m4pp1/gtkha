@@ -922,11 +922,8 @@ void ListDevicesFromPopulate()
 
 		for(Device* device : devices)
 		{
-			DeviceUI* deviceUI = source->CreateDeviceUI(device);
+			device->LogDescription();
 
-			deviceUI->LogDescription();
-
-			delete deviceUI;
 			delete device;
 		}
 	}

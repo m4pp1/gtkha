@@ -13,11 +13,12 @@ const bool TogglesNoisy = false;
 // most of this class, at least, is very similar to Buttons
 //
 
-void ToggleDeviceUI::CreateUIControls(UIFactory* factory)
+ToggleDeviceUI::ToggleDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 
-	AddControl(mButton = factory->CreateToggleButton());
+	AddControl(mButton = uiFactory->CreateToggleButton());
 
     #ifdef USE_BINDING
 	PropertyBinding::Bind(toggleDevice, &toggleDevice->mName,    mButton, &mButton->mLabel,   false);

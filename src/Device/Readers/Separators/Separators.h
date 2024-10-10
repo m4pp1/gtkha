@@ -7,8 +7,8 @@
 class SeparatorDeviceUI : public DeviceUI
 {
 public:
-	SeparatorDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	SeparatorDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override {}
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override { assert(false); }
 
@@ -38,7 +38,7 @@ public:
 	Separators();
 
 	virtual Device* CreateDevice() override { return new SeparatorDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SeparatorDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new SeparatorDeviceUI(device, uiFactory); }
 
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

@@ -22,21 +22,18 @@
 //   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
-MPDChooserUI::MPDChooserUI(Device* device, MPDModule& mpd)
-	: DeviceUI(device)
+MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+	: DeviceUI(device, uiFactory)
 	, mMPD(mpd)
 {
 	mHomePath = "/mnt/music"; // TODO: ini
 	mCurrPath = mpd.GetLastFolder();
 	if (!mCurrPath.length())
 		mCurrPath="/";
-}
 
-void MPDChooserUI::CreateUIControls(UIFactory* factory)
-{
-	mHomeButton = factory->CreateButton(UIButton::EChildType::Icon, "go-home");
-	mPathLabel  = factory->CreateLabel(UILabel::EEllipsize::Start);
-	mUpButton   = factory->CreateButton(UIButton::EChildType::Icon, "go-up");
+	mHomeButton = uiFactory->CreateButton(UIButton::EChildType::Icon, "go-home");
+	mPathLabel  = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
+	mUpButton   = uiFactory->CreateButton(UIButton::EChildType::Icon, "go-up");
 
 	mHomeButton->mSizeX = mUpButton->mSizeX = UIControl::Auto;
 	mHomeButton->mSizeY = mUpButton->mSizeY = UIControl::Auto;
@@ -48,18 +45,18 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory)
 			top->AddChild(mHomeButton, false, false, 5);
 			top->AddChild(mPathLabel,  true,  true,  5);
 			top->AddChild(mUpButton,   false, false, 5);
-			mTopRow = factory->CreateBoxContainer(top);
+			mTopRow = uiFactory->CreateBoxContainer(top);
 		}
 
-		mListbox = factory->CreateListbox();
+		mListbox = uiFactory->CreateListbox();
 
-		mLoadButton = factory->CreateButton(UIButton::EChildType::Text, "Load");
+		mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
 		mLoadButton->mSizeY = UIControl::Auto;
 
 		vertical->AddChild(mTopRow,     false, false, 5);
 		vertical->AddChild(mListbox,    true,  true,  5);
 		vertical->AddChild(mLoadButton, false, false, 5);
-		mVertical = factory->CreateBoxContainer(vertical);
+		mVertical = uiFactory->CreateBoxContainer(vertical);
 	}
 
 	AddControl(mHomeButton);

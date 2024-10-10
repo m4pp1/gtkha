@@ -51,6 +51,12 @@ struct Device : Reflectable
 	}
 
 	//
+	//
+	//
+
+	virtual void LogDescription() const {}
+
+	//
 	// refresh mechanism
 	//
 

@@ -6,8 +6,8 @@
 class SliderDeviceUI : public DeviceUI
 {
 public:
-	SliderDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	SliderDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -40,7 +40,7 @@ public:
 	Sliders();
 
 	virtual Device* CreateDevice() override { return new SliderDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SliderDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new SliderDeviceUI(device, uiFactory); }
 	
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

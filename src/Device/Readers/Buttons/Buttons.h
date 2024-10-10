@@ -6,8 +6,8 @@
 class ButtonDeviceUI : public DeviceUI
 {
 public:
-	ButtonDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	ButtonDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -35,7 +35,7 @@ public:
 	Buttons();
 
 	virtual Device* CreateDevice() override { return new ButtonDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ButtonDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ButtonDeviceUI(device, uiFactory); }
 
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

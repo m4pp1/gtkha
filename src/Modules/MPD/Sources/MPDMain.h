@@ -8,15 +8,10 @@ class MPDModule;
 class MPDMainUI : public DeviceUI
 {
 public:
-	MPDMainUI(Device* device, MPDModule& mpd)
-		: DeviceUI(device)
-		, mMPD(mpd)
-	{
-	}
+	MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd);
 
 	MPDModule& mMPD;
 
-	virtual void CreateUIControls(UIFactory* factory) override;
 	virtual bool UseExpandPackingInParent() const override { return true; }
 	
 	virtual void GetUIState() const override;
@@ -55,7 +50,7 @@ public:
 	MPDMainSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
 	virtual Device* CreateDevice() override { return new MPDMainDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDMainUI(device, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDMainUI(device, uiFactory, mMPD); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 

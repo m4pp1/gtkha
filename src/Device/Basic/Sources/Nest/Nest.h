@@ -10,7 +10,7 @@ class Curl;
 class NestDeviceUI : public BasicDeviceUI
 {
 public:
-	NestDeviceUI(Device* device) : BasicDeviceUI(device) {}
+	NestDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -37,7 +37,7 @@ public:
 	NestSource(const SecretsReader& secretsConfig);
 
 	virtual Device* CreateDevice() override { return new NestDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new NestDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new NestDeviceUI(device, uiFactory); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual float GetSendDelay() const override;
 

@@ -33,7 +33,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mFriendlyName(friendlyName)
 	, mPage(page)
 	, mColumn(column)
-	, mDeviceUI(device->mOwner->CreateDeviceUI(device)) // TODO: probably we can defer creation until CreateUI()
+	, mDeviceUI(nullptr)
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
 }
@@ -87,7 +87,8 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 	uiFactory->SetState(globals);
 
 	// Create controls
-	mDeviceUI->CreateUIControls(uiFactory);
+	assert(!mDeviceUI);
+	mDeviceUI = mDevice->mOwner->CreateDeviceUI(mDevice, uiFactory);
 
 	// Get initial UIState
 

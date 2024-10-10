@@ -14,7 +14,8 @@ const bool SelectsNoisy = false;
 //
 //
 
-void SelectDeviceUI::CreateUIControls(UIFactory* factory)
+SelectDeviceUI::SelectDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	SelectDevice* selectDevice = (SelectDevice*)mDevice;
 
@@ -23,7 +24,7 @@ void SelectDeviceUI::CreateUIControls(UIFactory* factory)
 	uiState.mControls.push_back(mLabel);
 	#endif
 	
-	AddControl(mSelect = factory->CreateSelect());
+	AddControl(mSelect = uiFactory->CreateSelect());
 }
 
 void SelectDeviceUI::GetUIState() const

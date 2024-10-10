@@ -8,8 +8,8 @@
 class SelectDeviceUI : public DeviceUI
 {
 public:
-	SelectDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	SelectDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -56,7 +56,7 @@ public:
 	Selects();
 
 	virtual Device* CreateDevice() override { return new SelectDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new SelectDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new SelectDeviceUI(device, uiFactory); }
 	
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

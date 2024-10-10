@@ -8,7 +8,7 @@
 class DeviceUI
 {
 public:
-	DeviceUI(Device* device)
+	DeviceUI(Device* device, UIFactory* uiFactory)
 		: mDevice(device)
 	{
 	}
@@ -26,9 +26,6 @@ public:
 	// - then change anything in ui state which needs updating
 	//
 	
-	virtual void LogDescription() const {}
-
-	virtual void CreateUIControls(UIFactory* factory/*, UIState& uiState*/) = 0; // TODO: move implementation to ctor
 	// [retaining legacy comment from 'bool UIState:mUseExpandPackingInParent']:
 	// weird packing quirk; i want MPDMain (formerly created in CreatePage_MPD()) to be able to specify custom packing within its parent
 	// but i don't want to burden all UIControl's with packing information (this would be doable, ie. move it from UIContainer::Packing)

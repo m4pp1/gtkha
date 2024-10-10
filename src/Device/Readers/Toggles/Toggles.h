@@ -6,8 +6,8 @@
 class ToggleDeviceUI : public DeviceUI
 {
 public:
-	ToggleDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	ToggleDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -41,7 +41,7 @@ public:
 	Toggles();
 
 	virtual Device* CreateDevice() override { return new ToggleDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new ToggleDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ToggleDeviceUI(device, uiFactory); }
 	
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

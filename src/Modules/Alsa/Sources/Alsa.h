@@ -7,7 +7,7 @@ typedef struct _snd_mixer_elem snd_mixer_elem_t;
 class AlsaDeviceUI : public BasicDeviceUI
 {
 public:
-	AlsaDeviceUI(Device* device) : BasicDeviceUI(device) {}
+	AlsaDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 };
@@ -49,7 +49,7 @@ public:
 	virtual ~AlsaSource();
 
 	virtual Device* CreateDevice() override { return new AlsaDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new AlsaDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new AlsaDeviceUI(device, uiFactory); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

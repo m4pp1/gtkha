@@ -8,6 +8,7 @@ class  DeviceUI;
 struct DeviceMessage;
 struct DeviceMessageWorkerData;
 class  MessageWorker;
+class  UIFactory;
 class  UnitTests;
 
 // DeviceFactory is responsible for setup/update of Devices
@@ -17,7 +18,7 @@ class DeviceFactory : public MessageHandler
 {
 public:
 	virtual Device* CreateDevice() = 0;
-	virtual DeviceUI* CreateDeviceUI(Device* device) = 0; // i don't like this, but something needs to couple the classes for now
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) = 0; // i don't like this, but something needs to couple the classes for now
 	virtual const char* GetName() const = 0;
 	virtual bool NeedsSyncUpdate() { return false; } // possibly a hack, if we could update factories at different frequencies we could improve this
 	virtual float GetSendDelay() const { return 0.0f; }

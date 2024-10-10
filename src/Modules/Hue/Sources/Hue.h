@@ -6,7 +6,7 @@
 class HueDeviceUI : public BasicDeviceUI
 {
 public:
-	HueDeviceUI(Device* device) : BasicDeviceUI(device) {}
+	HueDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
@@ -48,7 +48,7 @@ public:
 	HueSource(const SecretsReader& secretsConfig);
 
 	virtual Device* CreateDevice() override { return new HueDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new HueDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new HueDeviceUI(device, uiFactory); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

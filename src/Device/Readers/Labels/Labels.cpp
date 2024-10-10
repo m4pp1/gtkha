@@ -9,13 +9,14 @@ const bool LabelsNoisy = false;
 //
 //
 
-void LabelDeviceUI::CreateUIControls(UIFactory* factory)
+LabelDeviceUI::LabelDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	LabelDevice* labelDevice = (LabelDevice*)mDevice;
 
 	int width = labelDevice->mWidth.Get();
 
-	AddControl(mLabel = factory->CreateLabel());
+	AddControl(mLabel = uiFactory->CreateLabel());
 	mLabel->mSizeX.Set(width);
 
 	#ifdef USE_BINDING

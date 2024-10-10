@@ -9,9 +9,11 @@ const bool ImagesNoisy = false;
 //
 //
 
-ImageDeviceUI::ImageDeviceUI(Device* device)
-	: DeviceUI(device)
+ImageDeviceUI::ImageDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
+	AddControl(mImage = uiFactory->CreateImage());
+
 	Image* image = (Image*)device;
 
 	std::string url = image->mURL.Get();
@@ -40,11 +42,6 @@ ImageDeviceUI::~ImageDeviceUI()
 	delete mStreamer;
 
 	g_object_unref(mPixBuf);
-}
-
-void ImageDeviceUI::CreateUIControls(UIFactory* factory)
-{
-	AddControl(mImage = factory->CreateImage());
 }
 
 void ImageDeviceUI::GetUIState() const

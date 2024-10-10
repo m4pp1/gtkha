@@ -8,8 +8,8 @@ class MPDModule;
 class MPDVolumeDeviceUI : public BasicDeviceUI
 {
 public:
-	MPDVolumeDeviceUI(Device* device, MPDModule& mpd)
-		: BasicDeviceUI(device)
+	MPDVolumeDeviceUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+		: BasicDeviceUI(device, uiFactory)
 		, mMPD(mpd)
 	{
 	}
@@ -26,7 +26,7 @@ public:
 	MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd);
 
 	virtual Device* CreateDevice() override { return new BasicDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new MPDVolumeDeviceUI(device, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDVolumeDeviceUI(device, uiFactory, mMPD); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:

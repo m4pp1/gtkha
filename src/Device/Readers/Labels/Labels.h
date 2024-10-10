@@ -7,8 +7,8 @@
 class LabelDeviceUI : public DeviceUI
 {
 public:
-	LabelDeviceUI(Device* device) : DeviceUI(device) {}
-	virtual void CreateUIControls(UIFactory* factory) override;
+	LabelDeviceUI(Device* device, UIFactory* uiFactory);
+
 	virtual void GetUIState() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
@@ -41,7 +41,7 @@ class Labels : public Reader
 public:
 	Labels();
 	virtual Device* CreateDevice() override { return new LabelDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device) override { return new LabelDeviceUI(device); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new LabelDeviceUI(device, uiFactory); }
 
 protected:
 	virtual bool Read(const HNode& deviceNode, Device* device) override;

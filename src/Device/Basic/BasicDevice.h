@@ -17,4 +17,12 @@ public:
 		_Add(data, "enabled", &mEnabled, PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory);
 		_Add(data, "value",   &mValue,   PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory);
 	}
+
+	virtual void LogDescription() const override
+	{
+		printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
+			mIDInt, mIniID.c_str(), mSourceID.c_str(), mName.mText, 
+			mEnabled.mValue,
+			mValue.mValue);
+	}
 };

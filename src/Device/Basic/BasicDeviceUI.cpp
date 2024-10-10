@@ -1,16 +1,13 @@
 #include "Device/Basic/BasicDeviceUI.h"
 #include "Property/PropertyBinding.h"
 
-BasicDeviceUI::BasicDeviceUI(Device* device)
-	: DeviceUI(device)
+BasicDeviceUI::BasicDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	//assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
-}
 
-void BasicDeviceUI::CreateUIControls(UIFactory* factory)
-{
-	AddControl(mButton = factory->CreateToggleButton());
-	AddControl(mSlider = factory->CreateSlider());
+	AddControl(mButton = uiFactory->CreateToggleButton());
+	AddControl(mSlider = uiFactory->CreateSlider());
 
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
@@ -89,13 +86,4 @@ void BasicDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 		}
 	}
 	else assert(false);
-}
-
-void BasicDeviceUI::LogDescription() const
-{
-	BasicDevice* basicDevice = (BasicDevice*)mDevice;
-	printf("%d iniID:%s/sourceID:%s/pretty:%s: %d %.02f\n", 
-		mDevice->mIDInt, mDevice->mIniID.c_str(), mDevice->mSourceID.c_str(), mDevice->mName.mText, 
-		basicDevice->mEnabled.mValue,
-		basicDevice->mValue.mValue);
 }

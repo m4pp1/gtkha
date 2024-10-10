@@ -14,12 +14,13 @@ const bool SlidersNoisy = false;
 //
 //
 
-void SliderDeviceUI::CreateUIControls(UIFactory* factory)
+SliderDeviceUI::SliderDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
 	SliderDevice* sliderDevice = (SliderDevice*)mDevice;
 
-	AddControl(mLabel  = factory->CreateLabel());
-	AddControl(mSlider = factory->CreateSlider());
+	AddControl(mLabel  = uiFactory->CreateLabel());
+	AddControl(mSlider = uiFactory->CreateSlider());
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(sliderDevice, &sliderDevice->mName,  mLabel,  &mLabel->mLabel,  false);
