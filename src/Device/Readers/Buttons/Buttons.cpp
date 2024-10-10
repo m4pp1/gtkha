@@ -29,7 +29,7 @@ ButtonDeviceUI::ButtonDeviceUI(Device* device, UIFactory* uiFactory)
 	if (buttonDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = buttonDevice->mSizeY.Get();
 }
 
-void ButtonDeviceUI::GetUIState() const
+void ButtonDeviceUI::CopyDeviceStateToUIControls() const
 {
 	#ifdef USE_BINDING
 	#else

@@ -45,9 +45,9 @@ const bool MixerDebug = false;
 //
 //
 
-void AlsaDeviceUI::GetUIState() const
+void AlsaDeviceUI::CopyDeviceStateToUIControls() const
 {
-	BasicDeviceUI::GetUIState();
+	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	// nothing to do
 }

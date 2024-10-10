@@ -27,7 +27,7 @@ SelectDeviceUI::SelectDeviceUI(Device* device, UIFactory* uiFactory)
 	AddControl(mSelect = uiFactory->CreateSelect());
 }
 
-void SelectDeviceUI::GetUIState() const
+void SelectDeviceUI::CopyDeviceStateToUIControls() const
 {
 	SelectDevice* selectDevice = (SelectDevice*)mDevice;
 

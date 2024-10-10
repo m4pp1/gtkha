@@ -27,7 +27,7 @@ LabelDeviceUI::LabelDeviceUI(Device* device, UIFactory* uiFactory)
 	#endif
 }
 
-void LabelDeviceUI::GetUIState() const
+void LabelDeviceUI::CopyDeviceStateToUIControls() const
 {
 	#ifdef USE_BINDING
 	#else

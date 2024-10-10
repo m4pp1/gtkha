@@ -91,7 +91,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 	// - nothing in UIState should *read* the UIState
 	// - everything in UIState should be initialized by the call (we could confirm this)
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDeviceUI->GetUIState();
+	mDeviceUI->CopyDeviceStateToUIControls();
 
 	std::vector<UIControl*> controls = mDeviceUI->GetControls();
 
@@ -324,7 +324,7 @@ void LiveDevice::RefreshUIFromDevice()
 		control->mEnabled = mDevice->mValid;
 
 	// re-fetch the ui state from the device
-	mDeviceUI->GetUIState();
+	mDeviceUI->CopyDeviceStateToUIControls();
 
 	// apply it to the gtk ui
 	CopyUIControlToNative(true); // TODO: pass controls[] instead

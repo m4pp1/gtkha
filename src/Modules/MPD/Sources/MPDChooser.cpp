@@ -18,7 +18,7 @@
 //   but our Device wouldn't have things like HomeButton and iirc the DeviceUI is not available in the Source
 // - list management:
 //   - PopulateListbox() writes mRows[] etc
-//   - GetUIState() then copies /that/ to mLabel
+//   - CopyDeviceStateToUIControls() then copies /that/ to mLabel
 //   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
@@ -70,7 +70,7 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 	PopulateListbox();
 }
 
-void MPDChooserUI::GetUIState() const
+void MPDChooserUI::CopyDeviceStateToUIControls() const
 {
 	if (mDirty)
 	{

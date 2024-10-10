@@ -8,7 +8,7 @@ class ScriptDeviceUI : public BasicDeviceUI
 {
 public:
 	ScriptDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
-	virtual void GetUIState() const override;
+	virtual void CopyDeviceStateToUIControls() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 };
 

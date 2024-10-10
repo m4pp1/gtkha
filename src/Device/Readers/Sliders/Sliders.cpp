@@ -28,7 +28,7 @@ SliderDeviceUI::SliderDeviceUI(Device* device, UIFactory* uiFactory)
 	#endif
 }
 
-void SliderDeviceUI::GetUIState() const
+void SliderDeviceUI::CopyDeviceStateToUIControls() const
 {
 	#ifdef USE_BINDING
 	#else

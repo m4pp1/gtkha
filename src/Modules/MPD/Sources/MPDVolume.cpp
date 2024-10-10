@@ -5,9 +5,9 @@
 //
 //
 
-void MPDVolumeDeviceUI::GetUIState() const
+void MPDVolumeDeviceUI::CopyDeviceStateToUIControls() const
 {
-	BasicDeviceUI::GetUIState();
+	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	// nothing is currently updating our properties, so update the ui directly
 	mButton->mPressed.Set(mMPD.IsPlaying());

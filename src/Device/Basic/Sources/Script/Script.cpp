@@ -9,11 +9,11 @@
 //
 //
 
-void ScriptDeviceUI::GetUIState() const
+void ScriptDeviceUI::CopyDeviceStateToUIControls() const
 {
 	ScriptDevice* device = (ScriptDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState();
+	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	// read properties
 	const bool hasValue = device->mHasValue.Get();

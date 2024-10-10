@@ -16,7 +16,7 @@ public:
 
 	MPDModule& mMPD;
 
-	virtual void GetUIState() const override;
+	virtual void CopyDeviceStateToUIControls() const override;
 	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 };
 

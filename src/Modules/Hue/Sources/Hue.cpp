@@ -15,11 +15,11 @@ const int MaxBrightness = 254; // from docs
 //
 //
 
-void HueDeviceUI::GetUIState() const
+void HueDeviceUI::CopyDeviceStateToUIControls() const
 {
 	HueDevice* device = (HueDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState();
+	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	UpdateSliderEnabled();
 

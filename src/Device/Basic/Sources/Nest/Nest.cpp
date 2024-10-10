@@ -24,11 +24,11 @@ const float NestRetryDelay = 30.0f;
 //
 //
 
-void NestDeviceUI::GetUIState() const
+void NestDeviceUI::CopyDeviceStateToUIControls() const
 {
 	NestDevice* device = (NestDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState();
+	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	// read properties
 	const float current = device->mCurrent.Get();

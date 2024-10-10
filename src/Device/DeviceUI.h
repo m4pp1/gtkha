@@ -34,7 +34,7 @@ public:
 	// i've gone for this compromise, which allows per UIDevice packing rules
 	virtual bool UseExpandPackingInParent() const { return false; }
 
-	virtual void GetUIState() const = 0; // TODO: rename to something like 'update (ui state) from device'
+	virtual void CopyDeviceStateToUIControls() const = 0;
 	virtual void UIStateChanged(UIControl* control, /*UIState& uiState, */DeviceMessage& message) = 0; // TODO: rename to 'ui state changed, update device (and queue message to call curl etc)'
 
 	// TODO: hopefully we can remove these

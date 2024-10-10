@@ -44,7 +44,7 @@ ImageDeviceUI::~ImageDeviceUI()
 	g_object_unref(mPixBuf);
 }
 
-void ImageDeviceUI::GetUIState() const
+void ImageDeviceUI::CopyDeviceStateToUIControls() const
 {
 	// read properties
 	Image* image = (Image*)mDevice;

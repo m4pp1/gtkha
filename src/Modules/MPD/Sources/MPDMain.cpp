@@ -72,7 +72,7 @@ MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
     AddControl(mBotRow);
 }
 
-void MPDMainUI::GetUIState() const
+void MPDMainUI::CopyDeviceStateToUIControls() const
 {
     mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
 }

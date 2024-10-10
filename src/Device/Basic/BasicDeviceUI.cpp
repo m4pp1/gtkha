@@ -17,7 +17,7 @@ BasicDeviceUI::BasicDeviceUI(Device* device, UIFactory* uiFactory)
 	#endif
 }
 
-void BasicDeviceUI::GetUIState() const
+void BasicDeviceUI::CopyDeviceStateToUIControls() const
 {
 	#ifdef USE_BINDING
 	#else

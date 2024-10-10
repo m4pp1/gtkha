@@ -29,7 +29,7 @@ ToggleDeviceUI::ToggleDeviceUI(Device* device, UIFactory* uiFactory)
 	if (toggleDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = toggleDevice->mSizeY.Get();
 }
 
-void ToggleDeviceUI::GetUIState() const
+void ToggleDeviceUI::CopyDeviceStateToUIControls() const
 {
 	#ifdef USE_BINDING
 	#else
