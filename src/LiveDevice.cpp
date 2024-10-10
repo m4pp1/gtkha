@@ -119,7 +119,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 	gUIMain->ApplyLayout(controls);
 
 	// Write UIState to native controls
-	WriteStateToUI();
+	CopyUIControlToNative();
 
 	// Set output data
 	outControls = controls;
@@ -146,7 +146,7 @@ void LiveDevice::PostCreate()
 		mPage->mName.c_str());
 
 	// no point updating the state, just re-apply it
-	WriteStateToUI();
+	CopyUIControlToNative();
 }
 
 //
@@ -162,20 +162,20 @@ void LiveDevice::PostAttach()
 // (abstract) UIState <-> GTK: called internally in several places
 //
 
-void LiveDevice::ReadStateFromUI()
+void LiveDevice::CopyNativeToUIControl()
 {
 	std::vector<UIControl*> controls = mDeviceUI->GetControls();
-	gUIMain->ReadStateFromNative(controls);
+	gUIMain->CopyNativeToUIControl(controls);
 }
 
-void LiveDevice::WriteStateToUI(bool isRefresh)
+void LiveDevice::CopyUIControlToNative(bool isRefresh)
 {
 	if (Refresh_SetChangedAndCheckCanApply(isRefresh))
 	{
 		gInCallback = true;
 
 		const std::vector<UIControl*> controls = mDeviceUI->GetControls();
-		gUIMain->WriteStateToNative(controls);
+		gUIMain->CopyUIControlToNative(controls);
 
 		gInCallback = false;
 	}
@@ -212,7 +212,7 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	message->mDevice = mDevice;
 
 	// read Gtk state into abstract UIState
-	ReadStateFromUI();
+	CopyNativeToUIControl();
 
 	// notify Device of UIState change, so it can
 	// - read modified state
@@ -226,7 +226,7 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	assert(message->mChangedProperty != nullptr);
 
 	// write updated UIState back to Gtk
-	WriteStateToUI();
+	CopyUIControlToNative();
 
 	// queue message, will ultimately call Source::Worker_HandleMessage()
 	if (message->mChangedProperty != DeviceMessage::PropNone)
@@ -327,7 +327,7 @@ void LiveDevice::RefreshUIFromDevice()
 	mDeviceUI->GetUIState();
 
 	// apply it to the gtk ui
-	WriteStateToUI(true); // TODO: pass controls[] instead
+	CopyUIControlToNative(true); // TODO: pass controls[] instead
 }
 
 //

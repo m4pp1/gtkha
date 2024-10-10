@@ -28,27 +28,25 @@ public:
 		g_signal_connect(mWidget, "value-changed", G_CALLBACK(Static_DeviceSetValue), callbackData);
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UISlider& slider = UICast::ToSlider(control);
 
-		GtkUIControl::Read(slider);
+		GtkUIControl::CopyNativeToUIControl(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
 		slider.mValue.Set(gtk_range_get_value(range));
 
-		// since WriteStateToUI() is now using gtk_set_range, 
-		// then we need to populate uiState.mMin etc, however there is no gtk_range_get_range()
 		GtkAdjustment* adjustment = gtk_range_get_adjustment(range);
 		slider.mMin.Set( gtk_adjustment_get_lower(adjustment));
 		slider.mMax.Set( gtk_adjustment_get_upper(adjustment));
 		slider.mStep.Set(gtk_adjustment_get_step_increment(adjustment));
 	}
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UISlider& slider = UICast::ToSlider(control);
 
-		GtkUIControl::Write(slider);
+		GtkUIControl::CopyUIControlToNative(slider);
 		GtkRange* range = GTK_RANGE(mWidget);
 
 		gtk_range_set_value(range, slider.mValue.mValue);

@@ -13,17 +13,17 @@ public:
 		mWidget = image;
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UIImage& image = UICast::ToImage(control);
 
-		GtkUIControl::Read(image);
+		GtkUIControl::CopyNativeToUIControl(image);
 	}
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UIImage& image = UICast::ToImage(control);
 
-		GtkUIControl::Write(image);
+		GtkUIControl::CopyUIControlToNative(image);
 
 		if (image.mPixBuf)
 			gtk_image_set_from_pixbuf(GTK_IMAGE(mWidget), image.mPixBuf);

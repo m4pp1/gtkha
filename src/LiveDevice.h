@@ -41,8 +41,8 @@ private:
 	DeviceUI* mDeviceUI;
 	bool mSyncUpdate;
 
-	void ReadStateFromUI();
-	void WriteStateToUI(bool isRefresh = false);
+	void CopyNativeToUIControl();
+	void CopyUIControlToNative(bool isRefresh = false);
 	void RefreshUIFromDevice();
 
 	void ProcessEvent(UIControl* control);

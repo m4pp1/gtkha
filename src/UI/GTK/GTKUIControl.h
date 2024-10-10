@@ -20,10 +20,10 @@ public:
 	virtual void PostAttach() {}
 
 	// copy (our const) gtk state to the (non-const) UIControl
-	virtual void Read(UIControl& control) const;
+	virtual void CopyNativeToUIControl(UIControl& control) const;
 
 	// copy (const) UIControl to our (non-const) vars
-	virtual void Write(const UIControl& control);
+	virtual void CopyUIControlToNative(const UIControl& control);
 
 	GtkWidget* GetWidget() { return mWidget; }
 

@@ -27,18 +27,18 @@ public:
 		mWidget = widget;
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UILabel& label = UICast::ToLabel(control);
 
-		GtkUIControl::Read(label);
+		GtkUIControl::CopyNativeToUIControl(label);
 	}
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UILabel& label = UICast::ToLabel(control);
 		const char* text = label.mLabel.mText;
 
-		GtkUIControl::Write(label);
+		GtkUIControl::CopyUIControlToNative(label);
 
 		bool usePango = false;
 		if (strchr(text, '<')) 

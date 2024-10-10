@@ -36,17 +36,17 @@ public:
 		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceToggle), callbackData);
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UIButton& button = UICast::ToButton(control);
 
-		GtkUIControl::Read(button);
+		GtkUIControl::CopyNativeToUIControl(button);
 	}
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UIButton& button = UICast::ToButton(control);
 
-		GtkUIControl::Write(button);
+		GtkUIControl::CopyUIControlToNative(button);
 
 		if (mChildType == UIButton::EChildType::Text)
 		{
@@ -85,21 +85,21 @@ public:
 	{
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UIToggleButton& button = UICast::ToToggleButton(control);
 
 		button.mPressed.Set(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(mWidget)));
 
-		GtkUIButtonAbstractBase::Read(control);
+		GtkUIButtonAbstractBase::CopyNativeToUIControl(control);
 	}
 
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UIToggleButton& button = UICast::ToToggleButton(control);
 
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mWidget), button.mPressed.mValue);
 
-		GtkUIButtonAbstractBase::Write(control);
+		GtkUIButtonAbstractBase::CopyUIControlToNative(control);
 	}
 };

@@ -85,19 +85,19 @@ public:
 	}
 	#endif
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UISelect& select = UICast::ToSelect(control);
 
-		GtkUIControl::Read(control);
+		GtkUIControl::CopyNativeToUIControl(control);
 
 		select.mSelected = gtk_combo_box_get_active(GTK_COMBO_BOX(mWidget));
 	}
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UISelect& select = UICast::ToSelect(control);
 
-		GtkUIControl::Write(control);
+		GtkUIControl::CopyUIControlToNative(control);
 
 		gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(mWidget));
 		for(const UISelect::Pair& pair : select.mOptions)

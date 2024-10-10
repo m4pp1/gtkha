@@ -28,11 +28,11 @@ public:
 		mCallbackData = callbackData;
 	}
 
-	virtual void Read(UIControl& control) const override
+	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
 		UIListbox& list = UICast::ToListbox(control);
 
-		GtkUIControl::Read(control);
+		GtkUIControl::CopyNativeToUIControl(control);
 
 		GtkListBoxRow* row = gtk_list_box_get_selected_row(GTK_LIST_BOX(mListbox));
 		int selected = -1;
@@ -42,11 +42,11 @@ public:
 		list.mSelected = selected;
 	}
 
-	virtual void Write(const UIControl& control) override
+	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
 		const UIListbox& list = UICast::ToListbox(control);
 
-		GtkUIControl::Write(control);
+		GtkUIControl::CopyUIControlToNative(control);
 
 		if (list.mDirty)
 		{

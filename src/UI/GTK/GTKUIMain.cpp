@@ -16,25 +16,25 @@ public:
 		delete mFactory;
 	}
 
-	virtual void ReadStateFromNative(TControlArray& Controls) override
+	virtual void CopyNativeToUIControl(TControlArray& Controls) override
 	{
 		for(size_t id = 0; id < Controls.size(); ++id)
 		{
 			UIControl* control = Controls[id];
 			const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
 
-			nativeControl->Read(*control);
+			nativeControl->CopyNativeToUIControl(*control);
 		}
 	}
 
-	virtual void WriteStateToNative(const TControlArray& Controls) override
+	virtual void CopyUIControlToNative(const TControlArray& Controls) override
 	{
 		for(size_t id = 0; id < Controls.size(); ++id)
 		{
 			const UIControl* control = Controls[id];
 			GtkUIControl* nativeControl = (GtkUIControl*)control->mImpl;
 
-			nativeControl->Write(*control);
+			nativeControl->CopyUIControlToNative(*control);
 		}
 	}
 
