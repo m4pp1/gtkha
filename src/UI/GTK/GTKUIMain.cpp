@@ -47,6 +47,16 @@ public:
 		}
 	}
 
+	virtual void PostAttach(TControlArray& Controls) override
+	{
+		for(UIControl* control : Controls)
+		{
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
+			native->PostAttach();
+		}
+	}
+
 	virtual UIFactory* GetFactory() override
 	{
 		return mFactory;

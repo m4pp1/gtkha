@@ -23,6 +23,7 @@ public:
 	const int GetColumn() const { return mColumn; }
 	std::vector<UIControl*>& GetControls();
 	void CreateUI(UIFactory::State* globals, bool& useExpandPackingInParent);
+	void PostAttach();
 
 protected:
 	// these can be private, but are just the methods called by static functions,

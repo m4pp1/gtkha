@@ -155,6 +155,15 @@ void LiveDevice::PostCreate()
 }
 
 //
+// Admittedly is largely in this file because it has a UIMain
+//
+
+void LiveDevice::PostAttach()
+{
+	gUIMain->PostAttach(mDeviceUI->GetControls());
+}
+
+//
 // (abstract) UIState <-> GTK: called internally in several places
 //
 

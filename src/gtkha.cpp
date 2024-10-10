@@ -627,12 +627,7 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 
 	for(LiveDevice* liveDevice : pageDevices)
 	{
-		for(UIControl* control : liveDevice->GetControls())
-		{
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-			native->PostAttach();
-		}
+		liveDevice->PostAttach();
 	}
 }
 

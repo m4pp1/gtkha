@@ -15,6 +15,7 @@ public:
 	virtual void ReadStateFromNative(TControlArray& Controls) = 0;
 	virtual void WriteStateToNative(const TControlArray& Controls) = 0;
 	virtual void ApplyLayout(TControlArray& Controls) = 0;
+	virtual void PostAttach(TControlArray& Controls) = 0;
 
 	virtual UIFactory* GetFactory() = 0;
 };
