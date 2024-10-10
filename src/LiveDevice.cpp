@@ -164,7 +164,7 @@ void LiveDevice::PostAttach()
 
 void LiveDevice::ReadStateFromUI()
 {
-	std::vector<UIControl*> controls = mDeviceUI->GetControls(); // TODO: can be const?
+	std::vector<UIControl*> controls = mDeviceUI->GetControls();
 	gUIMain->ReadStateFromNative(controls);
 }
 
@@ -174,7 +174,7 @@ void LiveDevice::WriteStateToUI(bool isRefresh)
 	{
 		gInCallback = true;
 
-		std::vector<UIControl*> controls = mDeviceUI->GetControls();
+		const std::vector<UIControl*> controls = mDeviceUI->GetControls();
 		gUIMain->WriteStateToNative(controls);
 
 		gInCallback = false;
