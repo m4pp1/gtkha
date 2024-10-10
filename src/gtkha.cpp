@@ -528,8 +528,9 @@ static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<Live
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
+		std::vector<UIControl*> controls;
 		bool useExpandPackingInParent = false;
-		liveDevice->CreateUI(&globals, useExpandPackingInParent);
+		liveDevice->CreateUI(&globals, controls, useExpandPackingInParent);
 
 		bool packExpand = false;
 		bool packFill = false;
@@ -541,7 +542,7 @@ static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<Live
 			packPadding = 0;
 		}
 
-		for(UIControl* control : liveDevice->GetControls())
+		for(UIControl* control : controls)
 		{
 			GtkUIControl* native = (GtkUIControl*)control->mImpl;
 
@@ -576,11 +577,12 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 
 		int colIdx = liveDevice->GetColumn();
 		int rowIdx = row[colIdx];
+		
+		std::vector<UIControl*> controls;
 		bool dummy;
-		liveDevice->CreateUI(&globals, dummy);
+		liveDevice->CreateUI(&globals, controls, dummy);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-		std::vector<UIControl*>& controls = liveDevice->GetControls();
 		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
 		{
 			UIControl* control = controls[x];
