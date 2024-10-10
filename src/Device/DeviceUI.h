@@ -45,17 +45,11 @@ public:
 	//   to update the physical device (eg. call 'curl' or similar)
 	virtual void UIControlStateChangedUpdateDevice(UIControl* control, /*UIState& uiState, */DeviceMessage& message) = 0;
 
-	// TODO: hopefully we can remove these
-	const std::vector<UIControl*>& GetControls() const { return mControls; }
-	std::vector<UIControl*>& GetControls() { return mControls; }
-	bool ContainsControl(UIControl* control) const
-	{
-		return std::find(mControls.begin(), mControls.end(), control) != mControls.end();
-	}
-
 protected:
 	// UIControls should be added during the constructor
 	void AddControl(UIControl* control) { mControls.push_back(control); }
+
+	friend class LiveDevice;
 	std::vector<UIControl*> mControls;
 
 	Device* mDevice;

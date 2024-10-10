@@ -93,7 +93,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
 	mDeviceUI->CopyDeviceStateToUIControls();
 
-	std::vector<UIControl*> controls = mDeviceUI->GetControls();
+	std::vector<UIControl*> controls = mDeviceUI->mControls;
 
 	// clear bulk of state, since !mDevice->mValid
 	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
@@ -155,7 +155,7 @@ void LiveDevice::PostCreate()
 
 void LiveDevice::PostAttach()
 {
-	gUIMain->PostAttach(mDeviceUI->GetControls());
+	gUIMain->PostAttach(mDeviceUI->mControls);
 }
 
 //
@@ -164,8 +164,7 @@ void LiveDevice::PostAttach()
 
 void LiveDevice::CopyNativeToUIControl()
 {
-	std::vector<UIControl*> controls = mDeviceUI->GetControls();
-	gUIMain->CopyNativeToUIControl(controls);
+	gUIMain->CopyNativeToUIControl(mDeviceUI->mControls);
 }
 
 void LiveDevice::CopyUIControlToNative(bool isRefresh)
@@ -174,8 +173,7 @@ void LiveDevice::CopyUIControlToNative(bool isRefresh)
 	{
 		gInCallback = true;
 
-		const std::vector<UIControl*> controls = mDeviceUI->GetControls();
-		gUIMain->CopyUIControlToNative(controls);
+		gUIMain->CopyUIControlToNative(mDeviceUI->mControls);
 
 		gInCallback = false;
 	}
@@ -197,7 +195,8 @@ void LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	assert(liveDevice);
 
 	// sanity check that it's one of our controls
-	assert(liveDevice->mDeviceUI->ContainsControl(control));
+	const std::vector<UIControl*>& controls = liveDevice->mDeviceUI->mControls;
+	assert(std::find(controls.begin(), controls.end(), control) != controls.end());
 
 	liveDevice->ProcessEvent(control);
 }
@@ -318,8 +317,7 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, s
 void LiveDevice::RefreshUIFromDevice()
 {
 	// removes some logic from GetUIState() << TODO: we could probably move this to baseclass (make sure every derived GetUIState() impl calls it!)
-	std::vector<UIControl*> controls = mDeviceUI->GetControls();
-	for(UIControl* control : controls)
+	for(UIControl* control : mDeviceUI->mControls)
 		control->mEnabled = mDevice->mValid;
 
 	// re-fetch the ui state from the device
