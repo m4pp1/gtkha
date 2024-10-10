@@ -42,13 +42,12 @@ ImageDeviceUI::~ImageDeviceUI()
 	g_object_unref(mPixBuf);
 }
 
-void ImageDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void ImageDeviceUI::CreateUIControls(UIFactory* factory)
 {
-	mImage = factory->CreateImage();
-	uiState.mControls.push_back(mImage);
+	AddControl(mImage = factory->CreateImage());
 }
 
-void ImageDeviceUI::GetUIState(UIState& uiState) const
+void ImageDeviceUI::GetUIState() const
 {
 	// read properties
 	Image* image = (Image*)mDevice;
@@ -109,7 +108,7 @@ void ImageDeviceUI::GetUIState(UIState& uiState) const
 	}
 }
 
-void ImageDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void ImageDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	assert(false);
 }

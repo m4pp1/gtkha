@@ -14,15 +14,12 @@ const bool SlidersNoisy = false;
 //
 //
 
-void SliderDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void SliderDeviceUI::CreateUIControls(UIFactory* factory)
 {
 	SliderDevice* sliderDevice = (SliderDevice*)mDevice;
 
-	mLabel  = factory->CreateLabel();
-	mSlider = factory->CreateSlider();
-
-	uiState.mControls.push_back(mLabel );
-	uiState.mControls.push_back(mSlider);
+	AddControl(mLabel  = factory->CreateLabel());
+	AddControl(mSlider = factory->CreateSlider());
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(sliderDevice, &sliderDevice->mName,  mLabel,  &mLabel->mLabel,  false);
@@ -30,7 +27,7 @@ void SliderDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	#endif
 }
 
-void SliderDeviceUI::GetUIState(UIState& uiState) const
+void SliderDeviceUI::GetUIState() const
 {
 	#ifdef USE_BINDING
 	#else
@@ -46,7 +43,7 @@ void SliderDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void SliderDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void SliderDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	SliderDevice* sliderDevice = (SliderDevice*)mDevice;
 

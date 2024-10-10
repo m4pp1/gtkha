@@ -15,27 +15,27 @@ const int MaxBrightness = 254; // from docs
 //
 //
 
-void HueDeviceUI::GetUIState(UIState& uiState) const
+void HueDeviceUI::GetUIState() const
 {
 	HueDevice* device = (HueDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState(uiState);
+	BasicDeviceUI::GetUIState();
 
-	UpdateSliderEnabled(uiState);
+	UpdateSliderEnabled();
 
 	// devices without brightness (eg. switches), shouldn't have a brightness slider
 	if (device->mHasBrightness.mValue == false)
 		mSlider->mVisible = false;
 }
 
-void HueDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void HueDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, message);
 
-	UpdateSliderEnabled(uiState);
+	UpdateSliderEnabled();
 }
 
-void HueDeviceUI::UpdateSliderEnabled(UIState& uiState) const
+void HueDeviceUI::UpdateSliderEnabled() const
 {
 	mSlider->mEnabled = mButton->mPressed.mValue;
 }

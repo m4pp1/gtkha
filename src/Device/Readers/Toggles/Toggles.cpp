@@ -13,12 +13,11 @@ const bool TogglesNoisy = false;
 // most of this class, at least, is very similar to Buttons
 //
 
-void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void ToggleDeviceUI::CreateUIControls(UIFactory* factory)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 
-	mButton = factory->CreateToggleButton();
-	uiState.mControls.push_back(mButton);
+	AddControl(mButton = factory->CreateToggleButton());
 
     #ifdef USE_BINDING
 	PropertyBinding::Bind(toggleDevice, &toggleDevice->mName,    mButton, &mButton->mLabel,   false);
@@ -29,7 +28,7 @@ void ToggleDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	if (toggleDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = toggleDevice->mSizeY.Get();
 }
 
-void ToggleDeviceUI::GetUIState(UIState& uiState) const
+void ToggleDeviceUI::GetUIState() const
 {
 	#ifdef USE_BINDING
 	#else
@@ -43,7 +42,7 @@ void ToggleDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void ToggleDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void ToggleDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 	assert(control == mButton);

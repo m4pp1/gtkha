@@ -6,13 +6,12 @@
 //
 //
 
-void SeparatorDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void SeparatorDeviceUI::CreateUIControls(UIFactory* factory)
 {
 	SeparatorDevice* separatorDevice = (SeparatorDevice*)mDevice;
 	EOrientation orient = (EOrientation)separatorDevice->mOrientation.Get();
 
-	mSeparator = factory->CreateSeparator(orient);
-	uiState.mControls.push_back(mSeparator);
+	AddControl(mSeparator = factory->CreateSeparator(orient));
 }
 
 //

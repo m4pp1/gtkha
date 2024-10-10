@@ -45,16 +45,16 @@ const bool MixerDebug = false;
 //
 //
 
-void AlsaDeviceUI::GetUIState(UIState& uiState) const
+void AlsaDeviceUI::GetUIState() const
 {
-	BasicDeviceUI::GetUIState(uiState);
+	BasicDeviceUI::GetUIState();
 
 	// nothing to do
 }
 
-void AlsaDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void AlsaDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, message);
 
 	// nothing to do
 }

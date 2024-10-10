@@ -9,15 +9,14 @@ const bool LabelsNoisy = false;
 //
 //
 
-void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void LabelDeviceUI::CreateUIControls(UIFactory* factory)
 {
 	LabelDevice* labelDevice = (LabelDevice*)mDevice;
 
 	int width = labelDevice->mWidth.Get();
 
-	mLabel = factory->CreateLabel();
+	AddControl(mLabel = factory->CreateLabel());
 	mLabel->mSizeX.Set(width);
-	uiState.mControls.push_back(mLabel);
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(
@@ -27,7 +26,7 @@ void LabelDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	#endif
 }
 
-void LabelDeviceUI::GetUIState(UIState& uiState) const
+void LabelDeviceUI::GetUIState() const
 {
 	#ifdef USE_BINDING
 	#else
@@ -40,7 +39,7 @@ void LabelDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void LabelDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void LabelDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
     assert(false);
 }

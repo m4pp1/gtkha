@@ -32,7 +32,7 @@ MPDChooserUI::MPDChooserUI(Device* device, MPDModule& mpd)
 		mCurrPath="/";
 }
 
-void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void MPDChooserUI::CreateUIControls(UIFactory* factory)
 {
 	mHomeButton = factory->CreateButton(UIButton::EChildType::Icon, "go-home");
 	mPathLabel  = factory->CreateLabel(UILabel::EEllipsize::Start);
@@ -62,20 +62,18 @@ void MPDChooserUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 		mVertical = factory->CreateBoxContainer(vertical);
 	}
 
-	uiState.mControls.push_back(mHomeButton);
-	uiState.mControls.push_back(mPathLabel);
-	uiState.mControls.push_back(mUpButton);
-    uiState.mControls.push_back(mTopRow);
-	uiState.mControls.push_back(mListbox);
-	uiState.mControls.push_back(mLoadButton);
-	uiState.mControls.push_back(mVertical);
-
-    uiState.mUseExpandPackingInParent = true; // see comment in UIState
+	AddControl(mHomeButton);
+	AddControl(mPathLabel);
+	AddControl(mUpButton);
+    AddControl(mTopRow);
+	AddControl(mListbox);
+	AddControl(mLoadButton);
+	AddControl(mVertical);
 
 	PopulateListbox();
 }
 
-void MPDChooserUI::GetUIState(UIState& uiState) const
+void MPDChooserUI::GetUIState() const
 {
 	if (mDirty)
 	{
@@ -95,7 +93,7 @@ void MPDChooserUI::GetUIState(UIState& uiState) const
 	}
 }
 
-void MPDChooserUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void MPDChooserUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	if (control == mHomeButton)
 	{

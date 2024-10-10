@@ -8,8 +8,8 @@ class ScriptDeviceUI : public BasicDeviceUI
 {
 public:
 	ScriptDeviceUI(Device* device) : BasicDeviceUI(device) {}
-	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+	virtual void GetUIState() const override;
+	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 };
 
 struct ScriptDevice : BasicDevice

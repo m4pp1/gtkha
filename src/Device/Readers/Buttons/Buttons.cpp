@@ -9,13 +9,12 @@ const bool ButtonsNoisy = false;
 //
 //
 
-void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void ButtonDeviceUI::CreateUIControls(UIFactory* factory)
 {
 	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
 	UIButton* button = factory->CreateButton();
 
-	mButton = button;
-	uiState.mControls.push_back(button);
+	AddControl(mButton = button);
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(
@@ -29,7 +28,7 @@ void ButtonDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	if (buttonDevice->mSizeY.Get() != UIControl::Auto) mButton->mSizeY = buttonDevice->mSizeY.Get();
 }
 
-void ButtonDeviceUI::GetUIState(UIState& uiState) const
+void ButtonDeviceUI::GetUIState() const
 {
 	#ifdef USE_BINDING
 	#else
@@ -41,7 +40,7 @@ void ButtonDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void ButtonDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void ButtonDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	assert(control == mButton);
 

@@ -24,11 +24,11 @@ const float NestRetryDelay = 30.0f;
 //
 //
 
-void NestDeviceUI::GetUIState(UIState& uiState) const
+void NestDeviceUI::GetUIState() const
 {
 	NestDevice* device = (NestDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState(uiState);
+	BasicDeviceUI::GetUIState();
 
 	// read properties
 	const float current = device->mCurrent.Get();
@@ -46,7 +46,7 @@ void NestDeviceUI::GetUIState(UIState& uiState) const
 	uiSlider.mStep.Set(TempStep);
 }
 
-void NestDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void NestDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	NestDevice* device = (NestDevice*)mDevice;
 

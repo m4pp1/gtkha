@@ -11,8 +11,8 @@ class NestDeviceUI : public BasicDeviceUI
 {
 public:
 	NestDeviceUI(Device* device) : BasicDeviceUI(device) {}
-	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+	virtual void GetUIState() const override;
+	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
 	void UpdateText(UIButton& uiButton, float current) const;
 };

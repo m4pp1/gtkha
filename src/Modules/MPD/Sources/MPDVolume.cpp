@@ -5,16 +5,16 @@
 //
 //
 
-void MPDVolumeDeviceUI::GetUIState(UIState& uiState) const
+void MPDVolumeDeviceUI::GetUIState() const
 {
-	BasicDeviceUI::GetUIState(uiState);
+	BasicDeviceUI::GetUIState();
 
 	// nothing is currently updating our properties, so update the ui directly
 	mButton->mPressed.Set(mMPD.IsPlaying());
 	mSlider->mValue.Set(mMPD.GetVolume());
 }
 
-void MPDVolumeDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void MPDVolumeDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	if (control == mButton)
 	{

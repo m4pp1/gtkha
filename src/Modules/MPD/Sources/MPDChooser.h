@@ -10,9 +10,11 @@ class MPDChooserUI : public DeviceUI
 public:
 	MPDChooserUI(Device* device, MPDModule& mpd);
 
-	virtual void CreateUIControls(UIFactory* factory, UIState& uiState) override;
-	virtual void GetUIState(UIState& uiState) const override;
-	virtual void UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message) override;
+	virtual void CreateUIControls(UIFactory* factory) override;
+	virtual bool UseExpandPackingInParent() const override { return true; }
+
+	virtual void GetUIState() const override;
+	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
 
 private:
 	void PopulateListbox(const char* focus = nullptr);

@@ -9,11 +9,11 @@
 //
 //
 
-void ScriptDeviceUI::GetUIState(UIState& uiState) const
+void ScriptDeviceUI::GetUIState() const
 {
 	ScriptDevice* device = (ScriptDevice*)mDevice;
 
-	BasicDeviceUI::GetUIState(uiState);
+	BasicDeviceUI::GetUIState();
 
 	// read properties
 	const bool hasValue = device->mHasValue.Get();
@@ -23,9 +23,9 @@ void ScriptDeviceUI::GetUIState(UIState& uiState) const
 		mSlider->mVisible &= hasValue;
 }
 
-void ScriptDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void ScriptDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, uiState, message);
+	BasicDeviceUI::UIStateChanged(control, message);
 }
 
 //

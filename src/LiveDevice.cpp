@@ -33,7 +33,7 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Pa
 	, mFriendlyName(friendlyName)
 	, mPage(page)
 	, mColumn(column)
-	, mDeviceUI(device->mOwner->CreateDeviceUI(device))
+	, mDeviceUI(device->mOwner->CreateDeviceUI(device)) // TODO: probably we can defer creation until CreateUI()
 	, mUIState()
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
@@ -71,6 +71,12 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
+std::vector<UIControl*>& LiveDevice::GetControls()
+{
+	// TODO: how many calls are there to this?
+	return mDeviceUI->GetControls();
+}
+
 void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInParent)
 {
 	assert(mDevice);
@@ -82,7 +88,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 	uiFactory->SetState(globals);
 
 	// Create controls
-	mDeviceUI->CreateUIControls(uiFactory, mUIState);
+	mDeviceUI->CreateUIControls(uiFactory);
 
 	// Get initial UIState
 
@@ -91,11 +97,13 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 	// - nothing in UIState should *read* the UIState
 	// - everything in UIState should be initialized by the call (we could confirm this)
 	// query _some_ state (we're mainly interested in mValueSliderVisible)
-	mDeviceUI->GetUIState(mUIState);
+	mDeviceUI->GetUIState();
+
+	std::vector<UIControl*> controls = mDeviceUI->GetControls();
 
 	// clear bulk of state, since !mDevice->mValid
 	// this hopefully means we can avoid several mValid checks in GetUIState() implementations
-	for(UIControl* control : mUIState.mControls)
+	for(UIControl* control : controls)
 	{
 		control->mEnabled = false;
 
@@ -114,13 +122,13 @@ void LiveDevice::CreateUI(UIFactory::State* globals, bool& useExpandPackingInPar
 	}
 
 	// Apply layout, now all controls have been created
-	gUIMain->ApplyLayout(mUIState.mControls);
+	gUIMain->ApplyLayout(controls);
 
 	// Write UIState to native controls
 	WriteStateToUI(mUIState);
 
 	// Set output data
-	useExpandPackingInParent = mUIState.mUseExpandPackingInParent;
+	useExpandPackingInParent = mDeviceUI->UseExpandPackingInParent();
 
 	// mark inited
 	mHadCreateUI = true;
@@ -150,9 +158,10 @@ void LiveDevice::PostCreate()
 // (abstract) UIState <-> GTK: called internally in several places
 //
 
-void LiveDevice::ReadStateFromUI(UIState& uiState)
+void LiveDevice::ReadStateFromUI(UIState& uiState) // TODO: don't need uiState
 {
-	gUIMain->ReadStateFromNative(uiState.mControls);
+	std::vector<UIControl*> controls = mDeviceUI->GetControls(); // TODO: can be const?
+	gUIMain->ReadStateFromNative(controls);
 }
 
 void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
@@ -161,7 +170,8 @@ void LiveDevice::WriteStateToUI(const UIState& uiState, bool isRefresh)
 	{
 		gInCallback = true;
 
-		gUIMain->WriteStateToNative(uiState.mControls);
+		std::vector<UIControl*> controls = mDeviceUI->GetControls();
+		gUIMain->WriteStateToNative(controls);
 
 		gInCallback = false;
 	}
@@ -183,7 +193,7 @@ void LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	assert(liveDevice);
 
 	// sanity check that it's one of our controls
-	std::vector<UIControl*>& controls = liveDevice->mUIState.mControls;
+	std::vector<UIControl*>& controls = liveDevice->mDeviceUI->GetControls();//liveDevice->mUIState.mControls;
 	assert(std::find(controls.begin(), controls.end(), control) != controls.end());
 
 	liveDevice->ProcessEvent(control);
@@ -205,7 +215,7 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	// - update any other elements as needed
 	// - update associatied properties
 	// - if required, change DeviceMessage
-	mDeviceUI->UIStateChanged(control, mUIState, *message);
+	mDeviceUI->UIStateChanged(control, *message);
 
 	// UIStateChanged() implementations are responsible for mapping its ControlIDs to PropertyIDs.
 	// 'Control's are a DeviceUI concept, handlers should only have to deal with 'Property's
@@ -304,15 +314,16 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, s
 
 void LiveDevice::RefreshUIFromDevice()
 {
-	// removes some logic from GetUIState()
-	for(UIControl* control : mUIState.mControls)
+	// removes some logic from GetUIState() << TODO: we could probably move this to baseclass (make sure every derived GetUIState() impl calls it!)
+	std::vector<UIControl*> controls = mDeviceUI->GetControls();
+	for(UIControl* control : controls)
 		control->mEnabled = mDevice->mValid;
 
 	// re-fetch the ui state from the device
-	mDeviceUI->GetUIState(mUIState);
+	mDeviceUI->GetUIState();
 
 	// apply it to the gtk ui
-	WriteStateToUI(mUIState, true);
+	WriteStateToUI(mUIState, true); // TODO: passing mUIState is presumably redundant, ideally we can just pass controls[] instead
 }
 
 //

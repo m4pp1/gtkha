@@ -23,7 +23,7 @@ public:
 
 	Device* GetDevice() { return mDevice; }
 	const int GetColumn() const { return mColumn; }
-	std::vector<UIControl*>& GetControls() { return mUIState.mControls; }
+	std::vector<UIControl*>& GetControls();
 	void CreateUI(UIFactory::State* globals, bool& useExpandPackingInParent);
 
 protected:
@@ -41,7 +41,7 @@ private:
 	const Page* mPage;
 	int mColumn;
 	DeviceUI* mDeviceUI;
-	UIState mUIState;
+	UIState mUIState; // TODO: remove me
 	bool mSyncUpdate;
 
 	void ReadStateFromUI(UIState& uiState);

@@ -7,13 +7,10 @@ BasicDeviceUI::BasicDeviceUI(Device* device)
 	//assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 }
 
-void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void BasicDeviceUI::CreateUIControls(UIFactory* factory)
 {
-	mButton = factory->CreateToggleButton();
-	mSlider = factory->CreateSlider();
-
-	uiState.mControls.push_back(mButton);
-	uiState.mControls.push_back(mSlider);
+	AddControl(mButton = factory->CreateToggleButton());
+	AddControl(mSlider = factory->CreateSlider());
 
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
@@ -23,7 +20,7 @@ void BasicDeviceUI::CreateUIControls(UIFactory* factory, UIState& uiState)
 	#endif
 }
 
-void BasicDeviceUI::GetUIState(UIState& uiState) const
+void BasicDeviceUI::GetUIState() const
 {
 	#ifdef USE_BINDING
 	#else
@@ -45,7 +42,7 @@ void BasicDeviceUI::GetUIState(UIState& uiState) const
 	#endif
 }
 
-void BasicDeviceUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void BasicDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 

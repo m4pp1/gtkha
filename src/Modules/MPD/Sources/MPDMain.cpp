@@ -6,7 +6,7 @@
 //
 //
 
-void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
+void MPDMainUI::CreateUIControls(UIFactory* factory)
 {
 	mLabelPre  = factory->CreateLabel();
 	mLabelMain = factory->CreateLabel(UILabel::EEllipsize::Start);
@@ -58,26 +58,24 @@ void MPDMainUI::CreateUIControls(UIFactory* factory, UIState& uiState)
         mVertical = factory->CreateBoxContainer(vertical);
     }
 
-    uiState.mControls.push_back(mLabelPre);
-    uiState.mControls.push_back(mLabelMain);
-    uiState.mControls.push_back(mLabelPost);
-    uiState.mControls.push_back(mSeekBar);
-    uiState.mControls.push_back(mButtonPrev);
-    uiState.mControls.push_back(mButtonPlay);
-    uiState.mControls.push_back(mButtonNext);
-    uiState.mControls.push_back(mVertical);
-    uiState.mControls.push_back(mTopRow);
-    uiState.mControls.push_back(mBotRow);
-
-    uiState.mUseExpandPackingInParent = true; // see comment in UIState
+    AddControl(mLabelPre);
+    AddControl(mLabelMain);
+    AddControl(mLabelPost);
+    AddControl(mSeekBar);
+    AddControl(mButtonPrev);
+    AddControl(mButtonPlay);
+    AddControl(mButtonNext);
+    AddControl(mVertical);
+    AddControl(mTopRow);
+    AddControl(mBotRow);
 }
 
-void MPDMainUI::GetUIState(UIState& uiState) const
+void MPDMainUI::GetUIState() const
 {
     mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
 }
 
-void MPDMainUI::UIStateChanged(UIControl* control, UIState& uiState, DeviceMessage& message)
+void MPDMainUI::UIStateChanged(UIControl* control, DeviceMessage& message)
 {
     if (control == mSeekBar)
         mMPD.UI_Seek(mSeekBar->mValue.Get());
