@@ -15,7 +15,7 @@ public:
 	virtual bool UseExpandPackingInParent() const override { return true; }
 	
 	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
 
 	UILabel*        mLabelPre;
 	UILabel*        mLabelMain;

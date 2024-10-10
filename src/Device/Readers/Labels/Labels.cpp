@@ -40,7 +40,7 @@ void LabelDeviceUI::CopyDeviceStateToUIControls() const
 	#endif
 }
 
-void LabelDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void LabelDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
     assert(false);
 }

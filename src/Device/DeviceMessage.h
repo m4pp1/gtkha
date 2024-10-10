@@ -33,13 +33,13 @@ struct DeviceMessage : Message
 	Device* mDevice;
 
 	#if 1
-	PropertyData* mChangedProperty = nullptr; // fatal default: UIStateChanged() did not set message.mChangedPropID
+	PropertyData* mChangedProperty = nullptr; // fatal default: UIControlStateChangedUpdateDevice() did not set message.mChangedPropID
 	static PropertyData* PropNone; // no message is required
 	#else
 	// (at one point :P) conceptually private
 	int mChangedPropID = -1;
 
-	static constexpr int PropID_Unset = -2; // fatal default: UIStateChanged() did not set message.mChangedPropID
+	static constexpr int PropID_Unset = -2; // fatal default: UIControlStateChangedUpdateDevice() did not set message.mChangedPropID
 	static constexpr int PropID_None  = -1; // no message is required
 	#endif
 };

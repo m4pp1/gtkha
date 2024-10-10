@@ -41,7 +41,7 @@ void ButtonDeviceUI::CopyDeviceStateToUIControls() const
 	#endif
 }
 
-void ButtonDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void ButtonDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	assert(control == mButton);
 

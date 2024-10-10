@@ -219,9 +219,9 @@ void LiveDevice::ProcessEvent(UIControl* control)
 	// - update any other elements as needed
 	// - update associatied properties
 	// - if required, change DeviceMessage
-	mDeviceUI->UIStateChanged(control, *message);
+	mDeviceUI->UIControlStateChangedUpdateDevice(control, *message);
 
-	// UIStateChanged() implementations are responsible for mapping its ControlIDs to PropertyIDs.
+	// UIControlStateChangedUpdateDevice() implementations are responsible for mapping its ControlIDs to PropertyIDs.
 	// 'Control's are a DeviceUI concept, handlers should only have to deal with 'Property's
 	assert(message->mChangedProperty != nullptr);
 

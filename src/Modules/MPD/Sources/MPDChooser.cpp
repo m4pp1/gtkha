@@ -90,7 +90,7 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void MPDChooserUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	if (control == mHomeButton)
 	{

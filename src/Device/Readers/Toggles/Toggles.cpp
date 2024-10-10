@@ -43,7 +43,7 @@ void ToggleDeviceUI::CopyDeviceStateToUIControls() const
 	#endif
 }
 
-void ToggleDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void ToggleDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 	assert(control == mButton);

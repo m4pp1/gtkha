@@ -34,14 +34,23 @@ public:
 	// i've gone for this compromise, which allows per UIDevice packing rules
 	virtual bool UseExpandPackingInParent() const { return false; }
 
+	// Copy Device Properties to UIControl properties
+	// - Quite a lot of this can be done automatically through bindings
 	virtual void CopyDeviceStateToUIControls() const = 0;
-	virtual void UIStateChanged(UIControl* control, /*UIState& uiState, */DeviceMessage& message) = 0; // TODO: rename to 'ui state changed, update device (and queue message to call curl etc)'
+
+	// UIControl callback from a UI event
+	// - Generally these change a Property of our Device directly
+	// - We also get the opportunity to modify a DeviceMessage,
+	//   which will be sent to the DeviceFactory owning the Device
+	//   to update the physical device (eg. call 'curl' or similar)
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, /*UIState& uiState, */DeviceMessage& message) = 0;
 
 	// TODO: hopefully we can remove these
 	const std::vector<UIControl*>& GetControls() const { return mControls; }
 	std::vector<UIControl*>& GetControls() { return mControls; }
 
 protected:
+	// UIControls should be added during the constructor
 	void AddControl(UIControl* control) { mControls.push_back(control); }
 	std::vector<UIControl*> mControls;
 

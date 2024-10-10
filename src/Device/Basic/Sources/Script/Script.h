@@ -9,7 +9,7 @@ class ScriptDeviceUI : public BasicDeviceUI
 public:
 	ScriptDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
 };
 
 struct ScriptDevice : BasicDevice

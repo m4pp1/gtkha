@@ -39,7 +39,7 @@ void BasicDeviceUI::CopyDeviceStateToUIControls() const
 	#endif
 }
 
-void BasicDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void BasicDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 

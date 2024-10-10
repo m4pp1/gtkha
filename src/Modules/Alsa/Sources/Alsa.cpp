@@ -52,9 +52,9 @@ void AlsaDeviceUI::CopyDeviceStateToUIControls() const
 	// nothing to do
 }
 
-void AlsaDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void AlsaDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, message);
+	BasicDeviceUI::UIControlStateChangedUpdateDevice(control, message);
 
 	// nothing to do
 }

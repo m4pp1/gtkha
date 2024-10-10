@@ -28,9 +28,9 @@ void HueDeviceUI::CopyDeviceStateToUIControls() const
 		mSlider->mVisible = false;
 }
 
-void HueDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void HueDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, message);
+	BasicDeviceUI::UIControlStateChangedUpdateDevice(control, message);
 
 	UpdateSliderEnabled();
 }

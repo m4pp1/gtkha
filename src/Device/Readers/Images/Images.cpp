@@ -105,7 +105,7 @@ void ImageDeviceUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void ImageDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void ImageDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	assert(false);
 }

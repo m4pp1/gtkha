@@ -48,7 +48,7 @@ void SelectDeviceUI::CopyDeviceStateToUIControls() const
 	mSelect->mSelected = selectDevice->mSelected.Get();
 }
 
-void SelectDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void SelectDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	SelectDevice* selectDevice = (SelectDevice*)mDevice;
 	assert(control == mSelect);

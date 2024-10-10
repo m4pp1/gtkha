@@ -46,11 +46,11 @@ void NestDeviceUI::CopyDeviceStateToUIControls() const
 	uiSlider.mStep.Set(TempStep);
 }
 
-void NestDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void NestDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	NestDevice* device = (NestDevice*)mDevice;
 
-	// note: doesn't call baseclass BasicDeviceUI::UIStateChanged()
+	// note: doesn't call baseclass BasicDeviceUI::UIControlStateChangedUpdateDevice()
 
 	const float current = device->mCurrent.Get();
 

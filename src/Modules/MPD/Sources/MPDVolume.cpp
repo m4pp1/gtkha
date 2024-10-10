@@ -14,7 +14,7 @@ void MPDVolumeDeviceUI::CopyDeviceStateToUIControls() const
 	mSlider->mValue.Set(mMPD.GetVolume());
 }
 
-void MPDVolumeDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	if (control == mButton)
 	{

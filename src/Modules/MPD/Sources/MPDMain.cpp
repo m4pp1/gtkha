@@ -77,14 +77,14 @@ void MPDMainUI::CopyDeviceStateToUIControls() const
     mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
 }
 
-void MPDMainUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void MPDMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
     if (control == mSeekBar)
         mMPD.UI_Seek(mSeekBar->mValue.Get());
     else if (control == mButtonPrev)
         mMPD.UI_ClickPrev();
     else if (control == mButtonPlay)
-        mMPD.TogglePause(); // TODO: probably should be more similar to MPDVolumeDeviceUI::UIStateChanged()
+        mMPD.TogglePause(); // TODO: probably should be more similar to MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice()
     else if (control == mButtonNext)
         mMPD.UI_ClickNext();
 

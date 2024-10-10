@@ -44,7 +44,7 @@ void SliderDeviceUI::CopyDeviceStateToUIControls() const
 	#endif
 }
 
-void SliderDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void SliderDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	SliderDevice* sliderDevice = (SliderDevice*)mDevice;
 

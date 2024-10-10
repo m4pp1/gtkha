@@ -10,7 +10,7 @@ public:
 	SeparatorDeviceUI(Device* device, UIFactory* uiFactory);
 
 	virtual void CopyDeviceStateToUIControls() const override {}
-	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override { assert(false); }
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
 
 private:
 	UISeparator* mSeparator;

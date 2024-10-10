@@ -9,7 +9,7 @@ class AlsaDeviceUI : public BasicDeviceUI
 public:
 	AlsaDeviceUI(Device* device, UIFactory* uiFactory) : BasicDeviceUI(device, uiFactory) {}
 	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIStateChanged(UIControl* control, DeviceMessage& message) override;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
 };
 
 struct AlsaDevice : BasicDevice

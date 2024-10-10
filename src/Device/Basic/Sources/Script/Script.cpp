@@ -23,9 +23,9 @@ void ScriptDeviceUI::CopyDeviceStateToUIControls() const
 		mSlider->mVisible &= hasValue;
 }
 
-void ScriptDeviceUI::UIStateChanged(UIControl* control, DeviceMessage& message)
+void ScriptDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
-	BasicDeviceUI::UIStateChanged(control, message);
+	BasicDeviceUI::UIControlStateChangedUpdateDevice(control, message);
 }
 
 //
