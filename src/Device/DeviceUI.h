@@ -48,6 +48,10 @@ public:
 	// TODO: hopefully we can remove these
 	const std::vector<UIControl*>& GetControls() const { return mControls; }
 	std::vector<UIControl*>& GetControls() { return mControls; }
+	bool ContainsControl(UIControl* control) const
+	{
+		return std::find(mControls.begin(), mControls.end(), control) != mControls.end();
+	}
 
 protected:
 	// UIControls should be added during the constructor

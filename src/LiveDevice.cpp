@@ -197,8 +197,7 @@ void LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	assert(liveDevice);
 
 	// sanity check that it's one of our controls
-	const std::vector<UIControl*>& controls = liveDevice->mDeviceUI->GetControls();
-	assert(std::find(controls.begin(), controls.end(), control) != controls.end());
+	assert(liveDevice->mDeviceUI->ContainsControl(control));
 
 	liveDevice->ProcessEvent(control);
 }
