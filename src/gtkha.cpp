@@ -52,7 +52,6 @@
 #include "UnitTests.h"
 
 
-#define USE_SPARKFUN
 #define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
