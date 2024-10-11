@@ -640,8 +640,6 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, GtkCssProvider* provider, const Page& page)
 {
 	const char* pageName = page.mName.c_str();
-	if (*pageName =='_')
-		return; // page names starting _ will be handled elsewhere (potentially "gutter") #gutterhack
 
 	printf("add page %s\n", pageName);
 
@@ -651,7 +649,7 @@ static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, 
 
 	// pick layout
 	EPageLayout layout = EPageLayout::Default;
-	if (page.mLayout == "gutter")
+	if (page.UsesGutterLayout())
 		layout = EPageLayout::Gutter;
 
 	// add contents
@@ -745,9 +743,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
 		for(const Page* page : Page::gPages)
-		{
-			ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, *page);
-		}
+			if (page->IsGutter() == false)
+				ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, *page);
 
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 		{
@@ -767,9 +764,10 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	// add gutter
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
-		// add gutter controls #gutterhack
-		if (const Page* page = Page::Static_Find("_gutter"))
-			InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
+		// add gutter controls
+		for(const Page* page : Page::gPages)
+			if (page->IsGutter())
+				InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
