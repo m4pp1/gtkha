@@ -1,5 +1,5 @@
 #include "Device/DeviceMessage.h"
-#include "Device/Device.h"
+#include "Device/BaseClasses/Device.h"
 
 PropertyData* DeviceMessage::PropNone = (PropertyData*)(4); // no message is required
 

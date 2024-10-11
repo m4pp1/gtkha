@@ -1,6 +1,6 @@
 #pragma once
-#include "Device/Basic/Sources/Source.h"
-#include "Device/Basic/BasicDeviceUI.h"
+#include "Device/Derived/Basic/Sources/Source.h"
+#include "Device/Derived/Basic/BasicDeviceUI.h"
 #include "Util/Curl.h"
 
 class HueDeviceUI : public BasicDeviceUI

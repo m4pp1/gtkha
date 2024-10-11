@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
-#include "Device/Basic/Sources/Source.h"
-#include "Device/Basic/BasicDeviceUI.h"
+#include "Device/Derived/Basic/Sources/Source.h"
+#include "Device/Derived/Basic/BasicDeviceUI.h"
 
 class MPDModule;
 

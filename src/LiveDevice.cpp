@@ -1,7 +1,7 @@
 #include "LiveDevice.h"
-#include "Device/Basic/Sources/Source.h"
+#include "Device/Derived/Basic/Sources/Source.h"
+#include "Device/BaseClasses/DeviceUI.h"
 #include "Device/DeviceMessage.h"
-#include "Device/DeviceUI.h"
 #include "UI/UIMain.h"
 #include "Page.h"
 
