@@ -6,8 +6,8 @@ BasicDeviceUI::BasicDeviceUI(Device* device, UIFactory* uiFactory)
 {
 	//assert(defs.size()); // (generally) check Static_InitGlobalDefs() called
 
-	AddControl(mButton = uiFactory->CreateToggleButton());
-	AddControl(mSlider = uiFactory->CreateSlider());
+	mButton = uiFactory->CreateToggleButton();
+	mSlider = uiFactory->CreateSlider();
 
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;

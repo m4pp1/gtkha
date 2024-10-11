@@ -59,17 +59,6 @@ MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
         vertical->AddChild(mBotRow);
         mVertical = uiFactory->CreateBoxContainer(vertical);
     }
-
-    AddControl(mLabelPre);
-    AddControl(mLabelMain);
-    AddControl(mLabelPost);
-    AddControl(mSeekBar);
-    AddControl(mButtonPrev);
-    AddControl(mButtonPlay);
-    AddControl(mButtonNext);
-    AddControl(mVertical);
-    AddControl(mTopRow);
-    AddControl(mBotRow);
 }
 
 // #mpd-deviation: this has always been weird :P

@@ -19,8 +19,8 @@ SliderDeviceUI::SliderDeviceUI(Device* device, UIFactory* uiFactory)
 {
 	SliderDevice* sliderDevice = (SliderDevice*)mDevice;
 
-	AddControl(mLabel  = uiFactory->CreateLabel());
-	AddControl(mSlider = uiFactory->CreateSlider());
+	mLabel  = uiFactory->CreateLabel();
+	mSlider = uiFactory->CreateSlider();
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(sliderDevice, &sliderDevice->mName,  mLabel,  &mLabel->mLabel,  false);

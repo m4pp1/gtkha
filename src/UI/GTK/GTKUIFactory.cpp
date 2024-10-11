@@ -96,6 +96,9 @@ private:
 		native->ConnectSignals(&native->mCallbackData);
 
 		control->mImpl = native;
+
+		if (mControlCreatedHandler)
+			mControlCreatedHandler->ControlCreated(control);
 	}
 
 private:

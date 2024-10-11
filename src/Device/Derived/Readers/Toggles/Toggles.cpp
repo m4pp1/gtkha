@@ -18,7 +18,7 @@ ToggleDeviceUI::ToggleDeviceUI(Device* device, UIFactory* uiFactory)
 {
 	ToggleDevice* toggleDevice = (ToggleDevice*)mDevice;
 
-	AddControl(mButton = uiFactory->CreateToggleButton());
+	mButton = uiFactory->CreateToggleButton();
 
     #ifdef USE_BINDING
 	PropertyBinding::Bind(toggleDevice, &toggleDevice->mName,    mButton, &mButton->mLabel,   false);

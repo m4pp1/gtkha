@@ -59,14 +59,6 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 		mVertical = uiFactory->CreateBoxContainer(vertical);
 	}
 
-	AddControl(mHomeButton);
-	AddControl(mPathLabel);
-	AddControl(mUpButton);
-    AddControl(mTopRow);
-	AddControl(mListbox);
-	AddControl(mLoadButton);
-	AddControl(mVertical);
-
 	PopulateListbox();
 }
 

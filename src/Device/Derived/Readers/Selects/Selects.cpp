@@ -24,7 +24,7 @@ SelectDeviceUI::SelectDeviceUI(Device* device, UIFactory* uiFactory)
 	uiState.mControls.push_back(mLabel);
 	#endif
 	
-	AddControl(mSelect = uiFactory->CreateSelect());
+	mSelect = uiFactory->CreateSelect();
 }
 
 void SelectDeviceUI::CopyDeviceStateToUIControls() const

@@ -12,7 +12,7 @@ const bool ImagesNoisy = false;
 ImageDeviceUI::ImageDeviceUI(Device* device, UIFactory* uiFactory)
 	: DeviceUI(device, uiFactory)
 {
-	AddControl(mImage = uiFactory->CreateImage());
+	mImage = uiFactory->CreateImage();
 
 	Image* image = (Image*)device;
 

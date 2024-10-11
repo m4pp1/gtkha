@@ -83,6 +83,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 	// Create controls
 	assert(!mDeviceUI);
 	mDeviceUI = mDevice->mOwner->CreateDeviceUI(mDevice, uiFactory);
+	uiFactory->SetControlCreatedHandler(nullptr);
 
 	// Get initial UIState
 

@@ -2,6 +2,12 @@
 #include "common.h"
 #include "UI/UIControl.h"
 
+class ControlCreatedHandler
+{
+public:
+	virtual void ControlCreated(UIControl* control) = 0;
+};
+
 class UIFactory
 {
 public:
@@ -15,6 +21,7 @@ public:
 		void* mCallbackParam;
 	};
 	virtual void SetState(const State* state) = 0;
+	void SetControlCreatedHandler(ControlCreatedHandler* handler) { mControlCreatedHandler = handler; }
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) = 0;
@@ -26,4 +33,8 @@ public:
 	virtual UIImage* CreateImage() = 0;
 	virtual UIBoxContainer* CreateBoxContainer(const UIBoxContainer::Setup* setup) = 0; // note: setup will be deleted once layout is complete
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
+
+protected:
+	// derived implementation are responsible for calling this after each control is created
+	ControlCreatedHandler* mControlCreatedHandler = nullptr;
 };

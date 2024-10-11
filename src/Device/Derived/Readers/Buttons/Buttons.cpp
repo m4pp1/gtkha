@@ -15,7 +15,7 @@ ButtonDeviceUI::ButtonDeviceUI(Device* device, UIFactory* uiFactory)
 	ButtonDevice* buttonDevice = (ButtonDevice*)mDevice;
 	UIButton* button = uiFactory->CreateButton();
 
-	AddControl(mButton = button);
+	mButton = button;
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(

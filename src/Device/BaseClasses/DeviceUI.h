@@ -6,12 +6,14 @@
 
 // UI associated with a Device: deliberately not a part of the Device interface itself
 // - Since everything is UI related, all calls are on the main thread
-class DeviceUI
+class DeviceUI : public ControlCreatedHandler
 {
 public:
 	DeviceUI(Device* device, UIFactory* uiFactory)
 		: mDevice(device)
 	{
+		// something needs to null this after our constructor is called
+		uiFactory->SetControlCreatedHandler(this);
 	}
 
 	virtual ~DeviceUI()
@@ -41,8 +43,11 @@ public:
 	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) = 0;
 
 protected:
-	// UIControls should be added using this during our constructor
-	void AddControl(UIControl* control) { mControls.push_back(control); }
+	// UIFactory calls this back when we call its Create() methods during our constructor
+	virtual void ControlCreated(UIControl* control) override
+	{
+		mControls.push_back(control);
+	}
 
 	friend class LiveDevice;
 	std::vector<UIControl*> mControls;

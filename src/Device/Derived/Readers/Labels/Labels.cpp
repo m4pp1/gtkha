@@ -16,7 +16,7 @@ LabelDeviceUI::LabelDeviceUI(Device* device, UIFactory* uiFactory)
 
 	int width = labelDevice->mWidth.Get();
 
-	AddControl(mLabel = uiFactory->CreateLabel());
+	mLabel = uiFactory->CreateLabel();
 	mLabel->mSizeX.Set(width);
 
 	#ifdef USE_BINDING
