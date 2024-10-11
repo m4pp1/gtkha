@@ -12,7 +12,7 @@ public:
 
 	MPDModule& mMPD;
 
-	virtual bool UseExpandPackingInParent() const override { return true; }
+	virtual bool ShouldFillParent() const override { return true; }
 	
 	virtual void CopyDeviceStateToUIControls() const override;
 	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;

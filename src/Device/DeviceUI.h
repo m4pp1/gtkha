@@ -26,13 +26,10 @@ public:
 	// - then change anything in ui state which needs updating
 	//
 	
-	// [retaining legacy comment from 'bool UIState:mUseExpandPackingInParent']:
-	// weird packing quirk; i want MPDMain (formerly created in CreatePage_MPD()) to be able to specify custom packing within its parent
-	// but i don't want to burden all UIControl's with packing information (this would be doable, ie. move it from UIContainer::Packing)
-	// but that would enforce box packing on everything, which seems restrictive and it would mean it's logically possible for different
-	// children within a parent to have different packing *types* which definitely isn't valid.
-	// i've gone for this compromise, which allows per UIDevice packing rules
-	virtual bool UseExpandPackingInParent() const { return false; }
+	// To avoid all UIControls needing to store packing information, it's instead stored in each UIContainer::Child.
+	// This means things like MPDMain and MPDChooser, that have a single root container which should fill their parents area
+	// need a mechanism of expressing their 'expand packing' requirement.
+	virtual bool ShouldFillParent() const { return false; }
 
 	// Copy Device Properties to UIControl properties
 	// - Quite a lot of this can be done automatically through bindings
@@ -43,7 +40,7 @@ public:
 	// - We also get the opportunity to modify a DeviceMessage,
 	//   which will be sent to the DeviceFactory owning the Device
 	//   to update the physical device (eg. call 'curl' or similar)
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, /*UIState& uiState, */DeviceMessage& message) = 0;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) = 0;
 
 protected:
 	// UIControls should be added during the constructor

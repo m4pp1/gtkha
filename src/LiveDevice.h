@@ -21,7 +21,7 @@ public:
 
 	Device* GetDevice() { return mDevice; }
 	const int GetColumn() const { return mColumn; }
-	void CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outUseExpandPackingInParent);
+	void CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outShouldFillParent);
 	void PostAttach();
 
 protected:

@@ -529,13 +529,13 @@ static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<Live
 	for(LiveDevice* liveDevice : liveDevices)
 	{
 		std::vector<UIControl*> controls;
-		bool useExpandPackingInParent = false;
-		liveDevice->CreateUI(&globals, controls, useExpandPackingInParent);
+		bool shouldFillParent = false;
+		liveDevice->CreateUI(&globals, controls, shouldFillParent);
 
 		bool packExpand = false;
 		bool packFill = false;
 		int packPadding = 5; // previously we used grid, which assumed spacing 0
-		if (useExpandPackingInParent)
+		if (shouldFillParent)
 		{
 			packExpand = true;
 			packFill = true;

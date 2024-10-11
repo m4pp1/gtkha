@@ -70,7 +70,7 @@ void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevi
 // Control setup
 //
 
-void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outUseExpandPackingInParent)
+void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outShouldFillParent)
 {
 	assert(mDevice);
 
@@ -123,7 +123,7 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 
 	// Set output data
 	outControls = controls;
-	outUseExpandPackingInParent = mDeviceUI->UseExpandPackingInParent();
+	outShouldFillParent = mDeviceUI->ShouldFillParent();
 
 	// mark inited
 	mHadCreateUI = true;
