@@ -316,7 +316,9 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, s
 
 void LiveDevice::RefreshUIFromDevice()
 {
-	// removes some logic from GetUIState() << TODO: we could probably move this to baseclass (make sure every derived GetUIState() impl calls it!)
+	// disable all controls for LiveDevices which have not yet been set Valid (by receiving state from a Populate, during refresh)
+	// - potentially this logic could move to CopyDeviceStateToUIControls(), if derived implementations call the base
+	// - but TBH I'm not convinced the best general solution
 	for(UIControl* control : mDeviceUI->mControls)
 		control->mEnabled = mDevice->mValid;
 
@@ -324,7 +326,7 @@ void LiveDevice::RefreshUIFromDevice()
 	mDeviceUI->CopyDeviceStateToUIControls();
 
 	// apply it to the gtk ui
-	CopyUIControlToNative(true); // TODO: pass controls[] instead
+	CopyUIControlToNative(true);
 }
 
 //
