@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Device/BaseClasses/Device.h"
 
+// It's not strictly necessary for Source to use BasicDevice, nor for BasicDevice to be used by a Source, but that generally is the case
 struct BasicDevice : Device
 {
 public:

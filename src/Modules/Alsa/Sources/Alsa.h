@@ -1,6 +1,6 @@
 #pragma once
-#include "Device/Derived/Basic/Sources/Source.h"
-#include "Device/Derived/Basic/BasicDeviceUI.h"
+#include "Device/Derived/Sources/Source.h"
+#include "Device/Derived/Sources/BasicDeviceUI.h"
 
 typedef struct _snd_mixer_elem snd_mixer_elem_t;
 

@@ -1,4 +1,4 @@
-#include "Device/Derived/Basic/BasicDeviceUI.h"
+#include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Property/PropertyBinding.h"
 
 BasicDeviceUI::BasicDeviceUI(Device* device, UIFactory* uiFactory)

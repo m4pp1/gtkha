@@ -1,4 +1,4 @@
-#include "Device/Derived/Basic/Sources/Nest/Nest.h"
+#include "Device/Derived/Sources/Nest/Nest.h"
 #include "Device/DeviceMessage.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Util/Curl.h"
