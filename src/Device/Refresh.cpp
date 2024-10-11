@@ -2,7 +2,7 @@
 #include "Device/Derived/Basic/Sources/Source.h"
 #include "Device/Derived/Readers/Reader.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "LiveDevice.h"
+#include "Device/Live/LiveDevice.h"
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 

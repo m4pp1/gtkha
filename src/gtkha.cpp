@@ -38,8 +38,8 @@
 #include "Device/Derived/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "Page.h"
-#include "LiveDevice.h"
+#include "Device/Live/LiveDevice.h"
+#include "Device/Live/Page.h"
 #include "Property/PropertyBinding.h"
 #ifdef USE_MPD
 #include "Modules/MPD/MPDModule.h"

@@ -1,4 +1,4 @@
-#include "Page.h"
+#include "Device/Live/Page.h"
 #include "Util/Config/HNode.h"
 
 std::vector<Page*> Page::gPages;

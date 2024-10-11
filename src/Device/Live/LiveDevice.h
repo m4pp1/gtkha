@@ -7,6 +7,14 @@ class  DeviceUI;
 struct Page;
 class  UIMain;
 
+// LiveDevice: Device and DeviceUI requested to be included in the UI via a layout file
+// - Layout has specified DeviceFactory Name and Device ID to create
+// - On CreateUI (GTK Activate), for each Device we'll use its DeviceFactory to create a corresponding DeviceUI
+// - Registered DeviceFactory/Reader classes later run their Refresh (on 'Worker' thread)
+//   then provide us a list of what they found
+// - If we can match the Device by ID to one of ours, we'll refresh our Device
+//   from the data gathered by that one
+// Note that LiveDevices are grouped by Page (the 'Gutter' is also a Page)
 class LiveDevice
 {
 public:
