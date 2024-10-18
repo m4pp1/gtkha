@@ -41,6 +41,8 @@ data/modules.ini
 data/secrets.ini
 # this only contains transient data, so isn't useful to submit
 data/transient.ini
+# these are grabbed by scripts/setupWeather.py and are from openweathermap.org, i doubt we're allowed to redistribute them
+data/weather/*.png
 
 .ninja_deps
 .ninja_log

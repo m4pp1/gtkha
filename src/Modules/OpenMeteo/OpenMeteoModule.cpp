@@ -1,6 +1,7 @@
 // https://open-meteo.com/en/docs
 
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
+#include "Modules/OpenMeteo/WeatherDescriptions.h"
 
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
@@ -51,6 +52,15 @@ time_t from_iso8601_utc(const char* dateStr)
     time_t localTime = mktime(&t);
     time_t utcTime = localTime - timezone;
     return utcTime;
+}
+
+const char* GetWeatherDescription(int code, bool isDay)
+{
+	for(const WeatherData* weather = &gWeather[0]; weather->mWMO != -1; ++weather)
+		if (weather->mWMO == code)
+			return isDay ? weather->mDescriptionDay : weather->mDescriptionNight;
+
+	return nullptr;
 }
 
 void DebugOutput(float latitude, float longitude)
@@ -141,6 +151,15 @@ void DebugOutput(float latitude, float longitude)
 							}
 
 							printf("%c ", show ? '>' : ' ');
+						}
+						else if (statIndex == (int)EWeatherStat::WMOCode)
+						{
+							int code = atoi(value);
+							if (const char* text = GetWeatherDescription(code, true))
+							{
+								printf("%d=", code);
+								value = text;
+							}
 						}
 
 						printf("%s,", value);

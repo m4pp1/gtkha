@@ -17,3 +17,10 @@
 #   connect to remote ssh host, remember to pass -Y along with the host name to get x11 forwarding
 
 cmake --build .
+
+# running a script doesn't change cwd to the folder it is inside
+# and since the script contains paths relative to the script we need this
+echo "Configuring weather module"
+pushd scripts > /dev/null
+./setupWeather.py
+popd > /dev/null
