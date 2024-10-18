@@ -9,6 +9,7 @@ WaylandScreenSaver=
 #X11ScreenSaver=
 #Hue=
 Alsa=
+OpenMeteo=
 
 # comment out this 'script' section if Hue is defined above
 [script]
