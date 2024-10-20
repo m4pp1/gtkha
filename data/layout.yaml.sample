@@ -114,9 +114,12 @@ Output:
 _gutter:
   layout: gutter # at time of writing, this isn't actually necessary
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
-    label:
-      width: 80
-      getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+    #label:
+    #  width: 80
+    #  getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+
+    openMeteo:
+      id: weather
 
     separator:
       orient: horizontal

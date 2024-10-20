@@ -2,6 +2,7 @@
 
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
 #include "Modules/OpenMeteo/WeatherDescriptions.h"
+#include "Modules/OpenMeteo/Sources/OpenMeteo.h"
 
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
@@ -202,4 +203,6 @@ void OpenMeteoModule::AddSources(const SecretsReader& secretsConfig, std::vector
 	{
 		printf("secrets: failed to find either latitude or longitude values in [Weather]\n");
 	}
+
+	sources.push_back(new OpenMeteoSource(secretsConfig));
 }
