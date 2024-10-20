@@ -25,12 +25,22 @@ struct OpenMeteoDevice : Device
 		float mTemp;
 		float mRainChance;
 		int   mWMOCode;
+		std::string mWeatherName;
 	};
+	Weather mCurrent;
 
 	virtual THash GetType() const override { return 'DOME'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
+	}
+
+	virtual void RefreshFrom(const Device& srcDevice)
+	{
+		Device::RefreshFrom(srcDevice);
+
+		const OpenMeteoDevice& srcOpenMeteoDevice = (const OpenMeteoDevice&)srcDevice;
+		mCurrent = srcOpenMeteoDevice.mCurrent;
 	}
 };
 

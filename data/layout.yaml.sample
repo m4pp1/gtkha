@@ -120,6 +120,7 @@ _gutter:
 
     openMeteo:
       id: weather
+      frequency: 120.0 # needs refresh when the hour changes, very infrequently
 
     separator:
       orient: horizontal
