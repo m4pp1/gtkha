@@ -9,7 +9,7 @@
 //
 //
 
-OpenMeteoDeviceUI::OpenMeteoDeviceUI(Device* device, UIFactory* uiFactory)
+OpenMeteoSimpleDeviceUI::OpenMeteoSimpleDeviceUI(Device* device, UIFactory* uiFactory)
 	: DeviceUI(device, uiFactory)
 {
 	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
@@ -18,13 +18,14 @@ OpenMeteoDeviceUI::OpenMeteoDeviceUI(Device* device, UIFactory* uiFactory)
 	mLabel->mSizeX.Set(80);
 }
 
-void OpenMeteoDeviceUI::CopyDeviceStateToUIControls() const
+void OpenMeteoSimpleDeviceUI::CopyDeviceStateToUIControls() const
 {
 	OpenMeteoDevice* device = (OpenMeteoDevice*)mDevice;
 
-	const OpenMeteoDevice::Weather& current = device->mCurrent;
-	if (current.mValid)
+	if (device->mWeather.size())
 	{
+		const OpenMeteoDevice::Weather& current = device->mWeather[0];
+
 		char text[256];
 		sprintf(text, "Temp: %.01fc\nRain: %d%%\n%s", current.mTemp, (int)current.mRainChance, current.mWeatherName.c_str());
 		mLabel->mLabel.Set(text);
@@ -35,9 +36,56 @@ void OpenMeteoDeviceUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void OpenMeteoDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+//
+//
+//
+
+OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFactory)
+	: DeviceUI(device, uiFactory)
 {
-	assert(false);
+	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
+
+	UIBoxContainer::Setup* setup = new UIBoxContainer::Setup(EOrientation::Horizontal);
+	for(int i = 0; i < MaxBand; ++i)
+	{
+		Band& band = mBand[i];
+
+		band.mLabel = uiFactory->CreateLabel();
+		band.mLabel->mSizeX.Set(80);
+
+		setup->AddChild(band.mLabel, false, false, 5);
+	}
+
+	mHorizontal = uiFactory->CreateBoxContainer(setup);
+}
+
+void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
+{
+	OpenMeteoDevice* device = (OpenMeteoDevice*)mDevice;
+
+	for(int i = 0; i < MaxBand; ++i)
+	{
+		// TODO: we're writing to locals from a const method, this is only possible because i've marked the member mutable.
+		// really we should be updating the data somewhere else and merely copying it to the controls here.
+		Band& band = mBand[i];
+
+		if (i < device->mWeather.size())
+		{
+			const OpenMeteoDevice::Weather& weather = device->mWeather[i];
+
+			char text[256];
+			sprintf(text, "Time: %s\nTemp: %.01fc\nRain: %d%%\n%s", 
+				weather.mTime.c_str(),
+				weather.mTemp,
+				(int)weather.mRainChance, 
+				weather.mWeatherName.c_str());
+			band.mLabel->mLabel.Set(text);
+		}
+		else
+		{
+			band.mLabel->mLabel.Set("no data");
+		}
+	}
 }
 
 //
@@ -71,14 +119,21 @@ void OpenMeteoSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 	GetWeatherData(mLat, mLong, datas);
 	if (datas.size())
 	{
-		OpenMeteoDevice::Weather& currentOut = device->mCurrent;
-		const WeatherState& currentIn = datas[0];
-		
-		currentOut.mValid = true;
-		currentOut.mTemp       = atof(currentIn.mValue[(int)EWeatherStat::TempActual]);
-		currentOut.mRainChance = atof(currentIn.mValue[(int)EWeatherStat::RainChance]);
-		currentOut.mWMOCode    = atof(currentIn.mValue[(int)EWeatherStat::WMOCode]);
-		currentOut.mWeatherName= GetWeatherDescription(currentOut.mWMOCode, true);
+		for(const WeatherState& weatherIn : datas)
+		{
+			OpenMeteoDevice::Weather weatherOut;
+
+			const char* time = weatherIn.mValue[(int)EWeatherStat::Time];
+			if (const char* t = strchr(time, 'T'))
+				weatherOut.mTime = t + 1;
+
+			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual]);
+			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance]);
+			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode]);
+			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, true);
+
+			device->mWeather.push_back(weatherOut);
+		}
 	}
 }
 

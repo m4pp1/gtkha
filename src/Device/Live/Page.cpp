@@ -24,7 +24,7 @@ Page* Page::Static_Add(const HNode& pageNode)
 		page = new Page;
 		page->mName = pageNode.mName;
 
-		if (const char* value = pageNode.GetValue("icon"))
+		if (const char* value = pageNode.GetValue("icon")) // run: gtk3-icon-browser
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		if (const char* layout = pageNode.GetValue("layout"))

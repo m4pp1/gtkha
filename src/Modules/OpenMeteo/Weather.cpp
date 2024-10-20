@@ -108,10 +108,9 @@ void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& 
 			    time_t now = time(0);
 				bool found = false;
 
+				bool show = false;
 				for(const WeatherState& data : datas)
 				{
-					bool show = false;
-
 					for(int statIndex = 0; statIndex < (int)EWeatherStat::Num; ++statIndex)
 					{
 						const char* value = data.mValue[statIndex];

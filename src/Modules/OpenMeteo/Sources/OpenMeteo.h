@@ -3,16 +3,35 @@
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Util/Curl.h"
 
-class OpenMeteoDeviceUI : public DeviceUI
+class OpenMeteoSimpleDeviceUI : public DeviceUI
 {
 public:
-	OpenMeteoDeviceUI(Device* device, UIFactory* uiFactory);
+	OpenMeteoSimpleDeviceUI(Device* device, UIFactory* uiFactory);
 
 	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
 
 private:
 	UILabel* mLabel;
+};
+
+class OpenMeteoLargeDeviceUI : public DeviceUI
+{
+public:
+	OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFactory);
+
+	virtual void CopyDeviceStateToUIControls() const override;
+	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
+
+private:
+	static const size_t MaxBand = 7; // TODO: ideally this wouldn't just a magic number for the number i can fit on the display
+
+	UIBoxContainer* mHorizontal;
+	struct Band
+	{
+		UILabel* mLabel;
+	};
+	mutable Band mBand[MaxBand];
 };
 
 struct OpenMeteoDevice : Device
@@ -21,13 +40,13 @@ struct OpenMeteoDevice : Device
 
 	struct Weather
 	{
-		bool  mValid = false;
+		std::string mTime;
 		float mTemp;
 		float mRainChance;
 		int   mWMOCode;
 		std::string mWeatherName;
 	};
-	Weather mCurrent;
+	std::vector<Weather> mWeather;
 
 	virtual THash GetType() const override { return 'DOME'; }
 	virtual void Reflect(Reflectable::Data& data) const override
@@ -40,7 +59,7 @@ struct OpenMeteoDevice : Device
 		Device::RefreshFrom(srcDevice);
 
 		const OpenMeteoDevice& srcOpenMeteoDevice = (const OpenMeteoDevice&)srcDevice;
-		mCurrent = srcOpenMeteoDevice.mCurrent;
+		mWeather = srcOpenMeteoDevice.mWeather;
 	}
 };
 
@@ -50,7 +69,7 @@ public:
 	OpenMeteoSource(const SecretsReader& secretsConfig);
 
 	virtual Device* CreateDevice() override { return new OpenMeteoDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new OpenMeteoDeviceUI(device, uiFactory); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new OpenMeteoLargeDeviceUI(device, uiFactory); } // TODO: get a string in here?
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
