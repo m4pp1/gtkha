@@ -4,10 +4,13 @@
 class GtkUILabel : public GtkUIControl
 {
 public:
-	GtkUILabel(const GtkUIFactoryState& globals, const UILabel& uiState, UILabel::EEllipsize ellipsize)
+	GtkUILabel(const GtkUIFactoryState& globals, const UILabel& uiState, UILabel::EEllipsize ellipsize, bool justifyCentre)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* widget = gtk_label_new("");
+
+		if (justifyCentre)
+			gtk_label_set_justify(GTK_LABEL(widget), GTK_JUSTIFY_CENTER);
 
 		// gtk also supports PANGO_ELLIPSIZE_MIDDLE
 		switch(ellipsize)

@@ -9,6 +9,12 @@ REGISTER_MODULE_FACTORY(OpenMeteo, OpenMeteoModule, OpenMeteoModule);
 OpenMeteoModule::OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: Module(moduleConfig, transientConfig)
 {
+	OpenMeteoIcons::Init();
+}
+
+OpenMeteoModule::~OpenMeteoModule()
+{
+	OpenMeteoIcons::Free();
 }
 
 void OpenMeteoModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)

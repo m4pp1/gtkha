@@ -24,7 +24,7 @@ public:
 	void SetControlCreatedHandler(ControlCreatedHandler* handler) { mControlCreatedHandler = handler; }
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
-	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None) = 0;
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, bool justifyCentre = false) = 0;
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
 	virtual UISlider* CreateSlider(const bool drawValue = true) = 0;

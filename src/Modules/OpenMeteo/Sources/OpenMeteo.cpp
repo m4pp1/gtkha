@@ -1,9 +1,49 @@
 #include "Modules/OpenMeteo/Sources/OpenMeteo.h"
 #include "Modules/OpenMeteo/Weather.h"
+#include "Modules/OpenMeteo/WeatherDescriptions.h"
 #include "Device/DeviceMessage.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
+#include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
+
+//
+//
+//
+
+namespace OpenMeteoIcons
+{
+	const int IconMax = 100;
+	GdkPixbuf* gPixBuf[IconMax];
+
+	void Init()
+	{
+		memset(gPixBuf, 0, sizeof(gPixBuf));
+
+		for(const WeatherData* weather = &gWeather[0]; weather->mWMO != -1; ++weather)
+		{
+			int code = weather->mWMO;
+			char name[256];
+			sprintf(name, "data/weather/%d.png", code);
+
+			assert(code < IconMax);
+			GError* error = nullptr;
+			#if 0 // 100x100
+			gPixBuf[code] = gdk_pixbuf_new_from_file(name, &error);
+			#else
+			int size = 48; // we can almost get away with 64, but we have a lot of buttons beneath us
+			gPixBuf[code] = gdk_pixbuf_new_from_file_at_size(name, size, size, &error);
+			#endif
+		}
+	}
+
+	void Free()
+	{
+		for(int i = 0; i < IconMax; ++i)
+			if (gPixBuf[i])
+				g_object_unref(gPixBuf[i]);
+	}
+}
 
 //
 //
@@ -45,18 +85,29 @@ OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFact
 {
 	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
 
-	UIBoxContainer::Setup* setup = new UIBoxContainer::Setup(EOrientation::Horizontal);
+	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal);
 	for(int i = 0; i < MaxBand; ++i)
 	{
 		Band& band = mBand[i];
 
-		band.mLabel = uiFactory->CreateLabel();
-		band.mLabel->mSizeX.Set(80);
+		band.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
+		band.mTime->mSizeX.Set(80);
 
-		setup->AddChild(band.mLabel, false, false, 5);
+		band.mImage = uiFactory->CreateImage();
+
+		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
+		band.mState->mSizeX.Set(80);
+
+		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
+		vSetup->AddChild(band.mTime,  false, false, 5);
+		vSetup->AddChild(band.mImage, false, false, 5);
+		vSetup->AddChild(band.mState, false, false, 5);
+		band.mVertical = uiFactory->CreateBoxContainer(vSetup);
+
+		hSetup->AddChild(band.mVertical, false, false, 5);
 	}
 
-	mHorizontal = uiFactory->CreateBoxContainer(setup);
+	mHorizontal = uiFactory->CreateBoxContainer(hSetup);
 }
 
 void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
@@ -74,16 +125,21 @@ void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
 			const OpenMeteoDevice::Weather& weather = device->mWeather[i];
 
 			char text[256];
-			sprintf(text, "Time: %s\nTemp: %.01fc\nRain: %d%%\n%s", 
-				weather.mTime.c_str(),
-				weather.mTemp,
-				(int)weather.mRainChance, 
-				weather.mWeatherName.c_str());
-			band.mLabel->mLabel.Set(text);
+			sprintf(text, "%s", weather.mTime.c_str());
+			band.mTime->mLabel.Set(text);
+
+			sprintf(text, "%s\n%.01f - %d%%", 
+				weather.mWeatherName.c_str(), 
+				weather.mTemp, (int)weather.mRainChance);
+			band.mState->mLabel.Set(text);
+
+			band.mImage->mPixBuf = OpenMeteoIcons::gPixBuf[weather.mWMOCode];
 		}
 		else
 		{
-			band.mLabel->mLabel.Set("no data");
+			band.mTime->mLabel.Set("no data");
+			band.mImage->mPixBuf = nullptr;
+			band.mState->mLabel.Set("");
 		}
 	}
 }
@@ -130,7 +186,7 @@ void OpenMeteoSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual]);
 			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance]);
 			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode]);
-			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, true);
+			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, true); // TODO: last param is 'isDay', set it
 
 			device->mWeather.push_back(weatherOut);
 		}

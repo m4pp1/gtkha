@@ -3,6 +3,12 @@
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Util/Curl.h"
 
+namespace OpenMeteoIcons
+{
+	void Init();
+	void Free();
+};
+
 class OpenMeteoSimpleDeviceUI : public DeviceUI
 {
 public:
@@ -24,12 +30,16 @@ public:
 	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
 
 private:
-	static const size_t MaxBand = 7; // TODO: ideally this wouldn't just a magic number for the number i can fit on the display
+	static const size_t MaxBand = 8; // TODO: ideally this wouldn't just a magic number for the number i can fit on the display
 
 	UIBoxContainer* mHorizontal;
 	struct Band
 	{
-		UILabel* mLabel;
+		UILabel* mTime;
+		UIImage* mImage;
+		UILabel* mState;
+
+		UIBoxContainer* mVertical;
 	};
 	mutable Band mBand[MaxBand];
 };
