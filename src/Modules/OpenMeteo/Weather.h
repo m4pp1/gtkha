@@ -18,6 +18,7 @@ enum class EWeatherStat
 struct WeatherState
 {
 	std::array<const char*, (int)EWeatherStat::Num> mValue;
+	bool mIsDay = true;
 
 	WeatherState()
 	{

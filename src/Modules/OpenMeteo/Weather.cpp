@@ -16,7 +16,7 @@ static const char* WeatherStatName[] =
 };
 
 // thanks: https://stackoverflow.com/questions/5383439/how-do-i-convert-an-iso-8601-string-to-time-t-in-c
-static time_t from_iso8601_utc(const char* dateStr)
+static time_t from_iso8601_utc(const char* dateStr, int* outHour)
 {
     struct tm t;
     int success = sscanf(dateStr, "%d-%d-%dT%d:%dZ",
@@ -24,6 +24,9 @@ static time_t from_iso8601_utc(const char* dateStr)
     if (success != 5) {
         return 0;
     }
+
+	if (outHour)
+		*outHour = t.tm_hour;
 
     /* compensate expected ranges */
     t.tm_year = t.tm_year - 1900;
@@ -111,18 +114,25 @@ void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& 
 				bool show = false;
 				for(const WeatherState& data : datas)
 				{
+					bool isDay = false;
+
 					for(int statIndex = 0; statIndex < (int)EWeatherStat::Num; ++statIndex)
 					{
 						const char* value = data.mValue[statIndex];
 						if (statIndex == (int)EWeatherStat::Time)
 						{
-							time_t t2 = from_iso8601_utc(value);
+							int hour;
+							time_t t2 = from_iso8601_utc(value, &hour);
 
 							if (t2 >= now && !found)
 							{
 								show = true;
 								found = true;
 							}
+
+							// bbc weather defines day to start at 8am, night starts at 8pm
+							if (hour >= 8 && hour < 20)
+								isDay = true;
 
 							printf("%c ", show ? '>' : ' ');
 						}
@@ -141,7 +151,10 @@ void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& 
 					printf("\n");
 
 					if (show)
+					{
 						outData.push_back(data);
+						outData.back().mIsDay = isDay;
+					}
 				}
 			}
 		}

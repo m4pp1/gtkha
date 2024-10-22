@@ -14,7 +14,7 @@
 namespace OpenMeteoIcons
 {
 	const int IconMax = 100;
-	GdkPixbuf* gPixBuf[IconMax];
+	GdkPixbuf* gPixBuf[IconMax][2];
 
 	void Init()
 	{
@@ -22,26 +22,54 @@ namespace OpenMeteoIcons
 
 		for(const WeatherData* weather = &gWeather[0]; weather->mWMO != -1; ++weather)
 		{
-			int code = weather->mWMO;
-			char name[256];
-			sprintf(name, "data/weather/%d.png", code);
+			for(int dn = 0; dn < 2; ++dn)
+			{
+				int code = weather->mWMO;
+				char name[256];
+				sprintf(name, "data/weather/%d%c.png", code, dn ? 'd': 'n');
 
-			assert(code < IconMax);
-			GError* error = nullptr;
-			#if 0 // 100x100
-			gPixBuf[code] = gdk_pixbuf_new_from_file(name, &error);
-			#else
-			int size = 48; // we can almost get away with 64, but we have a lot of buttons beneath us
-			gPixBuf[code] = gdk_pixbuf_new_from_file_at_size(name, size, size, &error);
-			#endif
+				assert(code < IconMax);
+				GError* error = nullptr;
+				#if 0 // 100x100
+				gPixBuf[code][dn] = gdk_pixbuf_new_from_file(name, &error);
+				#elif 0
+				int size = 48; // we can almost get away with 64, but we have a lot of buttons beneath us
+				gPixBuf[code][dn] = gdk_pixbuf_new_from_file_at_size(name, size, size, &error);
+				#else
+				const int input_size = 100; // image dimension
+				const int valid_size = 66;  // used area at the centre of that image
+				const int output_size = 48;
+
+				float scale = (float)valid_size / (float)input_size;
+				float offset = (input_size-valid_size)/2;
+				offset *= (float)output_size / (float)input_size;
+				offset = -offset;
+
+				GdkPixbuf* input = gdk_pixbuf_new_from_file(name, &error);
+				GdkPixbuf* output = gdk_pixbuf_new(GDK_COLORSPACE_RGB, true, 8, output_size, output_size);
+
+				int r = 0, g = 173, b = 173, a = 255; // sky-ish colour
+				int fill = (r << 24) | (g << 16) | (b << 8) | a;
+				gdk_pixbuf_fill(output, fill);
+				gdk_pixbuf_composite(
+					input, output,
+					0, 0, output_size, output_size, 
+					offset, offset, scale, scale,
+					GDK_INTERP_BILINEAR, 255);
+
+				gPixBuf[code][dn] = output;
+				g_object_unref(input);
+				#endif
+			}
 		}
 	}
 
 	void Free()
 	{
 		for(int i = 0; i < IconMax; ++i)
-			if (gPixBuf[i])
-				g_object_unref(gPixBuf[i]);
+			for(int dn = 0; dn < 2; ++dn)
+				if (gPixBuf[i][dn])
+					g_object_unref(gPixBuf[i][dn]);
 	}
 }
 
@@ -90,13 +118,15 @@ OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFact
 	{
 		Band& band = mBand[i];
 
+		int w = 80;
+
 		band.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
-		band.mTime->mSizeX.Set(80);
+		band.mTime->mSizeX.Set(w);
 
 		band.mImage = uiFactory->CreateImage();
 
-		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
-		band.mState->mSizeX.Set(80);
+		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::Start, true);
+		band.mState->mSizeX.Set(w);
 
 		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
 		vSetup->AddChild(band.mTime,  false, false, 5);
@@ -128,12 +158,12 @@ void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
 			sprintf(text, "%s", weather.mTime.c_str());
 			band.mTime->mLabel.Set(text);
 
-			sprintf(text, "%s\n%.01f - %d%%", 
+			sprintf(text, "%s\n%.01fc - %d%%", 
 				weather.mWeatherName.c_str(), 
 				weather.mTemp, (int)weather.mRainChance);
 			band.mState->mLabel.Set(text);
 
-			band.mImage->mPixBuf = OpenMeteoIcons::gPixBuf[weather.mWMOCode];
+			band.mImage->mPixBuf = OpenMeteoIcons::gPixBuf[weather.mWMOCode][weather.mIsDay];
 		}
 		else
 		{
@@ -184,9 +214,10 @@ void OpenMeteoSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 				weatherOut.mTime = t + 1;
 
 			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual]);
+			weatherOut.mIsDay      = weatherIn.mIsDay;
 			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance]);
 			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode]);
-			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, true); // TODO: last param is 'isDay', set it
+			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, weatherIn.mIsDay);
 
 			device->mWeather.push_back(weatherOut);
 		}

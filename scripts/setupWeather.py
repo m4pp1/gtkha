@@ -8,6 +8,13 @@ def download_weather(descriptionsFilename):
 	r = requests.get('https://gist.githubusercontent.com/stellasphere/9490c195ed2b53c707087c8c2db4ec0c/raw/76b0cb0ef0bfd8a2ec988aa54e30ecd1b483495d/descriptions.json')
 	open(descriptionsFilename, 'wb').write(r.content)
 
+def write_image(imageURL, weatherPath, code, nameSuffix, verbose):
+	filename = weatherPath + '/' + code + nameSuffix + '.png'
+	if verbose:
+		print(filename)
+	r = requests.get(imageURL)
+	open(filename, 'wb').write(r.content)
+
 def parse_weather(descriptionsFilename, weatherPath, verbose, weatherIncludeText, descriptionsCPP):
 	with open(descriptionsFilename, 'r') as file:
 		data = file.read()
@@ -28,20 +35,14 @@ def parse_weather(descriptionsFilename, weatherPath, verbose, weatherIncludeText
 		dayText = day['description']
 		nightText = night['description']
 		
-		# day and night images are currently the same
-		imageURL = day['image']
-
 		if verbose:
-			print(code, dayText, nightText, imageURL)
+			print(code, dayText, nightText)
 
 		cppHandle.write("  { " + code + ', "' + dayText + '", "' + nightText + '" },\n')
 
-		# download image
-		filename = weatherPath + '/' + code + '.png'
-		if verbose:
-			print(filename)
-		r = requests.get(imageURL)
-		open(filename, 'wb').write(r.content)
+		# download images
+		write_image(day['image'], weatherPath, code, 'd', verbose)
+		write_image(night['image'], weatherPath, code, 'n', verbose)
 
 	cppHandle.write('  { -1, nullptr, nullptr }\n')
 	cppHandle.write('};\n')

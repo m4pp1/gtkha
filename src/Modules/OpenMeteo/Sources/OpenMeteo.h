@@ -51,6 +51,7 @@ struct OpenMeteoDevice : Device
 	struct Weather
 	{
 		std::string mTime;
+		bool  mIsDay;
 		float mTemp;
 		float mRainChance;
 		int   mWMOCode;
