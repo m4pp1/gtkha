@@ -158,9 +158,14 @@ void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
 			sprintf(text, "%s", weather.mTime.c_str());
 			band.mTime->mLabel.Set(text);
 
+			#if 0
 			sprintf(text, "%s\n%.01fc - %d%%", 
 				weather.mWeatherName.c_str(), 
 				weather.mTemp, (int)weather.mRainChance);
+			#else
+			sprintf(text, "%.01fc\n%d%% rain", 
+				weather.mTemp, (int)weather.mRainChance);
+			#endif
 			band.mState->mLabel.Set(text);
 
 			band.mImage->mPixBuf = OpenMeteoIcons::gPixBuf[weather.mWMOCode][weather.mIsDay];
