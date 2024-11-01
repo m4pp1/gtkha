@@ -30,9 +30,11 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 		refreshToken);
 	if (verbose) printf("%s\n", url);
 
+	std::string backupResponse; // json parsing is destructive
 	std::string response = curl.Put(url, nullptr, "", false);
 	if (verbose) printf("response: %s\n", response.c_str());
 
+	backupResponse = response;
 	if (const json_t* json = jsonBuf.create(response))
 	{
 		if (const char* access_token = json_getPropertyValue(json, "access_token"))
@@ -43,7 +45,10 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 	}
 
 	if (!strlen(token))
+	{
+		printf("calendar - refresh token failed: %s\n", backupResponse.c_str());
 		return false;
+	}
 
 	// setup headers
 	Curl::Headers headers;
@@ -56,6 +61,7 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 	response = curl.Get("https://www.googleapis.com/calendar/v3/users/me/settings/timezone", &headers, true);
 	if (verbose) printf("%s\n", response.c_str());
 
+	backupResponse = response;
 	char timezone[512] = { 0 };
 	if (const json_t* json = jsonBuf.create(response))
 	{
@@ -67,7 +73,10 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 	}
 
 	if (!strlen(timezone))
+	{
+		printf("calendar - get timezone failed: %s\n", backupResponse.c_str());
 		return false;
+	}
 
 	// get calendars
 	std::vector<std::string> calendars;
