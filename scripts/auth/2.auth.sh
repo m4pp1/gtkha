@@ -15,7 +15,7 @@ if [ -z ${CODE} ]; then
 fi
 
 # see previous script
-REDIRECT_URI=http%3A%2F%2Fredirectmeto.com%2Fhttp%3A%2F%2Flocalhost%2Fdumpcode.php
+REDIRECT_URI=https%3A%2F%2Fredirectmeto.com%2Fhttp%3A%2F%2Flocalhost%2Fdumpcode.php
 
 curl -H "Content-type: application/x-www-form-urlencoded" \
  -d "code=${CODE}" \

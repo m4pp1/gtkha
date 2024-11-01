@@ -9,8 +9,8 @@ fi
 # this can be done in bash: https://stackoverflow.com/questions/296536/how-to-urlencode-data-for-curl-command
 # or just via: https://www.urlencoder.org/
 
-# http://redirectmeto.com/http://localhost/dumpcode.php
-REDIRECT_URI=http%3A%2F%2Fredirectmeto.com%2Fhttp%3A%2F%2Flocalhost%2Fdumpcode.php
+# https://redirectmeto.com/http://localhost/dumpcode.php
+REDIRECT_URI=https%3A%2F%2Fredirectmeto.com%2Fhttp%3A%2F%2Flocalhost%2Fdumpcode.php
 # https://www.googleapis.com/auth/calendar
 SCOPE=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar
 
