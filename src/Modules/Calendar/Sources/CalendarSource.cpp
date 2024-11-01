@@ -50,11 +50,12 @@ void CalendarDeviceUI::CopyDeviceStateToUIControls() const
 			record.mTime->mLabel.Set(day.mDateText.c_str());
 
 			char events[512] = { 0 };
-			for(int e = 0; e < std::min(day.mEvents.size(), (size_t)MaxEvents); e++)
+			const size_t numEvents = std::min(day.mEvents.size(), (size_t)MaxEvents);
+			for(int e = 0; e < numEvents; e++)
 			{
 				const Event& event = day.mEvents[e];
 				strcat(events, event.mName.c_str());
-				if (e != day.mEvents.size()-1)
+				if (e != numEvents - 1)
 					strcat(events, "\n");
 			}
 			record.mState->mLabel.Set(events);
