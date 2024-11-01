@@ -45,7 +45,6 @@
 #include "Modules/MPD/MPDModule.h"
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
-#include "Modules/Calendar/CalendarModule.h" // TODO: not good
 #include "Message/MessageDebug.h"
 #include "Message/MessageWorker.h"
 #include "UI/GTK/GTKUIControl.h"
@@ -959,8 +958,6 @@ int main(int argc,char** argv)
 		SecretsReader secretsConfig(secretsFileName.c_str());
 		ModulesReader modulesConfig(modulesFileName.c_str());
 		gTransientConfig.Init(transientFileName.c_str());
-
-		CalendarModule::InitSecrets(secretsConfig); // TODO: not good
 
 		#ifdef USE_UNIT_TESTS
 		{

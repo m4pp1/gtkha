@@ -1,12 +1,17 @@
+// primer: https://usefulangle.com/post/29/google-calendar-api-create-event-php
+// api docs: https://developers.google.com/calendar/api/v3/reference
+
 #include "Modules/Calendar/Calendar.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
 #include <time.h>
 
-// from creating an app, as described here: https://usefulangle.com/post/29/google-calendar-api-create-event-php
+// note: Nest implementation caches the bearer token, I haven't bothered here
 bool ReadEvents(const char* clientID, const char* clientSecret, const char* refreshToken, std::vector<Day>& days)
 {
-	assertm(strlen(clientID) && strlen(clientSecret) && strlen(refreshToken), "CalendarModule::InitSecrets() not called\n");
+	const bool verbose = false;
+
+	assert(strlen(clientID) && strlen(clientSecret) && strlen(refreshToken));
 
 	JsonBuf jsonBuf;
 	Curl curl;
@@ -23,16 +28,16 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 		clientID,
 		clientSecret,
 		refreshToken);
-	printf("%s\n", url);
+	if (verbose) printf("%s\n", url);
 
 	std::string response = curl.Put(url, nullptr, "", false);
-	printf("response: %s\n", response.c_str());
+	if (verbose) printf("response: %s\n", response.c_str());
 
 	if (const json_t* json = jsonBuf.create(response))
 	{
 		if (const char* access_token = json_getPropertyValue(json, "access_token"))
 		{
-			printf("token=%s\n", access_token);
+			if (verbose) printf("token=%s\n", access_token);
 			strcpy(token, access_token);
 		}
 	}
@@ -49,7 +54,7 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 
 	// get timezone
 	response = curl.Get("https://www.googleapis.com/calendar/v3/users/me/settings/timezone", &headers, true);
-	printf("%s\n", response.c_str());
+	if (verbose) printf("%s\n", response.c_str());
 
 	char timezone[512] = { 0 };
 	if (const json_t* json = jsonBuf.create(response))
@@ -69,7 +74,7 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 
 	sprintf(url, "https://www.googleapis.com/calendar/v3/users/me/calendarList?fields=items(id,summary,timeZone)&minAccessRole=owner");
 	response = curl.Get(url, &headers, true);
-	printf("%s\n", response.c_str());
+	if (verbose) printf("%s\n", response.c_str());
 
 	char calendar[512] = { 0 };
 	if (const json_t* json = jsonBuf.create(response))
@@ -87,7 +92,7 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 		// get calendar meta (note: not events)	
 		sprintf(url, "https://www.googleapis.com/calendar/v3/calendars/%s", calendarName);
 		response = curl.Get(url, &headers, true);
-		printf("%s\n", response.c_str());
+		if (verbose) printf("%s\n", response.c_str());
 
 		// calculate date ranges
 		time_t now;
@@ -123,7 +128,7 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 			sprintf(url, "https://www.googleapis.com/calendar/v3/calendars/%s/events?timeMin=%s&timeMax=%s", 
 				calendarName, strTMin, strTMax);
 			response = curl.Get(url, &headers, true);
-			printf("%s\n", response.c_str());
+			if (verbose) printf("%s\n", response.c_str());
 
 			// %a=dayOfWeekShort %e=paddedDayOfMonth
 			char dayText[64];

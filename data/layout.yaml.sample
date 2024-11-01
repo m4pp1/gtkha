@@ -95,22 +95,15 @@ Overview:
       id: weather
       frequency: 900.0 # needs refresh when the hour changes, very infrequently. 60*15 seconds = 900
 
-    # list connected sinks: pactl list sinks short
-    # list bluetooth devices (paired or otherwise): bluetoothctl paired-devices
-    button:
-      label: WF-1000XM4 # AC:80:0A:1F:54:85
-      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-      sizey: 16 # fudging the size is a terrible solution until i can figure out how to stack these horizontally
+    separator:
+      orient: vertical
 
-    button:
-      label: WH-1000XM3 # 38:18:4C:F8:E7:36
-      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
-      sizey: 16
+    calendar:
+      id: calendar
+      frequency: 900.0 # needs refresh when the hour changes, very infrequently. 60*15 seconds = 900
 
-    button:
-      label: Speakers
-      clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo
-      sizey: 16
+    separator:
+      orient: vertical
 
     # quite frequently seeing XM4s connect with the headset profile (which sounds awful) rather than a2dp
     # this should work, but fails (as does using the pi ui to do the same thing)
@@ -123,6 +116,24 @@ Overview:
       clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
       sizey: 16
 
+    # list connected sinks: pactl list sinks short
+    # list bluetooth devices (paired or otherwise): bluetoothctl paired-devices
+    #button:
+    #  label: WF-1000XM4 # AC:80:0A:1F:54:85
+    #  clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+    #  sizey: 16 # fudging the size is a terrible solution until i can figure out how to stack these horizontally
+
+    #button:
+    #  label: WH-1000XM3 # 38:18:4C:F8:E7:36
+    #  clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+    #  sizey: 16
+
+    #button:
+    #  label: Speakers
+    #  clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo
+    #  sizey: 16
+
+
 _gutter:
   layout: gutter # at time of writing, this isn't actually necessary
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
@@ -134,8 +145,8 @@ _gutter:
     #  id: weather
     #  frequency: 120.0 # needs refresh when the hour changes, very infrequently
 
-    separator:
-      orient: horizontal
+    #separator:
+    #  orient: horizontal
 
     mpdmain:
       id: mpdmain
