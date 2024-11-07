@@ -5,6 +5,8 @@ struct Event
 {
 	std::string mName;
 	int         mID = -1;
+	int         mForegroundColor = -1;
+	int         mBackgroundColor = -1;
 };
 
 struct Day
