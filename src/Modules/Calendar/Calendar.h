@@ -4,6 +4,7 @@
 struct Event
 {
 	std::string mName;
+	int         mID = -1;
 };
 
 struct Day

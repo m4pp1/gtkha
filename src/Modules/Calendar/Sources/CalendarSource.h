@@ -14,13 +14,13 @@ public:
 
 private:
 	static const size_t MaxDays = 7;
-	static const size_t MaxEvents = 3; // otherwise we'll keep extending and push the gutter off the bottom >_<
+	static const size_t MaxRows = 3; // otherwise we'll keep extending and push the gutter off the bottom >_<
 
 	UIBoxContainer* mHorizontal;
 	struct Record
 	{
 		UILabel* mTime;
-		UILabel* mState; // event description
+		UILabel* mRows[MaxRows];
 
 		UIBoxContainer* mVertical;
 	};

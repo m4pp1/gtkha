@@ -19,12 +19,16 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 		record.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
 		record.mTime->mSizeX.Set(w);
 
-		record.mState = uiFactory->CreateLabel(UILabel::EEllipsize::End, true);
-		record.mState->mSizeX.Set(w);
+		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+		{
+			record.mRows[rowIndex] = uiFactory->CreateLabel(UILabel::EEllipsize::End, true);
+			record.mRows[rowIndex]->mSizeX.Set(w);
+		}
 
 		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
 		vSetup->AddChild(record.mTime,  false, false, 5);
-		vSetup->AddChild(record.mState, false, false, 5);
+		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+			vSetup->AddChild(record.mRows[rowIndex], false, false, 1);
 		record.mVertical = uiFactory->CreateBoxContainer(vSetup);
 
 		hSetup->AddChild(record.mVertical, false, false, 5);
@@ -36,6 +40,9 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 void CalendarDeviceUI::CopyDeviceStateToUIControls() const
 {
 	CalendarDevice* device = (CalendarDevice*)mDevice;
+	int lastEventIDInRow[MaxRows];
+	for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+		lastEventIDInRow[rowIndex] = -1;
 
 	for(int i = 0; i < MaxDays; ++i)
 	{
@@ -49,21 +56,67 @@ void CalendarDeviceUI::CopyDeviceStateToUIControls() const
 
 			record.mTime->mLabel.Set(day.mDateText.c_str());
 
-			char events[512] = { 0 };
-			const size_t numEvents = std::min(day.mEvents.size(), (size_t)MaxEvents);
-			for(int e = 0; e < numEvents; e++)
+			const size_t numEvents = std::min(day.mEvents.size(), (size_t)MaxRows);
+
+			// track what we've used
+			bool rowUsed[MaxRows], eventUsed[MaxRows];
+			memset(rowUsed, 0, sizeof(rowUsed));
+			memset(eventUsed, 0, sizeof(eventUsed));
+
+			// pass 1: search for (multi-day) events which match the previous days use
+			for(int eventIndex = 0; eventIndex < numEvents; ++eventIndex)
 			{
-				const Event& event = day.mEvents[e];
-				strcat(events, event.mName.c_str());
-				if (e != numEvents - 1)
-					strcat(events, "\n");
+				const Event& event = day.mEvents[eventIndex];
+
+				// was this event id previously used on any row
+				for(int rowIndex = 0; rowIndex < MaxRows; rowIndex++)
+					if (lastEventIDInRow[rowIndex] == event.mID)
+					{
+						record.mRows[rowIndex]->mLabel.Set(event.mName);
+						rowUsed[rowIndex] = true;
+						eventUsed[eventIndex] = true;
+
+						break;
+					}
 			}
-			record.mState->mLabel.Set(events);
+
+			// pass 2: add remaining events first come first served
+			for(int eventIndex = 0; eventIndex < numEvents; ++eventIndex)
+			{
+				const Event& event = day.mEvents[eventIndex];
+
+				if (eventUsed[eventIndex])
+					continue;
+
+				for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+					if (!rowUsed[rowIndex])
+					{
+						record.mRows[rowIndex]->mLabel.Set(event.mName);
+
+						rowUsed[rowIndex] = true;
+						lastEventIDInRow[rowIndex] = event.mID;
+
+						eventUsed[eventIndex] = true;
+
+						break;
+					}
+			}
+
+			// clear unused elements of eventLockingRow[]
+			for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+				if (!rowUsed[rowIndex])
+				{
+					record.mRows[rowIndex]->mLabel.Set("");
+
+					lastEventIDInRow[rowIndex] = -1;
+				}
 		}
 		else
 		{
 			record.mTime->mLabel.Set("no data");
-			record.mState->mLabel.Set("");
+
+			for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
+				record.mRows[rowIndex]->mLabel.Set("");
 		}
 	}
 }

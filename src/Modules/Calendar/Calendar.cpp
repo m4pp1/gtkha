@@ -4,6 +4,7 @@
 #include "Modules/Calendar/Calendar.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
+#include "Util/CRC32.h"
 #include <time.h>
 
 // note: Nest implementation caches the bearer token, I haven't bothered here
@@ -154,8 +155,13 @@ bool ReadEvents(const char* clientID, const char* clientSecret, const char* refr
 							// event data: https://developers.google.com/calendar/api/v3/reference/events
 							if (const char* summary = json_getPropertyValue(item, "summary"))
 							{
+								const char* id = json_getPropertyValue(item, "id");
+								assert(id);
+
 								Event event;
 								event.mName = summary;
+								event.mID = crc32_bitwise(id, strlen(id)); // imperfect, but hopefully sufficient
+
 								day.mEvents.push_back(event);
 							}
 						}
