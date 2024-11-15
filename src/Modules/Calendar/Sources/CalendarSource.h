@@ -24,6 +24,8 @@ private:
 		UISeparator* mSeparator; // in the absence of a grid, this looks ok
 
 		UIBoxContainer* mVertical;
+
+		UIFrame* mFrame;
 	};
 	mutable Record mRecords[MaxDays];
 };

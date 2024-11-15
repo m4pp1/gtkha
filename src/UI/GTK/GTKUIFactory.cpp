@@ -6,6 +6,7 @@
 #include "UI/GTK/Controls/GTKUISelect.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 #include "UI/GTK/Controls/GTKUIContainer.h"
+#include "UI/GTK/Controls/GTKUIFrame.h"
 #include "UI/GTK/Controls/GTKUISeparator.h"
 
 class GtkUIFactory : public UIFactory
@@ -78,7 +79,13 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-
+	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) override
+	{
+		UIFrame* control = new UIFrame;
+		GtkUIFrame* native = new GtkUIFrame(*mGlobals, *control, setup);
+		SetupControl(control, native);
+		return control;
+	}
 	virtual UISeparator* CreateSeparator(EOrientation orientation) override
 	{
 		UISeparator* control = new UISeparator;

@@ -9,6 +9,7 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 {
 	CalendarDevice* openMeteoDevice = (CalendarDevice*)mDevice;
 
+	const bool frame = true;
 	const bool homogeneous = true;
 	const int w = 80;
 
@@ -32,7 +33,16 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 			vSetup->AddChild(record.mRows[rowIndex], false, false, 1);
 		record.mVertical = uiFactory->CreateBoxContainer(vSetup);
 
-		hSetup->AddChild(record.mVertical, false, false, 5);
+		if (frame)
+		{
+			UIFrame::Setup* fSetup = new UIFrame::Setup;
+			fSetup->AddChild(record.mVertical);
+			record.mFrame = uiFactory->CreateFrame(fSetup);
+
+			hSetup->AddChild(record.mFrame, false, false, 5);
+		}
+		else
+			hSetup->AddChild(record.mVertical, false, false, 5);
 
 		// don't add separators if homogeneous; they are also children so get as much space as the records ;P
 		if (i != MaxDays - 1 && !homogeneous)

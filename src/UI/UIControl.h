@@ -18,6 +18,7 @@ enum class EControlType
 	Select,
 	Image,
 	BoxContainer,
+	Frame,
 	Separator,
 };
 
@@ -311,6 +312,32 @@ struct UIBoxContainer : UIContainer
 			bool mFill;
 			int mPadding;
 		};
+	};
+};
+
+struct UIFrame : UIContainer
+{
+	UIFrame() : UIContainer(EControlType::Frame) {}
+
+	virtual THash GetType() const override { return 'CFRA'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIControl::Reflect(data);
+	}
+
+	struct Setup : UIContainer::Setup
+	{
+		Setup() {}
+
+		void AddChild(UIControl* control)
+		{
+			Child child;
+			child.mControl = control;
+			child.mPacking = nullptr;
+
+			assert(mChildren.size() == 0); // frame is only a container in gtk3, i can kinda see why
+			mChildren.push_back(child);
+		}
 	};
 };
 
