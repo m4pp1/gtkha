@@ -21,6 +21,7 @@ private:
 	{
 		UILabel* mTime;
 		UILabel* mRows[MaxRows];
+		UISeparator* mSeparator; // in the absence of a grid, this looks ok
 
 		UIBoxContainer* mVertical;
 	};

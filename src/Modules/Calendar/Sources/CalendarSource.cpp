@@ -32,6 +32,12 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 		record.mVertical = uiFactory->CreateBoxContainer(vSetup);
 
 		hSetup->AddChild(record.mVertical, false, false, 5);
+
+		if (i != MaxDays - 1)
+		{
+			record.mSeparator = uiFactory->CreateSeparator(EOrientation::Horizontal);
+			hSetup->AddChild(record.mSeparator, false, false, 5);
+		}
 	}
 
 	mHorizontal = uiFactory->CreateBoxContainer(hSetup);
