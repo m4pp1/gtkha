@@ -40,6 +40,8 @@ private:
 		UILabel* mState;
 
 		UIBoxContainer* mVertical;
+
+		UIFrame* mFrame;
 	};
 	mutable Band mBand[MaxBand];
 };

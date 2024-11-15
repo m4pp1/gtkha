@@ -95,15 +95,16 @@ Overview:
       id: weather
       frequency: 900.0 # needs refresh when the hour changes, very infrequently. 60*15 seconds = 900
 
-    separator:
-      orient: vertical
+    # since the switch to frame, we don't really need separators
+    #separator:
+    #  orient: vertical
 
     calendar:
       id: calendar
       frequency: 900.0 # needs refresh when the hour changes, very infrequently. 60*15 seconds = 900
 
-    separator:
-      orient: vertical
+    #separator:
+    #  orient: vertical
 
     # quite frequently seeing XM4s connect with the headset profile (which sounds awful) rather than a2dp
     # this should work, but fails (as does using the pi ui to do the same thing)
