@@ -10,7 +10,7 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 	CalendarDevice* openMeteoDevice = (CalendarDevice*)mDevice;
 
 	const bool homogeneous = true;
-	//const int w = 80;
+	const int w = 80;
 
 	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal, 0, homogeneous);
 	for(int i = 0; i < MaxDays; ++i)
@@ -18,12 +18,12 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 		Record& record = mRecords[i];
 
 		record.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
-		//if (!homogeneous) record.mTime->mSizeX.Set(w);
+		if (!homogeneous) record.mTime->mSizeX.Set(w);
 
 		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
 		{
 			record.mRows[rowIndex] = uiFactory->CreateLabel(UILabel::EEllipsize::End, true);
-			//if (!homogeneous) record.mRows[rowIndex]->mSizeX.Set(w);
+			if (!homogeneous) record.mRows[rowIndex]->mSizeX.Set(w);
 		}
 
 		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
