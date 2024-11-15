@@ -745,11 +745,15 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 			if (page->IsGutter() == false)
 				ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, *page);
 
+		// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
+		GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
+		gtk_container_add(GTK_CONTAINER(rscroll), stack);
+
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 		{
 			// add things to hbox
 			gtk_box_pack_start(GTK_BOX(hbox), gApplicatonState.mSidebar->mRoot, false, false, 0);
-			gtk_box_pack_start(GTK_BOX(hbox), stack, true, true, 0); // consume all remaining space
+			gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
 
 			// add the hbox to the vbox (expanded to max remaining size and filling)
 			gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
