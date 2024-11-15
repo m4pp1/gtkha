@@ -14,6 +14,8 @@ public:
 			GTK_ORIENTATION_VERTICAL;
 
 		GtkWidget* box = gtk_box_new(gtkOrient, mSetup->mSpacing);
+		if (mSetup->mHomogeneous)
+			gtk_box_set_homogeneous(GTK_BOX(box), true);
 
 		mWidget = box;
 	}

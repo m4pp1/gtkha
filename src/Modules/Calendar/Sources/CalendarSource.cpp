@@ -9,20 +9,21 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 {
 	CalendarDevice* openMeteoDevice = (CalendarDevice*)mDevice;
 
-	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal);
+	const bool homogeneous = true;
+	//const int w = 80;
+
+	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal, 0, homogeneous);
 	for(int i = 0; i < MaxDays; ++i)
 	{
 		Record& record = mRecords[i];
 
-		int w = 80;
-
 		record.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
-		record.mTime->mSizeX.Set(w);
+		//if (!homogeneous) record.mTime->mSizeX.Set(w);
 
 		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
 		{
 			record.mRows[rowIndex] = uiFactory->CreateLabel(UILabel::EEllipsize::End, true);
-			record.mRows[rowIndex]->mSizeX.Set(w);
+			//if (!homogeneous) record.mRows[rowIndex]->mSizeX.Set(w);
 		}
 
 		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
@@ -33,7 +34,8 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 
 		hSetup->AddChild(record.mVertical, false, false, 5);
 
-		if (i != MaxDays - 1)
+		// don't add separators if homogeneous; they are also children so get as much space as the records ;P
+		if (i != MaxDays - 1 && !homogeneous)
 		{
 			record.mSeparator = uiFactory->CreateSeparator(EOrientation::Horizontal);
 			hSetup->AddChild(record.mSeparator, false, false, 5);

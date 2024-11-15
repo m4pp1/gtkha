@@ -280,9 +280,10 @@ struct UIBoxContainer : UIContainer
 
 	struct Setup : UIContainer::Setup
 	{
-		Setup(EOrientation orientation, int spacing = 0)
+		Setup(EOrientation orientation, int spacing = 0, bool homogeneous = false)
 			: mOrientation(orientation)
 			, mSpacing(spacing)
+			, mHomogeneous(homogeneous)
 		{
 		}
 
@@ -302,6 +303,7 @@ struct UIBoxContainer : UIContainer
 
 		EOrientation mOrientation;
 		int mSpacing;
+		bool mHomogeneous;
 
 		struct BoxPacking : public Packing
 		{
