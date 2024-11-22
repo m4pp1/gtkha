@@ -47,7 +47,7 @@ const char* GetWeatherDescription(int code, bool isDay)
 		if (weather->mWMO == code)
 			return isDay ? weather->mDescriptionDay : weather->mDescriptionNight;
 
-	return nullptr;
+	return "?";
 }
 
 void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& outData)
