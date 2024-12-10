@@ -52,6 +52,8 @@ const char* GetWeatherDescription(int code, bool isDay)
 
 void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& outData)
 {
+	const bool debugDumpWeather = false;
+
 	// form query
 	Curl curl;
 	std::string url = "https://api.open-meteo.com/v1/forecast";
@@ -134,21 +136,21 @@ void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& 
 							if (hour >= 8 && hour < 20)
 								isDay = true;
 
-							printf("%c ", show ? '>' : ' ');
+							if (debugDumpWeather) printf("%c ", show ? '>' : ' ');
 						}
 						else if (statIndex == (int)EWeatherStat::WMOCode)
 						{
 							int code = atoi(value);
 							if (const char* text = GetWeatherDescription(code, true))
 							{
-								printf("%d=", code);
+								if (debugDumpWeather) printf("%d=", code);
 								value = text;
 							}
 						}
 
-						printf("%s,", value);
+						if (debugDumpWeather) printf("%s,", value);
 					}
-					printf("\n");
+					if (debugDumpWeather) printf("\n");
 
 					if (show)
 					{

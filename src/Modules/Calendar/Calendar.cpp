@@ -10,7 +10,7 @@
 // note: Nest implementation caches the bearer token, I haven't bothered here
 bool ReadEvents(const char* clientID, const char* clientSecret, const char* refreshToken, std::vector<Day>& days)
 {
-	const bool verbose = true;
+	const bool verbose = false;
 
 	assert(strlen(clientID) && strlen(clientSecret) && strlen(refreshToken));
 

@@ -31,11 +31,10 @@ void OpenMeteoModule::AddSources(const SecretsReader& secretsConfig, std::vector
 
 	if (longitude && latitude)
 	{
-		printf("hi!\n");
 		float latF = atof(latitude);
 		float longF = atof(longitude);
 
-		printf("%.02f,%.02f\n", latF, longF);
+		//printf("%.02f,%.02f\n", latF, longF);
 		std::vector<WeatherState> data;
 		GetWeatherData(latF, longF, data);
 	}
