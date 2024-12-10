@@ -985,6 +985,10 @@ int main(int argc,char** argv)
 
 		CreateDevicesAndUI(refresh);
 
+		const char* display = getenv("DISPLAY");
+		const char* waylandDisplay = getenv("WAYLAND_DISPLAY");
+		printf("starting gtk application DISPLAY=[%s] WAYLAND_DISPLAY=[%s]\n", display, waylandDisplay);
+
 		#if 1 // can disable for basic valgrind use (optionally: run with -list)
 		GApplicationFlags flags;
 		#if GLIB_CHECK_VERSION(2, 74, 0)
