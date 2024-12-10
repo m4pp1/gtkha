@@ -61,16 +61,47 @@ MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
     }
 }
 
-// #mpd-deviation: this has always been weird :P
-// - the intention has always been to avoid having to create
-//   a temporary struct to communicate information between
-//   the thing acquiring the information (MPDModule) and this UI.
-// - however, this creates the weird quirk of us having a 
-//   module which makes UI calls
-// - probably at some point we should just accept we need a temporary
 void MPDMainUI::CopyDeviceStateToUIControls() const
 {
-    mMPD.PopulateUI(const_cast<MPDMainUI*>(this));
+	const MPDModule::State& state = mMPD.GetState();
+
+	mSeekBar->mEnabled = false;
+	mSeekBar->mStep.Set(0.05f);
+
+	mButtonPrev->mEnabled = mButtonPlay->mEnabled = mButtonNext->mEnabled = false;
+
+	if (state.mValid)
+	{
+		mVertical->mEnabled = mTopRow->mEnabled = mBotRow->mEnabled = true;
+
+		{
+			{
+				mButtonPrev->mEnabled = mButtonPlay->mEnabled = mButtonNext->mEnabled = true;
+				mButtonPlay->mPressed.Set(state.mIsPlaying);
+
+				int curr_track = state.mTrackCur;
+				int num_tracks = state.mTrackMax;
+
+				unsigned curr = state.mTimeSecsCur;
+				unsigned leng = state.mTimeSecsMax;
+				float progress = state.mProgress;
+				mSeekBar->mValue.Set(progress);
+				mSeekBar->mEnabled = true;
+
+				char text[256];
+				sprintf(text, "%02d/%02d %dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					curr / 60, curr % 60);
+				mLabelPre->mLabel.Set(text);
+
+				unsigned negativecurr = leng - curr;
+				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
+				mLabelPost->mLabel.Set(text);
+			}
+
+			mLabelMain->mLabel.Set(state.mDetail);
+		}
+	}
 }
 
 void MPDMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)

@@ -35,7 +35,6 @@ public:
 
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
-	void PopulateUI(class MPDMainUI* ui);
 	void UI_ClickPrev() { ControlClicked(Control::Back); }
 	void UI_ClickNext() { ControlClicked(Control::Forward); }
 	void UI_Seek(float value) { Seek(value); }

@@ -58,7 +58,7 @@
 // 
 
 #include "Modules/MPD/MPDModule.h"
-#include "Modules/MPD/Sources/MPDMain.h" // weird circular dependency, but simplifies copying state
+#include "Modules/MPD/Sources/MPDMain.h"
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/Sources/MPDChooser.h"
 
@@ -124,6 +124,7 @@ bool MPDModule::IsConnected() const
 	return false;
 }
 
+// https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MPDModule::Tick()
 {
 	mState = State();
@@ -210,48 +211,6 @@ void MPDModule::Tick()
 			printf("mpd_recv_status() failed\n");
 
 		mpd_connection_free(conn);
-	}
-}
-
-// https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
-void MPDModule::PopulateUI(MPDMainUI* ui)
-{
-	ui->mSeekBar->mEnabled = false;
-	ui->mSeekBar->mStep.Set(0.05f);
-
-	ui->mButtonPrev->mEnabled = ui->mButtonPlay->mEnabled = ui->mButtonNext->mEnabled = false;
-
-	if (mState.mValid)
-	{
-		ui->mVertical->mEnabled = ui->mTopRow->mEnabled = ui->mBotRow->mEnabled = true;
-
-		{
-			{
-				ui->mButtonPrev->mEnabled = ui->mButtonPlay->mEnabled = ui->mButtonNext->mEnabled = true;
-				ui->mButtonPlay->mPressed.Set(mState.mIsPlaying);
-
-				int curr_track = mState.mTrackCur;
-				int num_tracks = mState.mTrackMax;
-
-				unsigned curr = mState.mTimeSecsCur;
-				unsigned leng = mState.mTimeSecsMax;
-				float progress = mState.mProgress;
-				ui->mSeekBar->mValue.Set(progress);
-				ui->mSeekBar->mEnabled = true;
-
-				char text[256];
-				sprintf(text, "%02d/%02d %dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					curr / 60, curr % 60);
-				ui->mLabelPre->mLabel.Set(text);
-
-				unsigned negativecurr = leng - curr;
-				sprintf(text, "-%dm%02ds", negativecurr / 60, negativecurr % 60);
-				ui->mLabelPost->mLabel.Set(text);
-			}
-
-			ui->mLabelMain->mLabel.Set(mState.mDetail);
-		}
 	}
 }
 
