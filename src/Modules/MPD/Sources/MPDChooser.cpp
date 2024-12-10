@@ -26,7 +26,6 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 	: DeviceUI(device, uiFactory)
 	, mMPD(mpd)
 {
-	mHomePath = "/mnt/music"; // TODO: ini #mp3root
 	mCurrPath = mpd.GetLastFolder();
 	if (!mCurrPath.length())
 		mCurrPath="/";
@@ -90,7 +89,8 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 	{
 		printf("home\n");
 
-		if (ChangeDirectory(mHomePath.c_str()))
+		const char* homePath = mMPD.GetRootFolder().c_str();
+		if (ChangeDirectory(homePath))
 			PopulateListbox();
 	}
 	else if (control == mUpButton)

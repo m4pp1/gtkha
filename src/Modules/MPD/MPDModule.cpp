@@ -61,6 +61,8 @@
 #include "Modules/MPD/Sources/MPDMain.h"
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/Sources/MPDChooser.h"
+#include "Util/Config/ModulesReader.h"
+#include "Util/Config/ConfigFile.h"
 
 #include <mpd/connection.h>
 #include <mpd/player.h>
@@ -92,6 +94,13 @@ MPDModule::MPDModule(const ModuleSection& moduleConfig, TransientConfig& transie
 	: Module(moduleConfig, transientConfig)
 	, mTransientConfig(transientConfig)
 {
+	const char* rootFolder = moduleConfig.GetValue("root");
+	assert(rootFolder);
+	assert(strlen(rootFolder));
+	mRoot = rootFolder;
+	if (mRoot[mRoot.length() - 1] != '/')
+		mRoot.append("/");
+
 	ReadINI();
 }
 
@@ -533,7 +542,7 @@ void MPDModule::PlayDirectory(const char* dirname)
 
 			#ifdef QUEUE_FOLDER
 			char plap[512];
-			strcpy(plap, dirname + strlen("/mnt/music/")); // TODO: ini #mp3root
+			strcpy(plap, dirname + mRoot.length());
 			bool ok = mpd_run_add(conn, plap);
 			if (!ok)
 				printf("mpd: add folder failed %s (%s)\n", plap, mpd_connection_get_error_message(conn));

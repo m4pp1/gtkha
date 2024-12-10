@@ -22,7 +22,6 @@ private:
 private:
 	MPDModule& mMPD;
 
-	std::string mHomePath;
 	std::string mCurrPath;
 	struct Row
 	{

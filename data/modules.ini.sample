@@ -16,3 +16,6 @@ Calendar=
 [script]
 script=./scripts/hue.py
 alias=hue
+
+[MPD]
+root=/mnt/music

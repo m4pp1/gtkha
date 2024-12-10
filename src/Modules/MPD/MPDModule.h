@@ -33,6 +33,7 @@ public:
 
     virtual void PauseToggled() override { TogglePause(); }
 
+	const std::string& GetRootFolder() const { return mRoot; }
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
 	void UI_ClickPrev() { ControlClicked(Control::Back); }
@@ -53,6 +54,8 @@ public:
 private:
 	void ReadINI();
 	void WriteINI();
+
+	std::string mRoot;
 
 	enum class Control
 	{
