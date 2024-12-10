@@ -26,7 +26,7 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 	: DeviceUI(device, uiFactory)
 	, mMPD(mpd)
 {
-	mHomePath = "/mnt/music"; // TODO: ini
+	mHomePath = "/mnt/music"; // TODO: ini #mp3root
 	mCurrPath = mpd.GetLastFolder();
 	if (!mCurrPath.length())
 		mCurrPath="/";

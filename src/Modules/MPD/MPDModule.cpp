@@ -70,9 +70,19 @@
 #include <mpd/list.h>
 #include <mpd/mixer.h>
 #include <mpd/queue.h>
+#include <mpd/pair.h>
+#include <mpd/database.h>
+#include <mpd/entity.h>
 
 #include <sys/stat.h>
 #include <dirent.h>
+
+// mpd is much happier if you refer to paths from the root database folder
+// rather than from the local file system path.
+// you can query meta properly using this method (see below)
+// and also you can queue a whole folder in one go
+// removing the need for fiddly directory iteration and sorting
+#define QUEUE_FOLDER
 
 const float MaxVolume = 100.0f;
 
@@ -430,6 +440,8 @@ void MPDModule::PlayDirectory(const char* dirname)
 {
 	if (DIR* dir = opendir(dirname))
 	{
+		#ifdef QUEUE_FOLDER
+		#else
 		const char* extPlaylist = "m3u";
 		const char* extAllowList[] = 
 		{
@@ -477,6 +489,54 @@ void MPDModule::PlayDirectory(const char* dirname)
 
 		std::sort(files.begin(), files.end());
 
+		const char* mntMusic = "/mnt/music/";
+
+		#if 0
+		if (files.size())
+		{
+			// reading songs in folder, with meta example
+			if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+			{
+				const char* poopDir = dirname + strlen(mntMusic);
+				bool ok = mpd_send_list_meta(conn, poopDir);
+
+				// matches CHECK_CONNECTION macro
+				if (mpd_connection_get_error(conn))
+				{
+					printf("%s", mpd_connection_get_error_message(conn));
+				}
+
+				while(mpd_entity* entity = mpd_recv_entity(conn))
+				{
+					mpd_entity_type type = mpd_entity_get_type(entity);
+					if (type == MPD_ENTITY_TYPE_SONG)
+					{
+						if (const mpd_song* song = mpd_entity_get_song(entity))
+						{
+							_mpd_song* _song = (_mpd_song*)song;
+
+							const char* uri = mpd_song_get_uri(song);
+							printf("%s\n", uri);
+
+							for(int tag = 0; tag < MPD_TAG_COUNT; ++tag)
+							{
+								const char* data = mpd_song_get_tag(song, (mpd_tag_type)tag, 0);
+								if (data)
+									printf("%d: %s\n", tag, data);
+							}
+
+							const char* artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
+							const char* title =  mpd_song_get_tag(song, MPD_TAG_TITLE, 0);
+							//mpd_song_free(song); // we can't free a const song
+						}
+					}
+				}
+
+				mpd_connection_free(conn);
+			}
+		}
+		#endif
+
 		if (playlists.size())
 		{
 			files.clear();
@@ -505,17 +565,27 @@ void MPDModule::PlayDirectory(const char* dirname)
 				}
 			}
 		}
+		#endif
 
 		if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 		{
 			// TODO: most of this doesn't need to be blocking
 			mpd_run_clear(conn);
+
+			#ifdef QUEUE_FOLDER
+			char plap[512];
+			strcpy(plap, dirname + strlen("/mnt/music/")); // TODO: ini #mp3root
+			bool ok = mpd_run_add(conn, plap);
+			if (!ok)
+				printf("mpd: add folder failed %s (%s)\n", plap, mpd_connection_get_error_message(conn));
+			#else
 			for(const std::string file : files)
 			{
 				bool ok = mpd_run_add(conn, file.c_str());
 				if (!ok)
 					printf("mpd: add failed %s (%s)\n", file.c_str(), mpd_connection_get_error_message(conn));
 			}
+			#endif
 
 			mLastFolder = dirname;
 
