@@ -40,9 +40,13 @@ Audio:
       id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture # pi5
       label: Play PC In
 
-    alsa: # USB2
-      id: Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.0-2, full speed-capture
-      label: Amp In
+    #alsa: # USB2
+    #  id: Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.0-2, full speed-capture
+    #  label: Amp In
+
+    alsa: # Optical
+      id: Line-Cubilux SPDIF ReceiverSolid at usb-xhci-hcd.0-2, full speed-capture
+      label: Optical
 
     toggle:
       label: Loopback
@@ -77,9 +81,9 @@ Play:
 
 Camera:
   icon: camera-web # camera-photo
-  0:
-    image:
-      url: 192.168.86.204:8081 # pizero-cam
+  #0:
+  #  image:
+  #    url: 192.168.86.204:8081 # pizero-cam
   1:
     image:
       url: 192.168.86.26:8081 # pi2-ir
