@@ -221,7 +221,6 @@ void SwayIdleScreenSaverModule::Kill()
 	if (mSwayIdle)
 	{
 		delete mSwayIdle;
-		//pclose(mSwayIdle); << doesn't seem to kill the task, just hangs
 		mSwayIdle = nullptr;
 	}
 
