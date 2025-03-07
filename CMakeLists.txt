@@ -4,7 +4,7 @@ project(gtkha C CXX)
 
 # options, set to TRUE or FALSE
 set(USE_X11 TRUE)
-set(USE_WAYLAND TRUE)
+set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverModule does not
 set(USE_MPD TRUE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
@@ -84,7 +84,7 @@ DEFINE_MODULE(USE_X11 X11 "${SOURCE_DIR}/Modules/ScreenSaver/X11" X11_PACKAGES)
 set(WAYLAND_PACKAGES
 	wayland-client   #apt: libwayland-dev
 )
-DEFINE_MODULE(USE_WAYLAND WAYLAND "${SOURCE_DIR}/Modules/ScreenSaver/Wayland" WAYLAND_PACKAGES)
+DEFINE_MODULE(USE_WAYFIRE WAYLAND "${SOURCE_DIR}/Modules/ScreenSaver/Wayfire" WAYLAND_PACKAGES)
 
 #apt: USE_YAML_CPP requirements (note: disabling this is probably preferable, will use my 'nyaml' code instead)
 SET(YAML_PACKAGES

@@ -37,7 +37,12 @@ public:
 
 				fcntl(sock, F_SETFL, O_NONBLOCK);
 
-				listen(mListenSocket, /*backlog*/5);
+				int listen_result = listen(mListenSocket, /*backlog*/5);
+				if (listen_result < 0)
+				{
+					Close();
+					printf("SwayIdle: listen() failed\n");
+				}
 			}			
 			else
 			{

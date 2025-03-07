@@ -2,11 +2,11 @@
 #include "common.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 
-class WaylandScreenSaverModule : public ScreenSaverModule
+class WayfireScreenSaverModule : public ScreenSaverModule
 {
 public:
-	WaylandScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
-	~WaylandScreenSaverModule();
+	WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	~WayfireScreenSaverModule();
 
 	virtual void InitMainWindow(GtkWindow* window) override;
 	virtual bool IsActive() override;

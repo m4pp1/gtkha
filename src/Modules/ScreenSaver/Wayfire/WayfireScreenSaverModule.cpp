@@ -1,7 +1,7 @@
 // Hopefully can refactor this into something in ScreenSaver.h and have that use more DPMS methods rather than shelling out to xset
 // copy DISPLAY and WAYLAND_DISPLAY settings into environment in .vscode/launch.json
 
-#include "Modules/ScreenSaver/Wayland/WaylandScreenSaverModule.h"
+#include "Modules/ScreenSaver/Wayfire/WayfireScreenSaverModule.h"
 #include <gdk/gdk.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>
@@ -28,10 +28,10 @@
 // - https://raw.githubusercontent.com/go-gl/glfw/master/v3.2/glfw/glfw/src/wayland-idle-inhibit-unstable-v1-client-protocol.h
 // - it looks like it can be generated with "wayland-scanner++" from apt, providing you have the appopriate xml
 //   which is presumably what wlr-dpms does
-#include "Modules/ScreenSaver/Wayland/API/idle-inhibit-unstable-v1.h"
+#include "Modules/ScreenSaver/Wayfire/API/idle-inhibit-unstable-v1.h"
 
 #ifdef USE_OUTPUT_POWER_MANAGEMENT
-#include "Modules/ScreenSaver/Wayland/API/wlr-output-power-management-unstable-v1.h"
+#include "Modules/ScreenSaver/Wayfire/API/wlr-output-power-management-unstable-v1.h"
 #endif
 
 #ifdef USE_KDE_IDLE
@@ -43,7 +43,7 @@
 // - https://github.com/lilydjwg/dpms-off (rust)
 // - older versions support the older protocol
 // - the timeout 'before' comes in on the commandline in ms
-#include "Modules/ScreenSaver/Wayland/API/org_kde_kwin_idle_timeout.h"
+#include "Modules/ScreenSaver/Wayfire/API/org_kde_kwin_idle_timeout.h"
 #endif
 
 #ifdef HORRIBLE
@@ -427,17 +427,17 @@ namespace Wayland
 	#endif
 }
 
-// note: needs to be registered as ScreenSaverModule (not WaylandScreenSaverModule), as that's the API we'll query
-REGISTER_MODULE_FACTORY(WaylandScreenSaver, ScreenSaverModule, WaylandScreenSaverModule);
+// note: needs to be registered as ScreenSaverModule (not WayfireScreenSaverModule), as that's the API we'll query
+REGISTER_MODULE_FACTORY(WayfireScreenSaver, ScreenSaverModule, WayfireScreenSaverModule);
 
-WaylandScreenSaverModule::WaylandScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+WayfireScreenSaverModule::WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: ScreenSaverModule(moduleConfig, transientConfig)
 {
 	//GdkDisplay* gdk_display = gdk_display_get_default();
 	//assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
 }
 
-void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
+void WayfireScreenSaverModule::InitMainWindow(GtkWindow* window)
 {
 	ScreenSaverModule::InitMainWindow(window);
 
@@ -446,7 +446,7 @@ void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
 	// waybar::Client::main()
 	GdkDisplay* gdk_display = gdk_display_get_default();
 
-	printf("WaylandScreenSaverModule::InitMainWindow() ptr=%x WAYLAND_DISPLAY=%s\n",
+	printf("WayfireScreenSaverModule::InitMainWindow() ptr=%x WAYLAND_DISPLAY=%s\n",
 		gdk_display,
 		getenv("WAYLAND_DISPLAY"));
 
@@ -524,7 +524,7 @@ void WaylandScreenSaverModule::InitMainWindow(GtkWindow* window)
 	#endif
 }
 
-WaylandScreenSaverModule::~WaylandScreenSaverModule()
+WayfireScreenSaverModule::~WayfireScreenSaverModule()
 {
 	#ifdef USE_IDLE_INHIBIT
 	// kill inhibitor if we created one
@@ -532,7 +532,7 @@ WaylandScreenSaverModule::~WaylandScreenSaverModule()
 	#endif
 }
 
-bool WaylandScreenSaverModule::IsActive()
+bool WayfireScreenSaverModule::IsActive()
 {
 	#ifdef HORRIBLE
 	return Horrible::gBlanked;
@@ -541,7 +541,7 @@ bool WaylandScreenSaverModule::IsActive()
 	#endif
 }
 
-void WaylandScreenSaverModule::Activate()
+void WayfireScreenSaverModule::Activate()
 {
 	#ifdef HORRIBLE
 	Horrible::Bang_BlankNow("", nullptr);
