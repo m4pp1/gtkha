@@ -241,12 +241,6 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 
 	const char* args[] = 
 	{
-	#if 0
-		"./scripts/swayidle/run.sh",
-		num,
-	#elif 0
-		"swayidle -w timeout 10 './scripts/swaymsg.py blanked && wlopm --off \\*' resume './scripts/swaymsg.py awake && wlopm --on \\*'",
-	#else
 		"swayidle",
 		//"-d", // debug
 		"-w",
@@ -256,7 +250,6 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 		// and it confuses the execvp() call within swayidle
 		"timeout", "10", "./scripts/swayidle/client.py blanked && wlopm --off \\*", 
 		       "resume", "./scripts/swayidle/client.py awake   && wlopm --on  \\*",
-	#endif
 		nullptr
 	};
 
