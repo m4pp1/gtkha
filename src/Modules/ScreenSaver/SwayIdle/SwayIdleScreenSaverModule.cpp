@@ -135,6 +135,8 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& module
 
 void SwayIdleScreenSaverModule::Tick()
 {
+	ScreenSaverModule::Tick();
+
 	mServer->Tick();
 }
 
@@ -146,8 +148,19 @@ SwayIdleScreenSaverModule::~SwayIdleScreenSaverModule()
 
 void SwayIdleScreenSaverModule::SetBlanked(bool blanked)
 {
-	printf("%s\n", blanked ? "blanked" : "awake");
+	if (blanked)
+		printf("blanked\n");
+	else
+		printf("awake%s%s\n", (mManualBlanked?" (was manual)":""), mPauseToggled?" (pause toggled)":"");
 	mBlanked = blanked;
+
+	// when we come out of a 'pause during blank', we relaunch swayidle (with insta-blank, setting mManualBlanked)
+	// and get a single unblank, we should ignore and skip processing or we'll break other unblank behaviour
+	if (mPauseToggled)
+	{
+		mPauseToggled = false;
+		return;
+	}
 
 	// when unblanking we need to undo what we did in Bang_BlankNow()
 	if (!blanked && mManualBlanked)
@@ -168,7 +181,9 @@ bool SwayIdleScreenSaverModule::IsActive()
 
 void SwayIdleScreenSaverModule::Activate()
 {
-	// this is also blank now?!
+	printf("Activate()\n");
+	mPauseToggled = true;
+	Bang_BlankNow(nullptr, nullptr);
 }
 
 int SwayIdleScreenSaverModule::Bang_EnableScreenSaver(const char* args, Exec::TStringArray* outStrings)

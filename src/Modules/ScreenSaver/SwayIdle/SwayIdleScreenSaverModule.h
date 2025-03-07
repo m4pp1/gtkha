@@ -34,4 +34,5 @@ private:
 	bool mEnabled = false;
 	bool mBlanked = false;
 	bool mManualBlanked = false;
+	bool mPauseToggled = false;
 };
