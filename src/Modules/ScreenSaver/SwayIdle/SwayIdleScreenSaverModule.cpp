@@ -241,15 +241,21 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 
 	const char* args[] = 
 	{
-	#if 1
+	#if 0
 		"./scripts/swayidle/run.sh",
 		num,
 	#elif 0
 		"swayidle -w timeout 10 './scripts/swaymsg.py blanked && wlopm --off \\*' resume './scripts/swaymsg.py awake && wlopm --on \\*'",
 	#else
 		"swayidle",
-		"-w "
-		"timeout 10 './scripts/swaymsg.py blanked && wlopm --off \\*' resume './scripts/swaymsg.py awake && wlopm --on \\*'",
+		//"-d", // debug
+		"-w",
+		// stops getopt() getting confused about the subsequent --off
+		"--",
+		// note don't single-quote the parameters as you would normally, that's for the benefit of the initial shell
+		// and it confuses the execvp() call within swayidle
+		"timeout", "10", "./scripts/swayidle/swaymsg.py blanked && wlopm --off \\*", 
+		       "resume", "./scripts/swayidle/swaymsg.py awake   && wlopm --on  \\*",
 	#endif
 		nullptr
 	};
