@@ -254,8 +254,8 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 		"--",
 		// note don't single-quote the parameters as you would normally, that's for the benefit of the initial shell
 		// and it confuses the execvp() call within swayidle
-		"timeout", "10", "./scripts/swayidle/swaymsg.py blanked && wlopm --off \\*", 
-		       "resume", "./scripts/swayidle/swaymsg.py awake   && wlopm --on  \\*",
+		"timeout", "10", "./scripts/swayidle/client.py blanked && wlopm --off \\*", 
+		       "resume", "./scripts/swayidle/client.py awake   && wlopm --on  \\*",
 	#endif
 		nullptr
 	};
