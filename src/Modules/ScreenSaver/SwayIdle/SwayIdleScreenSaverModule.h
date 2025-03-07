@@ -11,8 +11,8 @@ public:
 
 	virtual void Tick() override;
 
-	virtual bool IsActive() override;
-	virtual void Activate() override;
+	virtual bool IsBlanked() override;
+	virtual void ForceBlank() override;
 
 protected:
 	friend class Server;

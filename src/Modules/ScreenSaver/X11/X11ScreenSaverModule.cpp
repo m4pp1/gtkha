@@ -17,7 +17,7 @@
 // - gwsl: XScreenSaverQueryExtension() reports the screensaver extension is present
 //         but XScreenSaverQueryInfo() always return .state == ScreenSaverInternal (1)
 //         likely this is because the idle time is high (possibly isn't being reset).
-//         so IsActive() will always return true.
+//         so IsBlanked() will always return true.
 //         XForceScreenSaver() fails, idk why 
 //         DPMSForceLevel() fails, because no dpms, tbh 'xset q' confirms this
 // - debian distro running under virtualbox:
@@ -133,9 +133,9 @@ void X11ScreenSaverModule::InitMainWindow(GtkWindow* window)
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 }
 
-bool X11ScreenSaverModule::IsActive()
+bool X11ScreenSaverModule::IsBlanked()
 {
-	bool active = false;
+	bool blanked = false;
 
 	// howto: https://stackoverflow.com/questions/11887679/how-does-x11-xscreensaver-know-how-long-ive-been-idle-xprintidle-unhelpful
 	// docs: https://linux.die.net/man/3/xscreensaverqueryinfo
@@ -170,9 +170,9 @@ bool X11ScreenSaverModule::IsActive()
 					#endif
 
 					#if 0
-					active = (info->state != ScreenSaverBlanked); // Blanked is a value for 'kind'
+					blanked = (info->state != ScreenSaverBlanked); // Blanked is a value for 'kind'
 					#else
-					active = (info->state == ScreenSaverOn);
+					blanked = (info->state == ScreenSaverOn);
 					#endif
 					//idle = info->idle;
 
@@ -190,10 +190,10 @@ bool X11ScreenSaverModule::IsActive()
 		XCloseDisplay(display);
 	}
 
-	return active;
+	return blanked;
 }
 
-void X11ScreenSaverModule::Activate()
+void X11ScreenSaverModule::ForceBlank()
 {
 	Bang_BlankNow("", nullptr);
 }

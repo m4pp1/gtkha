@@ -532,7 +532,7 @@ WayfireScreenSaverModule::~WayfireScreenSaverModule()
 	#endif
 }
 
-bool WayfireScreenSaverModule::IsActive()
+bool WayfireScreenSaverModule::IsBlanked()
 {
 	#ifdef HORRIBLE
 	return Horrible::gBlanked;
@@ -541,7 +541,7 @@ bool WayfireScreenSaverModule::IsActive()
 	#endif
 }
 
-void WayfireScreenSaverModule::Activate()
+void WayfireScreenSaverModule::ForceBlank()
 {
 	#ifdef HORRIBLE
 	Horrible::Bang_BlankNow("", nullptr);

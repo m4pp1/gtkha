@@ -14,14 +14,13 @@ ScreenSaverModule::ScreenSaverModule(const ModuleSection& moduleConfig, Transien
 void ScreenSaverModule::InitMainWindow(GtkWindow* window)
 {
 	printf("sanity check on screensaver...\n"); // did you remember to run gwsl (or forward DISPLAY env in some way)
-	unsigned long idleTime;
-	IsActive();
+	IsBlanked();
 	printf("ok\n");
 }
 
 void ScreenSaverModule::Tick()
 {
-	mCurInScreenSaver = IsActive();
+	mCurInScreenSaver = IsBlanked();
 
 	mInScreenSaver = mCurInScreenSaver || mOldInScreenSaver;
 
@@ -34,6 +33,6 @@ void ScreenSaverModule::PauseToggled()
 	// or (more usefully for this case) we've left the screen saver within the last tick
 	if (mInScreenSaver)
 	{
-		Activate();
+		ForceBlank();
 	}
 }

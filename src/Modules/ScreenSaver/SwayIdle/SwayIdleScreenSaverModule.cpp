@@ -174,14 +174,14 @@ void SwayIdleScreenSaverModule::SetBlanked(bool blanked)
 	}
 }
 
-bool SwayIdleScreenSaverModule::IsActive()
+bool SwayIdleScreenSaverModule::IsBlanked()
 {
 	return mBlanked;
 }
 
-void SwayIdleScreenSaverModule::Activate()
+void SwayIdleScreenSaverModule::ForceBlank()
 {
-	printf("Activate()\n");
+	printf("ForceBlank()\n");
 	mPauseToggled = true;
 	Bang_BlankNow(nullptr, nullptr);
 }

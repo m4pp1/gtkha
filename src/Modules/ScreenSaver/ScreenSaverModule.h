@@ -11,8 +11,8 @@ public:
 	virtual void InitMainWindow(GtkWindow* window);
 	virtual void Tick();
 
-	virtual bool IsActive() = 0;
-	virtual void Activate() = 0;
+	virtual bool IsBlanked() = 0;
+	virtual void ForceBlank() = 0;
 
 	virtual void PauseToggled() override;
 
