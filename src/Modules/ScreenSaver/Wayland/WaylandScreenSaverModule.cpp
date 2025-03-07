@@ -337,7 +337,7 @@ namespace Wayland
 		}
 		#endif
 		#ifdef USE_OUTPUT_POWER_MANAGEMENT
-		else if (strcmp(interface, wl_output_interface.name) == 0)
+		if (strcmp(interface, wl_output_interface.name) == 0)
 		{
 			Output* output = static_cast<Output*>(calloc(1, sizeof(Output)));
 			output->wl_output = static_cast<wl_output*>(
@@ -536,6 +536,8 @@ bool WaylandScreenSaverModule::IsActive()
 {
 	#ifdef HORRIBLE
 	return Horrible::gBlanked;
+	#else
+	return false;
 	#endif
 }
 
