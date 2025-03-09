@@ -32,6 +32,7 @@ private:
 
 private:
 	static SwayIdleScreenSaverModule* mThis;
+	TransientConfig& mTransientConfig;
 	class Server* mServer = nullptr;
 	class ChildProcess* mSwayIdle = nullptr;
 	bool mEnabled = false;

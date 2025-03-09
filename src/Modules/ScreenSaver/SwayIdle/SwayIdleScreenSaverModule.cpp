@@ -176,6 +176,7 @@ SwayIdleScreenSaverModule* SwayIdleScreenSaverModule::mThis;
 
 SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: ScreenSaverModule(moduleConfig, transientConfig)
+	, mTransientConfig(transientConfig)
 {
 	mThis = this;
 
@@ -187,14 +188,11 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& module
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 
-	// TODO: read current setting from the config file
-	Bang_EnableScreenSaver(nullptr, nullptr);
-
-	/*while(true)
-	{
-		mServer->Tick();
-		sleep(1);
-	}*/
+	bool enabled = false;
+	const char* value = mTransientConfig.ReadValue("screensaver", "enabled");
+	if (value && !strcmp(value, "1"))
+		enabled = true;
+	SetEnabled(enabled);
 }
 
 void SwayIdleScreenSaverModule::Tick()
@@ -256,6 +254,8 @@ void SwayIdleScreenSaverModule::SetEnabled(bool enabled)
 		Kill();
 
 	mEnabled = enabled;
+
+	mTransientConfig.SetValue("screensaver", "enabled", enabled ? "1" : "0");
 }
 
 void SwayIdleScreenSaverModule::BlankNow()
