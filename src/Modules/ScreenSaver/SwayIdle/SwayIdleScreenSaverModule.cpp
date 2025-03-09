@@ -101,8 +101,8 @@ private:
 			FD_SET(mListenSocket, &rdfs);
 
 			timeval tv;
-			tv.tv_sec = 1;
-			tv.tv_usec = 0;
+			tv.tv_sec = 0;
+			tv.tv_usec = 100;
 
 			int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
 			if (result == -1)
@@ -218,6 +218,8 @@ void SwayIdleScreenSaverModule::SetBlanked(bool blanked)
 		printf("awake%s%s\n", (mManualBlanked?" (was manual)":""), mPauseToggled?" (pause toggled)":"");
 	mBlanked = blanked;
 
+	CallBlankedHandler(blanked);
+
 	// when we come out of a 'pause during blank', we relaunch swayidle (with insta-blank, setting mManualBlanked)
 	// and get a single unblank, we should ignore and skip processing or we'll break other unblank behaviour
 	if (mPauseToggled)
@@ -307,7 +309,7 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 	if (mSwayIdle)
 	{
 		sleep(1);
-		if (!mSwayIdle->IsRunning())
+		if (mSwayIdle && !mSwayIdle->IsRunning())
 		{
 			printf("failed to start swayidle: !IsRunning()\n");
 			exit(1);

@@ -83,6 +83,44 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
+namespace InputEater
+{
+	GtkWidget* mWindow;
+
+	void Init(GtkWidget* mainWindow)
+	{
+		// - using GTK_WINDOW_TOPLEVEL gives reliable sizing, but we get window animation
+		//   GTK_WINDOW_POPUP doesn't have animation, but i currently can't figure out how to get it fullscreen
+		// - using THREADED_SERVER in SwayIdleScreenSaverModule makes it more responsive, 
+		//   but because our callback isn't triggered from the main thread, 
+		//   calling gtk functions can break g_aplication_run()
+		if (mWindow = gtk_window_new(GTK_WINDOW_TOPLEVEL))
+		{
+			gtk_window_set_title(GTK_WINDOW(mWindow), "Screen blanked - consuming input!");
+			gtk_window_set_default_size(GTK_WINDOW(mWindow), 50, 50);
+			gtk_window_set_transient_for(GTK_WINDOW(mWindow), GTK_WINDOW(mainWindow));
+			gtk_window_maximize(GTK_WINDOW(mWindow));
+
+			g_signal_connect(G_OBJECT(mWindow), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
+		}
+	}
+
+	void SetVisible(bool visible)
+	{
+		if (mWindow)
+		{
+			if (visible)
+				gtk_widget_show(mWindow);
+			else
+				gtk_widget_hide(mWindow);
+		}
+	}
+};
+
+//
+//
+//
+
 void AddModules(const ModulesReader& config)
 {
 	ModuleRegistry::Static_Init();
@@ -112,6 +150,8 @@ void AddModules(const ModulesReader& config)
 	}
 
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
+	if (gScreenSaverModule)
+		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetVisible);
 }
 
 //
@@ -787,6 +827,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	//
 	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
+
+	//
+	InputEater::Init(window);
 
 	printf("end of GtkActivate\n");
 }

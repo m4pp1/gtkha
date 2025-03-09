@@ -36,3 +36,9 @@ void ScreenSaverModule::PauseToggled()
 		ForceBlank();
 	}
 }
+
+void ScreenSaverModule::CallBlankedHandler(bool blanked)
+{
+	if (mHandler)
+		(*mHandler)(blanked);
+}
