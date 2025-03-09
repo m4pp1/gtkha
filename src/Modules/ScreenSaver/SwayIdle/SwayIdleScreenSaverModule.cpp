@@ -228,15 +228,11 @@ void SwayIdleScreenSaverModule::SetBlanked(bool blanked)
 		return;
 	}
 
-	// when unblanking we need to undo what we did in Bang_BlankNow()
+	// when unblanking we need to undo what we did in BlankNow()
 	if (!blanked && mManualBlanked)
 	{
 		mManualBlanked = false;
-
-		if (mEnabled)
-			Bang_EnableScreenSaver(nullptr, nullptr);
-		else
-			Bang_DisableScreenSaver(nullptr, nullptr);
+		SetEnabled(mEnabled);
 	}
 }
 
@@ -249,37 +245,26 @@ void SwayIdleScreenSaverModule::ForceBlank()
 {
 	printf("ForceBlank()\n");
 	mPauseToggled = true;
-	Bang_BlankNow(nullptr, nullptr);
+	BlankNow();
 }
 
-int SwayIdleScreenSaverModule::Bang_EnableScreenSaver(const char* args, Exec::TStringArray* outStrings)
+void SwayIdleScreenSaverModule::SetEnabled(bool enabled)
 {
-	mThis->Run(10);
-	mThis->mEnabled = true;
-	return 0;
+	if (enabled)
+		Run(10);
+	else
+		Kill();
+
+	mEnabled = enabled;
 }
 
-int SwayIdleScreenSaverModule::Bang_DisableScreenSaver(const char* args, Exec::TStringArray* outStrings)
-{
-	mThis->Kill();
-	mThis->mEnabled = false;
-	return 0;
-}
-
-int SwayIdleScreenSaverModule::Bang_IsScreenSaverEnabled(const char* args, Exec::TStringArray* outStrings)
-{
-	int ret = mThis->mEnabled ? 0 : 1;
-	return ret;
-}
-
-int SwayIdleScreenSaverModule::Bang_BlankNow(const char* args, Exec::TStringArray* outStrings)
+void SwayIdleScreenSaverModule::BlankNow()
 {
 	// either:
 	// - (re)start swayidle with instant params and then maybe kill it a second later
 	// - or just run: wlopm --off \*
-	mThis->mManualBlanked = true;
-	mThis->Run(1);
-	return 0;
+	mManualBlanked = true;
+	Run(1);
 }
 
 void SwayIdleScreenSaverModule::Kill()
