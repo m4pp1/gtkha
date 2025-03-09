@@ -6,19 +6,31 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 #include <fcntl.h>
+#include <thread>
+#include <mutex>
 //#include "Util/Config/ConfigFile.h"
 #include "Util/ChildProcess.h"
 
 // note: needs to be registered as ScreenSaverModule (not SwayIdleScreenSaverModule), as that's the API we'll query
 REGISTER_MODULE_FACTORY(SwayIdleScreenSaver, ScreenSaverModule, SwayIdleScreenSaverModule);
 
+// a bit on the fence if this is actually better:
+// - with it enabled the select() also blocks us (though we have control over the timeout)
+//   and we have to solve mutex issues for the callback anyway
+// - the cooperative solution is simpler and not very restrictive anyway
+//#define THREADED_SERVER
+
 class Server
 {
 public:
 	static constexpr int ListenPort = 60001;
+	static constexpr bool DebugIdle = false;
 
 	Server(SwayIdleScreenSaverModule* module)
 		: mModule(module)
+		#ifdef THREADED_SERVER
+		, mThread(&Server::ThreadFunc, this)
+		#endif
 	{
 		int sock = socket(AF_INET, SOCK_STREAM, /*protocol*/0);
 		if (sock > 0)
@@ -35,7 +47,9 @@ public:
 			{
 				printf("SwayIdle: server listening on port %d\n", ListenPort);
 
+				#ifndef THREADED_SERVER
 				fcntl(sock, F_SETFL, O_NONBLOCK);
+				#endif
 
 				int listen_result = listen(mListenSocket, /*backlog*/5);
 				if (listen_result < 0)
@@ -55,11 +69,55 @@ public:
 	}
 	~Server()
 	{
+		#ifdef THREADED_SERVER
+		printf("SwayIdle: waiting for thread to finish\n");
+		mQuit = true;
+		mThread.join();
+		printf("SwayIdle: thread finished\n");
+		#endif
+
 		Close();
 	}
 
+	#ifndef THREADED_SERVER
 	void Tick()
 	{
+		ServiceConnection();
+	}
+	#endif
+
+private:
+	#ifdef THREADED_SERVER
+	void ThreadFunc()
+	{
+		pthread_setname_np(pthread_self(), "SwayIdle");
+		while(!mQuit)
+		{
+			if (DebugIdle)
+				printf("SwayIdle: tick\n");
+
+			fd_set rdfs;
+			FD_ZERO(&rdfs);
+			FD_SET(mListenSocket, &rdfs);
+
+			timeval tv;
+			tv.tv_sec = 1;
+			tv.tv_usec = 0;
+
+			int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
+			if (result == -1)
+				printf("SwayIdle: select() failed\n");
+			else if (result > 0)
+				ServiceConnection();
+		}
+	}
+	#endif
+
+	void ServiceConnection()
+	{
+		if (DebugIdle)
+			printf("SwayIdle: got connection\n");
+
 		// ultimately we could persist the connection, doesn't seem worth it
 		sockaddr_in client_addr;
 		socklen_t client_len = sizeof(client_addr);
@@ -83,8 +141,10 @@ public:
 			}
 			*write = 0;
 
-			//printf("SwayIdle: server got %s\n", buf);
+			if (DebugIdle)
+				printf("SwayIdle: server got %s\n", buf);
 
+			// THREADED_SERVER: ideally we wouldn't call this from another thread
 			if (!strcmp(buf, "blanked"))
 				mModule->SetBlanked(true);
 			else if (!strcmp(buf, "awake"))
@@ -105,6 +165,10 @@ private:
 	}
 
 	SwayIdleScreenSaverModule* mModule;
+
+	std::thread mThread;
+	bool mQuit = false;
+
 	int mListenSocket = -1;
 };
 
@@ -137,7 +201,9 @@ void SwayIdleScreenSaverModule::Tick()
 {
 	ScreenSaverModule::Tick();
 
+	#ifndef THREADED_SERVER
 	mServer->Tick();
+	#endif
 }
 
 SwayIdleScreenSaverModule::~SwayIdleScreenSaverModule()
