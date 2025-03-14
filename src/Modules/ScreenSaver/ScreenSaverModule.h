@@ -8,8 +8,10 @@ public:
 	ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
 	virtual ~ScreenSaverModule() {}
 
-	virtual void InitMainWindow(GtkWindow* window);
-	virtual void Tick();
+	virtual void InitMainWindow(GtkWindow* window) override;
+	virtual void Tick() override;
+
+	virtual void HighFrequencyTick() {}
 
 	typedef void (*OnScreenSaverBlankedState)(bool blanked);
 	void SetOnScreenSaverBlankedState(OnScreenSaverBlankedState handler) { mHandler = handler; }

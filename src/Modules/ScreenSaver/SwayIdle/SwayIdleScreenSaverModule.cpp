@@ -91,7 +91,7 @@ public:
 	#ifndef THREADED_SERVER
 	void Tick()
 	{
-		ServiceConnection();
+		Poll(0, 0);
 	}
 	#endif
 
@@ -105,24 +105,29 @@ private:
 			if (DebugIdle)
 				printf("SwayIdle: tick\n");
 
-			fd_set rdfs;
-			FD_ZERO(&rdfs);
-			FD_SET(mListenSocket, &rdfs);
-
-			timeval tv;
-			tv.tv_sec = 0;
-			tv.tv_usec = 100;
-
-			int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
-			if (result == -1)
-				printf("SwayIdle: select() failed\n");
-			else if (result > 0)
-				ServiceConnection();
+			Poll(0, 100);
 		}
 	}
 	#endif
 
-	void ServiceConnection()
+	void Poll(int sec, int msec)
+	{
+		fd_set rdfs;
+		FD_ZERO(&rdfs);
+		FD_SET(mListenSocket, &rdfs);
+
+		timeval tv;
+		tv.tv_sec = sec;
+		tv.tv_usec = msec;
+
+		int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
+		if (result == -1)
+			printf("SwayIdle: select() failed\n");
+		else if (result > 0)
+			Accept();
+	}
+
+	void Accept()
 	{
 		if (DebugIdle)
 			printf("SwayIdle: got connection\n");
@@ -210,6 +215,13 @@ void SwayIdleScreenSaverModule::Tick()
 
 	#ifndef THREADED_SERVER
 	mServer->Tick();
+	#endif
+}
+
+void SwayIdleScreenSaverModule::HighFrequencyTick()
+{
+	#ifndef THREADED_SERVER
+	//mServer->Tick(); // service in Tick() instead
 	#endif
 }
 

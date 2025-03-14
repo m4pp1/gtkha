@@ -85,7 +85,30 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 namespace InputEater
 {
+	// options
+	// - idle approach uses g_idle_add() which runs when gtk is idle, but is called constantly 
+	//   so requires some kind of sleep mechanism
+	// - the alternative is to create a (second) timeout hook, which is called periodically
+	//   and doesn't require the manual sleep (imo, preferable, but unstable - see below)
+	// results
+	// - in both cases gtk manages the calls cooperatively on a single thread, i can see from
+	//   adding enter/leave logging that neither happen at the same time, but despite this
+	//   something about calling gtk_widget_show/hide from the second timeout handler
+	//   seems to often crash the window manager a few frames after
+	// - see note in Tick(), though logging also confirmed SetVisible() is called within Tick()
+	enum class ETickMethod
+	{
+		None,
+		Idle,
+		Timeout
+	};
+
+	constexpr ETickMethod TickMethod = ETickMethod::None;
+	constexpr guint TimeoutMS = 100;
+
 	GtkWidget* mWindow;
+	int mTimerHandle;
+	gboolean Tick(gpointer data);
 
 	void Init(GtkWidget* mainWindow, int width, int height, bool fullscreen)
 	{
@@ -108,6 +131,42 @@ namespace InputEater
 
 			g_signal_connect(G_OBJECT(mWindow), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 		}
+
+		switch(TickMethod)
+		{
+			case ETickMethod::None:
+				// relies on ScreenSaverModule::Tick() calling Server::Tick()
+				// other methods rely on either of these hooks triggering HighFrequencyTick()
+				break;
+			case ETickMethod::Idle:
+				mTimerHandle = g_idle_add(Tick, nullptr);
+				break;
+			case ETickMethod::Timeout:
+				mTimerHandle = g_timeout_add(TimeoutMS, Tick, nullptr);
+				break;
+		}
+	}
+
+	void Done()
+	{
+		mTimerHandle = 0;
+	}
+
+	gboolean Tick(gpointer data)
+	{
+		if (!mTimerHandle)
+			return false;
+	
+		// this can call trigger the callback registered by SetOnScreenSaverBlankedState(), which is our SetVisible() method.
+		// since this Tick() is called by gtk, the gtk calls done there are threadsafe
+		// (admittedly, this is a fairly weird way of achieving this, we could just have HighFrequencyTick() return an event)
+		if (gScreenSaverModule)
+			gScreenSaverModule->HighFrequencyTick();
+
+		if (TickMethod == ETickMethod::Idle)
+			usleep(TimeoutMS * 1000);
+
+		return true;
 	}
 
 	void SetVisible(bool visible)
@@ -846,6 +905,7 @@ void GtkShutdown()
 	g_object_unref(gApplicatonState.mProvider);
 	delete gApplicatonState.mSidebar;
 
+	InputEater::Done();
 	gTimerHandle = 0;
 }
 

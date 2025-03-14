@@ -10,6 +10,7 @@ public:
 	~SwayIdleScreenSaverModule();
 
 	virtual void Tick() override;
+	virtual void HighFrequencyTick() override;
 
 	virtual bool IsBlanked() override;
 	virtual void ForceBlank() override;
