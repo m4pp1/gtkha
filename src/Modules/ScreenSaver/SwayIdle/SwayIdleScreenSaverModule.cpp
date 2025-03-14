@@ -194,6 +194,8 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& module
 {
 	mThis = this;
 
+	printf("SwayIdleScreenSaverModule WAYLAND_DISPLAY=%s\n", getenv("WAYLAND_DISPLAY"));
+
 	Kill();
 	mServer = new Server(this);
 
