@@ -8,7 +8,6 @@
 #include <fcntl.h>
 #include <thread>
 #include <mutex>
-//#include "Util/Config/ConfigFile.h"
 #include "Util/ChildProcess.h"
 
 // note: needs to be registered as ScreenSaverModule (not SwayIdleScreenSaverModule), as that's the API we'll query
@@ -291,6 +290,15 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 	char num[256];
 	sprintf(num, "%d", seconds);
 
+	char blankCmd[256], resumeCmd[256];
+	strcpy(blankCmd,  "./scripts/swayidle/client.py blanked");
+	strcpy(resumeCmd, "./scripts/swayidle/client.py awake");
+	if (mDebugFakeBlanking == false)
+	{
+		strcat(blankCmd,  " && wlopm --off \\*");
+		strcat(resumeCmd, " && wlopm --on  \\*");
+	}
+
 	const char* args[] = 
 	{
 		"swayidle",
@@ -300,8 +308,8 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 		"--",
 		// note don't single-quote the parameters as you would normally, that's for the benefit of the initial shell
 		// and it confuses the execvp() call within swayidle
-		"timeout", num, "./scripts/swayidle/client.py blanked && wlopm --off \\*", 
-		      "resume", "./scripts/swayidle/client.py awake   && wlopm --on  \\*",
+		"timeout", num, blankCmd,
+		      "resume", resumeCmd,
 		nullptr
 	};
 
