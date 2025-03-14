@@ -87,19 +87,24 @@ namespace InputEater
 {
 	GtkWidget* mWindow;
 
-	void Init(GtkWidget* mainWindow)
+	void Init(GtkWidget* mainWindow, int width, int height, bool fullscreen)
 	{
 		// - using GTK_WINDOW_TOPLEVEL gives reliable sizing, but we get window animation
-		//   GTK_WINDOW_POPUP doesn't have animation, but i currently can't figure out how to get it fullscreen
+		//   GTK_WINDOW_POPUP doesn't have animation, but needs some quirky setup
 		// - using THREADED_SERVER in SwayIdleScreenSaverModule makes it more responsive, 
 		//   but because our callback isn't triggered from the main thread, 
 		//   calling gtk functions can break g_aplication_run()
-		if (mWindow = gtk_window_new(GTK_WINDOW_TOPLEVEL))
+		if (mWindow = gtk_window_new(GTK_WINDOW_POPUP))
 		{
-			gtk_window_set_title(GTK_WINDOW(mWindow), "Screen blanked - consuming input!");
-			gtk_window_set_default_size(GTK_WINDOW(mWindow), 50, 50);
 			gtk_window_set_transient_for(GTK_WINDOW(mWindow), GTK_WINDOW(mainWindow));
-			gtk_window_maximize(GTK_WINDOW(mWindow));
+
+			GtkWidget* label = gtk_label_new("Screen blanked - consuming input!");
+			gtk_label_set_justify(GTK_LABEL(label), GTK_JUSTIFY_CENTER);
+			gtk_container_add(GTK_CONTAINER(mWindow), label);
+
+			gtk_window_set_default_size(GTK_WINDOW(mWindow), width, height);
+			if (fullscreen)
+				gtk_window_maximize(GTK_WINDOW(mWindow));
 
 			g_signal_connect(G_OBJECT(mWindow), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 		}
@@ -110,7 +115,7 @@ namespace InputEater
 		if (mWindow)
 		{
 			if (visible)
-				gtk_widget_show(mWindow);
+				gtk_widget_show_all(mWindow);
 			else
 				gtk_widget_hide(mWindow);
 		}
@@ -829,7 +834,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
 
 	//
-	InputEater::Init(window);
+	InputEater::Init(window, width, height, fullscreen);
 
 	printf("end of GtkActivate\n");
 }
