@@ -140,6 +140,8 @@ namespace Horrible
 	org_kde_kwin_idle_timeout* gDefaultTimer = nullptr;
 	org_kde_kwin_idle_timeout* gInstaTimer = nullptr;
 
+	ScreenSaverModule::OnScreenSaverBlankedState gOnScreenSaverBlankedState;
+
 	void WriteWayfireDPMSFromGlobals()
 	{
 		SetWayfireDPMS(gScreenSaverEnabled ? Timeout_Default : Timeout_Disabled);
@@ -172,7 +174,7 @@ namespace Horrible
 		return 0;
 	}
 
-	void Init()
+	void Init(ScreenSaverModule::OnScreenSaverBlankedState onScreenSaverBlankedState)
 	{
 		#if 1 // attempt to load state, not perfect but better than forcing it
 		gScreenSaverEnabled = IsWayfireDMPSEnabled();
@@ -183,7 +185,9 @@ namespace Horrible
 		Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 		Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
 		Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
-		Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
+		Exec::RegisterBang("ss_blanknow", Bang_BlankNow);
+
+		gOnScreenSaverBlankedState = onScreenSaverBlankedState;
 	}
 
 	bool IsRelevantTimeout(org_kde_kwin_idle_timeout* raisedTimeout)
@@ -206,6 +210,9 @@ namespace Horrible
 		{
 			printf("blanked\n");
 			gBlanked = true;
+
+			if (gOnScreenSaverBlankedState)
+				(*gOnScreenSaverBlankedState)(true);
 		}
 	}
 
@@ -217,6 +224,9 @@ namespace Horrible
 		{
 			printf("unblanked\n");
 			gBlanked = false;
+
+			if (gOnScreenSaverBlankedState)
+				(*gOnScreenSaverBlankedState)(false);
 		}
 
 		if (gRestoreTimeout)
@@ -520,7 +530,8 @@ void WayfireScreenSaverModule::InitMainWindow(GtkWindow* window)
 	}
 
 	#ifdef HORRIBLE
-	Horrible::Init();
+	OnScreenSaverBlankedState handler = GetOnScreenSaverBlankedState();
+	Horrible::Init(/*handler*/nullptr); // too unstable :(
 	#endif
 }
 

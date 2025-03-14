@@ -16,6 +16,7 @@ public:
 
 	typedef void (*OnScreenSaverBlankedState)(bool blanked);
 	void SetOnScreenSaverBlankedState(OnScreenSaverBlankedState handler) { mHandler = handler; }
+	OnScreenSaverBlankedState GetOnScreenSaverBlankedState() { return mHandler; }
 
 	virtual bool IsBlanked() = 0;
 	virtual void ForceBlank() = 0;
