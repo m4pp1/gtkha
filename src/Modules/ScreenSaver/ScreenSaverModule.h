@@ -11,8 +11,6 @@ public:
 	virtual void InitMainWindow(GtkWindow* window);
 	virtual void Tick();
 
-	void DebugSetFakeBlanking(bool fakeBlanking) { mDebugFakeBlanking = fakeBlanking; }
-
 	typedef void (*OnScreenSaverBlankedState)(bool blanked);
 	void SetOnScreenSaverBlankedState(OnScreenSaverBlankedState handler) { mHandler = handler; }
 
@@ -23,8 +21,6 @@ public:
 
 protected:
 	void CallBlankedHandler(bool blanked);
-
-	bool mDebugFakeBlanking = false;
 
 private:
 	bool mOldInScreenSaver = false;

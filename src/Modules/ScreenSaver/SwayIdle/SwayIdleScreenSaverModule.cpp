@@ -19,6 +19,16 @@ REGISTER_MODULE_FACTORY(SwayIdleScreenSaver, ScreenSaverModule, SwayIdleScreenSa
 // - the cooperative solution is simpler and not very restrictive anyway
 //#define THREADED_SERVER
 
+//#define DEBUG_BLANKING
+
+#ifdef DEBUG_BLANKING
+static constexpr int ScreenTimeout = 3;
+static constexpr bool DebugFakeBlanking = true;
+#else
+static constexpr int ScreenTimeout = 10;
+static constexpr bool DebugFakeBlanking = false;
+#endif
+
 class Server
 {
 public:
@@ -250,7 +260,7 @@ void SwayIdleScreenSaverModule::ForceBlank()
 void SwayIdleScreenSaverModule::SetEnabled(bool enabled)
 {
 	if (enabled)
-		Run(10);
+		Run(ScreenTimeout);
 	else
 		Kill();
 
@@ -293,7 +303,7 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 	char blankCmd[256], resumeCmd[256];
 	strcpy(blankCmd,  "./scripts/swayidle/client.py blanked");
 	strcpy(resumeCmd, "./scripts/swayidle/client.py awake");
-	if (mDebugFakeBlanking == false)
+	if (DebugFakeBlanking == false)
 	{
 		strcat(blankCmd,  " && wlopm --off \\*");
 		strcat(resumeCmd, " && wlopm --on  \\*");

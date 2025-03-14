@@ -151,10 +151,7 @@ void AddModules(const ModulesReader& config)
 
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 	if (gScreenSaverModule)
-	{
 		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetVisible);
-		//gScreenSaverModule->DebugSetFakeBlanking(true);
-	}
 }
 
 //
