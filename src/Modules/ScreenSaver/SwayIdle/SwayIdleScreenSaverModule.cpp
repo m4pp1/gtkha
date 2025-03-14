@@ -214,14 +214,16 @@ void SwayIdleScreenSaverModule::Tick()
 	ScreenSaverModule::Tick();
 
 	#ifndef THREADED_SERVER
-	mServer->Tick();
+	if (!mTickServerInHighFrequencyTick)
+		mServer->Tick();
 	#endif
 }
 
 void SwayIdleScreenSaverModule::HighFrequencyTick()
 {
 	#ifndef THREADED_SERVER
-	//mServer->Tick(); // service in Tick() instead
+	if (mTickServerInHighFrequencyTick)
+		mServer->Tick();
 	#endif
 }
 

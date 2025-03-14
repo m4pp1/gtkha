@@ -11,6 +11,7 @@ public:
 	virtual void InitMainWindow(GtkWindow* window) override;
 	virtual void Tick() override;
 
+	void SetTickServerInHighFrequencyTick(bool tickServerInHighFrequencyTick) { mTickServerInHighFrequencyTick = tickServerInHighFrequencyTick; }
 	virtual void HighFrequencyTick() {}
 
 	typedef void (*OnScreenSaverBlankedState)(bool blanked);
@@ -23,6 +24,7 @@ public:
 
 protected:
 	void CallBlankedHandler(bool blanked);
+	bool mTickServerInHighFrequencyTick = false;
 
 private:
 	bool mOldInScreenSaver = false;

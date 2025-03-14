@@ -96,6 +96,12 @@ namespace InputEater
 	//   something about calling gtk_widget_show/hide from the second timeout handler
 	//   seems to often crash the window manager a few frames after
 	// - see note in Tick(), though logging also confirmed SetVisible() is called within Tick()
+	// additional
+	// - the wm crashes seem confined to wayfire, while labwc seems ok.
+	//   note that wayfire was still doing some blanking, so it's possible that 
+	//   using SwayIdleScreenSaverModule under that (and associated wlopm calls) is a bad idea
+	// - for now, i'm going to enable Timeout by default (my favourite)
+	//   and accept that wayfire might be unstable
 	enum class ETickMethod
 	{
 		None,
@@ -103,7 +109,7 @@ namespace InputEater
 		Timeout
 	};
 
-	constexpr ETickMethod TickMethod = ETickMethod::None;
+	constexpr ETickMethod TickMethod = ETickMethod::Timeout;
 	constexpr guint TimeoutMS = 100;
 
 	GtkWidget* mWindow;
@@ -132,6 +138,7 @@ namespace InputEater
 			g_signal_connect(G_OBJECT(mWindow), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 		}
 
+		bool useHighFrequency = false;
 		switch(TickMethod)
 		{
 			case ETickMethod::None:
@@ -140,11 +147,15 @@ namespace InputEater
 				break;
 			case ETickMethod::Idle:
 				mTimerHandle = g_idle_add(Tick, nullptr);
+				useHighFrequency = true;
 				break;
 			case ETickMethod::Timeout:
 				mTimerHandle = g_timeout_add(TimeoutMS, Tick, nullptr);
+				useHighFrequency = true;
 				break;
 		}
+		if (gScreenSaverModule && useHighFrequency)
+			gScreenSaverModule->SetTickServerInHighFrequencyTick(true);
 	}
 
 	void Done()
