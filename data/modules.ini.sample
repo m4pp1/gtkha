@@ -5,8 +5,8 @@
 [modules]
 MPD=
 SparkFun=
-SwayIdleScreenSaver=
-#WayfireScreenSaver=
+#SwayIdleScreenSaver=
+WayfireScreenSaver=
 #X11ScreenSaver=
 #Hue=
 Alsa=
