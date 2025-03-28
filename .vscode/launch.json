@@ -56,6 +56,17 @@
                     "name": "WAYLAND_DISPLAY",
                     "value": "wayland-1"
                 }
+				/*,
+				{
+					"name": "GTK_DEBUG",
+					"value": "interactive"
+				}
+				*/
+				,
+				{
+					"name": "GTK_THEME",
+					"value": "Dracula"
+				}
             ],
             "cwd": "${workspaceFolder}",
             // be able to see stl types in debugger
