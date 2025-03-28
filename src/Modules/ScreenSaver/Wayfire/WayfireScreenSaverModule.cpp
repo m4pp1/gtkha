@@ -176,11 +176,12 @@ namespace Horrible
 
 	void Init(ScreenSaverModule::OnScreenSaverBlankedState onScreenSaverBlankedState)
 	{
-		#if 1 // attempt to load state, not perfect but better than forcing it
+		// read current state
 		gScreenSaverEnabled = IsWayfireDMPSEnabled();
-		#else
+		// write it back, otherwise our Timeout_Default can become out of sync between
+		// - the value we pass to: org_kde_kwin_idle_get_idle_timeout (which controls the actual blanking)
+		// - value in wayfire.ini: which controls our callback
 		WriteWayfireDPMSFromGlobals();
-		#endif
 
 		Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 		Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
@@ -531,7 +532,7 @@ void WayfireScreenSaverModule::InitMainWindow(GtkWindow* window)
 
 	#ifdef HORRIBLE
 	OnScreenSaverBlankedState handler = GetOnScreenSaverBlankedState();
-	Horrible::Init(/*handler*/nullptr); // too unstable :(
+	Horrible::Init(handler);
 	#endif
 }
 
