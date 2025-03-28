@@ -14,11 +14,36 @@ public:
 
 		// TODO: filthy hardcode
 		if (GtkWidget* bar = gtk_scrolled_window_get_vscrollbar(GTK_SCROLLED_WINDOW(mScroll)))
-			gtk_widget_set_size_request(bar, 50, -1); 
+		{
+			// https://stackoverflow.com/questions/52414202/gtkscrolledwindow-how-to-always-show-the-overlay-scrollbar
+			// force vertical scrollbar visible
+			gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(mScroll), GTK_POLICY_NEVER, GTK_POLICY_ALWAYS);
+			// prevent auto-hide of scrollbars
+			g_object_set(mScroll, "overlay-scrolling", FALSE , NULL);
+
+			// set scrollbar width (ie. the entire bar area of the listbox)
+			gtk_widget_set_size_request(bar, 50, -1);
+
+			// set the size of the slider within that scrollbar
+			// we also set the buttons to be small, none of the following worked: neither visible, visibility, display
+			const char* css = 
+				"slider { min-width: 40px; min-height: 80px; } "\
+				"button.up { min-height: 0px; } "\
+				"button.down { min-height: 0px; } ";			
+			mProvider = gtk_css_provider_new();
+			if (gboolean ok = gtk_css_provider_load_from_data(mProvider, css, strlen(css), nullptr))
+				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(bar)))
+					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+		}
 
 		PopulateListbox(uiState);
 
 		mWidget = mScroll;
+	}
+
+	~GtkUIListbox()
+	{
+		g_object_unref(mProvider);	
 	}
 
 	virtual void ConnectSignals(void* callbackData) override
@@ -67,6 +92,7 @@ private:
 
 	GtkWidget* mScroll = nullptr;
 	GtkWidget* mListbox = nullptr;
+	GtkCssProvider* mProvider = nullptr;
 
 	// native row representation
 	struct Row
