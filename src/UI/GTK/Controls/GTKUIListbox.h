@@ -158,7 +158,7 @@ private:
 		int index = 0;
 		for(const UIListbox::Row& rowIn : uiState.mRows)
 		{
-			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mLarge);
+			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mLarge, rowIn.mRed);
 			if (index == uiState.mScrollIndex)
 				scrollRow = newRow;
 
@@ -173,7 +173,7 @@ private:
 		}
 	}
 
-	GtkWidget* AddRow(const char* label, const bool isDir)
+	GtkWidget* AddRow(const char* label, const bool isDir, const bool red)
 	{
 		if (GtkWidget* rowWidget = gtk_list_box_row_new())
 		{
@@ -191,8 +191,12 @@ private:
 
 			if (labelWidget = gtk_label_new(utf8label ? utf8label : label))
 			{
-				if (isDir)
-					gtk_label_set_attributes(GTK_LABEL(labelWidget), mPango.mAttrList);
+				int flags = 
+					(isDir ? Pango::Flag_Large  : 0) |
+					(red   ? Pango::Flag_Italic : 0);
+
+				if (flags)
+					gtk_label_set_attributes(GTK_LABEL(labelWidget), mPango[flags].mAttrList);
 
 				gtk_widget_set_halign(labelWidget, GTK_ALIGN_START);
 
@@ -229,11 +233,19 @@ private:
 	// pango: https://stackoverflow.com/questions/66448916/how-do-i-change-the-text-size-of-a-gtklabel-using-gtk-label-set-attributes
 	struct Pango
 	{
-		Pango()
+		static constexpr int Flag_Large  = 0x01;
+		static constexpr int Flag_Italic = 0x02;
+
+		Pango(int flags)
 		{
 			mAttrList = pango_attr_list_new();
 			mFontDesc = pango_font_description_new();
-			pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+
+			if (flags & Flag_Large)
+				pango_font_description_set_size(mFontDesc, 24 * PANGO_SCALE); // eg. 36
+			if (flags & Flag_Italic)
+				pango_font_description_set_style(mFontDesc, PANGO_STYLE_ITALIC);
+
 			PangoAttribute * attr = pango_attr_font_desc_new(mFontDesc);
 			pango_attr_list_insert(mAttrList, attr);
 		}
@@ -254,7 +266,7 @@ private:
 
 		PangoAttrList* mAttrList;
 		PangoFontDescription* mFontDesc;
-	} mPango;
+	} mPango[4] = { 0, 1, 2, 3 };
 
 	class ScrollTo
 	{

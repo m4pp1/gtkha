@@ -51,14 +51,18 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 
 		if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
 		{
-			mScanButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
-			mScanButton->mSizeY = UIControl::Auto;
+			mScanMPDButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
+			mScanMPDButton->mSizeY = UIControl::Auto;
+
+			mRefreshButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Refresh");
+			mRefreshButton->mSizeY = UIControl::Auto;
 
 			mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
 			mLoadButton->mSizeY = UIControl::Auto;
 
-			bot->AddChild(mScanButton, false, false, 5);
-			bot->AddChild(mLoadButton, true,  true,  0);
+			bot->AddChild(mScanMPDButton, false, false, 5);
+			bot->AddChild(mRefreshButton, false, false, 5);
+			bot->AddChild(mLoadButton,    true,  true,  5);
 			mBotRow = uiFactory->CreateBoxContainer(bot);
 		}
 
@@ -87,6 +91,7 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 			UIListbox::Row listRow;
 			listRow.mText = row.mName;
 			listRow.mLarge = row.mIsDir;
+			listRow.mRed = (row.mInDatabase == false);
 			mListbox->mRows.push_back(listRow);
 		}
 		mListbox->mScrollIndex = mRowScrollIndex;
@@ -136,7 +141,7 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 				printf("%s: failed to chdir\n", name);
 		}
 	}
-	else if (control == mScanButton)
+	else if (control == mScanMPDButton)
 	{
 		// - since our choose browses the filesystem, instead of the database
 		//   we'd ideally have something which shows both, but having a scan option will suffice for now.
@@ -150,6 +155,10 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 		// work is queued in the background
 		printf("%s\n", cmd.c_str());
 		system(cmd.c_str());
+	}
+	else if (control == mRefreshButton)
+	{
+		PopulateListbox();
 	}
 	else if (control == mLoadButton)
 	{
@@ -169,6 +178,10 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 	mDirty = true;
 
 	const char* dirname = mCurrPath.c_str();
+
+	std::vector<MPDModule::DirEntry> mpdEntries;
+	mMPD.ReadDirectory(dirname, mpdEntries);
+
 	if (DIR* dir = opendir(dirname))
 	{
 		while(dirent* dirent = readdir(dir))
@@ -179,9 +192,16 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 			if (!strcmp(name, ".") || !strcmp(name, ".."))
 				continue;
 
+			bool inDatabase = false;
+			std::string stlName(name);
+			for(const MPDModule::DirEntry& mpdEntry : mpdEntries)
+				if (mpdEntry.mName == stlName)
+					inDatabase = true;
+
 			Row row;
 			row.mName = dirent->d_name;
 			row.mIsDir = (dirent->d_type & DT_DIR);
+			row.mInDatabase = inDatabase;
 			mRows.push_back(row);
 		}
 		std::sort(mRows.begin(), mRows.end(), Row::comparitor);

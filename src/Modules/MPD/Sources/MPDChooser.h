@@ -35,6 +35,7 @@ private:
 
 		std::string mName;
 		bool mIsDir = false;
+		bool mInDatabase = false;
 	};
 	std::vector<Row> mRows;
 	int mRowScrollIndex = -1;
@@ -47,7 +48,8 @@ private:
 
 	UIListbox*      mListbox;
 
-	UIButton*       mScanButton;
+	UIButton*       mScanMPDButton;
+	UIButton*       mRefreshButton;
 	UIButton*       mLoadButton;
 	UIBoxContainer* mBotRow;
 

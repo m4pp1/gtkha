@@ -36,6 +36,13 @@ public:
 	const std::string& GetRootFolder() const { return mRoot; }
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
+	struct DirEntry
+	{
+		std::string mName;
+		bool mIsDir;
+	};
+	void ReadDirectory(const std::string& path, std::vector<DirEntry>& outDirEntries);
+
 	void UI_ClickPrev() { ControlClicked(Control::Back); }
 	void UI_ClickNext() { ControlClicked(Control::Forward); }
 	void UI_Seek(float value) { Seek(value); }

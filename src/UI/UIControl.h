@@ -194,6 +194,7 @@ struct UIListbox : UIControl
 	{
 		std::string mText;
 		bool mLarge = false; // TODO: flags?
+		bool mRed = false;   // TODO: flags?
 	};
 	int mSelected = -1;
 	typedef std::vector<Row> TRowVector;
