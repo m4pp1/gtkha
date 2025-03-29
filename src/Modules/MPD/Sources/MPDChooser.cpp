@@ -49,12 +49,22 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 
 		mListbox = uiFactory->CreateListbox();
 
-		mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
-		mLoadButton->mSizeY = UIControl::Auto;
+		if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
+		{
+			mScanButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
+			mScanButton->mSizeY = UIControl::Auto;
+
+			mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
+			mLoadButton->mSizeY = UIControl::Auto;
+
+			bot->AddChild(mScanButton, false, false, 5);
+			bot->AddChild(mLoadButton, true,  true,  0);
+			mBotRow = uiFactory->CreateBoxContainer(bot);
+		}
 
 		vertical->AddChild(mTopRow,     false, false, 5);
 		vertical->AddChild(mListbox,    true,  true,  5);
-		vertical->AddChild(mLoadButton, false, false, 5);
+		vertical->AddChild(mBotRow,     false, false, 5);
 		mVertical = uiFactory->CreateBoxContainer(vertical);
 	}
 
@@ -125,6 +135,21 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 			else
 				printf("%s: failed to chdir\n", name);
 		}
+	}
+	else if (control == mScanButton)
+	{
+		// - since our choose browses the filesystem, instead of the database
+		//   we'd ideally have something which shows both, but having a scan option will suffice for now.
+		// - for the same reason, there's no point having a refresh button currently
+		// - you can follow the progress of a database scan with:
+		//   journalctl -u mpd -f
+		
+		std::string cmd = "mpc update ";
+		cmd.append(mCurrPath);
+
+		// work is queued in the background
+		printf("%s\n", cmd.c_str());
+		system(cmd.c_str());
 	}
 	else if (control == mLoadButton)
 	{

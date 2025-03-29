@@ -47,7 +47,9 @@ private:
 
 	UIListbox*      mListbox;
 
+	UIButton*       mScanButton;
 	UIButton*       mLoadButton;
+	UIBoxContainer* mBotRow;
 
 	UIBoxContainer* mVertical;
 };
