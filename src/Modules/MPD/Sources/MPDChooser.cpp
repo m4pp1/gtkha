@@ -150,7 +150,9 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 		//   journalctl -u mpd -f
 		
 		std::string cmd = "mpc update ";
+		cmd.append("\"");
 		cmd.append(mCurrPath);
+		cmd.append("\"");
 
 		// work is queued in the background
 		printf("%s\n", cmd.c_str());
