@@ -40,6 +40,7 @@ public:
 	{
 		std::string mName;
 		bool mIsDir;
+		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
 	};
 	void ReadDirectory(const std::string& path, std::vector<DirEntry>& outDirEntries);
 

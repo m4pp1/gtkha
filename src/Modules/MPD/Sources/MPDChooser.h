@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Device/Derived/Sources/Source.h"
 #include "Device/BaseClasses/DeviceUI.h"
+#include "Modules/MPD/MPDModule.h"
 
 class MPDModule;
 
@@ -23,18 +24,21 @@ private:
 	MPDModule& mMPD;
 
 	std::string mCurrPath;
-	struct Row
+	struct Row : MPDModule::DirEntry
 	{
 		static bool comparitor(const Row& a, const Row& b)
 		{
-			if ((int)a.mIsDir < (int)b.mIsDir)
-				return false;
+			int dirDiff = !a.mIsDir - !b.mIsDir; // negation ensures directories come first
+			if (dirDiff)
+				return dirDiff < 0;
+
+			int trackDiff = a.mTrack - b.mTrack;
+			if (trackDiff)
+				return trackDiff < 0;
 
 			return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
 		}
 
-		std::string mName;
-		bool mIsDir = false;
 		bool mInDatabase = false;
 	};
 	std::vector<Row> mRows;

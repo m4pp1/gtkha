@@ -600,12 +600,17 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 			{
 				mpd_entity_type type = mpd_entity_get_type(entity);
 				const char* uri = nullptr;
+				int track = -1;
 
 				switch(type)
 				{
 				case MPD_ENTITY_TYPE_SONG:
 					if (const mpd_song* song = mpd_entity_get_song(entity))
+					{
 						uri = mpd_song_get_uri(song);
+						if (const char* trackStr = mpd_song_get_tag(song, MPD_TAG_TRACK, 0))
+							track = atoi(trackStr);
+					}
 					break;
 
 				case MPD_ENTITY_TYPE_DIRECTORY:
@@ -623,6 +628,8 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 					DirEntry entry;
 					entry.mName = uri;
 					entry.mIsDir = (type == MPD_ENTITY_TYPE_DIRECTORY);
+					if (track != -1)
+						entry.mTrack = track;
 					outDirEntries.push_back(entry);
 				}
 			}

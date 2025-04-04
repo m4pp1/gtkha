@@ -86,6 +86,7 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 		// copy data to listbox (tbh we probably could have written in there directly)
 		mListbox->mDirty = true;
 		mListbox->mRows.clear();
+		int i = 0;
 		for(const Row& row : mRows)
 		{
 			UIListbox::Row listRow;
@@ -93,6 +94,7 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 			listRow.mLarge = row.mIsDir;
 			listRow.mRed = (row.mInDatabase == false);
 			mListbox->mRows.push_back(listRow);
+			++i;
 		}
 		mListbox->mScrollIndex = mRowScrollIndex;
 	}
@@ -194,16 +196,19 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 			if (!strcmp(name, ".") || !strcmp(name, ".."))
 				continue;
 
-			bool inDatabase = false;
+			assert(name);
+			Row row;
+			row.mName = name;
+			row.mIsDir = isDir;
+	
 			std::string stlName(name);
 			for(const MPDModule::DirEntry& mpdEntry : mpdEntries)
 				if (mpdEntry.mName == stlName)
-					inDatabase = true;
+				{
+					row.mInDatabase = true;
+					row.mTrack = mpdEntry.mTrack;
+				}
 
-			Row row;
-			row.mName = dirent->d_name;
-			row.mIsDir = (dirent->d_type & DT_DIR);
-			row.mInDatabase = inDatabase;
 			mRows.push_back(row);
 		}
 		std::sort(mRows.begin(), mRows.end(), Row::comparitor);
