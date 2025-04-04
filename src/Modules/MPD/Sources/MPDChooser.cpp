@@ -91,8 +91,10 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 		{
 			UIListbox::Row listRow;
 			listRow.mText = row.mName;
-			listRow.mLarge = row.mIsDir;
-			listRow.mRed = (row.mInDatabase == false);
+			if (row.mIsDir)
+				listRow.mFlags |= UIListbox::Row::Flag_Large;
+			if (row.mInDatabase == false)
+				listRow.mFlags |= UIListbox::Row::Flag_Italic;
 			mListbox->mRows.push_back(listRow);
 			++i;
 		}

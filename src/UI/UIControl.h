@@ -192,9 +192,11 @@ struct UIListbox : UIControl
 
 	struct Row
 	{
+		static constexpr int Flag_Large  = 0x0001;
+		static constexpr int Flag_Italic = 0x0002;
+
 		std::string mText;
-		bool mLarge = false; // TODO: flags?
-		bool mRed = false;   // TODO: flags?
+		int mFlags = 0;
 	};
 	int mSelected = -1;
 	typedef std::vector<Row> TRowVector;

@@ -158,7 +158,7 @@ private:
 		int index = 0;
 		for(const UIListbox::Row& rowIn : uiState.mRows)
 		{
-			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mLarge, rowIn.mRed);
+			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mFlags);
 			if (index == uiState.mScrollIndex)
 				scrollRow = newRow;
 
@@ -173,7 +173,7 @@ private:
 		}
 	}
 
-	GtkWidget* AddRow(const char* label, const bool isDir, const bool red)
+	GtkWidget* AddRow(const char* label, const int flags)
 	{
 		if (GtkWidget* rowWidget = gtk_list_box_row_new())
 		{
@@ -191,12 +191,14 @@ private:
 
 			if (labelWidget = gtk_label_new(utf8label ? utf8label : label))
 			{
-				int flags = 
-					(isDir ? Pango::Flag_Large  : 0) |
-					(red   ? Pango::Flag_Italic : 0);
+				int gtkFlags = 0;
+				if (flags & UIListbox::Row::Flag_Large)
+					gtkFlags |= Pango::Flag_Large;
+				if (flags & UIListbox::Row::Flag_Italic)
+					gtkFlags |= Pango::Flag_Italic;
 
 				if (flags)
-					gtk_label_set_attributes(GTK_LABEL(labelWidget), mPango[flags].mAttrList);
+					gtk_label_set_attributes(GTK_LABEL(labelWidget), mPango[gtkFlags].mAttrList);
 
 				gtk_widget_set_halign(labelWidget, GTK_ALIGN_START);
 
