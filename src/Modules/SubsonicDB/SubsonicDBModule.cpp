@@ -1,6 +1,6 @@
 #include "Modules/SubsonicDB/SubsonicDBModule.h"
 #include "Util/Curl.h"
-#include "Contrib/tinyxml2.h"
+#include <stdarg.h>
 
 using namespace tinyxml2;
 
@@ -8,6 +8,12 @@ REGISTER_MODULE_FACTORY(SubsonicDB, SubsonicDBModule, SubsonicDBModule);
 
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
+
+struct Helper
+{
+	tinyxml2::XMLDocument mDoc;
+	Curl mCurl;
+};
 
 SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: Module(moduleConfig, transientConfig)
@@ -20,19 +26,13 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 	Curl curl;
 	char text[256];
 	std::string reply;
+	Helper helper;
 
 	// generic ping test to check login works
 	{
-		sprintf(text, "%s/rest/ping.view?u=%s&p=%s&v=%s&c=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName);
-		printf("%s\n", text);
-		reply = curl.Get(text, nullptr, false);
-		printf("%s\n", reply.c_str());
-	
-		XMLDocument doc;
-		doc.Parse(reply.c_str());
-		if (const XMLElement* response = doc.FirstChildElement("subsonic-response"))
+		if (const tinyxml2::XMLElement* element = Request(helper, "ping"))
 		{
-			if (const char* status = response->Attribute("status"))
+			if (const char* status = element->Attribute("status"))
 			{
 				printf("%s\n", status);
 			}
@@ -42,14 +42,7 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 	// top level getMusicFolders, this is just whatever folders you have registered
 	// note that musicFolders are not directories
 	{
-		sprintf(text, "%s/rest/getMusicFolders.view?u=%s&p=%s&v=%s&c=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName);
-		printf("%s\n", text);
-		reply = curl.Get(text, nullptr, false);
-		printf("%s\n", reply.c_str());
-
-		XMLDocument doc;
-		doc.Parse(reply.c_str());
-		if (const XMLElement* response = doc.FirstChildElement("subsonic-response"))
+		if (const XMLElement* response = Request(helper, "getMusicFolders"))
 		{
 			if (const XMLElement* folders = response->FirstChildElement("musicFolders"))
 			{
@@ -152,6 +145,54 @@ SubsonicDBModule::~SubsonicDBModule()
 // - generic thing to check status is sane, and report errors, before we try to process any data
 // - obviously make password stuff less awful
 // - DumpRoot() and DumpDirectory() should be outputting some DirEntry type, probably we want some media type filtering too
+
+const XMLElement* SubsonicDBModule::Request(Helper& helper, const char* cmd, const char* suffixFormat, ...)
+{
+    constexpr size_t BufferSize = 1000;
+    char buffer[BufferSize];
+
+	snprintf(buffer, BufferSize, "%s/rest/%s.view?u=%s&p=%s&v=%s&c=%s", mServer.c_str(), cmd, mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName);
+
+	if (suffixFormat)
+	{
+		size_t len = strlen(buffer);
+		snprintf(buffer + len, BufferSize - len, "&");
+		len = strlen(buffer);
+
+		va_list va;
+		va_start(va, suffixFormat);
+		vsnprintf(buffer + len, BufferSize - len, suffixFormat, va);
+		va_end(va);
+	}
+
+	printf("%s\n", buffer);
+
+	return Extract(helper, buffer);
+}
+
+const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char* response)
+{
+	Curl& curl = helper.mCurl;
+	std::string reply = curl.Get(response, nullptr, false);
+	printf("%s\n", reply.c_str());
+
+	XMLDocument& doc = helper.mDoc;
+	if (doc.Parse(reply.c_str()) == XML_SUCCESS)
+	{
+		if (const XMLElement* response = doc.FirstChildElement("subsonic-response"))
+		{
+			if (const char* status = response->Attribute("status"))
+			{
+				if (!strcmp(status, "ok"))
+				{
+					return response;
+				}
+			}
+		}	
+	}
+
+	return nullptr;
+}
 
 // get indexes
 // - these can be filtered by musicFolderId - but tbh it's probably not worth it
