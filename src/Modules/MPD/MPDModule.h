@@ -7,6 +7,8 @@
 
 struct mpd_connection;
 
+class SubsonicDBModule; // obviously very evil
+
 class MPDModule : public Module
 {
 public:
@@ -58,6 +60,8 @@ public:
 	float GetVolume() const;
 
 	void PlayDirectory(const char* dirname);
+
+	SubsonicDBModule* mSubsonicDBModule = nullptr; // obviously very evil
 
 private:
 	void ReadINI();

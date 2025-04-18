@@ -9,6 +9,9 @@ REGISTER_MODULE_FACTORY(SubsonicDB, SubsonicDBModule, SubsonicDBModule);
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
 
+constexpr bool RequestVerbose = false;
+constexpr bool VisitVerbose = false;
+
 struct Helper
 {
 	tinyxml2::XMLDocument mDoc;
@@ -57,13 +60,30 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 		}
 	}
 
-	DumpRoot();
+	std::vector<Item> outItems;
+	VisitRoot(outItems);
+	DumpItems(outItems);
 
-	DumpDirectory("al-2007");
+	outItems.clear();
+	VisitDirectory("al-2007", outItems);
+	DumpItems(outItems);
+
 	// same again for a dir we got above, which we know has subdirectories in it
-	DumpDirectory("al-2059");
+	outItems.clear();
+	VisitDirectory("al-2059", outItems);
+	DumpItems(outItems);
+
 	// same again for a dir we got above (just holds files)
-	DumpDirectory("al-2060");
+	outItems.clear();
+	VisitDirectory("al-2060", outItems);
+	DumpItems(outItems);
+
+	// for an arbitrary pathed directory
+	outItems.clear();
+	//ReadDirectory("bandcamp/Various Artists/Disco (in aid of MAP) (2024)", outItems);
+	//ReadDirectory("bandcamp", outItems);
+	ReadDirectory("", outItems);
+	DumpItems(outItems);
 
 #if 0 // meh, we can walk directories
 	// get _artists_ instead
@@ -140,11 +160,53 @@ SubsonicDBModule::~SubsonicDBModule()
 {
 }
 
+// ideally we'd have some kind of (flushable) caching here i guess as this is presumably going to get quite slow in deep folders
+bool SubsonicDBModule::ReadDirectory(const char* dir, std::vector<Item>& outItems)
+{
+	// we'll traverse the path, increase curDir to point at the subdirectory we've traversed to
+	// however, all requests require the full path, so will still use dirCopy (the full path, to the point we've traversed)
+	std::string dirCopy(dir);
+	char* curDir = (char*)dirCopy.c_str();
+
+	VisitRoot(outItems);
+	while(*curDir)
+	{
+		char* end = strchr(curDir, '/');
+		if (end)
+			*end = 0;
+
+		const char* id = nullptr;
+		for(const Item& item : outItems)
+			if (!strcmp(item.mPath.c_str(), curDir))
+				id = item.mID.c_str();
+
+		if (!id)
+			return false;
+
+		outItems.clear();
+		VisitDirectory(id, outItems);
+	
+		if (end)
+		{
+			// restore the slash and continue traversing
+			curDir = end + 1;
+			*end = '/';
+		}
+		else
+		{
+			// we're done
+			break;
+		}
+	}
+
+	return true;
+}
+
 // TODO:
-// - generic thing to form messages
-// - generic thing to check status is sane, and report errors, before we try to process any data
+// x generic thing to form messages
+// x generic thing to check status is sane, and report errors, before we try to process any data
 // - obviously make password stuff less awful
-// - DumpRoot() and DumpDirectory() should be outputting some DirEntry type, probably we want some media type filtering too
+// x DumpRoot() and DumpDirectory() should be outputting some DirEntry type, probably we want some media type filtering too
 
 const XMLElement* SubsonicDBModule::Request(Helper& helper, const char* cmd, const char* suffixFormat, ...)
 {
@@ -165,7 +227,8 @@ const XMLElement* SubsonicDBModule::Request(Helper& helper, const char* cmd, con
 		va_end(va);
 	}
 
-	printf("%s\n", buffer);
+	if (RequestVerbose)
+		printf("%s\n", buffer);
 
 	return Extract(helper, buffer);
 }
@@ -174,7 +237,8 @@ const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char
 {
 	Curl& curl = helper.mCurl;
 	std::string reply = curl.Get(response, nullptr, false);
-	printf("%s\n", reply.c_str());
+	if (RequestVerbose)
+		printf("%s\n", reply.c_str());
 
 	XMLDocument& doc = helper.mDoc;
 	if (doc.Parse(reply.c_str()) == XML_SUCCESS)
@@ -199,16 +263,19 @@ const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char
 // - this gets the topmost level, we have the index name (which tbdh we can ignore as it's just # or a letter)
 // - beneath that we have an 'artist' block for each child (which is actually a "music folder" id we can pass to getMusicDirectory)
 //   (see notes in artists about all the things it isn't :P)
-void SubsonicDBModule::DumpRoot()
+void SubsonicDBModule::VisitRoot(std::vector<Item>& outItems)
 {
 	Curl curl;
 	char text[256];
 	std::string reply;
 
 	sprintf(text, "%s/rest/getIndexes.view?u=%s&p=%s&v=%s&c=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName);
-	printf("%s\n", text);
+	if (VisitVerbose)
+		printf("%s\n", text);
+
 	reply = curl.Get(text, nullptr, false);
-	printf("%s\n", reply.c_str());
+	if (VisitVerbose)
+		printf("%s\n", reply.c_str());
 
 	XMLDocument doc;
 	doc.Parse(reply.c_str());
@@ -218,8 +285,10 @@ void SubsonicDBModule::DumpRoot()
 		{
 			for(const XMLElement* index = indexes->FirstChildElement("index"); index; index = index->NextSiblingElement("index"))
 			{
-				const char* name = index->Attribute("name");
-				printf("%s\n", name);
+				const char* indexName = index->Attribute("name");
+
+				if (VisitVerbose)
+					printf("%s\n", indexName);
 
 				for(const XMLElement* artist = index->FirstChildElement("artist"); artist; artist = artist->NextSiblingElement("artist"))
 				{
@@ -227,10 +296,17 @@ void SubsonicDBModule::DumpRoot()
 					const char* name = artist->Attribute("name");
 					int albumCount = artist->IntAttribute("albumCount");
 
-					printf("%s: %s (%d)\n", id, name, albumCount);
+					if (VisitVerbose)
+						printf("%s: %s (%d)\n", id, name, albumCount);
+
+					Item item;
+					item.mID = id;
+					item.mPath = name;
+					item.mType = Item::EType::Folder;
+					outItems.push_back(item);
 				}
 
-				// i don't get these, though they are listed in the examples: https://www.subsonic.org/pages/inc/api/examples/indexes_example_1.xml
+				#if 0 // i don't get these, though they are listed in the examples: https://www.subsonic.org/pages/inc/api/examples/indexes_example_1.xml
 				for(const XMLElement* child = index->FirstChildElement("child"); child; child = child->NextSiblingElement("child"))
 				{
 					// title/album/artist/track/year/genre/coverArt/size/contentType/suffix/duration/bitRate/path
@@ -240,6 +316,7 @@ void SubsonicDBModule::DumpRoot()
 
 					printf("%s: %s (%s)\n", id, name, isDir ? "dir" : "file");
 				}
+				#endif
 			}
 		}
 	}
@@ -248,16 +325,19 @@ void SubsonicDBModule::DumpRoot()
 // getMusicDirectory() says it can take values "Obtained by calls to getIndexes or getMusicDirectory"
 // idk what else to do with the top-level data from getIndexes, as they are tag 'artist' but not an artist and named 'al-' but not an album
 // - yup, seems to work
-void SubsonicDBModule::DumpDirectory(const char* dir)
+void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<Item>& outItems)
 {
 	Curl curl;
 	char text[256];
 	std::string reply;
 
 	sprintf(text, "%s/rest/getMusicDirectory.view?u=%s&p=%s&v=%s&c=%s&id=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName, dir);
-	printf("%s\n", text);
+	if (VisitVerbose)
+		printf("%s\n", text);
+
 	reply = curl.Get(text, nullptr, false);
-	printf("%s\n", reply.c_str());
+	if (VisitVerbose)
+		printf("%s\n", reply.c_str());
 
 	XMLDocument doc;
 	doc.Parse(reply.c_str());
@@ -271,12 +351,37 @@ void SubsonicDBModule::DumpDirectory(const char* dir)
 				const char* title = child->Attribute("title");
 				bool isDir = child->BoolAttribute("isDir");
 				const char* path = child->Attribute("path");
+				const char* contentType = child->Attribute("contentType");
+				const char* track = child->Attribute("track");
 
-				printf("%s: %s (%s) -> %s\n", id, title, isDir ? "dir" : "file", path);
-				// child may have 'artists' beneath it
+				if (VisitVerbose)
+					printf("%s: %s (%s) -> %s\n", id, title, isDir ? "dir" : "file", path);
+				// note: child may have 'artists' element beneath it
+
+				if (path)
+					if (const char* pathTail = strrchr(path, '/'))
+						path = pathTail + 1;
+
+				if (isDir || (contentType && !strcmp(contentType, "audio/mpeg")))
+				{
+					Item item;
+					item.mID = id;
+					item.mPath = isDir ? title : path;
+					item.mType = isDir ? Item::EType::Folder : Item::EType::Song;
+					if (track)
+						item.mTrack = atoi(track);
+					outItems.push_back(item);
+				}
 			}
 		}
 	}
+}
+
+void SubsonicDBModule::DumpItems(const std::vector<Item>& items) const
+{
+	for(const Item& item : items)
+		printf("%s%s (%s)\n", item.mPath.c_str(), (item.mType == Item::EType::Folder) ? "/" : "", item.mID.c_str());
+	printf("\n");
 }
 
 void SubsonicDBModule::Tick()

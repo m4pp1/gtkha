@@ -61,6 +61,7 @@
 #include "Modules/MPD/Sources/MPDMain.h"
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/Sources/MPDChooser.h"
+#include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 
@@ -584,6 +585,23 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 	if (*dirname == '/')
 		dirname++;
 
+#if 1 // obviously very evil
+	if (mSubsonicDBModule)
+	{
+		std::vector<SubsonicDBModule::Item> items;
+		if (mSubsonicDBModule->ReadDirectory(dirname, items))
+		{
+			for (const SubsonicDBModule::Item& item : items)
+			{
+				DirEntry entry;
+				entry.mName = item.mPath;
+				entry.mIsDir = (item.mType == SubsonicDBModule::Item::EType::Folder);
+				entry.mTrack = item.mTrack;
+				outDirEntries.push_back(entry);
+			}
+		}
+	}
+#else		
 	// reading songs in folder, with meta example
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
@@ -637,4 +655,5 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 
 		mpd_connection_free(conn);
 	}
+#endif	
 }

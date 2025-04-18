@@ -43,6 +43,7 @@
 #include "Property/PropertyBinding.h"
 #ifdef USE_MPD
 #include "Modules/MPD/MPDModule.h"
+#include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -215,6 +216,10 @@ void AddModules(const ModulesReader& config)
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 	if (gScreenSaverModule)
 		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetBlanked);
+
+	if (MPDModule* mpdModule = ModuleRegistry::Static_Find<MPDModule>())
+		if (SubsonicDBModule* subsonicDBModule = ModuleRegistry::Static_Find<SubsonicDBModule>())
+			mpdModule->mSubsonicDBModule = subsonicDBModule;
 }
 
 //
