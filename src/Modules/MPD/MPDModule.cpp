@@ -62,6 +62,7 @@
 #include "Modules/MPD/Sources/MPDVolume.h"
 #include "Modules/MPD/Sources/MPDChooser.h"
 #include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
+#include "Modules/MPVPlayer/MPVPlayerModule.h"   // obviously very evil
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 
@@ -86,6 +87,9 @@
 // and also you can queue a whole folder in one go
 // removing the need for fiddly directory iteration and sorting
 #define QUEUE_FOLDER
+
+#define FORCE_MPV
+#define FORCE_SUBSONIC
 
 const float MaxVolume = 100.0f;
 
@@ -138,7 +142,13 @@ bool MPDModule::IsConnected() const
 void MPDModule::Tick()
 {
 	mState = State();
-
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+	{
+		mState.mValid = true;
+		mMPVPlayerModule->PopulateMPDState(mState);
+	}
+#else
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		// request what we need
@@ -222,12 +232,32 @@ void MPDModule::Tick()
 
 		mpd_connection_free(conn);
 	}
+#endif
 }
 
 void MPDModule::ControlClicked(Control control)
 {
 	printf("mpd: clicked %d\n", (int)control);
 
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+	{
+		switch(control)
+		{
+		case Control::Back:
+			mMPVPlayerModule->ClickButton(MPVPlayerModule::Button::Back);
+			break;
+		case Control::Play:
+			mMPVPlayerModule->ClickButton(MPVPlayerModule::Button::Play);
+			break;
+		case Control::Forward:
+			mMPVPlayerModule->ClickButton(MPVPlayerModule::Button::Forward);
+			break;
+		}
+
+		mState.mValid = true;
+	}
+#else
 	// caching a connection seems to mean we lose state if something else interacts
 	// so create one each time
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
@@ -276,10 +306,15 @@ void MPDModule::ControlClicked(Control control)
 	}
 	else
 		fprintf(stderr, "Out of memory\n");
+#endif		
 }
 
 void MPDModule::Seek(float value)
 {
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+		mMPVPlayerModule->Seek(value);
+#else
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		if (mpd_status* status = mpd_run_status(conn))
@@ -294,12 +329,17 @@ void MPDModule::Seek(float value)
 		}
 		mpd_connection_free(conn);
 	}
+#endif
 }
 
 float MPDModule::GetVolume() const
 {
 	float volume = 1.0f;
 
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+		volume = mMPVPlayerModule->GetVolume();
+#else
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		if (mpd_status* status = mpd_run_status(conn))
@@ -310,18 +350,24 @@ float MPDModule::GetVolume() const
 
 		mpd_connection_free(conn);
 	}
+#endif
 
 	return volume;
 }
 
 void MPDModule::SetVolume(float value)
 {
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+		mMPVPlayerModule->SetVolume(value);
+#else
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		mpd_run_set_volume(conn, (int)(value * MaxVolume)); // TODO: async
 
 		mpd_connection_free(conn);
 	}
+#endif	
 }
 
 void MPDModule::SetPlaying(bool playing)
@@ -342,6 +388,14 @@ bool MPDModule::IsPlaying()
 {
 	bool isPlaying = false;
 
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+	{
+		State state;
+		mMPVPlayerModule->PopulateMPDState(state);
+		isPlaying = state.mIsPlaying;
+	}
+#else
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
 		if (mpd_status* status = mpd_run_status(conn))
@@ -364,13 +418,22 @@ bool MPDModule::IsPlaying()
 
 		mpd_connection_free(conn);
 	}
+#endif
 
 	return isPlaying;
 }
 
 void MPDModule::TogglePause()
 {
+#ifdef FORCE_MPV
+	if (mMPVPlayerModule)
+	{
+		// weird solution
+		mMPVPlayerModule->ClickButton(MPVPlayerModule::Button::Play);
+	}
+#else
 	SetPlaying(!IsPlaying());
+#endif
 }
 
 #ifdef NO_EJECT
@@ -536,6 +599,15 @@ void MPDModule::PlayDirectory(const char* dirname)
 		}
 		#endif
 
+		#ifdef FORCE_MPV
+		if (mMPVPlayerModule)
+		{
+			mMPVPlayerModule->PlayDirectory(dirname);
+
+			mLastFolder = dirname;
+			WriteINI();
+		}
+		#else
 		if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 		{
 			// TODO: most of this doesn't need to be blocking
@@ -570,6 +642,7 @@ void MPDModule::PlayDirectory(const char* dirname)
 
 			mpd_connection_free(conn);
 		}
+		#endif
 	}
 	else
 		printf("mpd: opendir() failed\n");
@@ -585,7 +658,7 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 	if (*dirname == '/')
 		dirname++;
 
-#if 1 // obviously very evil
+#ifdef FORCE_SUBSONIC // obviously very evil
 	if (mSubsonicDBModule)
 	{
 		std::vector<SubsonicDBModule::Item> items;

@@ -9,6 +9,7 @@ set(USE_MPD TRUE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
 set(USE_MPRIS TRUE)
+set(USE_MPV TRUE)
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -98,6 +99,12 @@ set(MPRIS_PACKAGES
 	playerctl        #apt: libplayerctl-dev
 )
 DEFINE_MODULE(USE_MPRIS MPRIS "${SOURCE_DIR}/Modules/MPRIS" MPRIS_PACKAGES)
+
+#apt: USE_MPV requirements
+set(MPV_PACKAGES
+	mpv              #apt: libmpv-dev
+)
+DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/MPV" MPV_PACKAGES)
 
 #message("src:${src}")
 add_executable(gtkha ${src})

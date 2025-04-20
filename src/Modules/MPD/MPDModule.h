@@ -8,6 +8,7 @@
 struct mpd_connection;
 
 class SubsonicDBModule; // obviously very evil
+class MPVPlayerModule;  // obviously very evil
 
 class MPDModule : public Module
 {
@@ -62,6 +63,7 @@ public:
 	void PlayDirectory(const char* dirname);
 
 	SubsonicDBModule* mSubsonicDBModule = nullptr; // obviously very evil
+	MPVPlayerModule*  mMPVPlayerModule = nullptr;  // obviously very evil
 
 private:
 	void ReadINI();

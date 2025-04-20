@@ -44,6 +44,7 @@
 #ifdef USE_MPD
 #include "Modules/MPD/MPDModule.h"
 #include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
+#include "Modules/MPVPlayer/MPVPlayerModule.h"   // obviously very evil
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -218,8 +219,13 @@ void AddModules(const ModulesReader& config)
 		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetBlanked);
 
 	if (MPDModule* mpdModule = ModuleRegistry::Static_Find<MPDModule>())
+	{
 		if (SubsonicDBModule* subsonicDBModule = ModuleRegistry::Static_Find<SubsonicDBModule>())
 			mpdModule->mSubsonicDBModule = subsonicDBModule;
+
+		if (MPVPlayerModule* mpvPlayerModule = ModuleRegistry::Static_Find<MPVPlayerModule>())
+			mpdModule->mMPVPlayerModule = mpvPlayerModule;
+	}
 }
 
 //

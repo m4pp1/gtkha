@@ -14,6 +14,7 @@ OpenMeteo=
 Calendar=
 SubsonicDB=
 #MPRISPlayer=
+MPVPlayer=
 
 # comment out this 'script' section if Hue is defined above
 [script]
