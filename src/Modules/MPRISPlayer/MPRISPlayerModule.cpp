@@ -33,6 +33,7 @@ MPRISPlayerModule::MPRISPlayerModule(const ModuleSection& moduleConfig, Transien
 
 		// i'd gone with ostui (fka stmps fka stmp) as a player, none of which implement open
 		// - plus tbh open isn't really enough anyway, we'd want tracklist support which they also don't implement
+		//   (nor does the playerctl interface i have chose)
 		// - mpris is interesting, but probably just integrating mpv is more flexible
 		// playerctl open "bandcamp/4mat/Modern Closure (2019)/4mat - Modern Closure - 01 A sunken moon.mp3"
 		const char* uri = "bandcamp/4mat/Modern Closure (2019)/4mat - Modern Closure - 01 A sunken moon.mp3";
