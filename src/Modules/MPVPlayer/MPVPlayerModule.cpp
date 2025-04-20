@@ -13,6 +13,7 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 	if (!mContext)
 		return;
 
+#if 1 // disable external window
 	const char* no = "no";
 	if (!Ok(mpv_set_option(mContext, "audio-display", MPV_FORMAT_STRING, &no)))
 		return;
@@ -20,6 +21,7 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 		return;
 	if (!Ok(mpv_set_option(mContext, "terminal", MPV_FORMAT_STRING, &no)))
 		return;
+#endif		
 
 	if (!Ok(mpv_initialize(mContext)))
 		return;
@@ -42,6 +44,13 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 	{
 		const char* song = "/mnt/music/bandcamp/4mat/Modern Closure (2019)/4mat - Modern Closure - 02 Washed Up.mp3";
 		const char *cmd[] = {"loadfile", song, "append", nullptr};
+		if (!Ok(mpv_command(mContext, cmd)))
+			return;
+	}
+#elif 0
+	{
+		const char* song = "http://odroid:4747//rest/stream?c=gtkha&f=json&id=tr-18749&p=admin&u=admin&v=1.8.0";
+		const char *cmd[] = {"loadfile", song, nullptr}; // default: "replace"
 		if (!Ok(mpv_command(mContext, cmd)))
 			return;
 	}
@@ -158,6 +167,14 @@ void MPVPlayerModule::PopulateMPDState(MPDModule::State& outState)
 		//printf("mpv title: %s\n", text);
 		strcpy(outState.mDetail, text);
 	}
+
+	// for streaming: 
+	// - media-title just gives the url (even with MPV_FORMAT_OSD_STRING)
+	// - we get 0 here
+	if (__int64_t count; GetPropertyInt("metadata/list/count", count))
+	{
+		//printf("mpv meta count: %d\n", count);
+	}
 }
 
 void MPVPlayerModule::ClickButton(Button button)
@@ -254,5 +271,5 @@ bool MPVPlayerModule::GetPropertyInt(const char* name, int64_t& outValue) const
 
 bool MPVPlayerModule::GetPropertyString(const char* name, char*& outValue) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING, &outValue), name);
+	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING/*MPV_FORMAT_OSD_STRING*/, &outValue), name);
 }

@@ -26,6 +26,7 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 	mUser = "admin";
 	mPassword = "admin";
 
+#if 0
 	Curl curl;
 	char text[256];
 	std::string reply;
@@ -84,6 +85,7 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 	//ReadDirectory("bandcamp", outItems);
 	ReadDirectory("", outItems);
 	DumpItems(outItems);
+#endif
 
 #if 0 // meh, we can walk directories
 	// get _artists_ instead
