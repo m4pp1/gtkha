@@ -13,6 +13,7 @@ Alsa=
 OpenMeteo=
 Calendar=
 SubsonicDB=
+#MPRISPlayer=
 
 # comment out this 'script' section if Hue is defined above
 [script]

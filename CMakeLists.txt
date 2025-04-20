@@ -8,6 +8,7 @@ set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverM
 set(USE_MPD TRUE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
+set(USE_MPRIS TRUE)
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -92,6 +93,11 @@ SET(YAML_PACKAGES
 )
 DEFINE_MODULE(USE_YAML_CPP YAML "" YAML_PACKAGES)
 
+#apt: USE_MPRIS requirements
+set(MPRIS_PACKAGES
+	playerctl        #apt: libplayerctl-dev
+)
+DEFINE_MODULE(USE_MPRIS MPRIS "${SOURCE_DIR}/Modules/MPRIS" MPRIS_PACKAGES)
 
 #message("src:${src}")
 add_executable(gtkha ${src})
