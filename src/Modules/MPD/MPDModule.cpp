@@ -470,6 +470,8 @@ void MPD::Browse()
 
 void MPDModule::PlayDirectory(const char* dirname)
 {
+	#ifdef FORCE_SUBSONIC
+	#else	
 	if (DIR* dir = opendir(dirname))
 	{
 		#ifdef QUEUE_FOLDER
@@ -646,6 +648,16 @@ void MPDModule::PlayDirectory(const char* dirname)
 	}
 	else
 		printf("mpd: opendir() failed\n");
+	#endif
+}
+
+// PlayDirectory() iterating the filesystem seems kinda pointless, we already gathered a list of files
+// they've also been sorted by the chooser
+void MPDModule::PlayFiles(const std::vector<DirEntry>& entries)
+{
+	#ifdef FORCE_SUBSONIC
+	mMPVPlayerModule->PlayFiles(entries);
+	#endif
 }
 
 // taken from commented out code in PlayDirectory()
@@ -670,6 +682,7 @@ void MPDModule::ReadDirectory(const std::string& path, std::vector<DirEntry>& ou
 				entry.mName = item.mPath;
 				entry.mIsDir = (item.mType == SubsonicDBModule::Item::EType::Folder);
 				entry.mTrack = item.mTrack;
+				entry.mID =    item.mID;
 				outDirEntries.push_back(entry);
 			}
 		}

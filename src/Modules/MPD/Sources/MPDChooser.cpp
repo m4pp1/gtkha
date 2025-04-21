@@ -170,7 +170,15 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 	{
 		printf("load\n");
 
+		// legacy
 		mMPD.PlayDirectory(mCurrPath.c_str());
+
+		// new (bit weird)
+		std::vector<MPDModule::DirEntry> entries;
+		for(const Row& row : mRows)
+			if (row.mInDatabase)
+				entries.push_back(row);
+		mMPD.PlayFiles(entries);
 	}
 
 	// don't call Worker_HandleMessage()
@@ -209,6 +217,7 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 				{
 					row.mInDatabase = true;
 					row.mTrack = mpdEntry.mTrack;
+					row.mID = mpdEntry.mID;
 				}
 
 			mRows.push_back(row);

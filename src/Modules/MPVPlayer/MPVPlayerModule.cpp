@@ -21,6 +21,25 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 		return;
 	if (!Ok(mpv_set_option(mContext, "terminal", MPV_FORMAT_STRING, &no)))
 		return;
+#else // do various mad things to external window. for any to work, we must queue on startup
+	const char* yes = "yes";
+	if (!Ok(mpv_set_option(mContext, "idle", MPV_FORMAT_STRING, &yes)))
+		return;
+
+	if (!Ok(mpv_set_option(mContext, "osc", MPV_FORMAT_STRING, &yes)))
+		return;
+
+	const char* level = "3";
+	if (!Ok(mpv_set_option(mContext, "osd-level", MPV_FORMAT_STRING, &level)))
+		return;
+
+	const char* scale = "0.5";
+	if (!Ok(mpv_set_option(mContext, "window-scale", MPV_FORMAT_STRING, &scale)))
+		return;
+
+	// doesn't help
+	if (!Ok(mpv_set_option(mContext, "keep-open", MPV_FORMAT_STRING, &yes)))
+		return;
 #endif		
 
 	if (!Ok(mpv_initialize(mContext)))
@@ -64,9 +83,13 @@ MPVPlayerModule::~MPVPlayerModule()
 
 void MPVPlayerModule::Tick()
 {
-	mpv_event* event = mpv_wait_event(mContext, 0);
-	if (event->event_id != MPV_EVENT_NONE)
+	while(true)
 	{
+		mpv_event* event = mpv_wait_event(mContext, 0);
+
+		if (event->event_id == MPV_EVENT_NONE)
+			break;
+
 		switch(event->event_id)
 		{
 		case MPV_EVENT_LOG_MESSAGE:
@@ -108,8 +131,23 @@ void MPVPlayerModule::Tick()
 				printf("mpd event: end file %d\n", data->playlist_entry_id);
 			}
 			break;
+		case MPV_EVENT_SEEK:
+			printf("mpd event: seek\n");
+			break;
+		case MPV_EVENT_FILE_LOADED:
+			printf("mpd event: file loaded\n");
+			break;
+		case MPV_EVENT_PLAYBACK_RESTART:
+			printf("mpd event: playback restart\n");
+			break;
+		case MPV_EVENT_VIDEO_RECONFIG:
+			printf("mpd event: audio reconfig\n");
+			break;
+		case MPV_EVENT_AUDIO_RECONFIG:
+			printf("mpd event: audio reconfig\n");
+			break;
 		default:
-			printf("mpd event: end file %d\n", event->event_id);
+			printf("mpd event: event %d\n", event->event_id);
 			break;
 		}
 	}
@@ -118,18 +156,6 @@ void MPVPlayerModule::Tick()
 // this would make more sense in Tick, but we're transitioning
 void MPVPlayerModule::PopulateMPDState(MPDModule::State& outState)
 {
-	// Returns yes/true if no file is loaded, but the player is staying around because of the --idle option.
-	if (int idle; Ok(mpv_get_property(mContext, "idle-active", MPV_FORMAT_FLAG, &idle)) && idle)
-	{
-		return;
-	}
-
-	if (bool paused; GetPropertyBool("pause", paused))
-	{
-		//printf("mpv paused: %d\n", paused);
-		outState.mIsPlaying = !paused;
-	}
-
 	if (__int64_t value; GetPropertyInt("playlist-pos", value))
 	{
 		//printf("mpv playlist-pos: %d\n", (int)value);
@@ -140,6 +166,18 @@ void MPVPlayerModule::PopulateMPDState(MPDModule::State& outState)
 	{
 		//printf("mpv playlist-count: %d\n", (int)value);
 		outState.mTrackMax = value;
+	}
+
+	// Returns yes/true if no file is loaded, but the player is staying around because of the --idle option.
+	if (int idle; Ok(mpv_get_property(mContext, "idle-active", MPV_FORMAT_FLAG, &idle)) && idle)
+	{
+		return;
+	}
+
+	if (bool paused; GetPropertyBool("pause", paused))
+	{
+		//printf("mpv paused: %d\n", paused);
+		outState.mIsPlaying = !paused;
 	}
 
 	// note: while we're waiting for the load the next 3 properties will fail
@@ -218,7 +256,7 @@ float MPVPlayerModule::GetVolume()
 {
 	if (__int64_t value; Ok(mpv_get_property(mContext, "volume", MPV_FORMAT_INT64, &value)))
 	{
-		printf("mpv volume: %d\n", (int)value);
+		//printf("mpv volume: %d\n", (int)value);
 		return (float)value / 100.0f;
 	}
 
@@ -236,6 +274,23 @@ void MPVPlayerModule::PlayDirectory(const char* dirname)
 	// inconsistent with mpd: shim a play in
 	// note: wait until file is ready
 	mPlayQueued = true;
+}
+
+void MPVPlayerModule::PlayFiles(const std::vector<MPDModule::DirEntry>& entries)
+{
+	const char* cmd[] = { "loadfile", "myfile", "replace", nullptr };
+	for(const MPDModule::DirEntry& entry : entries)
+	{
+		// we should not be doing Subsonic url forming here :P
+		char url[256];
+		sprintf(url, "http://odroid:4747//rest/stream?c=gtkha&f=json&id=%s&p=admin&u=admin&v=1.8.0", entry.mID.c_str());
+		cmd[1] = url;
+
+		if (!Ok(mpv_command(mContext, cmd)))
+			return;
+
+		cmd[2] = "append";
+	}
 }
 
 void MPVPlayerModule::SetVolume(float value)

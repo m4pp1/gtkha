@@ -23,6 +23,7 @@ MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientCon
 	float GetVolume();
 	void SetVolume(float value);
 	void PlayDirectory(const char* dirname);
+	void PlayFiles(const std::vector<MPDModule::DirEntry>& entries);
 
 private:
 	bool Ok(int status, const char* param = nullptr) const;

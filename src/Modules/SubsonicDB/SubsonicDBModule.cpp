@@ -364,7 +364,7 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<Item>& outIte
 					if (const char* pathTail = strrchr(path, '/'))
 						path = pathTail + 1;
 
-				if (isDir || (contentType && !strcmp(contentType, "audio/mpeg")))
+				if (isDir || (contentType && !strncmp(contentType, "audio/", 6)))
 				{
 					Item item;
 					item.mID = id;

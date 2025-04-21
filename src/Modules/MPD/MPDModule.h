@@ -44,6 +44,7 @@ public:
 		std::string mName;
 		bool mIsDir;
 		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
+		std::string mID; // identifier from enumerator. may only have meaning to the DB which produced it
 	};
 	void ReadDirectory(const std::string& path, std::vector<DirEntry>& outDirEntries);
 
@@ -61,6 +62,7 @@ public:
 	float GetVolume() const;
 
 	void PlayDirectory(const char* dirname);
+	void PlayFiles(const std::vector<DirEntry>& entries);
 
 	SubsonicDBModule* mSubsonicDBModule = nullptr; // obviously very evil
 	MPVPlayerModule*  mMPVPlayerModule = nullptr;  // obviously very evil
