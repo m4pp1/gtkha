@@ -2,14 +2,14 @@
 #include "common.h"
 #include "Device/Derived/Sources/Source.h"
 #include "Device/BaseClasses/DeviceUI.h"
-#include "Modules/MPD/MPDModule.h"
+#include "Modules/Media/MediaModule.h"
 
 class MPDModule;
 
-class MPDChooserUI : public DeviceUI
+class MediaChooserUI : public DeviceUI
 {
 public:
-	MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd);
+	MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule& media);
 
 	virtual bool ShouldFillParent() const override { return true; }
 
@@ -21,10 +21,10 @@ private:
 	bool ChangeDirectory(const char* relativePath);
 
 private:
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 
 	std::string mCurrPath;
-	struct Row : MPDModule::DirEntry
+	struct Row : MediaDatabaseModule::DirEntry
 	{
 		static bool comparitor(const Row& a, const Row& b)
 		{
@@ -60,9 +60,9 @@ private:
 	UIBoxContainer* mVertical;
 };
 
-struct MPDChooserDevice : public Device
+struct MediaChooserDevice : public Device
 {
-	MPDChooserDevice(DeviceFactory* owner) : Device(owner) {}
+	MediaChooserDevice(DeviceFactory* owner) : Device(owner) {}
 	
 	virtual THash GetType() const override { return 'DCHO'; }
 	virtual void Reflect(Reflectable::Data& data) const override
@@ -71,13 +71,13 @@ struct MPDChooserDevice : public Device
 	}
 };
 
-class MPDChooserSource : public Source
+class MediaChooserSource : public Source
 {
 public:
-	MPDChooserSource(const SecretsReader& secretsConfig, MPDModule& mpd);
+	MediaChooserSource(const SecretsReader& secretsConfig, MediaModule& media);
 
-	virtual Device* CreateDevice() override { return new MPDChooserDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDChooserUI(device, uiFactory, mMPD); }
+	virtual Device* CreateDevice() override { return new MediaChooserDevice(this); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MediaChooserUI(device, uiFactory, mMedia); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 
@@ -85,5 +85,5 @@ protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
 private:
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 };

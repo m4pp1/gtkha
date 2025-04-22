@@ -1,5 +1,5 @@
-#include "Modules/MPD/Sources/MPDChooser.h"
-#include "Modules/MPD/MPDModule.h"
+#include "Modules/Media/Sources/MediaChooser.h"
+#include "Modules/Media/MediaModule.h"
 #include "Device/DeviceMessage.h"
 #include <unistd.h>
 #include <dirent.h>
@@ -22,11 +22,11 @@
 //   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
-MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule& media)
 	: DeviceUI(device, uiFactory)
-	, mMPD(mpd)
+	, mMedia(media)
 {
-	mCurrPath = mpd.GetLastFolder();
+	mCurrPath = media.GetLastFolder();
 	if (!mCurrPath.length())
 		mCurrPath="/";
 
@@ -77,7 +77,7 @@ MPDChooserUI::MPDChooserUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
 
 // #mpd-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
 // a more consistent implementation would be to store mRows (actually: all state) in the Device.
-void MPDChooserUI::CopyDeviceStateToUIControls() const
+void MediaChooserUI::CopyDeviceStateToUIControls() const
 {
 	if (mDirty)
 	{
@@ -102,13 +102,13 @@ void MPDChooserUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	if (control == mHomeButton)
 	{
 		printf("home\n");
 
-		const char* homePath = mMPD.GetRootFolder().c_str();
+		const char* homePath = mMedia.GetRootFolder().c_str();
 		if (ChangeDirectory(homePath))
 			PopulateListbox();
 	}
@@ -147,20 +147,7 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 	}
 	else if (control == mScanMPDButton)
 	{
-		// - since our choose browses the filesystem, instead of the database
-		//   we'd ideally have something which shows both, but having a scan option will suffice for now.
-		// - for the same reason, there's no point having a refresh button currently
-		// - you can follow the progress of a database scan with:
-		//   journalctl -u mpd -f
-		
-		std::string cmd = "mpc update ";
-		cmd.append("\"");
-		cmd.append(mCurrPath);
-		cmd.append("\"");
-
-		// work is queued in the background
-		printf("%s\n", cmd.c_str());
-		system(cmd.c_str());
+		mMedia.GetDatabase().Rescan(mCurrPath);
 	}
 	else if (control == mRefreshButton)
 	{
@@ -170,22 +157,24 @@ void MPDChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceM
 	{
 		printf("load\n");
 
+		#if 0
 		// legacy
-		mMPD.PlayDirectory(mCurrPath.c_str());
-
+		mMedia.PlayDirectory(mCurrPath.c_str());
+		#else
 		// new (bit weird)
-		std::vector<MPDModule::DirEntry> entries;
+		std::vector<MediaDatabaseModule::DirEntry> entries;
 		for(const Row& row : mRows)
 			if (row.mInDatabase)
 				entries.push_back(row);
-		mMPD.PlayFiles(entries);
+		mMedia.GetPlayer().PlayFiles(entries);
+		#endif
 	}
 
 	// don't call Worker_HandleMessage()
     message.mChangedProperty = DeviceMessage::PropNone;
 }
 
-void MPDChooserUI::PopulateListbox(const char* focus)
+void MediaChooserUI::PopulateListbox(const char* focus)
 {
 	mRows.clear();
 	mRowScrollIndex = -1;
@@ -193,8 +182,8 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 
 	const char* dirname = mCurrPath.c_str();
 
-	std::vector<MPDModule::DirEntry> mpdEntries;
-	mMPD.ReadDirectory(dirname, mpdEntries);
+	std::vector<MediaDatabaseModule::DirEntry> mpdEntries;
+	mMedia.ReadDirectory(mCurrPath, mpdEntries);
 
 	if (DIR* dir = opendir(dirname))
 	{
@@ -212,7 +201,7 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 			row.mIsDir = isDir;
 	
 			std::string stlName(name);
-			for(const MPDModule::DirEntry& mpdEntry : mpdEntries)
+			for(const MediaDatabaseModule::DirEntry& mpdEntry : mpdEntries)
 				if (mpdEntry.mName == stlName)
 				{
 					row.mInDatabase = true;
@@ -237,7 +226,7 @@ void MPDChooserUI::PopulateListbox(const char* focus)
 	mPathLabel->mLabel.Set(mCurrPath);
 }
 
-bool MPDChooserUI::ChangeDirectory(const char* relativePath)
+bool MediaChooserUI::ChangeDirectory(const char* relativePath)
 {
 	bool ok = false;
 
@@ -271,17 +260,17 @@ bool MPDChooserUI::ChangeDirectory(const char* relativePath)
 //
 //
 
-MPDChooserSource::MPDChooserSource(const SecretsReader& secretsConfig, MPDModule& mpd)
+MediaChooserSource::MediaChooserSource(const SecretsReader& secretsConfig, MediaModule& mpd)
     : Source("chooser", secretsConfig)
-    , mMPD(mpd)
+    , mMedia(mpd)
 {
 }
 
-void MPDChooserSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
+void MediaChooserSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
-    if (mMPD.IsConnected())
+    if (mMedia.GetPlayer().IsConnected()) // TODO: check database connected too?
     {
-    	MPDChooserDevice* device = (MPDChooserDevice*)CreateDevice();
+    	MediaChooserDevice* device = (MediaChooserDevice*)CreateDevice();
     	device->mIDInt = 0;
         device->mSourceID = "chooser";   // handle to identify Device (unused here)
         device->mIniID = "chooser";      // we'll match against this in the ini file
@@ -291,7 +280,7 @@ void MPDChooserSource::Worker_Populate(DeviceMessageWorkerData& workerData, std:
     }
 }
 
-bool MPDChooserSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
+bool MediaChooserSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems

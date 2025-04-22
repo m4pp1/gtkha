@@ -1,0 +1,62 @@
+#include "Modules/Media/MediaModule.h"
+#include "Modules/Media/Sources/MediaMain.h"
+#include "Modules/Media/Sources/MediaVolume.h"
+#include "Modules/Media/Sources/MediaChooser.h"
+#include "Util/Config/ModulesReader.h"
+#include "Util/Config/ConfigFile.h"
+
+#include <sys/stat.h>
+#include <dirent.h>
+
+REGISTER_MODULE_FACTORY(Media, MediaModule, MediaModule);
+
+MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+	: Module(moduleConfig, transientConfig)
+	, mTransientConfig(transientConfig)
+{
+	const char* rootFolder = moduleConfig.GetValue("root");
+	assert(rootFolder);
+	assert(strlen(rootFolder));
+	mRoot = rootFolder;
+	if (mRoot[mRoot.length() - 1] != '/')
+		mRoot.append("/");
+
+	ReadINI();
+}
+
+void MediaModule::ReadINI()
+{
+	if (const char* value = mTransientConfig.ReadValue("mpd", "folder"))
+		mLastFolder = value;
+}
+
+void MediaModule::WriteINI()
+{
+	mTransientConfig.SetValue("mpd", "folder", mLastFolder.c_str());
+}
+
+void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
+{
+	sources.push_back(new MediaVolumeSource (secretsConfig, *this));
+	sources.push_back(new MediaMainSource   (secretsConfig, *this));
+	sources.push_back(new MediaChooserSource(secretsConfig, *this));
+}
+
+// https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
+void MediaModule::Tick()
+{
+	GetPlayer().UpdateState();
+}
+
+// taken from commented out code in PlayDirectory()
+void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries)
+{
+	const char* dirname = path.c_str();
+	// skip the root, except the trailing slash
+	dirname += mRoot.length() - 1;
+	// if there is a trailing slash (we're not in the root), skip it
+	if (*dirname == '/')
+		dirname++;
+	
+	mDatabase->ReadDirectory(dirname, outDirEntries);
+}

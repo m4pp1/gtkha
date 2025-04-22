@@ -1,5 +1,5 @@
-#include "Modules/MPD/Sources/MPDVolume.h"
-#include "Modules/MPD/MPDModule.h"
+#include "Modules/Media/Sources/MediaVolume.h"
+#include "Modules/Media/MediaModule.h"
 
 //
 //
@@ -8,16 +8,16 @@
 // #mpd-deviation: this calls MPDModule methods directly
 // - possibly instead it could read from properties of a Device (or using bindings)
 // - however, since multiple DeviceUIs read similar values, there wouldn't be a 1:1 mapping
-void MPDVolumeDeviceUI::CopyDeviceStateToUIControls() const
+void MediaVolumeDeviceUI::CopyDeviceStateToUIControls() const
 {
 	BasicDeviceUI::CopyDeviceStateToUIControls();
 
 	// nothing is currently updating our properties, so update the ui directly
-	mButton->mPressed.Set(mMPD.IsPlaying());
-	mSlider->mValue.Set(mMPD.GetVolume());
+	mButton->mPressed.Set(mMedia.GetPlayer().IsPlaying());
+	mSlider->mValue.Set(mMedia.GetPlayer().GetVolume());
 }
 
-void MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+void MediaVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
 	if (control == mButton)
 	{
@@ -26,10 +26,10 @@ void MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, De
 			bool pressed = mButton->mPressed.Get();
 
 			// unusual: apply payload here directly
-			mMPD.SetPlaying(pressed);
+			mMedia.GetPlayer().SetPlaying(pressed);
 
 			// update other ui elements
-			mButton->mPressed.Set(mMPD.IsPlaying()); // not strictly necessary, but feels right
+			mButton->mPressed.Set(mMedia.GetPlayer().IsPlaying()); // not strictly necessary, but feels right
 		}
 	}
 	else if (control == mSlider)
@@ -37,7 +37,7 @@ void MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, De
 		{
 			float value = mSlider->mValue.Get();
 
-			mMPD.SetVolume(value);
+			mMedia.GetPlayer().SetVolume(value);
 		}
 	}
 	else assert(false);
@@ -50,13 +50,13 @@ void MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, De
 //
 //
 
-MPDVolumeSource::MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd)
+MediaVolumeSource::MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media)
 	: Source("mpdvolume", secretsConfig) // section name in config should match this
-	, mMPD(mpd)
+	, mMedia(media)
 {
 }
 
-void MPDVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
+void MediaVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	Device* device = CreateDevice();
 
@@ -67,7 +67,7 @@ void MPDVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 	devices.push_back(device);
 }
 
-bool MPDVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
+bool MediaVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
 	assert(false);
 	return true; // while this shouldn't get called in the first place, returning false will just lead to more problems

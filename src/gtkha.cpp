@@ -42,9 +42,9 @@
 #include "Device/Live/Page.h"
 #include "Property/PropertyBinding.h"
 #ifdef USE_MPD
-#include "Modules/MPD/MPDModule.h"
-#include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
-#include "Modules/MPVPlayer/MPVPlayerModule.h"   // obviously very evil
+#include "Modules/Media/MediaModule.h"
+//#include "Modules/SubsonicDB/SubsonicDBModule.h" // obviously very evil
+//#include "Modules/MPVPlayer/MPVPlayerModule.h"   // obviously very evil
 #endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -73,7 +73,7 @@ TransientConfig gTransientConfig;
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
 #ifdef USE_MPD
-MPDModule* gMPD = nullptr;
+//MPDModule* gMPD = nullptr;
 #endif
 int gTimerHandle;
 ScreenSaverModule* gScreenSaverModule = nullptr;
@@ -218,13 +218,13 @@ void AddModules(const ModulesReader& config)
 	if (gScreenSaverModule)
 		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetBlanked);
 
-	if (MPDModule* mpdModule = ModuleRegistry::Static_Find<MPDModule>())
+	if (MediaModule* mediaModule = ModuleRegistry::Static_Find<MediaModule>())
 	{
-		if (SubsonicDBModule* subsonicDBModule = ModuleRegistry::Static_Find<SubsonicDBModule>())
-			mpdModule->mSubsonicDBModule = subsonicDBModule;
+		if (MediaDatabaseModule* databaseModule = ModuleRegistry::Static_Find<MediaDatabaseModule>())
+			mediaModule->SetDatabaseModule(databaseModule);
 
-		if (MPVPlayerModule* mpvPlayerModule = ModuleRegistry::Static_Find<MPVPlayerModule>())
-			mpdModule->mMPVPlayerModule = mpvPlayerModule;
+		if (MediaPlayerModule* playerModule = ModuleRegistry::Static_Find<MediaPlayerModule>())
+			mediaModule->SetPlayerModule(playerModule);
 	}
 }
 

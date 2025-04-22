@@ -5,7 +5,7 @@
 #include "Util/Exec.h" // Exec::TStringArray
 
 class SparkFunHelper;
-class MPDModule;
+class MediaModule;
 
 struct SparkFunState
 {
@@ -32,7 +32,7 @@ private:
 private:
 	ChildProcess mServer;
 	TransientConfig& mTransientConfig;
-	MPDModule* mMPD;
+	MediaModule* mMedia;
 
 	static float gLum;
 	static bool  gLumDirty;

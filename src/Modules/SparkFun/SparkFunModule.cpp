@@ -2,7 +2,7 @@
 // rather than having to hardcode paths into the shebang of the .py files
 
 #include "Modules/SparkFun/SparkFunModule.h"
-#include "Modules/MPD/MPDModule.h"
+#include "Modules/Media/MediaModule.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -125,7 +125,7 @@ SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfi
 	, mServer(gChildArgs, gKillCmd)
 	, mTransientConfig(transientConfig)
 {
-	mMPD = ModuleRegistry::Static_Find<MPDModule>();
+	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
 	printf("SparkFun: waiting for server\n");
 	sleep(1);
@@ -176,9 +176,9 @@ void SparkFunModule::Tick()
 	strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
 	char mpdText[256] = { 0 };
-	if (mMPD)
+	if (mMedia)
 	{
-		const MPDModule::State& mpdState = mMPD->GetState();
+		const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
 
 		unsigned curr = mpdState.mTimeSecsCur;
 		int curr_track = mpdState.mTrackCur;

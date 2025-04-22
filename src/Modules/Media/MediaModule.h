@@ -1,0 +1,110 @@
+#pragma once
+#include "common.h"
+#include "Modules/Module.h"
+
+#define SIMPLE_PLAY_STATE
+#define NO_EJECT
+
+struct mpd_connection;
+
+//class SubsonicDBModule; // obviously very evil
+//class MPVPlayerModule;  // obviously very evil
+
+class MediaDatabaseModule : public Module
+{
+public:
+	MediaDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+		: Module(moduleConfig, transientConfig)
+	{
+	}
+
+	struct DirEntry
+	{
+		std::string mName;
+		bool mIsDir;
+		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
+		std::string mID; // identifier from enumerator. may only have meaning to the DB which produced it
+	};
+
+	virtual void ReadDirectory(const char* dirname, std::vector<DirEntry>& outDirEntries) = 0;
+	virtual void Rescan(std::string& dirname) = 0;
+};
+
+class MediaPlayerModule : public Module
+{
+public:
+	MediaPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+		: Module(moduleConfig, transientConfig)
+	{
+	}
+
+	virtual bool IsConnected() = 0;
+
+	struct State
+	{
+		bool mValid = false;
+		bool mIsPlaying = false;
+
+		int mTrackCur = 0;
+		int mTrackMax = 0;
+		
+		int mTimeSecsCur = 0;
+		int mTimeSecsMax = 0;
+		float mProgress = 0;
+
+		char mDetail[1024] = {};
+	};
+	virtual void UpdateState() = 0; // update mState
+	const State& GetState() const { return mState; }
+
+	bool IsPlaying() const { return mState.mIsPlaying; }
+	virtual void SetPlaying(bool) = 0;
+	virtual void TogglePause() = 0;
+
+	virtual void Prev() = 0;
+	virtual void Next() = 0;
+
+	virtual void Seek(float) = 0;
+
+	virtual void SetVolume(float) = 0;
+	virtual float GetVolume() const = 0;
+
+	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) = 0;
+
+protected:
+	State mState;
+};
+
+class MediaModule : public Module
+{
+public:
+	MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+
+	void SetPlayerModule(MediaPlayerModule* module) { mPlayer = module;}
+	void SetDatabaseModule(MediaDatabaseModule* module) { mDatabase = module; }
+
+	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
+    virtual void Tick() override;
+
+	MediaPlayerModule& GetPlayer() { assert(mPlayer); return *mPlayer; }
+	MediaDatabaseModule& GetDatabase() { assert(mDatabase); return *mDatabase; }
+
+	const std::string& GetRootFolder() const { return mRoot; }
+	const std::string& GetLastFolder() const { return mLastFolder; }
+
+	void ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries);
+
+private:
+	void ReadINI();
+	void WriteINI();
+
+	MediaPlayerModule* mPlayer = nullptr;
+	MediaDatabaseModule* mDatabase = nullptr;
+
+	std::string mRoot;
+
+	bool mInTick = false;
+
+	TransientConfig& mTransientConfig;
+	std::string mLastFolder;
+};

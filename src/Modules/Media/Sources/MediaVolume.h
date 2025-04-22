@@ -3,35 +3,35 @@
 #include "Device/Derived/Sources/Source.h"
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 
-class MPDModule;
+class MediaModule;
 
-class MPDVolumeDeviceUI : public BasicDeviceUI
+class MediaVolumeDeviceUI : public BasicDeviceUI
 {
 public:
-	MPDVolumeDeviceUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+	MediaVolumeDeviceUI(Device* device, UIFactory* uiFactory, MediaModule& media)
 		: BasicDeviceUI(device, uiFactory)
-		, mMPD(mpd)
+		, mMedia(media)
 	{
 	}
 
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 
 	virtual void CopyDeviceStateToUIControls() const override;
 	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
 };
 
-class MPDVolumeSource : public Source
+class MediaVolumeSource : public Source
 {
 public:
-	MPDVolumeSource(const SecretsReader& secretsConfig, MPDModule& mpd);
+	MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media);
 
 	virtual Device* CreateDevice() override { return new BasicDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDVolumeDeviceUI(device, uiFactory, mMPD); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MediaVolumeDeviceUI(device, uiFactory, mMedia); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
 private:
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 };

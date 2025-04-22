@@ -3,14 +3,14 @@
 #include "Device/Derived/Sources/Source.h"
 #include "Device/BaseClasses/DeviceUI.h"
 
-class MPDModule;
+class MediaModule;
 
-class MPDMainUI : public DeviceUI
+class MediaMainUI : public DeviceUI
 {
 public:
-	MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd);
+	MediaMainUI(Device* device, UIFactory* uiFactory, MediaModule& media);
 
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 
 	virtual bool ShouldFillParent() const override { return true; }
 	
@@ -30,9 +30,9 @@ public:
 	UIBoxContainer* mBotRow;
 };
 
-struct MPDMainDevice : public Device
+struct MediaMainDevice : public Device
 {
-	MPDMainDevice(DeviceFactory* owner) : Device(owner) {}
+	MediaMainDevice(DeviceFactory* owner) : Device(owner) {}
 	
 	BoolPropertyData mPlaying = BoolPropertyData(false);
 
@@ -44,13 +44,13 @@ struct MPDMainDevice : public Device
 	}
 };
 
-class MPDMainSource : public Source
+class MediaMainSource : public Source
 {
 public:
-	MPDMainSource(const SecretsReader& secretsConfig, MPDModule& mpd);
+	MediaMainSource(const SecretsReader& secretsConfig, MediaModule& media);
 
-	virtual Device* CreateDevice() override { return new MPDMainDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MPDMainUI(device, uiFactory, mMPD); }
+	virtual Device* CreateDevice() override { return new MediaMainDevice(this); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MediaMainUI(device, uiFactory, mMedia); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual bool NeedsSyncUpdate() override { return true; }
 
@@ -58,5 +58,5 @@ protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
 private:
-	MPDModule& mMPD;
+	MediaModule& mMedia;
 };

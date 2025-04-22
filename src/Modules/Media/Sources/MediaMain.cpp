@@ -1,14 +1,14 @@
-#include "Modules/MPD/Sources/MPDMain.h"
-#include "Modules/MPD/MPDModule.h"
+#include "Modules/Media/Sources/MediaMain.h"
+#include "Modules/Media/MediaModule.h"
 #include "Device/DeviceMessage.h"
 
 //
 //
 //
 
-MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
+MediaMainUI::MediaMainUI(Device* device, UIFactory* uiFactory, MediaModule& media)
 	: DeviceUI(device, uiFactory)
-	, mMPD(mpd)
+	, mMedia(media)
 {
 	mLabelPre  = uiFactory->CreateLabel();
 	mLabelMain = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
@@ -61,9 +61,9 @@ MPDMainUI::MPDMainUI(Device* device, UIFactory* uiFactory, MPDModule& mpd)
     }
 }
 
-void MPDMainUI::CopyDeviceStateToUIControls() const
+void MediaMainUI::CopyDeviceStateToUIControls() const
 {
-	const MPDModule::State& state = mMPD.GetState();
+	const MediaPlayerModule::State& state = mMedia.GetPlayer().GetState();
 
 	mSeekBar->mEnabled = false;
 	mSeekBar->mStep.Set(0.05f);
@@ -104,16 +104,16 @@ void MPDMainUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void MPDMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+void MediaMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
 {
     if (control == mSeekBar)
-        mMPD.UI_Seek(mSeekBar->mValue.Get());
+        mMedia.GetPlayer().Seek(mSeekBar->mValue.Get());
     else if (control == mButtonPrev)
-        mMPD.UI_ClickPrev();
+		mMedia.GetPlayer().Prev();
     else if (control == mButtonPlay)
-        mMPD.TogglePause(); // TODO: probably should be more similar to MPDVolumeDeviceUI::UIControlStateChangedUpdateDevice()
+		mMedia.GetPlayer().TogglePause(); // TODO: probably should be more similar to MediaVolumeDeviceUI::UIControlStateChangedUpdateDevice()
     else if (control == mButtonNext)
-        mMPD.UI_ClickNext();
+		mMedia.GetPlayer().Next();
 
 	// don't call Worker_HandleMessage()
     message.mChangedProperty = DeviceMessage::PropNone;
@@ -123,17 +123,17 @@ void MPDMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMess
 //
 //
 
-MPDMainSource::MPDMainSource(const SecretsReader& secretsConfig, MPDModule& mpd)
+MediaMainSource::MediaMainSource(const SecretsReader& secretsConfig, MediaModule& media)
     : Source("mpdmain", secretsConfig)
-    , mMPD(mpd)
+    , mMedia(media)
 {
 }
 
-void MPDMainSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
+void MediaMainSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
-    if (mMPD.IsConnected())
+    if (mMedia.GetPlayer().IsConnected())
     {
-    	MPDMainDevice* device = (MPDMainDevice*)CreateDevice();
+    	MediaMainDevice* device = (MediaMainDevice*)CreateDevice();
     	device->mIDInt = 0;
         device->mSourceID = "mpdmain";   // handle to identify Device (unused here)
         device->mIniID = "mpdmain";      // we'll match against this in the ini file
@@ -144,7 +144,7 @@ void MPDMainSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::ve
     }
 }
 
-bool MPDMainSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
+bool MediaMainSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
 {
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems

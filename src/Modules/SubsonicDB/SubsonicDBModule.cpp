@@ -4,7 +4,7 @@
 
 using namespace tinyxml2;
 
-REGISTER_MODULE_FACTORY(SubsonicDB, SubsonicDBModule, SubsonicDBModule);
+REGISTER_MODULE_FACTORY(SubsonicDB, MediaDatabaseModule, SubsonicDBModule);
 
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
@@ -19,7 +19,7 @@ struct Helper
 };
 
 SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+	: MediaDatabaseModule(moduleConfig, transientConfig)
 {
 	// TODO: read from config
 	mServer = "http://odroid:4747";
@@ -163,7 +163,7 @@ SubsonicDBModule::~SubsonicDBModule()
 }
 
 // ideally we'd have some kind of (flushable) caching here i guess as this is presumably going to get quite slow in deep folders
-bool SubsonicDBModule::ReadDirectory(const char* dir, std::vector<Item>& outItems)
+void SubsonicDBModule::ReadDirectory(const char* dir, std::vector<DirEntry>& outItems)
 {
 	// we'll traverse the path, increase curDir to point at the subdirectory we've traversed to
 	// however, all requests require the full path, so will still use dirCopy (the full path, to the point we've traversed)
@@ -178,12 +178,12 @@ bool SubsonicDBModule::ReadDirectory(const char* dir, std::vector<Item>& outItem
 			*end = 0;
 
 		const char* id = nullptr;
-		for(const Item& item : outItems)
-			if (!strcmp(item.mPath.c_str(), curDir))
+		for(const DirEntry& item : outItems)
+			if (!strcmp(item.mName.c_str(), curDir))
 				id = item.mID.c_str();
 
 		if (!id)
-			return false;
+			return;
 
 		outItems.clear();
 		VisitDirectory(id, outItems);
@@ -200,8 +200,11 @@ bool SubsonicDBModule::ReadDirectory(const char* dir, std::vector<Item>& outItem
 			break;
 		}
 	}
+}
 
-	return true;
+void SubsonicDBModule::Rescan(std::string& dirname)
+{
+	printf("SubsonicDBModule::Rescan: TODO\n");
 }
 
 // TODO:
@@ -265,7 +268,7 @@ const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char
 // - this gets the topmost level, we have the index name (which tbdh we can ignore as it's just # or a letter)
 // - beneath that we have an 'artist' block for each child (which is actually a "music folder" id we can pass to getMusicDirectory)
 //   (see notes in artists about all the things it isn't :P)
-void SubsonicDBModule::VisitRoot(std::vector<Item>& outItems)
+void SubsonicDBModule::VisitRoot(std::vector<DirEntry>& outItems)
 {
 	Curl curl;
 	char text[256];
@@ -301,10 +304,10 @@ void SubsonicDBModule::VisitRoot(std::vector<Item>& outItems)
 					if (VisitVerbose)
 						printf("%s: %s (%d)\n", id, name, albumCount);
 
-					Item item;
+					DirEntry item;
 					item.mID = id;
-					item.mPath = name;
-					item.mType = Item::EType::Folder;
+					item.mName = name;
+					item.mIsDir = true;
 					outItems.push_back(item);
 				}
 
@@ -327,7 +330,7 @@ void SubsonicDBModule::VisitRoot(std::vector<Item>& outItems)
 // getMusicDirectory() says it can take values "Obtained by calls to getIndexes or getMusicDirectory"
 // idk what else to do with the top-level data from getIndexes, as they are tag 'artist' but not an artist and named 'al-' but not an album
 // - yup, seems to work
-void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<Item>& outItems)
+void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<DirEntry>& outItems)
 {
 	Curl curl;
 	char text[256];
@@ -366,10 +369,10 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<Item>& outIte
 
 				if (isDir || (contentType && !strncmp(contentType, "audio/", 6)))
 				{
-					Item item;
+					DirEntry item;
 					item.mID = id;
-					item.mPath = isDir ? title : path;
-					item.mType = isDir ? Item::EType::Folder : Item::EType::Song;
+					item.mName = isDir ? title : path;
+					item.mIsDir = isDir;
 					if (track)
 						item.mTrack = atoi(track);
 					outItems.push_back(item);
@@ -379,10 +382,10 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<Item>& outIte
 	}
 }
 
-void SubsonicDBModule::DumpItems(const std::vector<Item>& items) const
+void SubsonicDBModule::DumpItems(const std::vector<DirEntry>& items) const
 {
-	for(const Item& item : items)
-		printf("%s%s (%s)\n", item.mPath.c_str(), (item.mType == Item::EType::Folder) ? "/" : "", item.mID.c_str());
+	for(const DirEntry& item : items)
+		printf("%s%s (%s)\n", item.mName.c_str(), item.mIsDir ? "/" : "", item.mID.c_str());
 	printf("\n");
 }
 

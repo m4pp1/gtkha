@@ -3,7 +3,7 @@
 #
 
 [modules]
-MPD=
+Media=
 SparkFun=
 #SwayIdleScreenSaver=
 WayfireScreenSaver=
@@ -12,8 +12,12 @@ WayfireScreenSaver=
 Alsa=
 OpenMeteo=
 Calendar=
+
+# either
+#MPDPlayer=
+#MPDDatabase=
+# or
 SubsonicDB=
-#MPRISPlayer=
 MPVPlayer=
 
 # comment out this 'script' section if Hue is defined above
@@ -21,5 +25,5 @@ MPVPlayer=
 script=./scripts/hue.py
 alias=hue
 
-[MPD]
+[Media]
 root=/mnt/music

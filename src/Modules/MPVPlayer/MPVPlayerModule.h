@@ -1,29 +1,26 @@
 #pragma once
 #include "common.h"
-#include "Modules/MPD/MPDModule.h" //#include "Modules/Module.h"
+#include "Modules/Media/MediaModule.h" //#include "Modules/Module.h"
 #include <mpv/client.h>
 
-class MPVPlayerModule : public Module
+class MPVPlayerModule : public MediaPlayerModule
 {
 public:
-MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
 	virtual ~MPVPlayerModule();
 
 	virtual void Tick() override;
 
-	void PopulateMPDState(MPDModule::State& outState);
-	enum class Button
-	{
-		Back,
-		Play,
-		Forward,
-	};
-	void ClickButton(Button button);
-	void Seek(float value);
-	float GetVolume();
-	void SetVolume(float value);
-	void PlayDirectory(const char* dirname);
-	void PlayFiles(const std::vector<MPDModule::DirEntry>& entries);
+	virtual bool IsConnected() override;
+	virtual void UpdateState() override;
+	virtual void SetPlaying(bool) override;
+	virtual void TogglePause() override;
+	virtual void Prev() override;
+	virtual void Next() override;
+	virtual void Seek(float) override;
+	virtual void SetVolume(float) override;
+	virtual float GetVolume() const override;
+	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;
 
 private:
 	bool Ok(int status, const char* param = nullptr) const;

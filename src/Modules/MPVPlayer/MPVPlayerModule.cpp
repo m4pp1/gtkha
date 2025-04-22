@@ -1,9 +1,9 @@
 #include "Modules/MPVPlayer/MPVPlayerModule.h"
 
-REGISTER_MODULE_FACTORY(MPVPlayer, MPVPlayerModule, MPVPlayerModule);
+REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
 MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+	: MediaPlayerModule(moduleConfig, transientConfig)
 {
 	unsigned long version = mpv_client_api_version();
 	int major = (version << 16);
@@ -81,6 +81,11 @@ MPVPlayerModule::~MPVPlayerModule()
 	mpv_terminate_destroy(mContext);
 }
 
+bool MPVPlayerModule::IsConnected()
+{
+	return (mContext != nullptr); // TODO: and initialised
+}
+
 void MPVPlayerModule::Tick()
 {
 	while(true)
@@ -153,9 +158,11 @@ void MPVPlayerModule::Tick()
 	}
 }
 
-// this would make more sense in Tick, but we're transitioning
-void MPVPlayerModule::PopulateMPDState(MPDModule::State& outState)
+void MPVPlayerModule::UpdateState()
 {
+	State outState;
+	outState.mValid = true;
+
 	if (__int64_t value; GetPropertyInt("playlist-pos", value))
 	{
 		//printf("mpv playlist-pos: %d\n", (int)value);
@@ -213,36 +220,36 @@ void MPVPlayerModule::PopulateMPDState(MPDModule::State& outState)
 	{
 		//printf("mpv meta count: %d\n", count);
 	}
+
+	mState = outState;
 }
 
-void MPVPlayerModule::ClickButton(Button button)
+void MPVPlayerModule::SetPlaying(bool playing)
 {
-	switch(button)
+	// TODO: handle stopped
+	if (bool paused; GetPropertyBool("pause", paused))
 	{
-	case Button::Back:
-		{
-			const char *cmd[] = {"playlist-prev", nullptr};
-			Ok(mpv_command(mContext, cmd));
-		}
-		break;
-	case Button::Play:
-		{
-			// TODO: handle stopped
-			if (bool paused; GetPropertyBool("pause", paused))
-			{
-				paused = !paused;
-				mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused);
-			}
-		}
-		break;
-	case Button::Forward:
-		{
-			const char *cmd[] = {"playlist-next", nullptr};
-			Ok(mpv_command(mContext, cmd));
-		}
-		break;
+		paused = !paused;
+		mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused);
 	}
 }
+
+void MPVPlayerModule::TogglePause()
+{
+}
+
+void MPVPlayerModule::Prev()
+{
+	const char *cmd[] = {"playlist-prev", nullptr};
+	Ok(mpv_command(mContext, cmd));
+}
+
+void MPVPlayerModule::Next()
+{
+	const char *cmd[] = {"playlist-next", nullptr};
+	Ok(mpv_command(mContext, cmd));
+}
+
 
 void MPVPlayerModule::Seek(float value)
 {
@@ -251,8 +258,8 @@ void MPVPlayerModule::Seek(float value)
 }
 
 // this should be part of state
-// volueme is 0 to 100
-float MPVPlayerModule::GetVolume()
+// volume is 0 to 100
+float MPVPlayerModule::GetVolume() const
 {
 	if (__int64_t value; Ok(mpv_get_property(mContext, "volume", MPV_FORMAT_INT64, &value)))
 	{
@@ -263,23 +270,10 @@ float MPVPlayerModule::GetVolume()
 	return 0;
 }
 
-void MPVPlayerModule::PlayDirectory(const char* dirname)
-{
-	const char *cmd[] = {"loadlist", dirname, nullptr}; // default: "replace"
-	if (Ok(mpv_command(mContext, cmd)))
-	{
-		printf("mpv play directory\n");
-	}
-
-	// inconsistent with mpd: shim a play in
-	// note: wait until file is ready
-	mPlayQueued = true;
-}
-
-void MPVPlayerModule::PlayFiles(const std::vector<MPDModule::DirEntry>& entries)
+void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)
 {
 	const char* cmd[] = { "loadfile", "myfile", "replace", nullptr };
-	for(const MPDModule::DirEntry& entry : entries)
+	for(const MediaDatabaseModule::DirEntry& entry : entries)
 	{
 		// we should not be doing Subsonic url forming here :P
 		char url[256];
@@ -291,6 +285,10 @@ void MPVPlayerModule::PlayFiles(const std::vector<MPDModule::DirEntry>& entries)
 
 		cmd[2] = "append";
 	}
+
+	// inconsistent with mpd: shim a play in
+	// note: wait until file is ready
+	mPlayQueued = true;
 }
 
 void MPVPlayerModule::SetVolume(float value)
