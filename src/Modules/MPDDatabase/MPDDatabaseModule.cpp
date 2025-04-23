@@ -56,7 +56,8 @@ void MPDDatabaseModule::ReadDirectory(const char* dirname, std::vector<DirEntry>
 					//printf("%s\n", uri);
 
 					DirEntry entry;
-					entry.mID = uri;
+					entry.mURIType = DirEntry::EURIType::Local;
+					entry.mURI = uri;
 					entry.mName = name;
 					entry.mIsDir = (type == MPD_ENTITY_TYPE_DIRECTORY);
 					if (track != -1)

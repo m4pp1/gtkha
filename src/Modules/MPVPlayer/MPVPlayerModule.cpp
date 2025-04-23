@@ -100,23 +100,23 @@ void MPVPlayerModule::Tick()
 		case MPV_EVENT_LOG_MESSAGE:
 			{
 				mpv_event_log_message* data = (mpv_event_log_message*)event->data;
-				printf("mpd event: [%s][%s]%s\n", data->prefix, data->level, data->text);
+				printf("mpv event: [%s][%s]%s\n", data->prefix, data->level, data->text);
 			}
 			break;
 		case MPV_EVENT_IDLE:
-			printf("mpd event: idle\n");
+			printf("mpv event: idle\n");
 			break;
 		case MPV_EVENT_CLIENT_MESSAGE:
 			{
 				mpv_event_client_message* data = (mpv_event_client_message*)event->data;
-				printf("mpd event: client message\n");
+				printf("mpv event: client message\n");
 			}
 			break;
 		case MPV_EVENT_START_FILE:
 			{
 				// before file is loaded
 				mpv_event_start_file* data = (mpv_event_start_file*)event->data;
-				printf("mpd event: start file %d\n", data->playlist_entry_id);
+				printf("mpv event: start file %d\n", data->playlist_entry_id);
 
 				if (mPlayQueued)
 				{
@@ -133,26 +133,26 @@ void MPVPlayerModule::Tick()
 		case MPV_EVENT_END_FILE:
 			{
 				mpv_event_end_file* data = (mpv_event_end_file*)event->data;
-				printf("mpd event: end file %d\n", data->playlist_entry_id);
+				printf("mpv event: end file %d\n", data->playlist_entry_id);
 			}
 			break;
 		case MPV_EVENT_SEEK:
-			printf("mpd event: seek\n");
+			printf("mpv event: seek\n");
 			break;
 		case MPV_EVENT_FILE_LOADED:
-			printf("mpd event: file loaded\n");
+			printf("mpv event: file loaded\n");
 			break;
 		case MPV_EVENT_PLAYBACK_RESTART:
-			printf("mpd event: playback restart\n");
+			printf("mpv event: playback restart\n");
 			break;
 		case MPV_EVENT_VIDEO_RECONFIG:
-			printf("mpd event: audio reconfig\n");
+			printf("mpv event: audio reconfig\n");
 			break;
 		case MPV_EVENT_AUDIO_RECONFIG:
-			printf("mpd event: audio reconfig\n");
+			printf("mpv event: audio reconfig\n");
 			break;
 		default:
-			printf("mpd event: event %d\n", event->event_id);
+			printf("mpv event: event %d\n", event->event_id);
 			break;
 		}
 	}
@@ -276,15 +276,24 @@ void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 	const char* cmd[] = { "loadfile", "myfile", "replace", nullptr };
 	for(const MediaDatabaseModule::DirEntry& entry : entries)
 	{
-		// we should not be doing Subsonic url forming here :P
-		char url[256];
-		sprintf(url, "http://odroid:4747//rest/stream?c=gtkha&f=json&id=%s&p=admin&u=admin&v=1.8.0", entry.mID.c_str());
-		cmd[1] = url;
+		switch(entry.mURIType)
+		{
+		case MediaDatabaseModule::DirEntry::EURIType::Local:
+		case MediaDatabaseModule::DirEntry::EURIType::StreamURI:
+			{
+				cmd[1] = entry.mURI.c_str();
 
-		if (!Ok(mpv_command(mContext, cmd)))
-			return;
+				if (!Ok(mpv_command(mContext, cmd)))
+					return;
+		
+				cmd[2] = "append";
+			}
+			break;
 
-		cmd[2] = "append";
+		default:
+			printf("MPVPlayerModule::PlayFiles() unsupported mURIType %d\n", entry.mURIType);
+			break;
+		}
 	}
 
 	// inconsistent with mpd: shim a play in

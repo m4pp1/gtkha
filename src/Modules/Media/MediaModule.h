@@ -24,6 +24,13 @@ public:
 		bool mIsDir;
 		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
 		std::string mID; // identifier from enumerator. may only have meaning to the DB which produced it
+		enum class EURIType
+		{
+			None,
+			Local,
+			StreamURI,
+		} mURIType = EURIType::None;
+		std::string mURI;
 	};
 
 	virtual void ReadDirectory(const char* dirname, std::vector<DirEntry>& outDirEntries) = 0;

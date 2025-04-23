@@ -288,10 +288,21 @@ void MPDPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 		#else
 		for(const MediaDatabaseModule::DirEntry& entry : entries)
 		{
-			const char* name = entry.mID.c_str();
-			bool ok = mpd_run_add(conn, name);
-			if (!ok)
-				printf("mpd: add failed %s (%s)\n", name, mpd_connection_get_error_message(conn));
+			switch(entry.mURIType)
+			{
+			case MediaDatabaseModule::DirEntry::EURIType::Local:
+				{
+					const char* name = entry.mURI.c_str();
+					bool ok = mpd_run_add(conn, name);
+					if (!ok)
+						printf("mpd: add failed %s (%s)\n", name, mpd_connection_get_error_message(conn));
+				}
+				break;
+
+			default:
+				printf("MPDPlayerModule::PlayFiles() unsupported mURIType %d\n", entry.mURIType);
+				break;
+			}
 		}
 		#endif
 

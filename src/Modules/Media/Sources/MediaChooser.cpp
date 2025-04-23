@@ -205,8 +205,11 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 				if (mpdEntry.mName == stlName)
 				{
 					row.mInDatabase = true;
+					// tediously copy all members
 					row.mTrack = mpdEntry.mTrack;
 					row.mID = mpdEntry.mID;
+					row.mURIType = mpdEntry.mURIType;
+					row.mURI = mpdEntry.mURI;
 				}
 
 			mRows.push_back(row);

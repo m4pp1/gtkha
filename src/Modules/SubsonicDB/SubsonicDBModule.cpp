@@ -308,6 +308,8 @@ void SubsonicDBModule::VisitRoot(std::vector<DirEntry>& outItems)
 					item.mID = id;
 					item.mName = name;
 					item.mIsDir = true;
+					item.mURIType = DirEntry::EURIType::StreamURI;
+					item.mURI = StreamingURIFromID(id);
 					outItems.push_back(item);
 				}
 
@@ -370,9 +372,11 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<DirEntry>& ou
 				if (isDir || (contentType && !strncmp(contentType, "audio/", 6)))
 				{
 					DirEntry item;
-					item.mID = id;
 					item.mName = isDir ? title : path;
+					item.mID = id;
 					item.mIsDir = isDir;
+					item.mURIType = DirEntry::EURIType::StreamURI;
+					item.mURI = StreamingURIFromID(id);
 					if (track)
 						item.mTrack = atoi(track);
 					outItems.push_back(item);
@@ -385,8 +389,15 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<DirEntry>& ou
 void SubsonicDBModule::DumpItems(const std::vector<DirEntry>& items) const
 {
 	for(const DirEntry& item : items)
-		printf("%s%s (%s)\n", item.mName.c_str(), item.mIsDir ? "/" : "", item.mID.c_str());
+		printf("%s%s (%s)\n", item.mName.c_str(), item.mIsDir ? "/" : "", item.mURI.c_str());
 	printf("\n");
+}
+
+std::string SubsonicDBModule::StreamingURIFromID(const char* id) const
+{
+	char url[256];
+	sprintf(url, "http://odroid:4747//rest/stream?c=gtkha&f=json&id=%s&p=admin&u=admin&v=1.8.0", id);
+	return url;
 }
 
 void SubsonicDBModule::Tick()

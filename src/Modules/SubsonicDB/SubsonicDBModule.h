@@ -23,6 +23,7 @@ private:
 	void VisitRoot(std::vector<DirEntry>& outItems);
 	void VisitDirectory(const char* dir, std::vector<DirEntry>& outItems);
 	void DumpItems(const std::vector<DirEntry>& items) const;
+	std::string StreamingURIFromID(const char* id) const;
 
 	std::string mServer, mUser, mPassword;
 };
