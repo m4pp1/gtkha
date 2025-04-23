@@ -227,15 +227,16 @@ void MPVPlayerModule::UpdateState()
 void MPVPlayerModule::SetPlaying(bool playing)
 {
 	// TODO: handle stopped
-	if (bool paused; GetPropertyBool("pause", paused))
-	{
-		paused = !paused;
-		mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused);
-	}
+	int paused = !playing;
+	Ok(mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused));
 }
 
 void MPVPlayerModule::TogglePause()
 {
+	if (bool paused; GetPropertyBool("pause", paused))
+	{
+		SetPlaying(paused);
+	}
 }
 
 void MPVPlayerModule::Prev()
