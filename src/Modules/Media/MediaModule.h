@@ -85,6 +85,7 @@ public:
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
     virtual void Tick() override;
+    virtual void PauseToggled() override { GetPlayer().TogglePause(); }
 
 	MediaPlayerModule& GetPlayer() { assert(mPlayer); return *mPlayer; }
 	MediaDatabaseModule& GetDatabase() { assert(mDatabase); return *mDatabase; }
