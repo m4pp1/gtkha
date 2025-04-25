@@ -27,9 +27,6 @@ void MediaVolumeDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, 
 
 			// unusual: apply payload here directly
 			mMedia.GetPlayer().SetPlaying(pressed);
-
-			// update other ui elements
-			mButton->mPressed.Set(mMedia.GetPlayer().IsPlaying()); // not strictly necessary, but feels right
 		}
 	}
 	else if (control == mSlider)

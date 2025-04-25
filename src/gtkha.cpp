@@ -939,14 +939,16 @@ gboolean GtkTimerUpdate(gpointer data)
 		printf("Msg: Timer %d\n", gTimerHandle);
 	#endif
 
+	// tick modules before ui on the rationale that ui might want to read things acquired in the module tick
+	// which seems more useful than modules wanting to read from ui state
+	ModuleRegistry::Static_Tick();
+
 	#ifdef DEBUG_NO_REFRESH
 	#else
 	if (bool applyRefresh = RefreshHandler::Static_Tick(loggingEnabled))
 	{
 	}
 	#endif
-
-	ModuleRegistry::Static_Tick();
 
 	LiveDevice::Static_SyncUpdate();
 
