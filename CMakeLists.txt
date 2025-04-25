@@ -65,7 +65,7 @@ endmacro()
 set(MPD_PACKAGES 
 	libmpdclient     #apt: libmpdclient-dev
 )
-DEFINE_MODULE(USE_MPD MPD "${SOURCE_DIR}/Modules/MPD" MPD_PACKAGES)
+DEFINE_MODULE(USE_MPD MPD "${SOURCE_DIR}/Modules/Media/Impl/MPD" MPD_PACKAGES)
 
 #apt: USE_ALSA requirements
 set(ALSA_PACKAGES 
@@ -97,7 +97,7 @@ DEFINE_MODULE(USE_YAML_CPP YAML "" YAML_PACKAGES)
 set(MPV_PACKAGES
 	mpv              #apt: libmpv-dev
 )
-DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/MPV" MPV_PACKAGES)
+DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/Media/Impl/MPVPlayer" MPV_PACKAGES)
 
 #message("src:${src}")
 add_executable(gtkha ${src})

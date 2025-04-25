@@ -57,7 +57,7 @@
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
 // 
 
-#include "Modules/Media/Impl/MPDPlayer/MPDPlayerModule.h"
+#include "Modules/Media/Impl/MPD/MPDPlayerModule.h"
 
 #include <mpd/connection.h>
 #include <mpd/player.h>
