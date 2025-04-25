@@ -19,7 +19,6 @@ public:
 	virtual void Next() override;
 	virtual void Seek(float) override;
 	virtual void SetVolume(float) override;
-	virtual float GetVolume() const override;
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;
 
 private:

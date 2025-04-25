@@ -129,6 +129,8 @@ void MPDPlayerModule::UpdateState()
 				mState.mTimeSecsMax = mpd_status_get_total_time(status);
 				mState.mProgress = float(mState.mTimeSecsCur) / float(mState.mTimeSecsMax);
 
+				mState.mVolume = mpd_status_get_volume(status) / MaxVolume;
+	
 				// ...
 				mpd_status_free(status); // seems a bit early to free this? maybe scope reasons?
 			}
@@ -252,24 +254,6 @@ void MPDPlayerModule::SetVolume(float value)
 
 		mpd_connection_free(conn);
 	}
-}
-
-float MPDPlayerModule::GetVolume() const
-{
-	float volume = 1.0f;
-
-	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
-	{
-		if (mpd_status* status = mpd_run_status(conn))
-		{
-			volume = mpd_status_get_volume(status) / MaxVolume; // cache scaled volume to de-dupe?
-			mpd_status_free(status);
-		}
-
-		mpd_connection_free(conn);
-	}
-
-	return volume;
 }
 
 void MPDPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)

@@ -58,6 +58,7 @@ public:
 	{
 		bool mValid = false;
 		bool mIsPlaying = false;
+		float mVolume = 1.0f;
 
 		int mTrackCur = 0;
 		int mTrackMax = 0;
@@ -81,7 +82,7 @@ public:
 	virtual void Seek(float) = 0;
 
 	virtual void SetVolume(float) = 0;
-	virtual float GetVolume() const = 0;
+	float GetVolume() const { return mState.mVolume; }
 
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) = 0;
 

@@ -180,6 +180,12 @@ void MPVPlayerModule::UpdateState()
 	State outState;
 	outState.mValid = true;
 
+	if (__int64_t value; Ok(mpv_get_property(mContext, "volume", MPV_FORMAT_INT64, &value)))
+	{
+		//printf("mpv volume: %d\n", (int)value);
+		outState.mVolume = (float)value / 100.0f;
+	}
+
 	if (__int64_t value; GetPropertyInt("playlist-pos", value))
 	{
 		//printf("mpv playlist-pos: %d\n", (int)value);
@@ -195,47 +201,49 @@ void MPVPlayerModule::UpdateState()
 	// Returns yes/true if no file is loaded, but the player is staying around because of the --idle option.
 	if (int idle; Ok(mpv_get_property(mContext, "idle-active", MPV_FORMAT_FLAG, &idle)) && idle)
 	{
-		return;
+		// we can't read several things while 'idle'
 	}
-
-	if (bool paused; GetPropertyBool("pause", paused))
+	else
 	{
-		//printf("mpv paused: %d\n", paused);
-		outState.mIsPlaying = !paused;
-	}
+		if (bool paused; GetPropertyBool("pause", paused))
+		{
+			//printf("mpv paused: %d\n", paused);
+			outState.mIsPlaying = !paused;
+		}
 
-	// note: while we're waiting for the load the next 3 properties will fail
-	// tbh the title is likely to be the filename too
-	if (__int64_t seconds; GetPropertyInt("time-pos", seconds))
-	{
-		//printf("mpv time-pos: %d\n", (int)seconds);
-		outState.mTimeSecsCur = seconds;
-	}
+		// note: while we're waiting for the load the next 3 properties will fail
+		// tbh the title is likely to be the filename too
+		if (__int64_t seconds; GetPropertyInt("time-pos", seconds))
+		{
+			//printf("mpv time-pos: %d\n", (int)seconds);
+			outState.mTimeSecsCur = seconds;
+		}
 
-	if (__int64_t value; GetPropertyInt("duration", value))
-	{
-		//printf("mpv duration: %d\n", (int)value);
-		outState.mTimeSecsMax = value;
-	}
+		if (__int64_t value; GetPropertyInt("duration", value))
+		{
+			//printf("mpv duration: %d\n", (int)value);
+			outState.mTimeSecsMax = value;
+		}
 
-	if (__int64_t percent; GetPropertyInt("percent-pos", percent))
-	{
-		//printf("mpv time: %d\n", (int)percent);
-		outState.mProgress = (float)percent / 100.0f;
-	}
+		if (__int64_t percent; GetPropertyInt("percent-pos", percent))
+		{
+			//printf("mpv time: %d\n", (int)percent);
+			outState.mProgress = (float)percent / 100.0f;
+		}
 
-	if (char* text; GetPropertyString("media-title", text))
-	{
-		//printf("mpv title: %s\n", text);
-		strcpy(outState.mDetail, text);
-	}
+		if (char* text; GetPropertyString("media-title", text))
+		{
+			//printf("mpv title: %s\n", text);
+			strcpy(outState.mDetail, text);
+		}
 
-	// for streaming: 
-	// - media-title just gives the url (even with MPV_FORMAT_OSD_STRING)
-	// - we get 0 here
-	if (__int64_t count; GetPropertyInt("metadata/list/count", count))
-	{
-		//printf("mpv meta count: %d\n", count);
+		// for streaming: 
+		// - media-title just gives the url (even with MPV_FORMAT_OSD_STRING)
+		// - we get 0 here
+		if (__int64_t count; GetPropertyInt("metadata/list/count", count))
+		{
+			//printf("mpv meta count: %d\n", count);
+		}
 	}
 
 	mState = outState;
@@ -273,19 +281,6 @@ void MPVPlayerModule::Seek(float value)
 {
 	__int64_t percent = (__int64_t)(value * 100.0f);
 	Ok(mpv_set_property(mContext, "percent-pos", MPV_FORMAT_INT64, &percent));
-}
-
-// this should be part of state
-// volume is 0 to 100
-float MPVPlayerModule::GetVolume() const
-{
-	if (__int64_t value; Ok(mpv_get_property(mContext, "volume", MPV_FORMAT_INT64, &value)))
-	{
-		//printf("mpv volume: %d\n", (int)value);
-		return (float)value / 100.0f;
-	}
-
-	return 0;
 }
 
 void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)
