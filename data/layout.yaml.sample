@@ -87,6 +87,9 @@ Camera:
   1:
     image:
       url: 192.168.86.26:8081 # pi2-ir
+    button:
+      label: Last images
+      clickCmd: xdg-open http://192.168.86.26/last.php
 
 #Output:
 #  icon: audio-card
