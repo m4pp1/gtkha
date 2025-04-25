@@ -271,21 +271,8 @@ const tinyxml2::XMLElement* SubsonicDatabaseModule::Extract(Helper& helper, cons
 //   (see notes in artists about all the things it isn't :P)
 void SubsonicDatabaseModule::VisitRoot(std::vector<DirEntry>& outItems)
 {
-	Curl curl;
-	char text[256];
-	std::string reply;
-
-	sprintf(text, "%s/rest/getIndexes.view?u=%s&p=%s&v=%s&c=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName);
-	if (VisitVerbose)
-		printf("%s\n", text);
-
-	reply = curl.Get(text, nullptr, false);
-	if (VisitVerbose)
-		printf("%s\n", reply.c_str());
-
-	XMLDocument doc;
-	doc.Parse(reply.c_str());
-	if (const XMLElement* response = doc.FirstChildElement("subsonic-response"))
+	Helper helper;
+	if (const XMLElement* response = Request(helper, "getIndexes"))
 	{
 		if (const XMLElement* indexes = response->FirstChildElement("indexes"))
 		{
@@ -335,21 +322,8 @@ void SubsonicDatabaseModule::VisitRoot(std::vector<DirEntry>& outItems)
 // - yup, seems to work
 void SubsonicDatabaseModule::VisitDirectory(const char* dir, std::vector<DirEntry>& outItems)
 {
-	Curl curl;
-	char text[256];
-	std::string reply;
-
-	sprintf(text, "%s/rest/getMusicDirectory.view?u=%s&p=%s&v=%s&c=%s&id=%s", mServer.c_str(), mUser.c_str(), mPassword.c_str(), ApiVersion, ClientName, dir);
-	if (VisitVerbose)
-		printf("%s\n", text);
-
-	reply = curl.Get(text, nullptr, false);
-	if (VisitVerbose)
-		printf("%s\n", reply.c_str());
-
-	XMLDocument doc;
-	doc.Parse(reply.c_str());
-	if (const XMLElement* response = doc.FirstChildElement("subsonic-response"))
+	Helper helper;
+	if (const XMLElement* response = Request(helper, "getMusicDirectory", "id=%s", dir))
 	{
 		if (const XMLElement* directory = response->FirstChildElement("directory"))
 		{
