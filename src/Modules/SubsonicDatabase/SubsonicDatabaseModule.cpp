@@ -1,10 +1,10 @@
-#include "Modules/SubsonicDB/SubsonicDBModule.h"
+#include "Modules/SubsonicDatabase/SubsonicDatabaseModule.h"
 #include "Util/Curl.h"
 #include <stdarg.h>
 
 using namespace tinyxml2;
 
-REGISTER_MODULE_FACTORY(SubsonicDB, MediaDatabaseModule, SubsonicDBModule);
+REGISTER_MODULE_FACTORY(SubsonicDatabase, MediaDatabaseModule, SubsonicDatabaseModule);
 
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
@@ -18,7 +18,7 @@ struct Helper
 	Curl mCurl;
 };
 
-SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+SubsonicDatabaseModule::SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: MediaDatabaseModule(moduleConfig, transientConfig)
 {
 	// TODO: read from config
@@ -158,12 +158,12 @@ SubsonicDBModule::SubsonicDBModule(const ModuleSection& moduleConfig, TransientC
 #endif	
 }
 
-SubsonicDBModule::~SubsonicDBModule()
+SubsonicDatabaseModule::~SubsonicDatabaseModule()
 {
 }
 
 // ideally we'd have some kind of (flushable) caching here i guess as this is presumably going to get quite slow in deep folders
-void SubsonicDBModule::ReadDirectory(const char* dir, std::vector<DirEntry>& outItems)
+void SubsonicDatabaseModule::ReadDirectory(const char* dir, std::vector<DirEntry>& outItems)
 {
 	// we'll traverse the path, increase curDir to point at the subdirectory we've traversed to
 	// however, all requests require the full path, so will still use dirCopy (the full path, to the point we've traversed)
@@ -202,9 +202,9 @@ void SubsonicDBModule::ReadDirectory(const char* dir, std::vector<DirEntry>& out
 	}
 }
 
-void SubsonicDBModule::Rescan(std::string& dirname)
+void SubsonicDatabaseModule::Rescan(std::string& dirname)
 {
-	printf("SubsonicDBModule::Rescan: TODO\n");
+	printf("SubsonicDatabaseModule::Rescan: TODO\n");
 }
 
 // TODO:
@@ -213,7 +213,7 @@ void SubsonicDBModule::Rescan(std::string& dirname)
 // - obviously make password stuff less awful
 // x DumpRoot() and DumpDirectory() should be outputting some DirEntry type, probably we want some media type filtering too
 
-const XMLElement* SubsonicDBModule::Request(Helper& helper, const char* cmd, const char* suffixFormat, ...)
+const XMLElement* SubsonicDatabaseModule::Request(Helper& helper, const char* cmd, const char* suffixFormat, ...)
 {
     constexpr size_t BufferSize = 1000;
     char buffer[BufferSize];
@@ -238,7 +238,7 @@ const XMLElement* SubsonicDBModule::Request(Helper& helper, const char* cmd, con
 	return Extract(helper, buffer);
 }
 
-const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char* response)
+const tinyxml2::XMLElement* SubsonicDatabaseModule::Extract(Helper& helper, const char* response)
 {
 	Curl& curl = helper.mCurl;
 	std::string reply = curl.Get(response, nullptr, false);
@@ -268,7 +268,7 @@ const tinyxml2::XMLElement* SubsonicDBModule::Extract(Helper& helper, const char
 // - this gets the topmost level, we have the index name (which tbdh we can ignore as it's just # or a letter)
 // - beneath that we have an 'artist' block for each child (which is actually a "music folder" id we can pass to getMusicDirectory)
 //   (see notes in artists about all the things it isn't :P)
-void SubsonicDBModule::VisitRoot(std::vector<DirEntry>& outItems)
+void SubsonicDatabaseModule::VisitRoot(std::vector<DirEntry>& outItems)
 {
 	Curl curl;
 	char text[256];
@@ -332,7 +332,7 @@ void SubsonicDBModule::VisitRoot(std::vector<DirEntry>& outItems)
 // getMusicDirectory() says it can take values "Obtained by calls to getIndexes or getMusicDirectory"
 // idk what else to do with the top-level data from getIndexes, as they are tag 'artist' but not an artist and named 'al-' but not an album
 // - yup, seems to work
-void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<DirEntry>& outItems)
+void SubsonicDatabaseModule::VisitDirectory(const char* dir, std::vector<DirEntry>& outItems)
 {
 	Curl curl;
 	char text[256];
@@ -386,20 +386,20 @@ void SubsonicDBModule::VisitDirectory(const char* dir, std::vector<DirEntry>& ou
 	}
 }
 
-void SubsonicDBModule::DumpItems(const std::vector<DirEntry>& items) const
+void SubsonicDatabaseModule::DumpItems(const std::vector<DirEntry>& items) const
 {
 	for(const DirEntry& item : items)
 		printf("%s%s (%s)\n", item.mName.c_str(), item.mIsDir ? "/" : "", item.mURI.c_str());
 	printf("\n");
 }
 
-std::string SubsonicDBModule::StreamingURIFromID(const char* id) const
+std::string SubsonicDatabaseModule::StreamingURIFromID(const char* id) const
 {
 	char url[256];
 	sprintf(url, "http://odroid:4747//rest/stream?c=gtkha&f=json&id=%s&p=admin&u=admin&v=1.8.0", id);
 	return url;
 }
 
-void SubsonicDBModule::Tick()
+void SubsonicDatabaseModule::Tick()
 {
 }

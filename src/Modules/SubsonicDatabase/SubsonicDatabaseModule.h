@@ -5,11 +5,11 @@
 
 struct Helper;
 
-class SubsonicDBModule : public MediaDatabaseModule
+class SubsonicDatabaseModule : public MediaDatabaseModule
 {
 public:
-	SubsonicDBModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
-	virtual ~SubsonicDBModule();
+	SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	virtual ~SubsonicDatabaseModule();
 
 	virtual void Tick() override;
 
