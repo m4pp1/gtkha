@@ -26,5 +26,7 @@ private:
 	void DumpItems(const std::vector<DirEntry>& items) const;
 	std::string StreamingURIFromID(const char* id) const;
 
+	void Scan(const char* verb);
+
 	std::string mServer, mUser, mPassword;
 };

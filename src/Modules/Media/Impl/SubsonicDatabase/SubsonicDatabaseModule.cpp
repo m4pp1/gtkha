@@ -207,11 +207,6 @@ void SubsonicDatabaseModule::ReadDirectory(const char* dir, std::vector<DirEntry
 	}
 }
 
-void SubsonicDatabaseModule::Rescan(std::string& dirname)
-{
-	printf("SubsonicDatabaseModule::Rescan: TODO\n");
-}
-
 // TODO:
 // x generic thing to form messages
 // x generic thing to check status is sane, and report errors, before we try to process any data
@@ -405,6 +400,25 @@ std::string SubsonicDatabaseModule::StreamingURIFromID(const char* id) const
 	return url;
 }
 
+void SubsonicDatabaseModule::Scan(const char* verb)
+{
+	Helper helper;
+	if (const tinyxml2::XMLElement* response = Request(helper, verb))
+		if (const tinyxml2::XMLElement* scanStatus = response->FirstChildElement("scanStatus"))
+			if (scanStatus->BoolAttribute("scanning"))
+				printf("Subsonic: scanning %d\n", scanStatus->IntAttribute("count"));
+}
+
 void SubsonicDatabaseModule::Tick()
 {
+	Scan("getScanStatus");
+}
+
+void SubsonicDatabaseModule::Rescan(std::string& dirname)
+{
+	printf("SubsonicDatabaseModule::Rescan\n");
+
+	// pure subsonic interface doesn't support specifying a path
+	// but incremental scans are pretty fast, especially with something like gonic
+	Scan("startScan");
 }
