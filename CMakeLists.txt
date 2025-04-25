@@ -8,7 +8,6 @@ set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverM
 set(USE_MPD TRUE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
-set(USE_MPRIS TRUE)
 set(USE_MPV TRUE)
 
 macro(SET_FILES ENV PATH)
@@ -93,12 +92,6 @@ SET(YAML_PACKAGES
 	yaml-cpp         #apt: libyaml-cpp-dev
 )
 DEFINE_MODULE(USE_YAML_CPP YAML "" YAML_PACKAGES)
-
-#apt: USE_MPRIS requirements
-set(MPRIS_PACKAGES
-	playerctl        #apt: libplayerctl-dev
-)
-DEFINE_MODULE(USE_MPRIS MPRIS "${SOURCE_DIR}/Modules/MPRIS" MPRIS_PACKAGES)
 
 #apt: USE_MPV requirements
 set(MPV_PACKAGES
