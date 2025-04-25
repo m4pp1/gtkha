@@ -9,6 +9,7 @@ REGISTER_MODULE_FACTORY(SubsonicDatabase, MediaDatabaseModule, SubsonicDatabaseM
 
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
+
 const char* SectionName = "subsonic";
 
 constexpr bool RequestVerbose = false;
@@ -396,7 +397,7 @@ void SubsonicDatabaseModule::DumpItems(const std::vector<DirEntry>& items) const
 std::string SubsonicDatabaseModule::StreamingURIFromID(const char* id) const
 {
 	char url[256];
-	sprintf(url, "http://odroid:4747//rest/stream?c=gtkha&f=json&id=%s&p=admin&u=admin&v=1.8.0", id);
+	sprintf(url, "%s/rest/stream?c=%s&f=json&id=%s&p=%s&u=%s&v=%s", mServer.c_str(), ClientName, id, mUser.c_str(), mPassword.c_str(), ApiVersion);
 	return url;
 }
 
