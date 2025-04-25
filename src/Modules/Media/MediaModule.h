@@ -2,9 +2,6 @@
 #include "common.h"
 #include "Modules/Module.h"
 
-#define SIMPLE_PLAY_STATE
-#define NO_EJECT
-
 class MediaDatabaseModule : public Module
 {
 public:

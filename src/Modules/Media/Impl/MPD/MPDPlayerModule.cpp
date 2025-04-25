@@ -279,13 +279,6 @@ void MPDPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 		// TODO: most of this doesn't need to be blocking
 		mpd_run_clear(conn);
 
-		#ifdef QUEUE_FOLDER
-		char plap[512];
-		strcpy(plap, dirname + mRoot.length());
-		bool ok = mpd_run_add(conn, plap);
-		if (!ok)
-			printf("mpd: add folder failed %s (%s)\n", plap, mpd_connection_get_error_message(conn));
-		#else
 		for(const MediaDatabaseModule::DirEntry& entry : entries)
 		{
 			switch(entry.mURIType)
@@ -304,7 +297,6 @@ void MPDPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 				break;
 			}
 		}
-		#endif
 
 		mpd_connection_free(conn);
 
