@@ -107,6 +107,7 @@ public:
 	const std::string& GetLastFolder() const { return mLastFolder; }
 
 	void ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries);
+	void ConfigChanged() { WriteINI(); }
 
 private:
 	void ReadINI();

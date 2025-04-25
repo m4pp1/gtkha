@@ -65,4 +65,6 @@ void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDataba
 		dirname++;
 	
 	mDatabase->ReadDirectory(dirname, outDirEntries);
+
+	mLastFolder = path;
 }

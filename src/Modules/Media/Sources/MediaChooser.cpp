@@ -167,6 +167,7 @@ void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 			if (row.mInDatabase)
 				entries.push_back(row);
 		mMedia.GetPlayer().PlayFiles(entries);
+		mMedia.ConfigChanged();
 		#endif
 	}
 
