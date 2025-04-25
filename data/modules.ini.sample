@@ -3,7 +3,9 @@
 #
 
 [modules]
-Media=
+#Media=MPDPlayer,MPDDatabase
+Media=SubsonicDB,MPVPlayer
+
 SparkFun=
 #SwayIdleScreenSaver=
 WayfireScreenSaver=
@@ -12,13 +14,6 @@ WayfireScreenSaver=
 Alsa=
 OpenMeteo=
 Calendar=
-
-# either
-#MPDPlayer=
-#MPDDatabase=
-# or
-SubsonicDB=
-MPVPlayer=
 
 # comment out this 'script' section if Hue is defined above
 [script]

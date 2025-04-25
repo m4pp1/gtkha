@@ -1,5 +1,6 @@
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
+#include <algorithm>
 
 ModulesReader::ModulesReader(const char* filename)
 {
@@ -13,11 +14,26 @@ ModulesReader::~ModulesReader()
 
 void ModulesReader::PopulateModules(std::vector<std::string>& outModules) const
 {
+	auto UniqueAdd = [&outModules](std::string string)
+	{
+		if (std::find(outModules.begin(), outModules.end(), string) == outModules.end())
+			outModules.push_back(string);
+	};
+
 	if (const ConfigFileSection* moduleSection = mConfig->GetSection("modules"))
 	{
 		for(const ConfigFileKeyValue& keyValue : moduleSection->m_keys)
 		{
-			outModules.push_back(keyValue.m_key);
+			// push values first, so we can use them as dependencies
+			// ultimately we could literally store dependencies along with the keys
+			std::string value = keyValue.m_value;
+			char* buffer = (char*)value.c_str();
+			const char* delimit = ",";
+			for(char* token = strtok(buffer, delimit); token; token = strtok(nullptr, delimit))
+				UniqueAdd(token);
+
+			// now keys
+			UniqueAdd(keyValue.m_key);
 		}
 	}
 }
