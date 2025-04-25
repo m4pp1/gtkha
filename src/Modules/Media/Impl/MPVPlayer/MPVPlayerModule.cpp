@@ -4,6 +4,7 @@ REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
 MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: MediaPlayerModule(moduleConfig, transientConfig)
+	, mTransientConfig(transientConfig)
 {
 	unsigned long version = mpv_client_api_version();
 	int major = (version << 16);
@@ -45,6 +46,8 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 	if (!Ok(mpv_initialize(mContext)))
 		return;
 
+	ReadINI();
+
 #if 0
 	{
 		const char* song = "/mnt/music/bandcamp/4mat/Modern Closure (2019)/";
@@ -79,6 +82,20 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 MPVPlayerModule::~MPVPlayerModule()
 {
 	mpv_terminate_destroy(mContext);
+}
+
+void MPVPlayerModule::ReadINI()
+{
+	if (const char* value = mTransientConfig.ReadValue("mpv", "volume"))
+		SetVolume(atof(value));
+}
+
+void MPVPlayerModule::WriteINI()
+{
+	char a[256];
+
+	sprintf(a, "%f", GetVolume());
+	mTransientConfig.SetValue("mpv", "volume", a);
 }
 
 bool MPVPlayerModule::IsConnected()
@@ -305,6 +322,7 @@ void MPVPlayerModule::SetVolume(float value)
 {
 	__int64_t volume = (__int64_t)(value * 100.0f);
 	Ok(mpv_set_property(mContext, "volume", MPV_FORMAT_INT64, &volume));
+	WriteINI(); // ideally we'd do this on destructor instead, but something needs to write out the file we change
 }
 
 bool MPVPlayerModule::Ok(int status, const char* param) const

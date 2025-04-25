@@ -23,12 +23,16 @@ public:
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;
 
 private:
+	void ReadINI();
+	void WriteINI();
+
 	bool Ok(int status, const char* param = nullptr) const;
 	bool GetPropertyBool(const char* name, bool& outValue) const;
 	bool GetPropertyInt(const char* name, int64_t& outValue) const;
 	bool GetPropertyString(const char* name, char*& outValue) const;
 
 private:
+	TransientConfig& mTransientConfig;
 	mpv_handle* mContext;
 	bool mPlayQueued = false;
 };
