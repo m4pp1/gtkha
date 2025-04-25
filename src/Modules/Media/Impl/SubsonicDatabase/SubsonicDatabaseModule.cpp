@@ -1,4 +1,5 @@
 #include "Modules/Media/Impl/SubsonicDatabase/SubsonicDatabaseModule.h"
+#include "Util/Config/ConfigFile.h"
 #include "Util/Curl.h"
 #include <stdarg.h>
 
@@ -21,10 +22,12 @@ struct Helper
 SubsonicDatabaseModule::SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: MediaDatabaseModule(moduleConfig, transientConfig)
 {
-	// TODO: read from config
-	mServer = "http://odroid:4747";
-	mUser = "admin";
-	mPassword = "admin";
+	if (&moduleConfig == &gEmptySection)
+		ConfigFatal("SubsonicDatabase: missing ini section");
+
+	mServer = moduleConfig.GetMandatoryValue("server");
+	mUser = moduleConfig.GetMandatoryValue("user");
+	mPassword = moduleConfig.GetMandatoryValue("password");
 
 #if 0
 	Curl curl;

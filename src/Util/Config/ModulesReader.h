@@ -5,6 +5,7 @@ class  ConfigFile;
 struct ConfigFileSection;
 
 typedef ConfigFileSection ModuleSection;
+extern ModuleSection gEmptySection;
 
 class ModulesReader
 {

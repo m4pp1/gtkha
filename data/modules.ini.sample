@@ -22,3 +22,8 @@ alias=hue
 
 [Media]
 root=/mnt/music
+
+[SubsonicDatabase]
+server=http://odroid:4747
+user=admin
+password=admin

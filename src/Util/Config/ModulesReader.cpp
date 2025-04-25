@@ -2,6 +2,8 @@
 #include "Util/Config/ConfigFile.h"
 #include <algorithm>
 
+ModuleSection gEmptySection;
+
 ModulesReader::ModulesReader(const char* filename)
 {
 	mConfig = new ConfigFile(filename);

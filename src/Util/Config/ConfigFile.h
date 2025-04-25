@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <string>
 #include <vector>
+#include <stdarg.h>
 
 struct ConfigFileKeyValue
 {
@@ -12,12 +13,26 @@ struct ConfigFileKeyValue
 	std::string m_value;
 };
 
+inline void ConfigFatal(const char* fmt, ...)
+{
+    constexpr size_t BufferSize = 1000;
+    char buffer[BufferSize];
+
+	va_list va;
+	va_start(va, fmt);
+	vsnprintf(buffer, BufferSize, fmt, va);
+	va_end(va);
+
+	printf("%s\n", buffer);
+	exit(1);
+}
+
 struct ConfigFileSection
 {
-	const char* GetValue(const char* reqKey) const
+	const char* GetValue(const char* key) const
 	{
 		for (const ConfigFileKeyValue& pair : m_keys)
-			if (pair.m_key == reqKey)
+			if (pair.m_key == key)
 				return pair.m_value.c_str();
 		return nullptr;
 	}
@@ -27,6 +42,23 @@ struct ConfigFileSection
 		const char* value = GetValue(key);
 		if (value)
 			flag = atoi(value);
+	}
+
+	const char* GetMandatoryValue(const char* key) const
+	{
+		if (const char* value = GetValue(key))
+			return value;
+
+		// yes, i know it doesn't show the ini filename :(
+		ConfigFatal("failed to find key \'%s\' in section \'%s\'\n", key, m_name.c_str());
+
+		return nullptr;
+	}
+
+	void GetMandatoryBool(const char* key, bool& flag) const
+	{
+		const char* value = GetMandatoryValue(key);
+		flag = atoi(value);
 	}
 
 	std::string m_name;

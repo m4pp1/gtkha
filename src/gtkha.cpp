@@ -193,13 +193,12 @@ void AddModules(const ModulesReader& config)
 	config.PopulateModules(moduleNames);
 
 	const std::vector<ConfigFileSection>& moduleSections = config.GetSections();
-	ConfigFileSection emptySection;
 
 	for(const std::string& stlModuleName : moduleNames)
 	{
 		const char* moduleName = stlModuleName.c_str();
 
-		const ModuleSection* moduleSection = &emptySection;
+		const ModuleSection* moduleSection = &gEmptySection;
 		for(const ModuleSection& section : config.GetSections())
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
