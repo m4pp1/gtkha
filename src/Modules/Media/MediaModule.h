@@ -5,11 +5,6 @@
 #define SIMPLE_PLAY_STATE
 #define NO_EJECT
 
-struct mpd_connection;
-
-//class SubsonicDBModule; // obviously very evil
-//class MPVPlayerModule;  // obviously very evil
-
 class MediaDatabaseModule : public Module
 {
 public:
@@ -86,9 +81,6 @@ class MediaModule : public Module
 {
 public:
 	MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
-
-	void SetPlayerModule(MediaPlayerModule* module) { mPlayer = module;}
-	void SetDatabaseModule(MediaDatabaseModule* module) { mDatabase = module; }
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
     virtual void Tick() override;

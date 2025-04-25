@@ -22,6 +22,12 @@ MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& tra
 		mRoot.append("/");
 
 	ReadINI();
+
+	mPlayer = ModuleRegistry::Static_Find<MediaPlayerModule>();
+	assertm(mPlayer, "MediaModule: no MediaPlayerModule loaded");
+
+	mDatabase = ModuleRegistry::Static_Find<MediaDatabaseModule>();
+	assertm(mDatabase, "MediaModule: no MediaDatabaseModule loaded");
 }
 
 void MediaModule::ReadINI()
