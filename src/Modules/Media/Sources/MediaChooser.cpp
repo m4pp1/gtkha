@@ -51,8 +51,8 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 
 		if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
 		{
-			mScanMPDButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
-			mScanMPDButton->mSizeY = UIControl::Auto;
+			mScanDatabaseButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
+			mScanDatabaseButton->mSizeY = UIControl::Auto;
 
 			mRefreshButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Refresh");
 			mRefreshButton->mSizeY = UIControl::Auto;
@@ -60,9 +60,9 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 			mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
 			mLoadButton->mSizeY = UIControl::Auto;
 
-			bot->AddChild(mScanMPDButton, false, false, 5);
-			bot->AddChild(mRefreshButton, false, false, 5);
-			bot->AddChild(mLoadButton,    true,  true,  5);
+			bot->AddChild(mScanDatabaseButton, false, false, 5);
+			bot->AddChild(mRefreshButton,      false, false, 5);
+			bot->AddChild(mLoadButton,         true,  true,  5);
 			mBotRow = uiFactory->CreateBoxContainer(bot);
 		}
 
@@ -75,7 +75,7 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 	PopulateListbox();
 }
 
-// #mpd-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
+// #media-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
 // a more consistent implementation would be to store mRows (actually: all state) in the Device.
 void MediaChooserUI::CopyDeviceStateToUIControls() const
 {
@@ -145,7 +145,7 @@ void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 				printf("%s: failed to chdir\n", name);
 		}
 	}
-	else if (control == mScanMPDButton)
+	else if (control == mScanDatabaseButton)
 	{
 		mMedia.GetDatabase().Rescan(mCurrPath);
 	}
@@ -183,8 +183,8 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 
 	const char* dirname = mCurrPath.c_str();
 
-	std::vector<MediaDatabaseModule::DirEntry> mpdEntries;
-	mMedia.ReadDirectory(mCurrPath, mpdEntries);
+	std::vector<MediaDatabaseModule::DirEntry> dbEntries;
+	mMedia.ReadDirectory(mCurrPath, dbEntries);
 
 	if (DIR* dir = opendir(dirname))
 	{
@@ -203,10 +203,10 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 			row.mInDatabase = false;
 	
 			std::string stlName(name);
-			for(const MediaDatabaseModule::DirEntry& mpdEntry : mpdEntries)
-				if (mpdEntry.mName == stlName)
+			for(const MediaDatabaseModule::DirEntry& dbEntry : dbEntries)
+				if (dbEntry.mName == stlName)
 				{
-					row = mpdEntry;
+					row = dbEntry;
 				}
 
 			mRows.push_back(row);
@@ -221,7 +221,7 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 		closedir(dir);
 	}
 	else
-		printf("mpd: opendir(%s) failed\n", dirname);
+		printf("MediaChooserUI: opendir(%s) failed\n", dirname);
 
 	mPathLabel->mLabel.Set(mCurrPath);
 }
@@ -260,9 +260,9 @@ bool MediaChooserUI::ChangeDirectory(const char* relativePath)
 //
 //
 
-MediaChooserSource::MediaChooserSource(const SecretsReader& secretsConfig, MediaModule& mpd)
+MediaChooserSource::MediaChooserSource(const SecretsReader& secretsConfig, MediaModule& media)
     : Source("chooser", secretsConfig)
-    , mMedia(mpd)
+    , mMedia(media)
 {
 }
 

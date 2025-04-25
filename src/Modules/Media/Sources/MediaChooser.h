@@ -4,7 +4,7 @@
 #include "Device/BaseClasses/DeviceUI.h"
 #include "Modules/Media/MediaModule.h"
 
-class MPDModule;
+class MediaModule;
 
 class MediaChooserUI : public DeviceUI
 {
@@ -36,7 +36,7 @@ private:
 
 	UIListbox*      mListbox;
 
-	UIButton*       mScanMPDButton;
+	UIButton*       mScanDatabaseButton;
 	UIButton*       mRefreshButton;
 	UIButton*       mLoadButton;
 	UIBoxContainer* mBotRow;
