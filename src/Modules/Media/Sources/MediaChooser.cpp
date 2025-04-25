@@ -199,17 +199,13 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 			Row row;
 			row.mName = name;
 			row.mIsDir = isDir;
+			row.mInDatabase = false;
 	
 			std::string stlName(name);
 			for(const MediaDatabaseModule::DirEntry& mpdEntry : mpdEntries)
 				if (mpdEntry.mName == stlName)
 				{
-					row.mInDatabase = true;
-					// tediously copy all members
-					row.mTrack = mpdEntry.mTrack;
-					row.mID = mpdEntry.mID;
-					row.mURIType = mpdEntry.mURIType;
-					row.mURI = mpdEntry.mURI;
+					row = mpdEntry;
 				}
 
 			mRows.push_back(row);

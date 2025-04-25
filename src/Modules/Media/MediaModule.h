@@ -17,6 +17,7 @@ public:
 	{
 		std::string mName;
 		bool mIsDir;
+		bool mInDatabase = true;
 		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
 		std::string mID; // identifier from enumerator. may only have meaning to the DB which produced it
 		enum class EURIType
@@ -26,6 +27,19 @@ public:
 			StreamURI,
 		} mURIType = EURIType::None;
 		std::string mURI;
+
+		static bool comparitor(const DirEntry& a, const DirEntry& b)
+		{
+			int dirDiff = !a.mIsDir - !b.mIsDir; // negation ensures directories come first
+			if (dirDiff)
+				return dirDiff < 0;
+
+			int trackDiff = a.mTrack - b.mTrack;
+			if (trackDiff)
+				return trackDiff < 0;
+
+			return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
+		}
 	};
 
 	virtual void ReadDirectory(const char* dirname, std::vector<DirEntry>& outDirEntries) = 0;

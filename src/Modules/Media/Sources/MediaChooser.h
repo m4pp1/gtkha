@@ -24,23 +24,7 @@ private:
 	MediaModule& mMedia;
 
 	std::string mCurrPath;
-	struct Row : MediaDatabaseModule::DirEntry
-	{
-		static bool comparitor(const Row& a, const Row& b)
-		{
-			int dirDiff = !a.mIsDir - !b.mIsDir; // negation ensures directories come first
-			if (dirDiff)
-				return dirDiff < 0;
-
-			int trackDiff = a.mTrack - b.mTrack;
-			if (trackDiff)
-				return trackDiff < 0;
-
-			return strcmp(a.mName.c_str(), b.mName.c_str()) < 0;
-		}
-
-		bool mInDatabase = false;
-	};
+	typedef MediaDatabaseModule::DirEntry Row;
 	std::vector<Row> mRows;
 	int mRowScrollIndex = -1;
 	mutable bool mDirty = true;
