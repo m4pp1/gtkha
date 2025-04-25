@@ -43,6 +43,8 @@ void MediaModule::WriteINI()
 
 void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
+	mDatabase->LoadSecrets(secretsConfig);
+
 	sources.push_back(new MediaVolumeSource (secretsConfig, *this));
 	sources.push_back(new MediaMainSource   (secretsConfig, *this));
 	sources.push_back(new MediaChooserSource(secretsConfig, *this));

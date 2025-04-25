@@ -13,6 +13,7 @@ public:
 
 	virtual void Tick() override;
 
+	virtual void LoadSecrets(const SecretsReader& secretsConfig) override;
 	virtual void ReadDirectory(const char* dir, std::vector<DirEntry>& outItems) override;
 	virtual void Rescan(std::string& dirname) override;
 

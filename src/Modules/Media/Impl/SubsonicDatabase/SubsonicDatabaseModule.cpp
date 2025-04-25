@@ -9,6 +9,7 @@ REGISTER_MODULE_FACTORY(SubsonicDatabase, MediaDatabaseModule, SubsonicDatabaseM
 
 const char* ApiVersion = "1.12.0";
 const char* ClientName = "gtkhaSubsonic";
+const char* SectionName = "subsonic";
 
 constexpr bool RequestVerbose = false;
 constexpr bool VisitVerbose = false;
@@ -22,12 +23,13 @@ struct Helper
 SubsonicDatabaseModule::SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: MediaDatabaseModule(moduleConfig, transientConfig)
 {
-	if (&moduleConfig == &gEmptySection)
-		ConfigFatal("SubsonicDatabase: missing ini section");
+}
 
-	mServer = moduleConfig.GetMandatoryValue("server");
-	mUser = moduleConfig.GetMandatoryValue("user");
-	mPassword = moduleConfig.GetMandatoryValue("password");
+void SubsonicDatabaseModule::LoadSecrets(const SecretsReader& secretsConfig)
+{
+	mServer = secretsConfig.GetValue(SectionName, "server");
+	mUser = secretsConfig.GetValue(SectionName, "user");
+	mPassword = secretsConfig.GetValue(SectionName, "password");
 
 #if 0
 	Curl curl;
