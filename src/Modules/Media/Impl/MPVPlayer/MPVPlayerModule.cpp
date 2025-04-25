@@ -231,7 +231,15 @@ void MPVPlayerModule::UpdateState()
 			outState.mProgress = (float)percent / 100.0f;
 		}
 
-		if (char* text; GetPropertyString("media-title", text))
+		char* artist = nullptr;
+		char* title = nullptr;
+		if (GetPropertyString("metadata/by-key/artist", artist, false) &&
+			GetPropertyString("metadata/by-key/title",  title,  false))
+		{
+			//printf("mpv artist:%s, title:%s\n",  artist, title);
+			sprintf(outState.mDetail, "%s - %s", artist, title);
+		}
+		else if (char* text; GetPropertyString("media-title", text))
 		{
 			//printf("mpv title: %s\n", text);
 			strcpy(outState.mDetail, text);
@@ -320,14 +328,17 @@ void MPVPlayerModule::SetVolume(float value)
 	WriteINI(); // ideally we'd do this on destructor instead, but something needs to write out the file we change
 }
 
-bool MPVPlayerModule::Ok(int status, const char* param) const
+bool MPVPlayerModule::Ok(int status, const char* param, const bool noisy) const
 {
     if (status < 0)
 	{
-        printf("mpv error: %s", mpv_error_string(status));
-		if (param)
-			printf(": %s", param);
-		printf("\n");
+		if (noisy)
+		{
+			printf("mpv error: %s", mpv_error_string(status));
+			if (param)
+				printf(": %s", param);
+			printf("\n");
+		}
 
         return false;
     }
@@ -335,17 +346,17 @@ bool MPVPlayerModule::Ok(int status, const char* param) const
 	return true;
 }
 
-bool MPVPlayerModule::GetPropertyBool(const char* name, bool& outValue) const
+bool MPVPlayerModule::GetPropertyBool(const char* name, bool& outValue, const bool noisy) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_FLAG, &outValue), name);
+	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_FLAG, &outValue), name, noisy);
 }
 
-bool MPVPlayerModule::GetPropertyInt(const char* name, int64_t& outValue) const
+bool MPVPlayerModule::GetPropertyInt(const char* name, int64_t& outValue, const bool noisy) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_INT64, &outValue), name);
+	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_INT64, &outValue), name, noisy);
 }
 
-bool MPVPlayerModule::GetPropertyString(const char* name, char*& outValue) const
+bool MPVPlayerModule::GetPropertyString(const char* name, char*& outValue, const bool noisy) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING/*MPV_FORMAT_OSD_STRING*/, &outValue), name);
+	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING/*MPV_FORMAT_OSD_STRING*/, &outValue), name, noisy);
 }

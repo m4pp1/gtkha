@@ -25,10 +25,10 @@ private:
 	void ReadINI();
 	void WriteINI();
 
-	bool Ok(int status, const char* param = nullptr) const;
-	bool GetPropertyBool(const char* name, bool& outValue) const;
-	bool GetPropertyInt(const char* name, int64_t& outValue) const;
-	bool GetPropertyString(const char* name, char*& outValue) const;
+	bool Ok(int status, const char* param = nullptr, const bool noisy = true) const;
+	bool GetPropertyBool(const char* name, bool& outValue, const bool noisy = true) const;
+	bool GetPropertyInt(const char* name, int64_t& outValue, const bool noisy = true) const;
+	bool GetPropertyString(const char* name, char*& outValue, const bool noisy = true) const;
 
 private:
 	TransientConfig& mTransientConfig;
