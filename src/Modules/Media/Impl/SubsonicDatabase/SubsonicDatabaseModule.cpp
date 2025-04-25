@@ -1,4 +1,4 @@
-#include "Modules/SubsonicDatabase/SubsonicDatabaseModule.h"
+#include "Modules/Media/Impl/SubsonicDatabase/SubsonicDatabaseModule.h"
 #include "Util/Curl.h"
 #include <stdarg.h>
 

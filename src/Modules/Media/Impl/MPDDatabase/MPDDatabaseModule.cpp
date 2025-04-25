@@ -1,4 +1,4 @@
-#include "Modules/MPDDatabase/MPDDatabaseModule.h"
+#include "Modules/Media/Impl/MPDDatabase/MPDDatabaseModule.h"
 #include <mpd/connection.h>
 #include <mpd/entity.h>
 #include <mpd/queue.h>

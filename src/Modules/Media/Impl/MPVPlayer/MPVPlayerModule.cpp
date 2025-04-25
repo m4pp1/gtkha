@@ -1,4 +1,4 @@
-#include "Modules/MPVPlayer/MPVPlayerModule.h"
+#include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
