@@ -74,7 +74,7 @@ Audio:
 
 Play:
   icon: media-optical
-  layout: gutter
+  layout: linear
   0: # per _gutter, kinda a hack as we don't use a grid iirc
     chooser:
       id: chooser
@@ -96,7 +96,7 @@ Camera:
 #  0:
 Overview:
   icon: "help-faq"
-  layout: gutter
+  layout: linear
   0:
     openMeteo:
       id: weather
@@ -143,7 +143,7 @@ Overview:
 
 
 _gutter:
-  layout: gutter # at time of writing, this isn't actually necessary
+  layout: linear
   0: # data hack, we're always expecting columns. we could bodge around this in loaders making gutter an exception, but that means we have an inconsistent schema, which feels wrong
     #label:
     #  width: 80

@@ -627,7 +627,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 //
 //
 
-static void CreatePage_Gutter(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+static void CreatePage_Linear(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
@@ -704,13 +704,7 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 	globals.mAttachParent = oldParent;
 }
 
-enum class EPageLayout
-{
-	Default,
-	Gutter,
-};
-
-static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page, EPageLayout pageLayout)
+static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page)
 {
 	GtkUIFactoryState globals;
 	globals.mAttachParent = box;
@@ -720,13 +714,13 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 	std::vector<LiveDevice*> pageDevices;
 	LiveDevice::Static_GetDevicesForPage(&page, pageDevices);
 
-	switch(pageLayout)
+	switch(page.mLayout)
 	{
-	case EPageLayout::Default:
+	case EPageLayout::Grid:
 		CreatePage_Grid(globals, pageDevices);
 		break;
-	case EPageLayout::Gutter:
-		CreatePage_Gutter(globals, pageDevices); 
+	case EPageLayout::Linear:
+		CreatePage_Linear(globals, pageDevices); 
 		break;
 	}
 
@@ -757,9 +751,9 @@ public:
 	}
 
 protected:
-	void Create(GtkWidget* parent, const Page& page, EPageLayout layout)
+	void Create(GtkWidget* parent, const Page& page)
 	{
-		InitLiveDevicesForPage(parent, mProvider, page, layout);
+		InitLiveDevicesForPage(parent, mProvider, page);
 	}
 
 	virtual void HandlePage(const Page& page) = 0;
@@ -789,13 +783,8 @@ protected:
 		GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 		assert(vbox);
 
-		// pick layout
-		EPageLayout layout = EPageLayout::Default;
-		if (page.UsesGutterLayout())
-			layout = EPageLayout::Gutter;
-
 		// add contents
-		Create(vbox, page, layout);
+		Create(vbox, page);
 
 		// add vbox to stack
 		gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
@@ -821,7 +810,7 @@ public:
 protected:
 	virtual void HandlePage(const Page& page) override
 	{
-		Create(mParent, page, EPageLayout::Gutter);
+		Create(mParent, page);
 	}
 
 private:

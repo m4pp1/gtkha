@@ -29,12 +29,22 @@ Page* Page::Static_Add(const HNode& pageNode)
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		if (const char* layout = pageNode.GetValue("layout"))
-			page->mLayout = layout;
+			if (!strcmp(layout, "linear"))
+				page->mLayout = EPageLayout::Linear;
+			else (!strcmp(layout, "grid"))
+				;
+			else
+				assertm("%s: invalid page layout", layout);
 
 		if (pageName == "_gutter")
+		{
+			assert(page->mLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though)
 			page->mLocation = EPageLocation::Gutter;
+		}
 		else
+		{
 			page->mLocation = EPageLocation::Stack;
+		}
 
 		gPages.push_back(page);
 	}

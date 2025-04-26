@@ -9,11 +9,17 @@ enum class EPageLocation
 	Gutter,
 };
 
+enum class EPageLayout
+{
+	Linear,
+	Grid,
+};
+
 struct Page
 {
 	std::string mName;
 	std::string mIcon;
-	std::string mLayout;
+	EPageLayout   mLayout = EPageLayout::Grid;
 	EPageLocation mLocation;
 
 	static void Static_Init();
@@ -21,11 +27,6 @@ struct Page
 
 	static Page* Static_Add(const HNode& pageNode);
 	static const Page* Static_Find(const char* pageName);
-
-	bool UsesGutterLayout() const
-	{
-		return mLayout == "gutter";
-	}
 
 	static std::vector<Page*> gPages;
 };
