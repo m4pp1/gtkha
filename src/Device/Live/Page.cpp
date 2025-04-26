@@ -19,16 +19,22 @@ Page* Page::Static_Add(const HNode& pageNode)
 {
 	Page* page = nullptr;
 
-	if (pageNode.mName.length())
+	const std::string& pageName = pageNode.mName;
+	if (pageName.length())
 	{
 		page = new Page;
-		page->mName = pageNode.mName;
+		page->mName = pageName;
 
 		if (const char* value = pageNode.GetValue("icon")) // run: gtk3-icon-browser
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		if (const char* layout = pageNode.GetValue("layout"))
 			page->mLayout = layout;
+
+		if (pageName == "_gutter")
+			page->mLocation = EPageLocation::Gutter;
+		else
+			page->mLocation = EPageLocation::Stack;
 
 		gPages.push_back(page);
 	}

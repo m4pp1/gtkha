@@ -3,22 +3,24 @@
 
 struct HNode;
 
+enum class EPageLocation
+{
+	Stack,
+	Gutter,
+};
+
 struct Page
 {
 	std::string mName;
 	std::string mIcon;
 	std::string mLayout;
+	EPageLocation mLocation;
 
 	static void Static_Init();
 	static void Static_Done();
 
 	static Page* Static_Add(const HNode& pageNode);
 	static const Page* Static_Find(const char* pageName);
-
-	bool IsGutter() const
-	{
-		return mName == "_gutter";
-	}
 
 	bool UsesGutterLayout() const
 	{

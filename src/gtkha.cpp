@@ -740,30 +740,93 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 //
 //
 
-static void ActivatePage(GtkWidget* window, GtkWidget* stack, Sidebar& sidebar, GtkCssProvider* provider, const Page& page)
+class PageLocationHandler
 {
-	const char* pageName = page.mName.c_str();
+public:
+	PageLocationHandler(EPageLocation pageLocation, GtkCssProvider* provider)
+		: mPageLocation(pageLocation)
+		, mProvider(provider)
+	{
+	}
 
-	printf("add page %s\n", pageName);
+	void HandlePages()
+	{
+		for(const Page* page : Page::gPages)
+			if (page->mLocation == mPageLocation)
+				HandlePage(*page);
+	}
 
-	// create a container
-	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	assert(vbox);
+protected:
+	void Create(GtkWidget* parent, const Page& page, EPageLayout layout)
+	{
+		InitLiveDevicesForPage(parent, mProvider, page, layout);
+	}
 
-	// pick layout
-	EPageLayout layout = EPageLayout::Default;
-	if (page.UsesGutterLayout())
-		layout = EPageLayout::Gutter;
+	virtual void HandlePage(const Page& page) = 0;
 
-	// add contents
-	InitLiveDevicesForPage(vbox, provider, page, layout);
+private:
+	EPageLocation mPageLocation;
+	GtkCssProvider* mProvider;
+};
 
-	// add vbox to stack
-	gtk_stack_add_titled(GTK_STACK(stack), vbox, pageName, pageName);
+class StackPageLocationHandler : public PageLocationHandler
+{
+public:
+	StackPageLocationHandler(GtkCssProvider* provider, GtkWidget* stack, Sidebar& sidebar)
+		: PageLocationHandler(EPageLocation::Stack, provider)
+		, mStack(stack)
+		, mSidebar(sidebar)
+	{
+	}
 
-	// register with sidebar
-	sidebar.AddRow(stack, pageName, page.mIcon);
-}
+protected:
+	virtual void HandlePage(const Page& page) override
+	{
+		const char* pageName = page.mName.c_str();
+		printf("add page %s\n", pageName);
+
+		// create a container
+		GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+		assert(vbox);
+
+		// pick layout
+		EPageLayout layout = EPageLayout::Default;
+		if (page.UsesGutterLayout())
+			layout = EPageLayout::Gutter;
+
+		// add contents
+		Create(vbox, page, layout);
+
+		// add vbox to stack
+		gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
+
+		// register with sidebar
+		mSidebar.AddRow(mStack, pageName, page.mIcon);		
+	}
+
+private:
+	GtkWidget* mStack;
+	Sidebar& mSidebar;
+};
+
+class GutterPageLocationHander : public PageLocationHandler
+{
+public:
+	GutterPageLocationHander(GtkCssProvider* provider, GtkWidget* parent)
+		: PageLocationHandler(EPageLocation::Gutter, provider)
+		, mParent(parent)
+	{
+	}
+
+protected:
+	virtual void HandlePage(const Page& page) override
+	{
+		Create(mParent, page, EPageLayout::Gutter);
+	}
+
+private:
+	GtkWidget* mParent;
+};
 
 //
 //
@@ -845,9 +908,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		assert(stack);
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
-		for(const Page* page : Page::gPages)
-			if (page->IsGutter() == false)
-				ActivatePage(window, stack, *gApplicatonState.mSidebar, gApplicatonState.mProvider, *page);
+		StackPageLocationHandler pageHandler(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
+		pageHandler.HandlePages();
 
 		// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
 		GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
@@ -872,9 +934,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
 		// add gutter controls
-		for(const Page* page : Page::gPages)
-			if (page->IsGutter())
-				InitLiveDevicesForPage(bottom, gApplicatonState.mProvider, *page, EPageLayout::Gutter);
+		GutterPageLocationHander pageHandler(gApplicatonState.mProvider, bottom);
+		pageHandler.HandlePages();
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
