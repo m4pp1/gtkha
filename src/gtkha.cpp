@@ -442,6 +442,43 @@ void FreeSources()
 	gReaders.clear();	
 }
 
+Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
+{
+	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+	if (const char* value = deviceNode->GetValue("frequency"))
+	{
+		updateFrequency = atof(value);
+		assert(updateFrequency > 0.0f);
+	}
+
+	const std::string& sectionName = deviceNode->mName;
+	bool bHandled = false;
+	for(Source* source : gSources)
+		if (!bHandled && source->GetName() == sectionName)
+		{
+			if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
+			{
+				refresh.AddSourceDevice(device, source, updateFrequency);
+				return device;
+			}
+		}
+	for(Reader* reader : gReaders)
+		if (!bHandled && reader->GetName() == sectionName)
+			if (Device* device = reader->CreateDeviceFromHNode(*deviceNode))
+			{
+				refresh.AddReaderDevice(device, updateFrequency);
+				return device;
+			}
+
+	#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
+	assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
+	#else
+	if (!bHandled)
+		printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str()); // we _might_ have found a matching source
+	#endif
+	return nullptr;
+}
+
 void CreateDevicesAndUI(RefreshHandler& refresh)
 {
 	struct LiveDeviceSetup
@@ -480,46 +517,11 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 
 			for(const HNode* deviceNode : columnNode->mChildren)
 			{
-				float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
-				if (const char* value = deviceNode->GetValue("frequency"))
+				if (Device* device = CreateDevice(deviceNode, refresh))
 				{
-					updateFrequency = atof(value);
-					assert(updateFrequency > 0.0f);
+					setup.mDevice = device;
+					allDevices.push_back(setup);
 				}
-
-				const std::string& sectionName = deviceNode->mName;
-
-				// create device (from either Source or Reader)
-				bool bHandled = false;
-				for(Source* source : gSources)
-					if (!bHandled && source->GetName() == sectionName)
-					{
-						if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
-						{
-							setup.mDevice = device;
-							allDevices.push_back(setup);
-
-							refresh.AddSourceDevice(device, source, updateFrequency);
-							bHandled = true;
-						}
-					}
-				for(Reader* reader : gReaders)
-					if (!bHandled && reader->GetName() == sectionName)
-						if (Device* device = reader->CreateDeviceFromHNode(*deviceNode))
-						{
-							setup.mDevice = device;
-							allDevices.push_back(setup);
-
-							refresh.AddReaderDevice(device, updateFrequency);
-							bHandled = true;
-						}
-	
-				#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
-				assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
-				#else
-				if (!bHandled)
-					printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str()); // we _might_ have found a matching source
-				#endif
 			}
 		}
 	}
