@@ -557,8 +557,10 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
-void CreateDevicesAndUI(RefreshHandler& refresh)
+// terrible baseclass name, but feels like abstraction is going in the right direction
+class Layout
 {
+public:
 	struct LiveDeviceSetup
 	{
 		Device* mDevice;
@@ -566,7 +568,67 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		int mColumn;
 	};
 
-	std::vector<LiveDeviceSetup> allDevices;
+	Layout() {}
+
+	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) = 0;
+	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) = 0;
+
+protected:
+	void Internal_CreateDevices(const HNode* node, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices)
+	{
+		for(const HNode* deviceNode : node->mChildren)
+		{
+			if (Device* device = CreateDevice(deviceNode, refresh))
+			{
+				setup.mDevice = device;
+				allDevices.push_back(setup);
+			}
+		}
+	}
+};
+
+// column has no meaning
+// in yaml: children are devices
+class LinearLayout : public Layout
+{
+public:
+	LinearLayout() : Layout() {}
+
+	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) override
+	{
+		Internal_CreateDevices(iterNode, setup, refresh, allDevices);
+	}
+	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+};
+
+// each child LiveDevice has an mColumn
+// in yaml: children are the columns, column's children are devices
+class GridLayout : public Layout
+{
+public:
+	GridLayout() : Layout() {}
+
+	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) override
+	{
+		for(const HNode* columnNode : iterNode->mChildren)
+		{
+			int column;
+			bool ok = atoi_safe(columnNode->mName.c_str(), column);
+			assert(ok);
+
+			setup.mColumn = column;
+
+			Internal_CreateDevices(columnNode, setup, refresh, allDevices);
+		}
+	}
+	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+};
+
+std::map<const Page*, Layout*> gLayoutMap; // TODO: fix leak - nothing deletes the 'Layout's contained in the gLayoutMap
+
+void CreateDevicesAndUI(RefreshHandler& refresh)
+{
+	std::vector<Layout::LiveDeviceSetup> allDevices;
 	int badID = 100;
 
 #ifdef USE_YAML_LOADER
@@ -577,35 +639,32 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 #endif
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
+	gLayoutMap.clear();
 	for(const HNode* pageNode : rootNode->mChildren)
 	{
 		Page* page = Page::Static_Add(*pageNode);
 
-		LiveDeviceSetup setup;
+		Layout::LiveDeviceSetup setup;
 		setup.mPage = page;
 
-		// Setup devices on page
-		for(const HNode* columnNode : pageNode->mChildren)
+		Layout* layout = nullptr;
+		switch(page->mLayout)
 		{
-			int column;
-			bool ok = atoi_safe(columnNode->mName.c_str(), column);
-			assert(ok);
-
-			setup.mColumn = column;
-
-			for(const HNode* deviceNode : columnNode->mChildren)
-			{
-				if (Device* device = CreateDevice(deviceNode, refresh))
-				{
-					setup.mDevice = device;
-					allDevices.push_back(setup);
-				}
-			}
+		case EPageLayout::Grid:
+			layout = new GridLayout;
+			break;
+		case EPageLayout::Linear:
+			layout = new LinearLayout;
+			break;
+		default:
+			assert(false);
 		}
+		gLayoutMap.emplace(page, layout);
+		layout->CreateDevices(pageNode, setup, refresh, allDevices);
 	}
 
 	// Create LiveDevices for all Devices
-	for(LiveDeviceSetup& setup : allDevices)
+	for(Layout::LiveDeviceSetup& setup : allDevices)
 	{
 		Device* device = setup.mDevice;
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
@@ -627,7 +686,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 //
 //
 
-static void CreatePage_Linear(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+void LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	for(LiveDevice* liveDevice : liveDevices)
 	{
@@ -659,7 +718,7 @@ static void CreatePage_Linear(GtkUIFactoryState& globals, const std::vector<Live
 	}
 }
 
-static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+void GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -704,7 +763,7 @@ static void CreatePage_Grid(GtkUIFactoryState& globals, const std::vector<LiveDe
 	globals.mAttachParent = oldParent;
 }
 
-static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page& page)
+static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
 {
 	GtkUIFactoryState globals;
 	globals.mAttachParent = box;
@@ -712,17 +771,11 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 	// globals.mCallbackParam will be set later
 
 	std::vector<LiveDevice*> pageDevices;
-	LiveDevice::Static_GetDevicesForPage(&page, pageDevices);
+	LiveDevice::Static_GetDevicesForPage(page, pageDevices);
 
-	switch(page.mLayout)
-	{
-	case EPageLayout::Grid:
-		CreatePage_Grid(globals, pageDevices);
-		break;
-	case EPageLayout::Linear:
-		CreatePage_Linear(globals, pageDevices); 
-		break;
-	}
+	Layout* layout = gLayoutMap[page];
+	assertm(layout, "unrecognised page");
+	layout->CreatePage(globals, pageDevices);
 
 	for(LiveDevice* liveDevice : pageDevices)
 	{
@@ -747,16 +800,16 @@ public:
 	{
 		for(const Page* page : Page::gPages)
 			if (page->mLocation == mPageLocation)
-				HandlePage(*page);
+				HandlePage(page);
 	}
 
 protected:
-	void Create(GtkWidget* parent, const Page& page)
+	void Internal_Create(GtkWidget* parent, const Page* page)
 	{
 		InitLiveDevicesForPage(parent, mProvider, page);
 	}
 
-	virtual void HandlePage(const Page& page) = 0;
+	virtual void HandlePage(const Page* page) = 0;
 
 private:
 	EPageLocation mPageLocation;
@@ -774,9 +827,9 @@ public:
 	}
 
 protected:
-	virtual void HandlePage(const Page& page) override
+	virtual void HandlePage(const Page* page) override
 	{
-		const char* pageName = page.mName.c_str();
+		const char* pageName = page->mName.c_str();
 		printf("add page %s\n", pageName);
 
 		// create a container
@@ -784,13 +837,13 @@ protected:
 		assert(vbox);
 
 		// add contents
-		Create(vbox, page);
+		Internal_Create(vbox, page);
 
 		// add vbox to stack
 		gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
 
 		// register with sidebar
-		mSidebar.AddRow(mStack, pageName, page.mIcon);		
+		mSidebar.AddRow(mStack, pageName, page->mIcon);		
 	}
 
 private:
@@ -808,9 +861,9 @@ public:
 	}
 
 protected:
-	virtual void HandlePage(const Page& page) override
+	virtual void HandlePage(const Page* page) override
 	{
-		Create(mParent, page);
+		Internal_Create(mParent, page);
 	}
 
 private:
