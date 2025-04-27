@@ -557,6 +557,10 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
+//
+//
+//
+
 // terrible baseclass name, but feels like abstraction is going in the right direction
 class Layout
 {
@@ -681,10 +685,6 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	// we can't kill it when the loader goes out of scope
 	delete rootNode;
 }
-
-//
-//
-//
 
 void LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
