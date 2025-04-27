@@ -29,9 +29,7 @@ Page* Page::Static_Add(const HNode& pageNode)
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
 		if (const char* layout = pageNode.GetValue("layout"))
-			if (!strcmp(layout, "linear"))
-				page->mLayout = EPageLayout::Linear;
-			else (!strcmp(layout, "grid"))
+			if (PageLayoutFromString(layout, page->mLayout))
 				;
 			else
 				assertm("%s: invalid page layout", layout);
@@ -64,4 +62,16 @@ const Page* Page::Static_Find(const char* pageName)
 			return page;
 
 	return nullptr;
+}
+
+bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout)
+{
+	if (!strcmp(text, "linear"))
+		outPageLayout = EPageLayout::Linear;
+	else if (!strcmp(text, "grid"))
+		outPageLayout = EPageLayout::Grid;
+	else
+		return false;
+
+	return true;
 }

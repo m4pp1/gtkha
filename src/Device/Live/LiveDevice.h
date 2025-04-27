@@ -19,8 +19,8 @@ class LiveDevice
 {
 public:
 	static void Static_Init(UIMain* uiMain);
-	static void Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column);
-	static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
+	static LiveDevice* Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column);
+	//static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
 	static void Static_PostCreate();
 	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
 	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);

@@ -575,20 +575,39 @@ public:
 	Layout() {}
 
 	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) = 0;
-	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) = 0;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) = 0;
+
+	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
+
+	const std::vector<Device*> GetDevices() const { return mChildDevices; }
+	const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
 
 protected:
 	void Internal_CreateDevices(const HNode* node, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices)
 	{
-		for(const HNode* deviceNode : node->mChildren)
+		for(const HNode* child : node->mChildren)
 		{
-			if (Device* device = CreateDevice(deviceNode, refresh))
+			if (Layout* layout = CreateLayoutFromNode(child, GTK_ORIENTATION_VERTICAL)) // TODO: horrible hack
+			{
+				// recurse
+				layout->CreateDevices(child, setup, refresh, allDevices);
+
+				mChildLayouts.push_back(layout);
+			}
+			else if (Device* device = CreateDevice(child, refresh))
 			{
 				setup.mDevice = device;
 				allDevices.push_back(setup);
+
+				// hopefuly remove LiveDevice::Static_GetDevicesForPage()
+				mChildDevices.push_back(device);
 			}
 		}
 	}
+
+private:
+	std::vector<Layout*> mChildLayouts;
+	std::vector<Device*> mChildDevices;
 };
 
 // column has no meaning
@@ -596,13 +615,20 @@ protected:
 class LinearLayout : public Layout
 {
 public:
-	LinearLayout() : Layout() {}
+	LinearLayout(GtkOrientation orientation)
+		: Layout()
+		, mOrientation(orientation)
+	{
+	}
 
 	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) override
 	{
 		Internal_CreateDevices(iterNode, setup, refresh, allDevices);
 	}
-	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+
+private:
+	GtkOrientation mOrientation;
 };
 
 // each child LiveDevice has an mColumn
@@ -625,10 +651,46 @@ public:
 			Internal_CreateDevices(columnNode, setup, refresh, allDevices);
 		}
 	}
-	virtual void CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
 };
 
+Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
+{
+	if (const char* value = node->GetValue("layout"))
+	{
+		EPageLayout layout;
+		if (PageLayoutFromString(value, layout))
+		{
+			switch(layout)
+			{
+			case EPageLayout::Grid:
+				return new GridLayout;
+				break;
+			case EPageLayout::Linear:
+				{
+					// note: param 'orientation' is now a default
+					if (const char* value = node->GetValue("orient"))
+						if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
+							orientation = GTK_ORIENTATION_VERTICAL;
+						else if (!strcmp(value, "horizontal"))
+							orientation = GTK_ORIENTATION_HORIZONTAL;
+						else
+							assert(false);
+
+					return new LinearLayout(orientation);
+				}
+				break;
+			default:
+				assert(false);
+			}
+		}
+	}
+
+	return nullptr;
+}
+
 std::map<const Page*, Layout*> gLayoutMap; // TODO: fix leak - nothing deletes the 'Layout's contained in the gLayoutMap
+std::map<Device*, LiveDevice*> gDeviceMap; // TODO: we can avoid this by just creating the LiveDevice when we create the device
 
 void CreateDevicesAndUI(RefreshHandler& refresh)
 {
@@ -651,18 +713,9 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		Layout::LiveDeviceSetup setup;
 		setup.mPage = page;
 
-		Layout* layout = nullptr;
-		switch(page->mLayout)
-		{
-		case EPageLayout::Grid:
-			layout = new GridLayout;
-			break;
-		case EPageLayout::Linear:
-			layout = new LinearLayout;
-			break;
-		default:
-			assert(false);
-		}
+		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
+		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);
+		assert(layout);
 		gLayoutMap.emplace(page, layout);
 		layout->CreateDevices(pageNode, setup, refresh, allDevices);
 	}
@@ -674,11 +727,12 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 		device->mIDInt = badID++;
 
-		LiveDevice::Static_AddUninitDevice(
+		LiveDevice* liveDevice = LiveDevice::Static_AddUninitDevice(
 			device, 
 			std::string(device->mName.mText),
 			setup.mPage,
 			setup.mColumn);
+		gDeviceMap.emplace(device, liveDevice);
 	}
 
 	// probably should be a better way to manage this
@@ -686,8 +740,19 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	delete rootNode;
 }
 
-void LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
+	GtkWidget* box = gtk_box_new(mOrientation, 0);
+
+	// fix for box's container_add doesn't auto-fill
+	if (GTK_IS_BOX(globals.mAttachParent))
+		gtk_box_pack_start(GTK_BOX(globals.mAttachParent), box, true, true, 0);
+	else
+		gtk_container_add(GTK_CONTAINER(globals.mAttachParent), box);
+
+	GtkWidget* oldParent = globals.mAttachParent;
+	globals.mAttachParent = box;
+
 	for(LiveDevice* liveDevice : liveDevices)
 	{
 		std::vector<UIControl*> controls;
@@ -716,9 +781,13 @@ void LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<Live
 			}
 		}
 	}
+
+	globals.mAttachParent = oldParent;
+
+	return box;
 }
 
-void GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -761,9 +830,11 @@ void GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDe
 	}
 
 	globals.mAttachParent = oldParent;
+
+	return grid;
 }
 
-static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
+static void InitLiveDevicesForLayout(GtkWidget* box, GtkCssProvider* provider, Layout* layout)
 {
 	GtkUIFactoryState globals;
 	globals.mAttachParent = box;
@@ -771,16 +842,35 @@ static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, con
 	// globals.mCallbackParam will be set later
 
 	std::vector<LiveDevice*> pageDevices;
+#if 0	
 	LiveDevice::Static_GetDevicesForPage(page, pageDevices);
-
-	Layout* layout = gLayoutMap[page];
-	assertm(layout, "unrecognised page");
-	layout->CreatePage(globals, pageDevices);
+#else	
+	std::vector<Device*> devices = layout->GetDevices();
+	for(Device* device : devices)
+	{
+		LiveDevice* liveDevice = gDeviceMap[device];
+		pageDevices.push_back(liveDevice);
+	}
+#endif
+	GtkWidget* container = layout->CreatePage(globals, pageDevices);
 
 	for(LiveDevice* liveDevice : pageDevices)
 	{
 		liveDevice->PostAttach();
 	}
+
+	// recurse
+	for(Layout* layout : layout->GetLayouts())
+	{
+		InitLiveDevicesForLayout(container, provider, layout);
+	}
+}
+
+static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
+{
+	Layout* layout = gLayoutMap[page];
+	assertm(layout, "unrecognised page");
+	InitLiveDevicesForLayout(box, provider, layout);
 }
 
 //

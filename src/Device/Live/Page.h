@@ -15,6 +15,8 @@ enum class EPageLayout
 	Grid,
 };
 
+bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout);
+
 struct Page
 {
 	std::string mName;

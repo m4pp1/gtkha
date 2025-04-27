@@ -23,9 +23,11 @@ void LiveDevice::Static_Init(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-void LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column)
+LiveDevice* LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column)
 {
-	gLiveDevices.push_back(new LiveDevice(device, label, page, column));
+	LiveDevice* liveDevice = new LiveDevice(device, label, page, column);
+	gLiveDevices.push_back(liveDevice);
+	return liveDevice;
 }
 
 LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Page* page, const int column)
@@ -59,12 +61,12 @@ LiveDevice::~LiveDevice()
 // Expose devices for page creation
 //
 
-void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices)
+/*void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices)
 {
 	for(LiveDevice* liveDevice : gLiveDevices)
 		if (liveDevice->mPage == page)
 			outDevices.push_back(liveDevice);
-}
+}*/
 
 //
 // Control setup

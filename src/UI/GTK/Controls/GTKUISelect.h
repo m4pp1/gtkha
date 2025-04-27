@@ -44,7 +44,9 @@ public:
 		GtkWidget* parent = gtk_widget_get_parent(mWidget);
 
 		// get attachment point (somewhat clumsily, using gvalue)
-		int left, top;
+		bool parentIsGrid = GTK_IS_GRID(parent);
+		int left = 0, top = 0;
+		if (parentIsGrid)
 		{
 			GValue leftv = G_VALUE_INIT;
 			GValue topv = G_VALUE_INIT;
@@ -72,13 +74,16 @@ public:
 			// remove combobox & reattach with button first
 			gtk_container_remove(GTK_CONTAINER(parent), mWidget);
 
-			// TODO: 
-			// - shouldn't assume parent is a grid
-			//   (possibly python abstraction is more tolerant, or maybe it only works because python isn't statically typed)
-			// - possible solution would be to wrap both controls inside another grid container, 
-			//   as i don't imagine a box container supports overlapping controls
-			gtk_grid_attach(GTK_GRID(parent), button,  left, top, 1, 1);
-			gtk_grid_attach(GTK_GRID(parent), mWidget, left, top, 1, 1);
+			if (parentIsGrid)
+			{
+				gtk_grid_attach(GTK_GRID(parent), button,  left, top, 1, 1);
+				gtk_grid_attach(GTK_GRID(parent), mWidget, left, top, 1, 1);
+			}
+			else
+			{
+				gtk_container_add(GTK_CONTAINER(parent), button);
+				gtk_container_add(GTK_CONTAINER(parent), mWidget);
+			}
 
 			g_object_unref(mWidget);
 		}
