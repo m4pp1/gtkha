@@ -46,38 +46,3 @@ private:
 	std::vector<Layout*> mChildLayouts;
 	std::vector<DeviceData> mChildDevices;
 };
-
-//
-// DeviceData::mColumn has no meaning
-// in yaml: children are devices
-//
-
-class LinearLayout : public Layout
-{
-public:
-	LinearLayout(GtkOrientation orientation);
-
-	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) override;
-
-protected:	
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
-
-private:
-	GtkOrientation mOrientation;
-};
-
-//
-// each child LiveDevice has an mColumn
-// in yaml: children are the columns, column's children are devices
-//
-
-class GridLayout : public Layout
-{
-public:
-	GridLayout() : Layout() {}
-
-	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) override;
-
-protected:	
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
-};
