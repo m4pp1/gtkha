@@ -31,7 +31,6 @@ public:
 
 	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
 
-	std::vector<DeviceData>& GetChildDevices() { return mChildDevices; }
 	const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
 
 protected:
