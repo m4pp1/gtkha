@@ -683,7 +683,52 @@ public:
 	}
 
 protected:	
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override
+	{
+		GtkWidget* box = gtk_box_new(mOrientation, 0);
+	
+		// fix for box's container_add doesn't auto-fill
+		if (GTK_IS_BOX(globals.mAttachParent))
+			gtk_box_pack_start(GTK_BOX(globals.mAttachParent), box, true, true, 0);
+		else
+			gtk_container_add(GTK_CONTAINER(globals.mAttachParent), box);
+	
+		GtkWidget* oldParent = globals.mAttachParent;
+		globals.mAttachParent = box;
+	
+		for(const Layout::DeviceData& data : deviceDatas)
+		{
+			std::vector<UIControl*> controls;
+			bool shouldFillParent = false;
+			data.mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
+	
+			bool packExpand = false;
+			bool packFill = false;
+			int packPadding = 5; // previously we used grid, which assumed spacing 0
+			if (shouldFillParent)
+			{
+				packExpand = true;
+				packFill = true;
+				packPadding = 0;
+			}
+	
+			for(UIControl* control : controls)
+			{
+				GtkUIControl* native = (GtkUIControl*)control->mImpl;
+	
+				if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
+				{
+					GtkWidget* widget = native->GetWidget();
+	
+					gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
+				}
+			}
+		}
+	
+		globals.mAttachParent = oldParent;
+	
+		return box;
+	}
 
 private:
 	GtkOrientation mOrientation;
@@ -713,7 +758,52 @@ public:
 	}
 
 protected:	
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override
+	{
+		GtkWidget* grid = gtk_grid_new();
+		gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
+	
+		// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
+		// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
+		// it can only be assumed actually attached in GtkUIControl::PostAttach() later.
+		GtkWidget* oldParent = globals.mAttachParent;
+		globals.mAttachParent = grid;
+	
+		static const int MaxColumns = 2;
+		int row[MaxColumns]; // row number for each of the columns
+		memset(row, 0, sizeof(row));
+	
+		for(const Layout::DeviceData& data : deviceDatas)
+		{
+			Device* device = data.mDevice;
+	
+			int colIdx = data.mColumn;
+			int rowIdx = row[colIdx];
+			
+			std::vector<UIControl*> controls;
+			bool dummy;
+			data.mLiveDevice->CreateUI(&globals, controls, dummy);
+	
+			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
+			for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
+			{
+				UIControl* control = controls[x];
+				GtkUIControl* native = (GtkUIControl*)control->mImpl;
+	
+				{
+					GtkWidget* widget = native->GetWidget();
+	
+					gtk_grid_attach(GTK_GRID(grid), widget, colIdx * MaxColumns + x, rowIdx, 1, 1);
+				}
+			}
+	
+			row[colIdx]++;
+		}
+	
+		globals.mAttachParent = oldParent;
+	
+		return grid;
+	}
 };
 
 Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
@@ -780,100 +870,6 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	// probably should be a better way to manage this
 	// we can't kill it when the loader goes out of scope
 	delete rootNode;
-}
-
-GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas)
-{
-	GtkWidget* box = gtk_box_new(mOrientation, 0);
-
-	// fix for box's container_add doesn't auto-fill
-	if (GTK_IS_BOX(globals.mAttachParent))
-		gtk_box_pack_start(GTK_BOX(globals.mAttachParent), box, true, true, 0);
-	else
-		gtk_container_add(GTK_CONTAINER(globals.mAttachParent), box);
-
-	GtkWidget* oldParent = globals.mAttachParent;
-	globals.mAttachParent = box;
-
-	for(const Layout::DeviceData& data : deviceDatas)
-	{
-		std::vector<UIControl*> controls;
-		bool shouldFillParent = false;
-		data.mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
-
-		bool packExpand = false;
-		bool packFill = false;
-		int packPadding = 5; // previously we used grid, which assumed spacing 0
-		if (shouldFillParent)
-		{
-			packExpand = true;
-			packFill = true;
-			packPadding = 0;
-		}
-
-		for(UIControl* control : controls)
-		{
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-			{
-				GtkWidget* widget = native->GetWidget();
-
-				gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
-			}
-		}
-	}
-
-	globals.mAttachParent = oldParent;
-
-	return box;
-}
-
-GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas)
-{
-	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
-
-	// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
-	// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
-	// it can only be assumed actually attached in GtkUIControl::PostAttach() later.
-	GtkWidget* oldParent = globals.mAttachParent;
-	globals.mAttachParent = grid;
-
-	static const int MaxColumns = 2;
-	int row[MaxColumns]; // row number for each of the columns
-	memset(row, 0, sizeof(row));
-
-	for(const Layout::DeviceData& data : deviceDatas)
-	{
-		Device* device = data.mDevice;
-
-		int colIdx = data.mColumn;
-		int rowIdx = row[colIdx];
-		
-		std::vector<UIControl*> controls;
-		bool dummy;
-		data.mLiveDevice->CreateUI(&globals, controls, dummy);
-
-		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
-		{
-			UIControl* control = controls[x];
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-			{
-				GtkWidget* widget = native->GetWidget();
-
-				gtk_grid_attach(GTK_GRID(grid), widget, colIdx * MaxColumns + x, rowIdx, 1, 1);
-			}
-		}
-
-		row[colIdx]++;
-	}
-
-	globals.mAttachParent = oldParent;
-
-	return grid;
 }
 
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
