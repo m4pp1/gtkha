@@ -565,45 +565,52 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 class Layout
 {
 public:
-	struct LiveDeviceSetup
+	struct DeviceData
 	{
 		std::string mPath;
 		Device* mDevice;
-		Page* mPage;
+		LiveDevice* mLiveDevice;
 		int mColumn;
 	};
 
 	Layout() {}
 
-	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) = 0;
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) = 0;
+	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) = 0;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) = 0;
 
 	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
 
-	const std::vector<Device*> GetDevices() const { return mChildDevices; }
+	std::vector<DeviceData>& GetChildDevices() { return mChildDevices; }
 	const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
 
 protected:
-	void Internal_CreateDevices(const HNode* node, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices)
+	void Internal_CreateDevices(const HNode* node, DeviceData& deviceData, RefreshHandler& refresh)
 	{
 		for(const HNode* child : node->mChildren)
 		{
 			if (Layout* layout = CreateLayoutFromNode(child, GTK_ORIENTATION_VERTICAL)) // TODO: horrible hack
 			{
 				// recurse
-				layout->CreateDevices(child, setup, refresh, allDevices);
+				layout->CreateDevices(child, refresh);
 
 				mChildLayouts.push_back(layout);
 			}
 			else if (Device* device = CreateDevice(child, refresh))
 			{
-				setup.mPath = BuildPath(child);
+				deviceData.mPath = BuildPath(child);
+				deviceData.mDevice = device;
 
-				setup.mDevice = device;
-				allDevices.push_back(setup);
+				int badID = gBadID++;
+				printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
+				device->mIDInt = badID;
+				
+				deviceData.mLiveDevice = LiveDevice::Static_AddUninitDevice(
+					device, 
+					std::string(device->mName.mText),
+					deviceData.mPath);
 
 				// hopefuly remove LiveDevice::Static_GetDevicesForPage()
-				mChildDevices.push_back(device);
+				mChildDevices.push_back(deviceData);
 			}
 		}
 	}
@@ -627,9 +634,13 @@ private:
 	}
 
 private:
+	static int gBadID;
 	std::vector<Layout*> mChildLayouts;
-	std::vector<Device*> mChildDevices;
+	std::vector<DeviceData> mChildDevices;
 };
+
+int Layout::gBadID = 0;
+
 
 // column has no meaning
 // in yaml: children are devices
@@ -642,11 +653,13 @@ public:
 	{
 	}
 
-	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) override
+	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) override
 	{
-		Internal_CreateDevices(iterNode, setup, refresh, allDevices);
+		DeviceData data;
+
+		Internal_CreateDevices(iterNode, data, refresh);
 	}
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
 
 private:
 	GtkOrientation mOrientation;
@@ -659,20 +672,22 @@ class GridLayout : public Layout
 public:
 	GridLayout() : Layout() {}
 
-	virtual void CreateDevices(const HNode* iterNode, LiveDeviceSetup& setup, RefreshHandler& refresh, std::vector<LiveDeviceSetup>& allDevices) override
+	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) override
 	{
+		DeviceData data;
+
 		for(const HNode* columnNode : iterNode->mChildren)
 		{
 			int column;
 			bool ok = atoi_safe(columnNode->mName.c_str(), column);
 			assert(ok);
 
-			setup.mColumn = column;
+			data.mColumn = column;
 
-			Internal_CreateDevices(columnNode, setup, refresh, allDevices);
+			Internal_CreateDevices(columnNode, data, refresh);
 		}
 	}
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices) override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
 };
 
 Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
@@ -711,11 +726,9 @@ Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientati
 }
 
 std::map<const Page*, Layout*> gLayoutMap; // TODO: fix leak - nothing deletes the 'Layout's contained in the gLayoutMap
-std::map<Device*, LiveDevice*> gDeviceMap; // TODO: we can avoid this by just creating the LiveDevice when we create the device
 
 void CreateDevicesAndUI(RefreshHandler& refresh)
 {
-	std::vector<Layout::LiveDeviceSetup> allDevices;
 	int badID = 100;
 
 #ifdef USE_YAML_LOADER
@@ -731,29 +744,11 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	{
 		Page* page = Page::Static_Add(*pageNode);
 
-		Layout::LiveDeviceSetup setup;
-		setup.mPage = page;
-
 		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
 		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);
 		assert(layout);
 		gLayoutMap.emplace(page, layout);
-		layout->CreateDevices(pageNode, setup, refresh, allDevices);
-	}
-
-	// Create LiveDevices for all Devices
-	for(Layout::LiveDeviceSetup& setup : allDevices)
-	{
-		Device* device = setup.mDevice;
-		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
-		device->mIDInt = badID++;
-
-		LiveDevice* liveDevice = LiveDevice::Static_AddUninitDevice(
-			device, 
-			std::string(device->mName.mText),
-			setup.mPage,
-			setup.mColumn);
-		gDeviceMap.emplace(device, liveDevice);
+		layout->CreateDevices(pageNode, refresh);
 	}
 
 	// probably should be a better way to manage this
@@ -761,7 +756,7 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 	delete rootNode;
 }
 
-GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas)
 {
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
 
@@ -774,11 +769,11 @@ GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vecto
 	GtkWidget* oldParent = globals.mAttachParent;
 	globals.mAttachParent = box;
 
-	for(LiveDevice* liveDevice : liveDevices)
+	for(const Layout::DeviceData& data : deviceDatas)
 	{
 		std::vector<UIControl*> controls;
 		bool shouldFillParent = false;
-		liveDevice->CreateUI(&globals, controls, shouldFillParent);
+		data.mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
 
 		bool packExpand = false;
 		bool packFill = false;
@@ -808,7 +803,7 @@ GtkWidget* LinearLayout::CreatePage(GtkUIFactoryState& globals, const std::vecto
 	return box;
 }
 
-GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<LiveDevice*>& liveDevices)
+GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -823,16 +818,16 @@ GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<
 	int row[MaxColumns]; // row number for each of the columns
 	memset(row, 0, sizeof(row));
 
-	for(LiveDevice* liveDevice : liveDevices)
+	for(const Layout::DeviceData& data : deviceDatas)
 	{
-		Device* device = liveDevice->GetDevice();
+		Device* device = data.mDevice;
 
-		int colIdx = liveDevice->GetColumn();
+		int colIdx = data.mColumn;
 		int rowIdx = row[colIdx];
 		
 		std::vector<UIControl*> controls;
 		bool dummy;
-		liveDevice->CreateUI(&globals, controls, dummy);
+		data.mLiveDevice->CreateUI(&globals, controls, dummy);
 
 		// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
 		for(int x = 0; x < std::min(controls.size(), (size_t)2); ++x)
@@ -862,22 +857,12 @@ static void InitLiveDevicesForLayout(GtkWidget* box, GtkCssProvider* provider, L
 	globals.mProvider = provider;
 	// globals.mCallbackParam will be set later
 
-	std::vector<LiveDevice*> pageDevices;
-#if 0	
-	LiveDevice::Static_GetDevicesForPage(page, pageDevices);
-#else	
-	std::vector<Device*> devices = layout->GetDevices();
-	for(Device* device : devices)
-	{
-		LiveDevice* liveDevice = gDeviceMap[device];
-		pageDevices.push_back(liveDevice);
-	}
-#endif
-	GtkWidget* container = layout->CreatePage(globals, pageDevices);
+	const std::vector<Layout::DeviceData>& deviceDatas = layout->GetChildDevices();
+	GtkWidget* container = layout->CreatePage(globals, deviceDatas);
 
-	for(LiveDevice* liveDevice : pageDevices)
+	for(const Layout::DeviceData& data : deviceDatas)
 	{
-		liveDevice->PostAttach();
+		data.mLiveDevice->PostAttach();
 	}
 
 	// recurse

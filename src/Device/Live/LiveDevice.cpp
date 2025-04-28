@@ -23,18 +23,17 @@ void LiveDevice::Static_Init(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-LiveDevice* LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column)
+LiveDevice* LiveDevice::Static_AddUninitDevice(Device* device, const std::string& label, const std::string& path)
 {
-	LiveDevice* liveDevice = new LiveDevice(device, label, page, column);
+	LiveDevice* liveDevice = new LiveDevice(device, label, path);
 	gLiveDevices.push_back(liveDevice);
 	return liveDevice;
 }
 
-LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const Page* page, const int column)
+LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const std::string& path)
 	: mDevice(device)
 	, mFriendlyName(friendlyName)
-	, mPage(page)
-	, mColumn(column)
+	, mPath(path)
 	, mDeviceUI(nullptr)
 	, mSyncUpdate(device->mOwner->NeedsSyncUpdate())
 {
@@ -56,17 +55,6 @@ LiveDevice::~LiveDevice()
 	delete mDeviceUI;
 	delete mDevice;
 }
-
-//
-// Expose devices for page creation
-//
-
-/*void LiveDevice::Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices)
-{
-	for(LiveDevice* liveDevice : gLiveDevices)
-		if (liveDevice->mPage == page)
-			outDevices.push_back(liveDevice);
-}*/
 
 //
 // Control setup
@@ -144,9 +132,9 @@ void LiveDevice::Static_PostCreate()
 
 void LiveDevice::PostCreate()
 {
-	assertm(mHadCreateUI, "%s: LiveDevice has not had CreateUI(), eg. no PageCreate_() call for page %s\n",
+	assertm(mHadCreateUI, "%s: LiveDevice has not had CreateUI(), eg. no PageCreate_() call for path %s\n",
 		mFriendlyName.c_str(), 
-		mPage->mName.c_str());
+		mPath.c_str());
 
 	// no point updating the state, just re-apply it
 	CopyUIControlToNative();

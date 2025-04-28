@@ -19,8 +19,7 @@ class LiveDevice
 {
 public:
 	static void Static_Init(UIMain* uiMain);
-	static LiveDevice* Static_AddUninitDevice(Device* device, const std::string& label, const Page* page, const int column);
-	//static void Static_GetDevicesForPage(const Page* page, std::vector<LiveDevice*>& outDevices);
+	static LiveDevice* Static_AddUninitDevice(Device* device, const std::string& label, const std::string& path);
 	static void Static_PostCreate();
 	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
 	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);
@@ -28,14 +27,13 @@ public:
 	static void Static_CleanUp();
 
 	Device* GetDevice() { return mDevice; }
-	const int GetColumn() const { return mColumn; }
 	void CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outShouldFillParent);
 	void PostAttach();
 
 protected:
 	// these can be private, but are just the methods called by static functions,
 	// separating from methods called interally
-	LiveDevice(Device* device, const std::string& friendlyName, const Page* page, const int column);
+	LiveDevice(Device* device, const std::string& friendlyName, const std::string& path);
 	~LiveDevice();
 	bool NeedsRefresh(std::vector<Device*>& refreshDevices) const;
 
@@ -44,8 +42,7 @@ protected:
 private:
 	Device* mDevice;
 	std::string mFriendlyName;
-	const Page* mPage;
-	int mColumn;
+	std::string mPath;
 	DeviceUI* mDeviceUI;
 	bool mSyncUpdate;
 
