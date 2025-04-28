@@ -477,8 +477,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		assert(stack);
 		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
-		StackPageLocationHandler pageHandler(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
-		pageHandler.HandlePages();
+		HandleStackPages(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
 
 		// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
 		GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
@@ -503,8 +502,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
 		// add gutter controls
-		GutterPageLocationHander pageHandler(gApplicatonState.mProvider, bottom);
-		pageHandler.HandlePages();
+		HandleGutterPages(gApplicatonState.mProvider, bottom);
 
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);

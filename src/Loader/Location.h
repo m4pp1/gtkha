@@ -26,31 +26,5 @@ private:
 //
 //
 
-class StackPageLocationHandler : public PageLocationHandler
-{
-public:
-	StackPageLocationHandler(GtkCssProvider* provider, GtkWidget* stack, Sidebar& sidebar);
-
-protected:
-	virtual void HandlePage(const Page* page) override;
-
-private:
-	GtkWidget* mStack;
-	Sidebar& mSidebar;
-};
-
-//
-//
-//
-
-class GutterPageLocationHander : public PageLocationHandler
-{
-public:
-	GutterPageLocationHander(GtkCssProvider* provider, GtkWidget* parent);
-
-protected:
-	virtual void HandlePage(const Page* page) override;
-
-private:
-	GtkWidget* mParent;
-};
+void HandleStackPages(GtkCssProvider* provider, GtkWidget* stack, Sidebar& sidebar);
+void HandleGutterPages(GtkCssProvider* provider, GtkWidget* parent);
