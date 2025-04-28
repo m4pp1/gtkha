@@ -567,6 +567,7 @@ class Layout
 public:
 	struct LiveDeviceSetup
 	{
+		std::string mPath;
 		Device* mDevice;
 		Page* mPage;
 		int mColumn;
@@ -596,6 +597,8 @@ protected:
 			}
 			else if (Device* device = CreateDevice(child, refresh))
 			{
+				setup.mPath = BuildPath(child);
+
 				setup.mDevice = device;
 				allDevices.push_back(setup);
 
@@ -603,6 +606,24 @@ protected:
 				mChildDevices.push_back(device);
 			}
 		}
+	}
+
+private:
+	std::string BuildPath(const HNode* node)
+	{
+		std::vector<const HNode*> nodes;
+		for(const HNode* visit = node; visit; visit = visit->mParent)
+			nodes.push_back(visit);
+
+		std::string path;
+		for(int i = nodes.size() - 1; i >= 0; --i)
+		{
+			path += nodes[i]->mName;
+			if (i)
+				path += ".";
+		}
+
+		return path;
 	}
 
 private:
