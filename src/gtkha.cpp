@@ -576,7 +576,27 @@ public:
 	Layout() {}
 
 	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) = 0;
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) = 0;
+
+	void CreatePage(GtkWidget* box, GtkCssProvider* provider)
+	{
+		GtkUIFactoryState globals;
+		globals.mAttachParent = box;
+		globals.mProvider = provider;
+		// globals.mCallbackParam will be set later
+	
+		GtkWidget* container = CreatePage(globals, mChildDevices);
+	
+		for(const Layout::DeviceData& data : mChildDevices)
+		{
+			data.mLiveDevice->PostAttach();
+		}
+	
+		// recurse
+		for(Layout* layout : mChildLayouts)
+		{
+			layout->CreatePage(container, provider);
+		}
+	}
 
 	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
 
@@ -584,6 +604,8 @@ public:
 	const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
 
 protected:
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) = 0;
+
 	void Internal_CreateDevices(const HNode* node, DeviceData& deviceData, RefreshHandler& refresh)
 	{
 		for(const HNode* child : node->mChildren)
@@ -659,6 +681,8 @@ public:
 
 		Internal_CreateDevices(iterNode, data, refresh);
 	}
+
+protected:	
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
 
 private:
@@ -687,6 +711,8 @@ public:
 			Internal_CreateDevices(columnNode, data, refresh);
 		}
 	}
+
+protected:	
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) override;
 };
 
@@ -850,33 +876,11 @@ GtkWidget* GridLayout::CreatePage(GtkUIFactoryState& globals, const std::vector<
 	return grid;
 }
 
-static void InitLiveDevicesForLayout(GtkWidget* box, GtkCssProvider* provider, Layout* layout)
-{
-	GtkUIFactoryState globals;
-	globals.mAttachParent = box;
-	globals.mProvider = provider;
-	// globals.mCallbackParam will be set later
-
-	const std::vector<Layout::DeviceData>& deviceDatas = layout->GetChildDevices();
-	GtkWidget* container = layout->CreatePage(globals, deviceDatas);
-
-	for(const Layout::DeviceData& data : deviceDatas)
-	{
-		data.mLiveDevice->PostAttach();
-	}
-
-	// recurse
-	for(Layout* layout : layout->GetLayouts())
-	{
-		InitLiveDevicesForLayout(container, provider, layout);
-	}
-}
-
 static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
 {
 	Layout* layout = gLayoutMap[page];
 	assertm(layout, "unrecognised page");
-	InitLiveDevicesForLayout(box, provider, layout);
+	layout->CreatePage(box, provider);
 }
 
 //
