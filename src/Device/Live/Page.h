@@ -17,12 +17,14 @@ enum class EPageLayout
 
 bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout);
 
+class Layout;
+
 struct Page
 {
 	std::string mName;
 	std::string mIcon;
-	EPageLayout   mLayout = EPageLayout::Grid;
 	EPageLocation mLocation;
+	Layout* mLayout = nullptr; // TODO: something needs to delete this, complicated by the fact our dtor doesn't know its type
 
 	static void Static_Init();
 	static void Static_Done();

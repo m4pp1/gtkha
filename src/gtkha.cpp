@@ -806,42 +806,45 @@ protected:
 	}
 };
 
-Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
+bool PageLayoutFromNode(const HNode* node, EPageLayout& pageLayout)
 {
 	if (const char* value = node->GetValue("layout"))
-	{
-		EPageLayout layout;
-		if (PageLayoutFromString(value, layout))
-		{
-			switch(layout)
-			{
-			case EPageLayout::Grid:
-				return new GridLayout;
-				break;
-			case EPageLayout::Linear:
-				{
-					// note: param 'orientation' is now a default
-					if (const char* value = node->GetValue("orient"))
-						if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
-							orientation = GTK_ORIENTATION_VERTICAL;
-						else if (!strcmp(value, "horizontal"))
-							orientation = GTK_ORIENTATION_HORIZONTAL;
-						else
-							assert(false);
+		if (PageLayoutFromString(value, pageLayout))
+			return true;
+	return false;
+}
 
-					return new LinearLayout(orientation);
-				}
-				break;
-			default:
-				assert(false);
+Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
+{
+	EPageLayout layout;
+	if (PageLayoutFromNode(node, layout))
+	{
+		switch(layout)
+		{
+		case EPageLayout::Grid:
+			return new GridLayout;
+			break;
+		case EPageLayout::Linear:
+			{
+				// note: param 'orientation' is now a default
+				if (const char* value = node->GetValue("orient"))
+					if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
+						orientation = GTK_ORIENTATION_VERTICAL;
+					else if (!strcmp(value, "horizontal"))
+						orientation = GTK_ORIENTATION_HORIZONTAL;
+					else
+						assert(false);
+
+				return new LinearLayout(orientation);
 			}
+			break;
+		default:
+			assert(false);
 		}
 	}
 
 	return nullptr;
 }
-
-std::map<const Page*, Layout*> gLayoutMap; // TODO: fix leak - nothing deletes the 'Layout's contained in the gLayoutMap
 
 void CreateDevicesAndUI(RefreshHandler& refresh)
 {
@@ -855,28 +858,27 @@ void CreateDevicesAndUI(RefreshHandler& refresh)
 #endif
 
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
-	gLayoutMap.clear();
 	for(const HNode* pageNode : rootNode->mChildren)
 	{
 		Page* page = Page::Static_Add(*pageNode);
+		assert(page);
+
+		EPageLayout pageLayout;
+		bool valid = PageLayoutFromNode(pageNode, pageLayout);
+		assert(valid);
+		if (page->mLocation == EPageLocation::Gutter)
+			assert(pageLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though);
 
 		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
 		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);
 		assert(layout);
-		gLayoutMap.emplace(page, layout);
+		page->mLayout = layout;
 		layout->CreateDevices(pageNode, refresh);
 	}
 
 	// probably should be a better way to manage this
 	// we can't kill it when the loader goes out of scope
 	delete rootNode;
-}
-
-static void InitLiveDevicesForPage(GtkWidget* box, GtkCssProvider* provider, const Page* page)
-{
-	Layout* layout = gLayoutMap[page];
-	assertm(layout, "unrecognised page");
-	layout->CreatePage(box, provider);
 }
 
 //
@@ -902,7 +904,7 @@ public:
 protected:
 	void Internal_Create(GtkWidget* parent, const Page* page)
 	{
-		InitLiveDevicesForPage(parent, mProvider, page);
+		page->mLayout->CreatePage(parent, mProvider);
 	}
 
 	virtual void HandlePage(const Page* page) = 0;

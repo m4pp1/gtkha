@@ -28,15 +28,8 @@ Page* Page::Static_Add(const HNode& pageNode)
 		if (const char* value = pageNode.GetValue("icon")) // run: gtk3-icon-browser
 			page->mIcon = value; // gutter won't have an icon, but probably everything else should
 
-		if (const char* layout = pageNode.GetValue("layout"))
-			if (PageLayoutFromString(layout, page->mLayout))
-				;
-			else
-				assertm("%s: invalid page layout", layout);
-
 		if (pageName == "_gutter")
 		{
-			assert(page->mLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though)
 			page->mLocation = EPageLocation::Gutter;
 		}
 		else
