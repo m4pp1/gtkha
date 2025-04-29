@@ -140,11 +140,13 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 		Page* page = Page::Static_Add(*pageNode);
 		assert(page);
 
+		#if 0 // this data is now private, i'm not convinced it's worth keeping the functionality
 		EPageLayout pageLayout;
 		bool valid = PageLayoutFromNode(pageNode, pageLayout);
 		assert(valid);
 		if (page->mLocation == EPageLocation::Gutter)
 			assert(pageLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though);
+		#endif
 
 		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
 		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);

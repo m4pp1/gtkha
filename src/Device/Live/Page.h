@@ -9,14 +9,6 @@ enum class EPageLocation
 	Gutter,
 };
 
-enum class EPageLayout
-{
-	Linear,
-	Grid,
-};
-
-bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout);
-
 class Layout;
 
 struct Page

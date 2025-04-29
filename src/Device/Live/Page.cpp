@@ -56,15 +56,3 @@ const Page* Page::Static_Find(const char* pageName)
 
 	return nullptr;
 }
-
-bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout)
-{
-	if (!strcmp(text, "linear"))
-		outPageLayout = EPageLayout::Linear;
-	else if (!strcmp(text, "grid"))
-		outPageLayout = EPageLayout::Grid;
-	else
-		return false;
-
-	return true;
-}

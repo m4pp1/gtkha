@@ -1,15 +1,12 @@
 #pragma once
 #include "common.h"
 #include <gtk/gtk.h>
-#include "Device/Live/Page.h" // EPageLayout (which could probably move here)
 #include "UI/GTK/GTKUIFactory.h"
 #include "Util/Config/HNode.h"
 
 class  Device;
 class  LiveDevice;
 class  RefreshHandler;
-
-bool PageLayoutFromNode(const HNode* node, EPageLayout& pageLayout);
 
 // terrible baseclass name, but feels like abstraction is going in the right direction
 class Layout

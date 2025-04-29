@@ -7,6 +7,24 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "Util/atoi_safe.h"
 
+enum class EPageLayout
+{
+	Linear,
+	Grid,
+};
+
+bool PageLayoutFromString(const char* text, EPageLayout& outPageLayout)
+{
+	if (!strcmp(text, "linear"))
+		outPageLayout = EPageLayout::Linear;
+	else if (!strcmp(text, "grid"))
+		outPageLayout = EPageLayout::Grid;
+	else
+		return false;
+
+	return true;
+}
+
 bool PageLayoutFromNode(const HNode* node, EPageLayout& pageLayout)
 {
 	if (const char* value = node->GetValue("layout"))
