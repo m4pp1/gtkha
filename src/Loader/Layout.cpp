@@ -65,6 +65,7 @@ protected:
 		else
 			gtk_container_add(GTK_CONTAINER(globals.mAttachParent), box);
 
+		// patch parent, see comment in GridLayout::CreatePage()
 		GtkWidget* oldParent = globals.mAttachParent;
 		globals.mAttachParent = box;
 
@@ -142,6 +143,7 @@ protected:
 		// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
 		// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
 		// it can only be assumed actually attached in GtkUIControl::PostAttach() later.
+		// possibly we could make this less weird by copy-ctor'ing globals and passing the copied one
 		GtkWidget* oldParent = globals.mAttachParent;
 		globals.mAttachParent = grid;
 	
