@@ -23,7 +23,8 @@ public:
 		int mColumn;
 	};
 
-	Layout() {}
+	Layout();
+	~Layout();
 
 	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) = 0;
 

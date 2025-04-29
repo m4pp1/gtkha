@@ -16,4 +16,5 @@ void ListDevicesFromPopulate();
 
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh);
 
+void FreePages();
 void FreeSources();

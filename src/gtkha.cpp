@@ -512,6 +512,7 @@ int main(int argc,char** argv)
 	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
 	FreeSources();
+	FreePages();
 	Page::Static_Done();
 	PropertyBinding::Done();
 	Reflectable::Static_Done();

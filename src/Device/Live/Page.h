@@ -24,7 +24,7 @@ struct Page
 	std::string mName;
 	std::string mIcon;
 	EPageLocation mLocation;
-	Layout* mLayout = nullptr; // TODO: something needs to delete this, complicated by the fact our dtor doesn't know its type
+	Layout* mLayout = nullptr;
 
 	static void Static_Init();
 	static void Static_Done();

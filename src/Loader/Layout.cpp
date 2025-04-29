@@ -171,6 +171,18 @@ protected:
 
 int Layout::gBadID = 0;
 
+Layout::Layout()
+{
+}
+
+Layout::~Layout()
+{
+	for (Layout* child : mChildLayouts)
+		delete child;
+
+	mChildLayouts.clear();
+}
+
 Layout* Layout::CreateLayoutFromNode(const HNode* node, GtkOrientation orientation)
 {
 	EPageLayout layout;

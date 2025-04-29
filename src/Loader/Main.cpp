@@ -120,6 +120,16 @@ void FreeSources()
 	gReaders.clear();	
 }
 
+void FreePages()
+{
+	// free things Page doesn't know how to
+	for(Page* page : Page::gPages)
+	{
+		delete page->mLayout;
+		page->mLayout = nullptr;
+	}
+}
+
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
