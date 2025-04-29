@@ -23,22 +23,18 @@
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/TransientData.h"
-#include "Util/Config/NYaml.h"
 #include "Util/MJPEG.h"
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
-#include "Loader/Layout.h"
 #include "Loader/Location.h"
 #include "Loader/Sidebar.h"
+#include "Loader/Yaml.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"
 #include "Device/Live/Page.h"
 #include "Property/PropertyBinding.h"
-#ifdef USE_MPD
-#include "Modules/Media/MediaModule.h"
-#endif
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
 #include "Message/MessageWorker.h"
@@ -50,7 +46,6 @@
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
-#define USE_YAML_LOADER // else: use ini layoutloaders
 
 //#define USE_UNIT_TESTS
 //#define QUIT_AFTER_N_TICKS
@@ -59,9 +54,6 @@ const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
 TransientConfig gTransientConfig;
-#ifdef USE_MPD
-//MPDModule* gMPD = nullptr;
-#endif
 int gTimerHandle;
 ScreenSaverModule* gScreenSaverModule = nullptr;
 
@@ -173,228 +165,11 @@ namespace InputEater
 //
 //
 
-void AddModules(const ModulesReader& config)
+void HookModules()
 {
-	ModuleRegistry::Static_Init();
-
-	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
-	std::vector<std::string> moduleNames;
-	config.PopulateModules(moduleNames);
-
-	const std::vector<ConfigFileSection>& moduleSections = config.GetSections();
-
-	for(const std::string& stlModuleName : moduleNames)
-	{
-		const char* moduleName = stlModuleName.c_str();
-
-		const ModuleSection* moduleSection = &gEmptySection;
-		for(const ModuleSection& section : config.GetSections())
-			if (section.m_name == stlModuleName)
-				moduleSection = &section;
-
-		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, gTransientConfig);
-		if (!module)
-		{
-			printf("%s: failed to create module\n", moduleName);
-			assert(false);
-		}
-	}
-
 	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
 	if (gScreenSaverModule)
 		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetBlanked);
-}
-
-//
-//
-//
-
-#ifdef USE_YAML_CPP
-#include <yaml-cpp/yaml.h>
-void YamlNode(const YAML::Node& yamlNodeIn, HNode* hNodeOut, int indent)
-{
-	for(YAML::const_iterator it = yamlNodeIn.begin(); it != yamlNodeIn.end(); ++it) // is modern iteration possible instead?
-	{
-		const std::string key = it->first.as<std::string>();
-
-		for(int i = 0; i < indent; ++i)
-			printf("  ");
-
-		YAML::NodeType::value type = it->second.Type();
-		if (type == YAML::NodeType::Scalar)
-		{
-			const std::string& valueAsString = it->second.as<std::string>();
-			printf("%s: %s\n", key.c_str(), valueAsString.c_str());
-
-			hNodeOut->AddKeyValue(key.c_str(), valueAsString.c_str());
-		}
-		else
-		{
-			printf("%s\n", key.c_str());
-
-			const YAML::Node& valueAsNode = it->second.as<YAML::Node>();
-			if (!valueAsNode.IsNull())
-			{
-				HNode* hChildOut = new HNode;
-				hChildOut->mName = key;
-				hNodeOut->AddChild(hChildOut);
-
-				YamlNode(valueAsNode, hChildOut, indent + 1);
-			}
-		}
-	}
-}
-
-const HNode* LoadLayout(const char* yamlFilename)
-{
-	YAML::Node config = YAML::LoadFile(yamlFilename); // i think this throw()s on error or something mad
-	HNode* root = new HNode;
-
-	YamlNode(config, root, 0);
-	return root;
-}
-#else // dependency free yaml loader
-const HNode* LoadLayout(const char* yamlFilename)
-{
-	return LoadNYaml(yamlFilename);
-}
-#endif
-
-//
-//
-//
-
-#ifdef USE_YAML_LOADER
-// see above
-#else
-HNode* LoadPages(const char* dir)
-{
-	HNode* root = new HNode;
-
-	// Gather .page files
-	std::vector<std::string> pageFiles;
-	if (chdir(DataPath) == 0)
-	{
-		DirIter dirIter;
-		DirIter::File file;
-		while(dirIter.Next(file))
-		{
-			const char* ext = strrchr(file.m_name.c_str(), '.');
-
-			if (file.m_isDir == false && ext && !strcmp(ext, ".page"))
-				pageFiles.push_back(std::string(DataPath) + "/" + file.m_name);
-		}
-
-		chdir("..");
-	}
-	std::sort(pageFiles.begin(), pageFiles.end());
-
-	// Parse .page files
-	for(std::string& filename : pageFiles)
-	{
-		ConfigFile config(filename.c_str());
-		HNode* pageNode = new HNode;
-
-		// Parse [page] section
-		if (const ConfigFileSection* pageSection = config.GetSection("page"))
-		{
-			for(const ConfigFileKeyValue& keyValue : pageSection->m_keys)
-			{
-				if (keyValue.m_key == "name")
-					pageNode->mName = keyValue.m_value;
-				else
-					pageNode->AddKeyValue(keyValue.m_key.c_str(), keyValue.m_value.c_str());
-			}
-		}
-		else
-		{
-			printf("%s: page file missing [page]\n", filename.c_str());
-			continue;
-		}
-
-		// Parse other sections
-		for(const ConfigFileSection& section : config.GetSections())
-		{
-			if (section.m_name == "page")
-				continue;
-
-			// unpack section name
-			const std::string& sectionName = section.m_name;
-			size_t delimitIndex = sectionName.find_last_of(':');
-			std::string deviceName = sectionName.substr(0, delimitIndex);
-			const char* columnName = "0";
-			if (delimitIndex != std::string::npos)
-				columnName = sectionName.c_str() + delimitIndex + 1;
-
-			// find/add column
-			HNode* columnNode = nullptr;
-
-			for(HNode* oldColumnNode : pageNode->mChildren)
-				if (oldColumnNode->mName == columnName)
-					columnNode = oldColumnNode;
-
-			if (!columnNode)
-			{
-				columnNode = new HNode;
-				columnNode->mName = columnName;
-				pageNode->AddChild(columnNode);
-			}
-
-			// create device
-			HNode* deviceNode = new HNode;
-			deviceNode->mName = deviceName;
-
-			// create device keys
-			for(const ConfigFileKeyValue& keyValue : section.m_keys)
-				deviceNode->AddKeyValue(keyValue.m_key.c_str(), keyValue.m_value.c_str());
-
-			columnNode->AddChild(deviceNode);
-		}
-
-		root->AddChild(pageNode);
-	}
-
-	return root;
-}
-#endif
-
-//
-//
-//
-
-void CreateDevicesAndUI(RefreshHandler& refresh)
-{
-	int badID = 100;
-
-#ifdef USE_YAML_LOADER
-	std::string layoutFileName = std::string(DataPath) + "/" + "layout.yaml";
-	const HNode* rootNode = LoadLayout(layoutFileName.c_str());
-#else
-	const HNode* rootNode = LoadPages(DataPath);
-#endif
-
-	// Load Devices from .page files (for Sources, the actual data will be filed in later)
-	for(const HNode* pageNode : rootNode->mChildren)
-	{
-		Page* page = Page::Static_Add(*pageNode);
-		assert(page);
-
-		EPageLayout pageLayout;
-		bool valid = PageLayoutFromNode(pageNode, pageLayout);
-		assert(valid);
-		if (page->mLocation == EPageLocation::Gutter)
-			assert(pageLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though);
-
-		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
-		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);
-		assert(layout);
-		page->mLayout = layout;
-		layout->CreateDevices(pageNode, refresh);
-	}
-
-	// probably should be a better way to manage this
-	// we can't kill it when the loader goes out of scope
-	delete rootNode;
 }
 
 //
@@ -685,7 +460,8 @@ int main(int argc,char** argv)
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
-		AddModules(modulesConfig);
+		AddModules(modulesConfig, gTransientConfig);
+		HookModules();
 		LiveDevice::Static_Init(uiMain);
 		AddSources(secretsConfig, modulesConfig);
 
@@ -696,7 +472,7 @@ int main(int argc,char** argv)
 				return 0;
 			}
 
-		CreateDevicesAndUI(refresh);
+		CreateDevicesAndUI(DataPath, refresh);
 
 		const char* display = getenv("DISPLAY");
 		const char* waylandDisplay = getenv("WAYLAND_DISPLAY");

@@ -6,9 +6,14 @@ struct RefreshHandler;
 struct HNode;
 class  SecretsReader;
 class  ModulesReader;
+class  TransientConfig;
 
+void AddModules(const ModulesReader& config, TransientConfig& transientConfig);
 void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig);
-void FreeSources();
+void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
+
 void ListDevicesFromPopulate();
 
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh);
+
+void FreeSources();

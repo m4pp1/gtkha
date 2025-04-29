@@ -1,4 +1,6 @@
 #include "Loader/Main.h"
+#include "Loader/Layout.h"
+#include "Loader/Yaml.h"
 #include "Device/Derived/Sources/Nest/Nest.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Derived/Readers/Toggles/Toggles.h"
@@ -13,12 +15,41 @@
 #include "Device/Live/Page.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
+#include <gtk/gtk.h>
 
 //#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 #define USE_SCRIPTS // use builtin hue when disabled
 
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
+
+void AddModules(const ModulesReader& config, TransientConfig& transientConfig)
+{
+	ModuleRegistry::Static_Init();
+
+	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
+	std::vector<std::string> moduleNames;
+	config.PopulateModules(moduleNames);
+
+	const std::vector<ConfigFileSection>& moduleSections = config.GetSections();
+
+	for(const std::string& stlModuleName : moduleNames)
+	{
+		const char* moduleName = stlModuleName.c_str();
+
+		const ModuleSection* moduleSection = &gEmptySection;
+		for(const ModuleSection& section : config.GetSections())
+			if (section.m_name == stlModuleName)
+				moduleSection = &section;
+
+		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, transientConfig);
+		if (!module)
+		{
+			printf("%s: failed to create module\n", moduleName);
+			assert(false);
+		}
+	}
+}
 
 void AddSource(Source* newSource)
 {
@@ -87,6 +118,34 @@ void FreeSources()
 	for(Reader* reader : gReaders)
 		delete reader;
 	gReaders.clear();	
+}
+
+void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
+{
+	const HNode* rootNode = LoadAllLayout(DataPath);
+
+	// Load Devices from .page files (for Sources, the actual data will be filed in later)
+	for(const HNode* pageNode : rootNode->mChildren)
+	{
+		Page* page = Page::Static_Add(*pageNode);
+		assert(page);
+
+		EPageLayout pageLayout;
+		bool valid = PageLayoutFromNode(pageNode, pageLayout);
+		assert(valid);
+		if (page->mLocation == EPageLocation::Gutter)
+			assert(pageLayout == EPageLayout::Linear); // by convention gutter layout is linear (it doesn't really matter though);
+
+		GtkOrientation orientation = (page->mLocation == EPageLocation::Gutter) ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL; // TODO: horrible hack
+		Layout* layout = Layout::CreateLayoutFromNode(pageNode, orientation);
+		assert(layout);
+		page->mLayout = layout;
+		layout->CreateDevices(pageNode, refresh);
+	}
+
+	// probably should be a better way to manage this
+	// we can't kill it when the loader goes out of scope
+	delete rootNode;
 }
 
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
