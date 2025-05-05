@@ -5,6 +5,7 @@
 
 struct Sidebar;
 
+// internal
 class PageLocationHandler
 {
 public:

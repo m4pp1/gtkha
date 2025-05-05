@@ -23,13 +23,12 @@ public:
 	Layout();
 	~Layout();
 
+	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
 	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) = 0;
 
 	void CreatePage(GtkWidget* box, GtkCssProvider* provider);
 
-	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
-
-	const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
+	//const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
 
 protected:
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) = 0;
