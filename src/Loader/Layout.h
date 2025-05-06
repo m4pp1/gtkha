@@ -39,6 +39,10 @@ struct LayoutNode
 	}
 	virtual ~LayoutNode()
 	{
+		delete mPageData;
+		
+		for (LayoutNode* child : mChild)
+			delete child;
 	}
 
 	template<typename T=LayoutNode>

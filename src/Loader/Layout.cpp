@@ -137,8 +137,7 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 
 void FreeLayout()
 {
-	// TODO: free hierarchy
-	//delete gRoot;
+	delete gRoot;
 }
 
 //
