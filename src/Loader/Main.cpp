@@ -126,7 +126,7 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	LayoutNode* lNode = new LayoutNode(nullptr, init);
 	lNode->mName = "root";
 
-	LayoutLoad_Root(rootNode, lNode, init);
+	Layout_Init(rootNode, lNode, init);
 
 	// probably should be a better way to manage this
 	// we can't kill it when the loader goes out of scope
@@ -170,14 +170,14 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
-void Main_InitLayout(GtkWidget* parent, GtkCssProvider* provider)
+void Main_Populate(GtkWidget* parent, GtkCssProvider* provider)
 {
-	Layout_PopulatePages(parent, provider);
+	Layout_Populate(parent, provider);
 }
 
 void Main_FreeLayout()
 {
-	FreeLayout();
+	Layout_Free();
 }
 
 void ListDevicesFromPopulate()

@@ -239,7 +239,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
 	// create main layout
-	Main_InitLayout(vbox, gApplicatonState.mProvider);
+	Main_Populate(vbox, gApplicatonState.mProvider);
 
 	// show
 	gtk_widget_show_all(window);

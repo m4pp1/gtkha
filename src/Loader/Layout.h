@@ -143,6 +143,6 @@ struct DeviceLayoutNode : LayoutNode
 	virtual int GetType() const override { return NodeType; }
 };
 
-void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init);
-void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider);
-void FreeLayout();
+void Layout_Init(const HNode* hNode, LayoutNode* lNode, const InitData& init);
+void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);
+void Layout_Free();

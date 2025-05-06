@@ -87,7 +87,7 @@ static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const I
 	}
 }
 
-void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+void Layout_Init(const HNode* hNode, LayoutNode* lNode, const InitData& init)
 {
 	gRoot = lNode;
 
@@ -110,7 +110,7 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 // Page creation
 //
 
-void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider)
+void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider)
 {
 	gRoot->CreatePage(parent, provider);
 }
@@ -141,7 +141,7 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider)
 		}
 }
 
-void FreeLayout()
+void Layout_Free()
 {
 	delete gRoot;
 }
