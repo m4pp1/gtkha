@@ -46,13 +46,6 @@ private:
 };
 #else
 
-// TODO: move these into respective structs
-static constexpr int NodeType_None = 'NODE';
-static constexpr int NodeType_Grid = 'GRID';
-static constexpr int NodeType_GridColumn = 'GCOL';
-static constexpr int NodeType_Linear = 'LINE';
-static constexpr int NodeType_Device = 'DEVI';
-
 struct PageData
 {
 	std::string mPageName;
@@ -83,7 +76,9 @@ struct LayoutNode
 
 	void CreatePage(GtkWidget* box, GtkCssProvider* provider) const; // legacy CreatePage() entry point used by Location
 
-	virtual int GetType() const { return NodeType_None; }
+	static constexpr int NodeType = 'NODE';
+	virtual int GetType() const { return NodeType; }
+
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const { return nullptr; }
 };
 
@@ -91,14 +86,18 @@ struct GridLayoutNode : LayoutNode
 {
 	GridLayoutNode(const HNode* hNode);
 
-	virtual int GetType() const override { return NodeType_Grid; }
+	static constexpr int NodeType = 'GRID';
+	virtual int GetType() const override { return NodeType; }
+
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const override;
 };
 
 struct GridColumnLayoutNode : LayoutNode
 {
 	GridColumnLayoutNode(const HNode* hNode) : LayoutNode(hNode) {}
-	virtual int GetType() const override { return NodeType_GridColumn; }
+
+	static constexpr int NodeType = 'GCOL';
+	virtual int GetType() const override { return NodeType; }
 };
 
 struct LinearLayoutNode : LayoutNode
@@ -107,7 +106,9 @@ struct LinearLayoutNode : LayoutNode
 
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 
-	virtual int GetType() const override { return NodeType_Linear; }
+	static constexpr int NodeType = 'LINE';
+	virtual int GetType() const override { return NodeType; }
+
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const override;
 };
 
@@ -120,7 +121,8 @@ struct DeviceLayoutNode : LayoutNode
 	Device* mDevice;
 	LiveDevice* mLiveDevice;
 
-	virtual int GetType() const override { return NodeType_Device; }
+	static constexpr int NodeType = 'DEVI';
+	virtual int GetType() const override { return NodeType; }
 };
 
 struct InitData

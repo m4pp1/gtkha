@@ -431,7 +431,7 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 	//assert(container);
 
 	for(LayoutNode* child : mChild)
-		if (child->GetType() == NodeType_Device)
+		if (child->GetType() == DeviceLayoutNode::NodeType)
 		{
 			DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)child;
 			deviceNode->mLiveDevice->PostAttach();
@@ -475,7 +475,7 @@ GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals) const
 	{
 		for(LayoutNode* cellNode : columnNode->mChild)
 		{
-			if (cellNode->GetType() == NodeType_Device)
+			if (cellNode->GetType() == DeviceLayoutNode::NodeType)
 			{
 				DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)cellNode;
 
@@ -543,7 +543,7 @@ GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals) const
 
 	for(LayoutNode* child : mChild)
 	{
-		if (child->GetType() == NodeType_Device)
+		if (child->GetType() == DeviceLayoutNode::NodeType)
 		{
 			DeviceLayoutNode* device = (DeviceLayoutNode*)child;
 
