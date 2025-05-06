@@ -170,6 +170,16 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
+void Main_InitLayout(GtkWidget* parent, GtkCssProvider* provider)
+{
+	Layout_PopulatePages(parent, provider);
+}
+
+void Main_FreeLayout()
+{
+	FreeLayout();
+}
+
 void ListDevicesFromPopulate()
 {
 	DeviceMessageWorkerData workerData;

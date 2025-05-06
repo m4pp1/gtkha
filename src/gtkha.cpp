@@ -27,8 +27,6 @@
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
-#include "Loader/Layout.h" // for Layout_PopulatePages(), which should probably be called via Loader/Main anyway
-#include "Loader/Yaml.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"
@@ -241,7 +239,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
 	// create main layout
-	Layout_PopulatePages(vbox, gApplicatonState.mProvider);
+	Main_InitLayout(vbox, gApplicatonState.mProvider);
 
 	// show
 	gtk_widget_show_all(window);
@@ -471,7 +469,7 @@ int main(int argc,char** argv)
 	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
 	FreeSources();
-	FreeLayout();
+	Main_FreeLayout();
 	PropertyBinding::Done();
 	Reflectable::Static_Done();
 	ModuleRegistry::Static_Done();
