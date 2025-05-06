@@ -134,10 +134,11 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
 
-	LayoutNode* lNode = new LayoutNode(nullptr);
+	InitData init(refresh);
+
+	LayoutNode* lNode = new LayoutNode(nullptr, init);
 	lNode->mName = "root";
 
-	InitData init(refresh);
 	LayoutLoad_Root(rootNode, lNode, init);
 	Layout_CreatePages();
 

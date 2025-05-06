@@ -33,14 +33,10 @@ static void LayoutLoad_Fail(const HNode* hNode)
 
 static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init);
 
-// inconsistent: mainly as we can't tell if we should create a LayoutNode until CreateDevice() has confirmed it is one
-static void LayoutLoad_TryDevice(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Device(const HNode* hNode, LayoutNode* lNode, const InitData& init)
 {
-	if (Device* device = CreateDevice(hNode, init.mRefresh))
-	{
-		DeviceLayoutNode* lNodeChild = lNode->CreateChild<DeviceLayoutNode>(hNode);
-		lNodeChild->SetDevice(device);
-	}
+	if (lNode)
+		;
 	else
 		LayoutLoad_Fail(hNode);
 }
@@ -50,11 +46,11 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
 		if (hNodeChild->mName == "grid")
-			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild), init);
+			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
-			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild), init);
+			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else
-			LayoutLoad_TryDevice(hNodeChild, lNode, init);
+			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}
 }
 
@@ -62,7 +58,7 @@ static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNod
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		LayoutLoad_TryDevice(hNodeChild, lNode, init);
+		LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}
 }
 
@@ -72,7 +68,7 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Ini
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
 		if (hNodeChild->mName == "col")
-			LayoutLoad_GridColumn(hNodeChild, lNode->CreateChild<GridColumnLayoutNode>(hNodeChild), init);
+			LayoutLoad_GridColumn(hNodeChild, lNode->CreateChild<GridColumnLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
@@ -93,9 +89,9 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 		}
 
 		if (hNodeChild->mName == "grid")
-			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, pageData), init);
+			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init, pageData), init);
 		else if (hNodeChild->mName == "linear")
-			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, pageData), init);
+			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init, pageData), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
@@ -154,8 +150,8 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 // GridLayoutNode
 //
 
-GridLayoutNode::GridLayoutNode(const HNode* hNode)
-	: LayoutNode(hNode)
+GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
 {
 }
 
@@ -221,8 +217,8 @@ GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals) const
 // LinearLayoutNode
 //
 
-LinearLayoutNode::LinearLayoutNode(const HNode* hNode)
-	: LayoutNode(hNode)
+LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
 {
 	if (const char* value = hNode->GetValue("orient"))
 	if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
@@ -290,28 +286,30 @@ GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals) const
 // DeviceLayoutNode
 //
 
-int gBadID = 0;
+int DeviceLayoutNode::gBadID = 0;
 
-DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode)
-	: LayoutNode(hNode)
+DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
 {
-	// - we have already created the Device at this point (because that's the only mechanism we have of validating that the node is a Device)
-	//   so we can't create a Device here
-	// - equally, we don't have the Device pointer, as it's tricky to get in, so we can't do SetDevice() logic
+	if (Device* device = CreateDevice(hNode, init.mRefresh))
+	{
+		std::string path; // TODO: from (something)
+
+		mDevice = device;
+
+		int badID = gBadID++;
+		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
+		device->mIDInt = badID;
+		
+		mLiveDevice = LiveDevice::Static_AddUninitDevice(
+			device, 
+			std::string(device->mName.mText),
+			path);
+		assert(mLiveDevice);
+	}
 }
 
-void DeviceLayoutNode::SetDevice(Device* device)
+bool DeviceLayoutNode::IsValid() const
 {
-	std::string path; // TODO: from (something)
-
-	mDevice = device;
-
-	int badID = gBadID++;
-	printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
-	device->mIDInt = badID;
-	
-	mLiveDevice = LiveDevice::Static_AddUninitDevice(
-		device, 
-		std::string(device->mName.mText),
-		path);
+	return mDevice && mLiveDevice;
 }

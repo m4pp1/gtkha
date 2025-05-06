@@ -8,6 +8,16 @@ class  Device;
 class  LiveDevice;
 class  RefreshHandler;
 
+struct InitData
+{
+	InitData(RefreshHandler& refresh)
+		: mRefresh(refresh)
+	{
+	}
+
+	RefreshHandler& mRefresh;
+};
+
 struct PageData
 {
 	std::string mPageName;
@@ -21,32 +31,41 @@ struct LayoutNode
 
 	std::vector<LayoutNode*> mChild;
 
-	LayoutNode(const HNode* hNode)
+	LayoutNode(const HNode* hNode, const InitData& init)
 	{
 		if (hNode)
 			mName = hNode->mName;
 	}
 
 	template<typename T=LayoutNode>
-	T* CreateChild(const HNode* hNodeChild, PageData* pageData = nullptr)
+	T* CreateChild(const HNode* hNodeChild, const InitData& init, PageData* pageData = nullptr)
 	{
-		T* lNodeChild = new T(hNodeChild);
-		lNodeChild->mPageData = pageData;
-		mChild.push_back(lNodeChild);
-		return lNodeChild;
+		T* lNodeChild = new T(hNodeChild, init);
+		if (lNodeChild->IsValid())
+		{
+			lNodeChild->mPageData = pageData;
+			mChild.push_back(lNodeChild);
+			return lNodeChild;
+		}
+		else
+		{
+			delete lNodeChild;
+			return nullptr;
+		}
 	}
 
 	void CreatePage(GtkWidget* box, GtkCssProvider* provider) const; // legacy CreatePage() entry point used by Location
 
 	static constexpr int NodeType = 'NODE';
 	virtual int GetType() const { return NodeType; }
+	virtual bool IsValid() const { return true; }
 
 	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const { return nullptr; }
 };
 
 struct GridLayoutNode : LayoutNode
 {
-	GridLayoutNode(const HNode* hNode);
+	GridLayoutNode(const HNode* hNode, const InitData& init);
 
 	static constexpr int NodeType = 'GRID';
 	virtual int GetType() const override { return NodeType; }
@@ -56,7 +75,7 @@ struct GridLayoutNode : LayoutNode
 
 struct GridColumnLayoutNode : LayoutNode
 {
-	GridColumnLayoutNode(const HNode* hNode) : LayoutNode(hNode) {}
+	GridColumnLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
 
 	static constexpr int NodeType = 'GCOL';
 	virtual int GetType() const override { return NodeType; }
@@ -64,7 +83,7 @@ struct GridColumnLayoutNode : LayoutNode
 
 struct LinearLayoutNode : LayoutNode
 {
-	LinearLayoutNode(const HNode* hNode);
+	LinearLayoutNode(const HNode* hNode, const InitData& init);
 
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 
@@ -76,25 +95,18 @@ struct LinearLayoutNode : LayoutNode
 
 struct DeviceLayoutNode : LayoutNode
 {
-	DeviceLayoutNode(const HNode* hNode);
+	DeviceLayoutNode(const HNode* hNode, const InitData& init);
+
+	virtual bool IsValid() const override;
 
 	void SetDevice(Device* device);
 
-	Device* mDevice;
-	LiveDevice* mLiveDevice;
+	Device* mDevice = nullptr;
+	LiveDevice* mLiveDevice = nullptr;
+	static int gBadID;
 
 	static constexpr int NodeType = 'DEVI';
 	virtual int GetType() const override { return NodeType; }
-};
-
-struct InitData
-{
-	InitData(RefreshHandler& refresh)
-		: mRefresh(refresh)
-	{
-	}
-
-	RefreshHandler& mRefresh;
 };
 
 void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init);
