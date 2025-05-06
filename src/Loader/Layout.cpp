@@ -28,6 +28,10 @@ static void LayoutLoad_Device(const HNode* hNode, LayoutNode* lNode, const InitD
 		LayoutLoad_Fail(hNode);
 }
 
+static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode, const InitData& init)
+{
+}
+
 static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
@@ -95,6 +99,8 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "separator")
+			LayoutLoad_Separator(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
@@ -206,6 +212,18 @@ GtkWidget* StackLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecu
 	}
 
 	return mStack;
+}
+
+//
+// SeparatorLayoutNode
+//
+
+GtkWidget* SeparatorLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse)
+{
+	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL); // TODO: one day this will need to serialize
+	gtk_box_pack_start(GTK_BOX(globals.mAttachParent), separator, false, false, 0);
+
+	return separator;
 }
 
 //

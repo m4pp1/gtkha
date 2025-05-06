@@ -85,6 +85,16 @@ struct StackLayoutNode : LayoutNode
 	GtkWidget* mStack = nullptr;
 };
 
+struct SeparatorLayoutNode : LayoutNode
+{
+	SeparatorLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
+
+	static constexpr int NodeType = 'SEPA';
+	virtual int GetType() const override { return NodeType; }
+
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) override;
+};
+
 struct GridLayoutNode : LayoutNode
 {
 	GridLayoutNode(const HNode* hNode, const InitData& init);
