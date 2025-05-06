@@ -7,6 +7,12 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "Util/atoi_safe.h"
 
+//
+// LayoutLoad: create LayoutNodes from HNodes
+//
+
+LayoutNode* gRoot;
+
 static void LayoutLoad_Fail(const HNode* hNode)
 {
 	std::vector<std::string> names;
@@ -76,8 +82,6 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Ini
 	}
 }
 
-LayoutNode* gRoot;
-
 void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init)
 {
 	gRoot = lNode;
@@ -100,6 +104,10 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 			LayoutLoad_Fail(hNodeChild);
 	}
 }
+
+//
+// Page creation
+//
 
 void Layout_CreatePages()
 {
