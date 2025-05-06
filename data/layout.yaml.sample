@@ -1,8 +1,8 @@
-Lights:
-  icon: "dialog-information"
-  layout: grid
+grid:
+  pageName: Lights
+  pageIcon: "dialog-information"
 
-  0:
+  col:
     hue:
       id: office main light
       label: Main light
@@ -12,7 +12,7 @@ Lights:
     hue:
       id: tv backlight
       label: TV Backlight
-  1:
+  col:
     hue:
       id: Fridge
     nest:
@@ -31,14 +31,12 @@ Lights:
       getCmd: "!sparkfun_getlum"
       setCmd: "!sparkfun_setlum"
 
-Audio:
-  icon: audio-headphones
-  layout: linear
+linear:
+  pageName: Audio
+  pageIcon: audio-headphones
 
-  mygrid:
-    layout: grid
-
-    0: # inputs
+  grid:
+    col: # inputs
       alsa:
         id: Capture-PulseAudio-capture
         label: Master Input # master loopback (just leave this on, loudish without clipping)
@@ -55,7 +53,7 @@ Audio:
         id: Line-Cubilux SPDIF ReceiverSolid at usb-xhci-hcd.0-2, full speed-capture
         label: Optical
 
-    1: # outputs
+    col: # outputs
       alsa:
         id: Master-PulseAudio-playback
         label: Master Output
@@ -68,8 +66,7 @@ Audio:
       id: MPD
       label: MP3
 
-  mylinear:
-    layout: linear
+  linear:
     orient: horizontal
 
     toggle:
@@ -94,21 +91,21 @@ Audio:
       clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
       sizey: 16
 
-Play:
-  icon: media-optical
-  layout: linear
+linear:
+  pageName: Play
+  pageIcon: media-optical
 
   chooser:
     id: chooser
 
-Camera:
-  icon: camera-web # camera-photo
-  layout: grid
+grid:
+  pageName: Camera
+  pageIcon: camera-web # camera-photo
 
-  #0:
+  #col:
   #  image:
   #    url: 192.168.86.204:8081 # pizero-cam
-  1:
+  col:
     image:
       url: 192.168.86.26:8081 # pi2-ir
     button:
@@ -118,9 +115,9 @@ Camera:
 #Output:
 #  icon: audio-card
 #  0:
-Overview:
-  icon: "help-faq"
-  layout: linear
+linear:
+  pageName: Overview
+  pageIcon: "help-faq"
 
   openMeteo:
     id: weather
@@ -154,9 +151,9 @@ Overview:
   #  clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo
   #  sizey: 16
 
-
-_gutter:
-  layout: linear
+linear:
+  name: _gutter
+  orient: horizontal
 
   #label:
   #  width: 80

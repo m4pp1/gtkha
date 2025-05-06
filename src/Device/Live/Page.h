@@ -9,14 +9,14 @@ enum class EPageLocation
 	Gutter,
 };
 
-class Layout;
+struct LayoutNode;
 
 struct Page
 {
 	std::string mName;
 	std::string mIcon;
 	EPageLocation mLocation;
-	Layout* mLayout = nullptr;
+	const LayoutNode* mLayout = nullptr;
 
 	static void Static_Init();
 	static void Static_Done();

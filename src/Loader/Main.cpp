@@ -134,6 +134,14 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
 
+#if 1
+	LayoutNode* lNode = new LayoutNode(nullptr);
+	lNode->mName = "root";
+
+	InitData init(refresh);
+	LayoutLoad_Root(rootNode, lNode, init);
+	Layout_CreatePages();
+#else	
 	// Load Devices from .page files (for Sources, the actual data will be filed in later)
 	for(const HNode* pageNode : rootNode->mChildren)
 	{
@@ -154,6 +162,7 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 		page->mLayout = layout;
 		layout->CreateDevices(pageNode, refresh);
 	}
+#endif
 
 	// probably should be a better way to manage this
 	// we can't kill it when the loader goes out of scope
