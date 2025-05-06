@@ -8,7 +8,7 @@
 #include "Util/atoi_safe.h"
 
 //
-// LayoutLoad: create LayoutNodes from HNodes
+// LayoutLoad: create LayoutNodes from HNodes. recursively calls functions to simulate a schema
 //
 
 LayoutNode* gRoot;
@@ -49,7 +49,6 @@ static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNod
 	}
 }
 
-// children are columns
 static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
