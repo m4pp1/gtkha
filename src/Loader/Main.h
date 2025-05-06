@@ -11,10 +11,7 @@ class  TransientConfig;
 void AddModules(const ModulesReader& config, TransientConfig& transientConfig);
 void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig);
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
+Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh); // called internally
+void FreeSources();
 
 void ListDevicesFromPopulate();
-
-Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh);
-
-void FreePages();
-void FreeSources();
