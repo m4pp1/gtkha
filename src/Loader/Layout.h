@@ -7,6 +7,7 @@
 class  Device;
 class  LiveDevice;
 class  RefreshHandler;
+struct Sidebar;
 
 struct InitData
 {
@@ -36,6 +37,9 @@ struct LayoutNode
 		if (hNode)
 			mName = hNode->mName;
 	}
+	virtual ~LayoutNode()
+	{
+	}
 
 	template<typename T=LayoutNode>
 	T* CreateChild(const HNode* hNodeChild, const InitData& init, PageData* pageData = nullptr)
@@ -60,7 +64,22 @@ struct LayoutNode
 	virtual int GetType() const { return NodeType; }
 	virtual bool IsValid() const { return true; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const { return nullptr; }
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const { return nullptr; }
+};
+
+struct StackLayoutNode : LayoutNode
+{
+	StackLayoutNode(const HNode* hNode, const InitData& init);
+	~StackLayoutNode();
+
+	static constexpr int NodeType = 'STAK';
+	virtual int GetType() const override { return NodeType; }
+
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
+
+	// TODO: fix mutable hacks
+	mutable Sidebar* mSidebar = nullptr;
+	mutable GtkWidget* mStack = nullptr;
 };
 
 struct GridLayoutNode : LayoutNode
@@ -70,7 +89,7 @@ struct GridLayoutNode : LayoutNode
 	static constexpr int NodeType = 'GRID';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
 };
 
 struct GridColumnLayoutNode : LayoutNode
@@ -90,7 +109,9 @@ struct LinearLayoutNode : LayoutNode
 	static constexpr int NodeType = 'LINE';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals) const override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
+
+	bool mFill = true;
 };
 
 struct DeviceLayoutNode : LayoutNode
@@ -111,3 +132,4 @@ struct DeviceLayoutNode : LayoutNode
 
 void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init);
 void Layout_CreatePages(); // TODO: remove Page and Location entirely
+void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider);

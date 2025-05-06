@@ -27,8 +27,9 @@
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
-#include "Loader/Location.h"
-#include "Loader/Sidebar.h"
+#include "Loader/Layout.h" // for Layout_PopulatePages(), which should probably be called via Loader/Main anyway
+//#include "Loader/Location.h"
+#include "Loader/Sidebar.h" // TODO: kill me
 #include "Loader/Yaml.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
@@ -181,7 +182,7 @@ struct GtkState
 	GtkApplication* mApp = nullptr;
 	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
-	Sidebar* mSidebar = nullptr;
+	//TODO:Sidebar* mSidebar = nullptr;
 } gApplicatonState;
 
 constexpr guint gTimerIntervalS = 1;
@@ -243,6 +244,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
+#if 0	
 	// create upper area (page selection and page body)
 	{
 		gApplicatonState.mSidebar = Sidebar::Static_Create();
@@ -282,6 +284,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		// add ourselves to vbox
 		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
 	}
+#else
+	Layout_PopulatePages(vbox, gApplicatonState.mProvider);
+#endif	
 
 	// show
 	gtk_widget_show_all(window);
@@ -306,7 +311,7 @@ void GtkShutdown()
 	printf("shutdown\n");
 
 	g_object_unref(gApplicatonState.mProvider);
-	delete gApplicatonState.mSidebar;
+	//TODO:delete gApplicatonState.mSidebar;
 
 	InputEater::Done();
 	gTimerHandle = 0;

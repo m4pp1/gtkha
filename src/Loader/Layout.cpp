@@ -1,5 +1,6 @@
 #include "Loader/Layout.h"
 #include "Loader/Main.h"
+#include "Loader/Sidebar.h"
 #include "Device/Live/LiveDevice.h"
 #include "Device/Live/Page.h"
 #include "Device/BaseClasses/Device.h"
@@ -60,10 +61,8 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Ini
 	}
 }
 
-void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const InitData& init)
 {
-	gRoot = lNode;
-
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
 		PageData* pageData = nullptr;
@@ -73,11 +72,30 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 			pageData->mPageName = hNodeChild->GetValue("pageName");
 			pageData->mPageIcon = hNodeChild->GetValue("pageIcon");
 		}
+		else
+			assertm(false, "children of stack should have pageName");
 
 		if (hNodeChild->mName == "grid")
 			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init, pageData), init);
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init, pageData), init);
+		else
+			LayoutLoad_Fail(hNode);
+	}
+}
+
+void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+{
+	gRoot = lNode;
+
+	for(const HNode* hNodeChild : hNode->mChildren)
+	{
+		if (hNodeChild->mName == "stack")
+			LayoutLoad_Stack(hNodeChild, lNode->CreateChild<StackLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "grid")
+			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "linear")
+			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
@@ -89,6 +107,7 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 
 void Layout_CreatePages()
 {
+#if 0 // redundant
 	for(const LayoutNode* node : gRoot->mChild)
 	{
 		Page* page = new Page;
@@ -106,6 +125,12 @@ void Layout_CreatePages()
 		page->mLayout = node;
 		Page::gPages.push_back(page);
 	}
+#endif
+}
+
+void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider)
+{
+	gRoot->CreatePage(parent, provider);
 }
 
 void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
@@ -115,7 +140,8 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 	globals.mProvider = provider;
 	// globals.mCallbackParam will be set later
 
-	GtkWidget* container = CreatePage(globals/*, mChildDevices*/);
+	bool recurse = true;
+	GtkWidget* container = CreatePage(globals, recurse);
 	//assert(container);
 
 	for(LayoutNode* child : mChild)
@@ -125,11 +151,80 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 			deviceNode->mLiveDevice->PostAttach();
 		}
 
-	// recurse
-	for(LayoutNode* layout : mChild)
+	// recurse (unless it has already been handled)
+	if (recurse)
+		for(LayoutNode* layout : mChild)
+		{
+			layout->CreatePage(container ? container : box, provider);
+		}
+}
+
+//
+// StackLayoutNode
+//
+
+StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
+{
+}
+
+// TODO: fixme, not called at time of writing
+StackLayoutNode::~StackLayoutNode()
+{
+	delete mSidebar;
+}
+
+GtkWidget* StackLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
+{
+	mSidebar = Sidebar::Static_Create();
+
+	// stack: afaics one uber high page which the sidebar scrolls to individual pages of
+	mStack = gtk_stack_new();
+	assert(mStack);
+	gtk_stack_set_transition_type(GTK_STACK(mStack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
+
+#if 0
+	HandleStackPages(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
+#else
+	outRecurse = false;
+	for(LayoutNode* page : mChild)
 	{
-		layout->CreatePage(container, provider);
+		PageData* pageData = page->mPageData;
+		assert(pageData);
+
+		const char* pageName = pageData->mPageName.c_str();
+		printf("add page %s\n", pageName);
+
+		// create a container
+		GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+		assert(vbox);
+
+		// this CreatePage() will recurse
+		page->CreatePage(vbox, globals.mProvider);
+
+		// add vbox to stack
+		gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
+	
+		// register with sidebar
+		mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
 	}
+#endif
+
+	// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
+	GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
+	gtk_container_add(GTK_CONTAINER(rscroll), mStack);
+
+	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
+	{
+		// add things to hbox
+		gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 0);
+		gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
+
+		// add the hbox to the vbox (expanded to max remaining size and filling)
+		gtk_box_pack_start(GTK_BOX(globals.mAttachParent), hbox, true, true, 0);
+	}
+
+	return mStack;
 }
 
 //
@@ -141,7 +236,7 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
-GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals) const
+GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -207,21 +302,23 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
 	if (const char* value = hNode->GetValue("orient"))
-	if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
-		mOrientation = GTK_ORIENTATION_VERTICAL;
-	else if (!strcmp(value, "horizontal"))
-		mOrientation = GTK_ORIENTATION_HORIZONTAL;
-	else
-		assert(false);
+		if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
+			mOrientation = GTK_ORIENTATION_VERTICAL;
+		else if (!strcmp(value, "horizontal"))
+			mOrientation = GTK_ORIENTATION_HORIZONTAL;
+		else
+			assert(false);
+
+	hNode->GetBool("fill", mFill);
 }
 
-GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals) const
+GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
 {
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
 
 	// fix for box's container_add doesn't auto-fill
 	if (GTK_IS_BOX(globals.mAttachParent))
-		gtk_box_pack_start(GTK_BOX(globals.mAttachParent), box, true, true, 0);
+		gtk_box_pack_start(GTK_BOX(globals.mAttachParent), box, mFill, mFill, 0);
 	else
 		gtk_container_add(GTK_CONTAINER(globals.mAttachParent), box);
 
