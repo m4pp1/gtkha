@@ -15,20 +15,7 @@ LayoutNode* gRoot;
 
 static void LayoutLoad_Fail(const HNode* hNode)
 {
-	std::vector<std::string> names;
-	for(const HNode* hNodeVisit = hNode; hNodeVisit; hNodeVisit = hNodeVisit->mParent)
-	{
-		if (names.size())
-			names.push_back(".");
-
-		names.push_back(hNodeVisit->mName);
-	}
-
-	std::string fullName;
-	for(std::vector<std::string>::reverse_iterator iter = names.rbegin(); iter != names.rend(); ++iter)
-		fullName.append(*iter);
-
-	assertm(false, "unrecognised node type %s\n", fullName.c_str()); // TODO: probably a line number is more useful as barely anything is unique now
+	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 }
 
 static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init);

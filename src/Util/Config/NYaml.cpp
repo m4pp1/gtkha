@@ -74,6 +74,11 @@ public:
 						// no attempt to strip any invalid characters or trailing whitespace
 						HNode* child = new HNode;
 						child->mName = std::string(start, strlen(start)-1);
+
+						char id[256];
+						sprintf(id, "%s#%d", filename, lineNum);
+						child->mID = id;
+
 						currNode->AddChild(child);
 						currNode = child;
 

@@ -13,7 +13,8 @@ struct HNode
 	~HNode();
 
 	std::string mName;
-	const char* GetID() const { return mName.c_str(); } // TODO: Reader::CreateDeviceFromHNode() assumes this will be a fully qualified thing (ie. including parents)
+	std::string mID;
+	const char* GetID() const { return mID.size() ? mID.c_str() : mName.c_str(); } // TODO: Reader::CreateDeviceFromHNode() assumes this will be a fully qualified thing (ie. including parents)
 
 	// ini style key/value pairs
 	struct KeyValue
