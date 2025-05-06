@@ -8,44 +8,6 @@ class  Device;
 class  LiveDevice;
 class  RefreshHandler;
 
-#if 0
-// terrible baseclass name, but feels like abstraction is going in the right direction
-class Layout
-{
-public:
-	struct DeviceData
-	{
-		std::string mPath;
-		Device* mDevice;
-		LiveDevice* mLiveDevice;
-		int mColumn;
-	};
-
-	Layout();
-	~Layout();
-
-	static Layout* CreateLayoutFromNode(const HNode* node, GtkOrientation orientation);
-	virtual void CreateDevices(const HNode* iterNode, RefreshHandler& refresh) = 0;
-
-	void CreatePage(GtkWidget* box, GtkCssProvider* provider);
-
-	//const std::vector<Layout*> GetLayouts() const { return mChildLayouts; }
-
-protected:
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, const std::vector<Layout::DeviceData>& deviceDatas) = 0;
-
-	void Internal_CreateDevices(const HNode* node, DeviceData& deviceData, RefreshHandler& refresh);
-
-private:
-	std::string BuildPath(const HNode* node);
-
-private:
-	static int gBadID;
-	std::vector<Layout*> mChildLayouts;
-	std::vector<DeviceData> mChildDevices;
-};
-#else
-
 struct PageData
 {
 	std::string mPageName;
@@ -137,4 +99,3 @@ struct InitData
 
 void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init);
 void Layout_CreatePages(); // TODO: remove Page and Location entirely
-#endif
