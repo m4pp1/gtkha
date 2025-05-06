@@ -33,6 +33,18 @@ static void LayoutLoad_Fail(const HNode* hNode)
 
 static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init);
 
+// inconsistent: mainly as we can't tell if we should create a LayoutNode until CreateDevice() has confirmed it is one
+static void LayoutLoad_TryDevice(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+{
+	if (Device* device = CreateDevice(hNode, init.mRefresh))
+	{
+		DeviceLayoutNode* lNodeChild = lNode->CreateChild<DeviceLayoutNode>(hNode);
+		lNodeChild->SetDevice(device);
+	}
+	else
+		LayoutLoad_Fail(hNode);
+}
+
 static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
@@ -42,16 +54,7 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild), init);
 		else
-		{
-			// TODO: de-dupe #1
-			if (Device* device = CreateDevice(hNodeChild, init.mRefresh))
-			{
-				DeviceLayoutNode* lNodeChild = lNode->CreateChild<DeviceLayoutNode>(hNodeChild);
-				lNodeChild->SetDevice(device);
-			}
-			else
-				LayoutLoad_Fail(hNodeChild);
-		}
+			LayoutLoad_TryDevice(hNodeChild, lNode, init);
 	}
 }
 
@@ -59,14 +62,7 @@ static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNod
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		// TODO: de-dupe #2
-		if (Device* device = CreateDevice(hNodeChild, init.mRefresh))
-		{
-			DeviceLayoutNode* lNodeChild = lNode->CreateChild<DeviceLayoutNode>(hNodeChild);
-			lNodeChild->SetDevice(device);
-		}
-		else
-			LayoutLoad_Fail(hNodeChild);
+		LayoutLoad_TryDevice(hNodeChild, lNode, init);
 	}
 }
 
