@@ -2,7 +2,6 @@
 #include "Loader/Main.h"
 #include "Loader/Sidebar.h"
 #include "Device/Live/LiveDevice.h"
-#include "Device/Live/Page.h"
 #include "Device/BaseClasses/Device.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
@@ -105,29 +104,6 @@ void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init
 // Page creation
 //
 
-void Layout_CreatePages()
-{
-#if 0 // redundant
-	for(const LayoutNode* node : gRoot->mChild)
-	{
-		Page* page = new Page;
-		if (const PageData* pageData = node->mPageData)
-		{
-			page->mName = pageData->mPageName;
-			page->mIcon = pageData->mPageIcon;
-			page->mLocation = EPageLocation::Stack;
-		}
-		else
-		{
-			page->mName = "_gutter";
-			page->mLocation = EPageLocation::Gutter;
-		}
-		page->mLayout = node;
-		Page::gPages.push_back(page);
-	}
-#endif
-}
-
 void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider)
 {
 	gRoot->CreatePage(parent, provider);
@@ -157,6 +133,12 @@ void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
 		{
 			layout->CreatePage(container ? container : box, provider);
 		}
+}
+
+void FreeLayout()
+{
+	// TODO: free hierarchy
+	//delete gRoot;
 }
 
 //

@@ -28,13 +28,10 @@
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
 #include "Loader/Layout.h" // for Layout_PopulatePages(), which should probably be called via Loader/Main anyway
-//#include "Loader/Location.h"
-#include "Loader/Sidebar.h" // TODO: kill me
 #include "Loader/Yaml.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"
-#include "Device/Live/Page.h"
 #include "Property/PropertyBinding.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -182,7 +179,6 @@ struct GtkState
 	GtkApplication* mApp = nullptr;
 	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
-	//TODO:Sidebar* mSidebar = nullptr;
 } gApplicatonState;
 
 constexpr guint gTimerIntervalS = 1;
@@ -244,49 +240,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
-#if 0	
-	// create upper area (page selection and page body)
-	{
-		gApplicatonState.mSidebar = Sidebar::Static_Create();
-
-		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
-		GtkWidget* stack = gtk_stack_new();
-		assert(stack);
-		gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
-
-		HandleStackPages(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
-
-		// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
-		GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
-		gtk_container_add(GTK_CONTAINER(rscroll), stack);
-
-		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
-		{
-			// add things to hbox
-			gtk_box_pack_start(GTK_BOX(hbox), gApplicatonState.mSidebar->mRoot, false, false, 0);
-			gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
-
-			// add the hbox to the vbox (expanded to max remaining size and filling)
-			gtk_box_pack_start(GTK_BOX(vbox), hbox, true, true, 0);
-		}
-	}
-
-	// add separator between areas
-	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
-	gtk_box_pack_start(GTK_BOX(vbox), separator, false, false, 0);
-
-	// add gutter
-	if (GtkWidget* bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
-	{
-		// add gutter controls
-		HandleGutterPages(gApplicatonState.mProvider, bottom);
-
-		// add ourselves to vbox
-		gtk_box_pack_start(GTK_BOX(vbox), bottom, false, false, 0);
-	}
-#else
+	// create main layout
 	Layout_PopulatePages(vbox, gApplicatonState.mProvider);
-#endif	
 
 	// show
 	gtk_widget_show_all(window);
@@ -311,7 +266,6 @@ void GtkShutdown()
 	printf("shutdown\n");
 
 	g_object_unref(gApplicatonState.mProvider);
-	//TODO:delete gApplicatonState.mSidebar;
 
 	InputEater::Done();
 	gTimerHandle = 0;
@@ -517,8 +471,7 @@ int main(int argc,char** argv)
 	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs
 	LiveDevice::Static_CleanUp();
 	FreeSources();
-	FreePages();
-	Page::Static_Done();
+	FreeLayout();
 	PropertyBinding::Done();
 	Reflectable::Static_Done();
 	ModuleRegistry::Static_Done();

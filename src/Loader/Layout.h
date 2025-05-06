@@ -131,5 +131,5 @@ struct DeviceLayoutNode : LayoutNode
 };
 
 void LayoutLoad_Root(const HNode* hNode, LayoutNode* lNode, const InitData& init);
-void Layout_CreatePages(); // TODO: remove Page and Location entirely
 void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider);
+void FreeLayout();

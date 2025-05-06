@@ -12,7 +12,6 @@
 #include "Device/Derived/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "Device/Live/Page.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
 #include <gtk/gtk.h>
@@ -67,8 +66,6 @@ void AddSource(Source* newSource)
 
 void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig)
 {
-	Page::Static_Init();
-
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
 	AddSource(new NestSource(secretsConfig));
@@ -120,16 +117,6 @@ void FreeSources()
 	gReaders.clear();	
 }
 
-void FreePages()
-{
-	// free things Page doesn't know how to
-	for(Page* page : Page::gPages)
-	{
-		delete page->mLayout;
-		page->mLayout = nullptr;
-	}
-}
-
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
@@ -140,7 +127,6 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	lNode->mName = "root";
 
 	LayoutLoad_Root(rootNode, lNode, init);
-	Layout_CreatePages();
 
 	// probably should be a better way to manage this
 	// we can't kill it when the loader goes out of scope
