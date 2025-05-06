@@ -40,7 +40,7 @@ struct LayoutNode
 	virtual ~LayoutNode()
 	{
 		delete mPageData;
-		
+
 		for (LayoutNode* child : mChild)
 			delete child;
 	}
@@ -62,13 +62,13 @@ struct LayoutNode
 		}
 	}
 
-	void CreatePage(GtkWidget* box, GtkCssProvider* provider) const; // legacy CreatePage() entry point used by Location
+	void CreatePage(GtkWidget* box, GtkCssProvider* provider); // legacy CreatePage() entry point used by Location
 
 	static constexpr int NodeType = 'NODE';
 	virtual int GetType() const { return NodeType; }
 	virtual bool IsValid() const { return true; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const { return nullptr; }
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) { return nullptr; }
 };
 
 struct StackLayoutNode : LayoutNode
@@ -79,11 +79,10 @@ struct StackLayoutNode : LayoutNode
 	static constexpr int NodeType = 'STAK';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) override;
 
-	// TODO: fix mutable hacks
-	mutable Sidebar* mSidebar = nullptr;
-	mutable GtkWidget* mStack = nullptr;
+	Sidebar* mSidebar = nullptr;
+	GtkWidget* mStack = nullptr;
 };
 
 struct GridLayoutNode : LayoutNode
@@ -93,7 +92,7 @@ struct GridLayoutNode : LayoutNode
 	static constexpr int NodeType = 'GRID';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) override;
 };
 
 struct GridColumnLayoutNode : LayoutNode
@@ -113,7 +112,7 @@ struct LinearLayoutNode : LayoutNode
 	static constexpr int NodeType = 'LINE';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const override;
+	virtual GtkWidget* CreatePage(GtkUIFactoryState& globals, bool& outRecurse) override;
 
 	bool mFill = true;
 };

@@ -109,7 +109,7 @@ void Layout_PopulatePages(GtkWidget* parent, GtkCssProvider* provider)
 	gRoot->CreatePage(parent, provider);
 }
 
-void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider) const
+void LayoutNode::CreatePage(GtkWidget* box, GtkCssProvider* provider)
 {
 	GtkUIFactoryState globals;
 	globals.mAttachParent = box;
@@ -155,7 +155,7 @@ StackLayoutNode::~StackLayoutNode()
 	delete mSidebar;
 }
 
-GtkWidget* StackLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
+GtkWidget* StackLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse)
 {
 	mSidebar = Sidebar::Static_Create();
 
@@ -217,7 +217,7 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
-GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
+GtkWidget* GridLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -293,7 +293,7 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	hNode->GetBool("fill", mFill);
 }
 
-GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse) const
+GtkWidget* LinearLayoutNode::CreatePage(GtkUIFactoryState& globals, bool& outRecurse)
 {
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
 
