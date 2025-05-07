@@ -15,6 +15,7 @@ public:
 
 	const char* ReadValue(const char* sectionName, const char* key) const;
 	void SetValue(const char* sectionName, const char* key, const char* value);
+	void RemoveKeysBeginning(const char* sectionName, const char* keyStart);
 
 	void Flush();
 
@@ -23,6 +24,7 @@ private:
 	{
 		std::string mKey, mValue;
 	};
+
 	struct Section
 	{
 		void AddKeyValue(const char* key, const char* value)
@@ -36,8 +38,14 @@ private:
 		std::string mName;
 		std::vector<KeyValue> mKeys;
 	};
+	const Section* FindSection(const char* sectionName) const;
+	Section* FindSection(const char* sectionName)
+	{
+		const Section* section = ((const TransientConfig*)this)->FindSection(sectionName);
+		return const_cast<Section*>(section);
+	}
 
-	const char* mFilename = nullptr;
+	std::string mFilename;
 	bool mDirty = false;
 	std::vector<Section> mSections;
 };

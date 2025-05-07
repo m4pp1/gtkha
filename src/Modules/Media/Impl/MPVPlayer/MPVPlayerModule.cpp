@@ -81,6 +81,8 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 
 MPVPlayerModule::~MPVPlayerModule()
 {
+	WriteINI();
+
 	mpv_terminate_destroy(mContext);
 }
 
@@ -88,14 +90,98 @@ void MPVPlayerModule::ReadINI()
 {
 	if (const char* value = mTransientConfig.ReadValue("mpv", "volume"))
 		SetVolume(atof(value));
+
+	__int64_t playlistPos, playlistMax;
+
+	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-pos"))
+		playlistPos = atoi(value);
+	else
+		return;
+
+	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-count"))
+		playlistMax = atoi(value);
+	else
+		return;
+
+	const char* cmd[] = { "loadfile", "myfile", "append", nullptr };
+
+	for(int i = 0; i < playlistMax; ++i)
+	{
+		char a[256];
+		sprintf(a, "playlist-file%d", i);
+
+		if (const char* value = mTransientConfig.ReadValue("mpv", a))
+		{
+			cmd[1] = value;
+			//cmd[2] = (i == playlistPos) ? "append-play" : "append";
+
+			if (!Ok(mpv_command(mContext, cmd)))
+				return;
+		}
+		else
+			return;
+	}
+
+	// queue some stuff for once we've started up and have hopefully completed some loading
+	mSetPlaylistPosQueued = playlistPos;
+	
+	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-time"))
+		mSetTimePosQueued = atol(value);
+
+	printf("MPVPlayerModule::ReadINI(): completed without errors\n");
 }
 
 void MPVPlayerModule::WriteINI()
 {
 	char a[256];
 
+	// volume
 	sprintf(a, "%f", GetVolume());
 	mTransientConfig.SetValue("mpv", "volume", a);
+
+	// playlist
+	mTransientConfig.RemoveKeysBeginning("mpv", "playlist");
+
+	__int64_t playlistPos, playlistMax;
+	if (!GetPropertyInt("playlist-pos", playlistPos))
+		return;
+
+	if (!GetPropertyInt("playlist-count", playlistMax))
+		return;
+
+	std::vector<std::string> playlist;
+	for(int i = 0; i < playlistMax; ++i)
+	{
+		char prop[64];
+		sprintf(prop, "playlist/%d/filename", i);
+		
+		char* value = nullptr;
+		if (!GetPropertyString(prop, value))
+			return;
+
+		playlist.push_back(value);
+	}
+
+	sprintf(a, "%d", playlistPos);
+	mTransientConfig.SetValue("mpv", "playlist-pos", a);
+
+	sprintf(a, "%d", playlistMax);
+	mTransientConfig.SetValue("mpv", "playlist-count", a);
+
+	int index = 0;
+	for(const std::string& filename : playlist)
+	{
+		sprintf(a, "playlist-file%d", index);
+		mTransientConfig.SetValue("mpv", a, playlist[index].c_str());
+
+		++index;
+	}
+
+	if (__int64_t seconds; GetPropertyInt("time-pos", seconds))
+	{
+		sprintf(a, "%d", (int)seconds);
+		mTransientConfig.SetValue("mpv", "playlist-time", a);
+	}
 }
 
 bool MPVPlayerModule::IsConnected()
@@ -172,6 +258,24 @@ void MPVPlayerModule::Tick()
 			printf("mpv event: event %d\n", event->event_id);
 			break;
 		}
+	}
+
+	// probalby ideally we'd wait for MPV_EVENT_START_FILE or similar
+	if (mSetPlaylistPosQueued != -1)
+	{
+		if (!Ok(mpv_set_property(mContext, "playlist-pos", MPV_FORMAT_INT64, &mSetPlaylistPosQueued), "playlist-pos"))
+			return;
+
+		mSetPlaylistPosQueued = -1;
+	}
+	else if (mSetTimePosQueued != -1)
+	{
+		if (!Ok(mpv_set_property(mContext, "time-pos", MPV_FORMAT_INT64, &mSetTimePosQueued), "time-pos"))
+			return;
+
+		SetPlaying(false);
+
+		mSetTimePosQueued = -1;
 	}
 }
 
@@ -325,7 +429,9 @@ void MPVPlayerModule::SetVolume(float value)
 {
 	__int64_t volume = (__int64_t)(value * 100.0f);
 	Ok(mpv_set_property(mContext, "volume", MPV_FORMAT_INT64, &volume));
+#if 0 // removing this to avoid us writing during startup
 	WriteINI(); // ideally we'd do this on destructor instead, but something needs to write out the file we change
+#endif
 }
 
 bool MPVPlayerModule::Ok(int status, const char* param, const bool noisy) const

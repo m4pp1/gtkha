@@ -473,6 +473,7 @@ int main(int argc,char** argv)
 	PropertyBinding::Done();
 	Reflectable::Static_Done();
 	ModuleRegistry::Static_Done();
+	gTransientConfig.Flush();
 
 	return status;
 }

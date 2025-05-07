@@ -18,13 +18,21 @@ void TransientConfig::Init(const char* filename)
 	}
 }
 
-const char* TransientConfig::ReadValue(const char* sectionName, const char* key) const
+const TransientConfig::Section* TransientConfig::FindSection(const char* sectionName) const
 {
 	for(const Section& section : mSections)
 		if (section.mName == sectionName)
-			for(const KeyValue& keyValue : section.mKeys)
-				if (keyValue.mKey == key)
-					return keyValue.mValue.c_str();
+			return &section;
+
+	return nullptr;
+}
+
+const char* TransientConfig::ReadValue(const char* sectionName, const char* key) const
+{
+	if (const Section* section = FindSection(sectionName))
+		for(const KeyValue& keyValue : section->mKeys)
+			if (keyValue.mKey == key)
+				return keyValue.mValue.c_str();
 
 	return nullptr;
 }
@@ -33,24 +41,21 @@ void TransientConfig::SetValue(const char* sectionName, const char* key, const c
 {
 	mDirty = true;
 	
-	for(Section& section : mSections)
+	if (Section* section = FindSection(sectionName))
 	{
-		if (section.mName == sectionName)
+		for(KeyValue& keyValue : section->mKeys)
 		{
-			for(KeyValue& keyValue : section.mKeys)
+			if (keyValue.mKey == key)
 			{
-				if (keyValue.mKey == key)
-				{
-					// update key value
-					keyValue.mValue = value;
-					return;
-				}
+				// update key value
+				keyValue.mValue = value;
+				return;
 			}
-			
-			// add key
-			section.AddKeyValue(key, value);
-			return;
 		}
+		
+		// add key
+		section->AddKeyValue(key, value);
+		return;
 	}
 
 	// add section and key
@@ -60,15 +65,35 @@ void TransientConfig::SetValue(const char* sectionName, const char* key, const c
 	mSections.push_back(section);
 }
 
+void TransientConfig::RemoveKeysBeginning(const char* sectionName, const char* keyStart)
+{
+	if (Section* section = FindSection(sectionName))
+	{
+		std::vector<KeyValue>& keys = section->mKeys;
+		std::vector<KeyValue>::iterator iter = keys.begin();
+
+		while(iter != keys.end())
+		{
+			const KeyValue& keyValue = *iter;
+			const char* key = keyValue.mKey.c_str();
+
+			if (!strncmp(key, keyStart, strlen(keyStart)))
+				iter = keys.erase(iter);
+			else
+				++iter;
+		}
+	}
+}
+
 void TransientConfig::Flush()
 {
-	if (mFilename)
+	if (mFilename.size())
 	{
 		if (mDirty)
 		{
 			mDirty = false;
 
-			if (FILE* fout = fopen(mFilename, "wt"))
+			if (FILE* fout = fopen(mFilename.c_str(), "wt"))
 			{
 				fprintf(fout, "# not intented for editing by humans, content will be stomped at runtime\n\n");
 
