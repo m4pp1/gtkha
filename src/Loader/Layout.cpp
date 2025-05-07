@@ -145,12 +145,14 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 			deviceNode->mLiveDevice->PostAttach();
 		}
 
-	// recurse (unless it has already been handled)
-	if (recurse)
-		for(LayoutNode* layout : mChild)
-		{
-			layout->PopulateRecursive(container ? container : parent, provider);
-		}
+	for(LayoutNode* child : mChild)
+	{
+		GtkWidget* childParent = container ? container : parent;
+		if (GtkWidget* customParent = PopulateNodePreChildCustom(child))
+			childParent = customParent;
+
+		child->PopulateRecursive(childParent, provider);
+	}
 }
 
 void Layout_Free()
@@ -181,29 +183,6 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool&
 	assert(mStack);
 	gtk_stack_set_transition_type(GTK_STACK(mStack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
-	outRecurse = false;
-	for(LayoutNode* page : mChild)
-	{
-		PageData* pageData = page->mPageData;
-		assert(pageData);
-
-		const char* pageName = pageData->mPageName.c_str();
-		printf("add page %s\n", pageName);
-
-		// create a container
-		GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-		assert(vbox);
-
-		// recurse
-		page->PopulateRecursive(vbox, globals.mProvider);
-
-		// add vbox to stack
-		gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
-	
-		// register with sidebar
-		mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
-	}
-
 	// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
 	GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
 	gtk_container_add(GTK_CONTAINER(rscroll), mStack);
@@ -219,6 +198,28 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool&
 	}
 
 	return mStack;
+}
+
+// for each child of the stack (a page), create a custom container to attach to the stack
+GtkWidget* StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child)
+{
+	PageData* pageData = child->mPageData;
+	assert(pageData);
+
+	const char* pageName = pageData->mPageName.c_str();
+	printf("add page %s\n", pageName);
+
+	// create a container
+	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	assert(vbox);
+
+	// add vbox to stack
+	gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
+
+	// register with sidebar
+	mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
+
+	return vbox;
 }
 
 //

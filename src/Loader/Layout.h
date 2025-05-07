@@ -65,6 +65,7 @@ struct LayoutNode
 	virtual bool IsValid() const { return true; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) { return nullptr; }
+	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) { return nullptr; }
 
 	std::string mName;
 	PageData* mPageData = nullptr;
@@ -81,6 +82,7 @@ struct StackLayoutNode : LayoutNode
 	virtual int GetType() const override { return NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
+	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) override;
 
 	Sidebar* mSidebar = nullptr;
 	GtkWidget* mStack = nullptr;
