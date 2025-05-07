@@ -26,3 +26,21 @@ void HNode::GetBool(const char* key, bool& flag) const
 	if (const char* value = GetValue(key))
 		flag = atoi(value);
 }
+
+std::string HNode::GetFullPath() const
+{
+	std::vector<std::string> names;
+	for(const HNode* hNodeVisit = this; hNodeVisit; hNodeVisit = hNodeVisit->mParent)
+	{
+		if (names.size())
+			names.push_back(".");
+
+		names.push_back(hNodeVisit->mName);
+	}
+
+	std::string fullName;
+	for(std::vector<std::string>::reverse_iterator iter = names.rbegin(); iter != names.rend(); ++iter)
+		fullName.append(*iter);
+
+	return fullName;
+}

@@ -383,7 +383,7 @@ DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
 {
 	if (Device* device = CreateDevice(hNode, init.mRefresh))
 	{
-		std::string path; // TODO: from (something)
+		std::string path = hNode->GetFullPath() + "=" + device->mIniID;
 
 		mDevice = device;
 
