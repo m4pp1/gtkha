@@ -169,9 +169,6 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool&
 	assert(mStack);
 	gtk_stack_set_transition_type(GTK_STACK(mStack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
 
-#if 0
-	HandleStackPages(gApplicatonState.mProvider, stack, *gApplicatonState.mSidebar);
-#else
 	outRecurse = false;
 	for(LayoutNode* page : mChild)
 	{
@@ -194,7 +191,6 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool&
 		// register with sidebar
 		mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
 	}
-#endif
 
 	// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
 	GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
