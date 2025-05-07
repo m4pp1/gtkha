@@ -18,9 +18,9 @@ static void LayoutLoad_Fail(const HNode* hNode)
 	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 }
 
-static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init);
+static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init);
 
-static void LayoutLoad_Device(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Device(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	if (lNode)
 		;
@@ -28,11 +28,11 @@ static void LayoutLoad_Device(const HNode* hNode, LayoutNode* lNode, const InitD
 		LayoutLoad_Fail(hNode);
 }
 
-static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 }
 
-static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -45,7 +45,7 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 	}
 }
 
-static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNode, const InitData& init)
+static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -53,7 +53,7 @@ static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNod
 	}
 }
 
-static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -64,14 +64,14 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Ini
 	}
 }
 
-static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const InitData& init)
+static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		PageData* pageData = nullptr;
+		LayoutNode::PageData* pageData = nullptr;
 		if (hNodeChild->GetValue("pageName"))
 		{
-			pageData = new PageData;
+			pageData = new LayoutNode::PageData;
 			pageData->mPageName = hNodeChild->GetValue("pageName");
 			pageData->mPageIcon = hNodeChild->GetValue("pageIcon");
 		}
@@ -87,7 +87,7 @@ static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const I
 	}
 }
 
-void Layout_Init(const HNode* hNode, LayoutNode* lNode, const InitData& init)
+void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	gRoot = lNode;
 

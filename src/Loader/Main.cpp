@@ -121,7 +121,7 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
 
-	InitData init(refresh);
+	LayoutNode::InitData init(refresh);
 
 	LayoutNode* lNode = new LayoutNode(nullptr, init);
 	lNode->mName = "root";

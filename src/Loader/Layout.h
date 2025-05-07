@@ -9,29 +9,24 @@ class  LiveDevice;
 class  RefreshHandler;
 struct Sidebar;
 
-struct InitData
-{
-	InitData(RefreshHandler& refresh)
-		: mRefresh(refresh)
-	{
-	}
-
-	RefreshHandler& mRefresh;
-};
-
-struct PageData
-{
-	std::string mPageName;
-	std::string mPageIcon;
-};
-
 struct LayoutNode
 {
-	std::string mName;
-	PageData* mPageData = nullptr;
-
-	std::vector<LayoutNode*> mChild;
-
+	struct InitData
+	{
+		InitData(RefreshHandler& refresh)
+			: mRefresh(refresh)
+		{
+		}
+	
+		RefreshHandler& mRefresh;
+	};
+	
+	struct PageData
+	{
+		std::string mPageName;
+		std::string mPageIcon;
+	};
+	
 	LayoutNode(const HNode* hNode, const InitData& init)
 	{
 		if (hNode)
@@ -66,9 +61,15 @@ struct LayoutNode
 
 	static constexpr int NodeType = 'NODE';
 	virtual int GetType() const { return NodeType; }
+
 	virtual bool IsValid() const { return true; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) { return nullptr; }
+
+	std::string mName;
+	PageData* mPageData = nullptr;
+
+	std::vector<LayoutNode*> mChild;
 };
 
 struct StackLayoutNode : LayoutNode
@@ -117,13 +118,12 @@ struct LinearLayoutNode : LayoutNode
 {
 	LinearLayoutNode(const HNode* hNode, const InitData& init);
 
-	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
-
 	static constexpr int NodeType = 'LINE';
 	virtual int GetType() const override { return NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
 
+	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 	bool mFill = true;
 };
 
@@ -141,6 +141,6 @@ struct DeviceLayoutNode : LayoutNode
 	static int gBadID;
 };
 
-void Layout_Init(const HNode* hNode, LayoutNode* lNode, const InitData& init);
+void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
 void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);
 void Layout_Free();
