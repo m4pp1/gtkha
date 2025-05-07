@@ -190,7 +190,7 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 	{
 		// add things to hbox
-		gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 0);
+		gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 5);
 		gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
 
 		// add the hbox to the vbox (expanded to max remaining size and filling)
@@ -229,7 +229,7 @@ GtkWidget* StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child)
 GtkWidget* SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL); // TODO: one day this will need to serialize
-	gtk_box_pack_start(GTK_BOX(globals.mAttachParent), separator, false, false, 0);
+	gtk_box_pack_start(GTK_BOX(globals.mAttachParent), separator, false, false, 2);
 
 	return separator;
 }
@@ -247,6 +247,9 @@ GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
+
+	gtk_grid_set_row_spacing(GTK_GRID(grid), 2);
+	gtk_grid_set_column_spacing(GTK_GRID(grid), 2);
 
 	// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
 	// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
@@ -345,7 +348,7 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
 			bool packExpand = false;
 			bool packFill = false;
-			int packPadding = 5; // previously we used grid, which assumed spacing 0
+			int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
 			if (shouldFillParent)
 			{
 				packExpand = true;

@@ -41,9 +41,9 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 	{
 		if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
 		{
-			top->AddChild(mHomeButton, false, false, 5);
+			top->AddChild(mHomeButton, false, false, 0);
 			top->AddChild(mPathLabel,  true,  true,  5);
-			top->AddChild(mUpButton,   false, false, 5);
+			top->AddChild(mUpButton,   false, false, 0);
 			mTopRow = uiFactory->CreateBoxContainer(top);
 		}
 
@@ -60,9 +60,9 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 			mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
 			mLoadButton->mSizeY = UIControl::Auto;
 
-			bot->AddChild(mScanDatabaseButton, false, false, 5);
+			bot->AddChild(mScanDatabaseButton, false, false, 0);
 			bot->AddChild(mRefreshButton,      false, false, 5);
-			bot->AddChild(mLoadButton,         true,  true,  5);
+			bot->AddChild(mLoadButton,         true,  true,  0);
 			mBotRow = uiFactory->CreateBoxContainer(bot);
 		}
 

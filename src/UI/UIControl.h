@@ -103,7 +103,7 @@ struct UILabel : UIControl
 };
 
 static constexpr int ButtonWidth  = 100;
-static constexpr int ButtonHeight = 80;
+static constexpr int ButtonHeight = 70;
 static constexpr int SliderWidth  = 200;
 
 struct UIButton : UIControl

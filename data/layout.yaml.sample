@@ -69,6 +69,7 @@ stack:
 
     linear:
       orient: horizontal
+      fill: false
 
       toggle:
         label: Loopback
