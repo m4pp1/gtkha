@@ -133,14 +133,12 @@ struct DeviceLayoutNode : LayoutNode
 
 	virtual bool IsValid() const override;
 
-	void SetDevice(Device* device);
+	static constexpr int NodeType = 'DEVI';
+	virtual int GetType() const override { return NodeType; }
 
 	Device* mDevice = nullptr;
 	LiveDevice* mLiveDevice = nullptr;
 	static int gBadID;
-
-	static constexpr int NodeType = 'DEVI';
-	virtual int GetType() const override { return NodeType; }
 };
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const InitData& init);
