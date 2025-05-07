@@ -25,14 +25,15 @@ def run_command_and_log(params):
     DEBUG = False
 
     if NOISY:
-        print("executing: ", params)
+        log("executing: " + ' '.join(params))
 
     if DEBUG:
         return
 
     result = subprocess.run(params, capture_output = True)
     if result.returncode:
-        text = result.stderr.decode('utf-8')
+        text  = result.stdout.decode('utf-8')
+        text += result.stderr.decode('utf-8')
         log("run_command_and_log() error: " + text)
         exit(result.returncode)
     
