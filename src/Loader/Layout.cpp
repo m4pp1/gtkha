@@ -134,8 +134,9 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 	globals.mProvider = provider;
 	// globals.mCallbackParam will be set later
 
+	// give the node the opportunity to specify a custom parent
+	// (there are some definite quirks here, along with inconsistencies about globals.mAttachParent)
 	GtkWidget* container = PopulateNodeCustom(globals);
-	//assert(container);
 
 	for(LayoutNode* child : mChild)
 		if (child->GetType() == DeviceLayoutNode::NodeType)
