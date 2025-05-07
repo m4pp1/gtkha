@@ -67,6 +67,11 @@ stack:
         id: MPD
         label: MP3
 
+        #select:
+        #  label: Current output
+        #  enumCmd: ./scripts/audio_output.py list
+        #  setCmd: ./scripts/audio_output.py set
+
     linear:
       orient: horizontal
       fill: false

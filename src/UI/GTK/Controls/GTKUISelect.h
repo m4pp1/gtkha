@@ -43,6 +43,9 @@ public:
 
 		GtkWidget* parent = gtk_widget_get_parent(mWidget);
 
+		GtkWidget* attachGrid = nullptr;
+		bool needsRemove = true;
+
 		// get attachment point (somewhat clumsily, using gvalue)
 		bool parentIsGrid = GTK_IS_GRID(parent);
 		int left = 0, top = 0;
@@ -58,12 +61,41 @@ public:
 			top  = g_value_get_int(&topv);
 			g_value_unset(&leftv);
 			g_value_unset(&topv);
+
+			attachGrid = parent;
+			needsRemove = true;
 		}
+		else if (GTK_IS_BOX(parent))
+		{
+			// we need to be able to position the button and mWidget over the top of each other for this hack to work
+			// so we'll replace the mWidget with a grid, then do our work in there
+
+			// get the index of mWidget in its container
+			GValue indexv = G_VALUE_INIT;
+			g_value_init(&indexv, G_TYPE_INT);
+			gtk_container_child_get_property(GTK_CONTAINER(parent), mWidget, "position", &indexv);
+			int index = g_value_get_int(&indexv);
+			g_value_unset(&indexv);
+
+			// create a widget, add it to the parent box, reorder in into the index of the original mWidget
+			attachGrid = gtk_grid_new();
+			gtk_box_pack_start(GTK_BOX(parent), attachGrid, false, false, 0);
+			gtk_box_reorder_child(GTK_BOX(parent), attachGrid, index);
+		}
+		else
+			assert(false); // untested: expect issues
+
+		// get original control dimensions
+		gint oldW, oldH;
+		gtk_widget_get_size_request(mWidget, &oldW, &oldH);
+		if (oldW == -1) oldW = ButtonWidth;
+		if (oldH == -1) oldH = ButtonHeight;
 
 		// create button and hook its clicked callback
 		GtkWidget* button = gtk_button_new();
 		gtk_button_set_label(GTK_BUTTON(button), "");
 		gtk_widget_set_opacity(button, 0);
+		gtk_widget_set_size_request(button, oldW, oldH);
 		g_signal_connect(button, "clicked", G_CALLBACK(Static_Clicked), this);
 
 		// take a reference, so that gtk_container_remove() doesn't delete the object
@@ -72,17 +104,13 @@ public:
 			g_object_ref(mWidget);
 
 			// remove combobox & reattach with button first
-			gtk_container_remove(GTK_CONTAINER(parent), mWidget);
+			if (needsRemove)
+				gtk_container_remove(GTK_CONTAINER(parent), mWidget);
 
-			if (parentIsGrid)
+			if (attachGrid)
 			{
-				gtk_grid_attach(GTK_GRID(parent), button,  left, top, 1, 1);
-				gtk_grid_attach(GTK_GRID(parent), mWidget, left, top, 1, 1);
-			}
-			else
-			{
-				gtk_container_add(GTK_CONTAINER(parent), button);
-				gtk_container_add(GTK_CONTAINER(parent), mWidget);
+				gtk_grid_attach(GTK_GRID(attachGrid), button,  left, top, 1, 1);
+				gtk_grid_attach(GTK_GRID(attachGrid), mWidget, left, top, 1, 1);
 			}
 
 			g_object_unref(mWidget);
