@@ -134,8 +134,7 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 	globals.mProvider = provider;
 	// globals.mCallbackParam will be set later
 
-	bool recurse = true;
-	GtkWidget* container = PopulateNodeCustom(globals, recurse);
+	GtkWidget* container = PopulateNodeCustom(globals);
 	//assert(container);
 
 	for(LayoutNode* child : mChild)
@@ -174,7 +173,7 @@ StackLayoutNode::~StackLayoutNode()
 	delete mSidebar;
 }
 
-GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse)
+GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	mSidebar = Sidebar::Static_Create();
 
@@ -226,7 +225,7 @@ GtkWidget* StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child)
 // SeparatorLayoutNode
 //
 
-GtkWidget* SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse)
+GtkWidget* SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL); // TODO: one day this will need to serialize
 	gtk_box_pack_start(GTK_BOX(globals.mAttachParent), separator, false, false, 0);
@@ -243,7 +242,7 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
-GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse)
+GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	GtkWidget* grid = gtk_grid_new();
 	gtk_container_add(GTK_CONTAINER(globals.mAttachParent), grid);
@@ -319,7 +318,7 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	hNode->GetBool("fill", mFill);
 }
 
-GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse)
+GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
 

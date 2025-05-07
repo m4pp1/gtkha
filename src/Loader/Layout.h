@@ -64,7 +64,7 @@ struct LayoutNode
 
 	virtual bool IsValid() const { return true; }
 
-	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) { return nullptr; }
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) { return nullptr; }
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) { return nullptr; }
 
 	std::string mName;
@@ -81,7 +81,7 @@ struct StackLayoutNode : LayoutNode
 	static constexpr int NodeType = 'STAK';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) override;
 
 	Sidebar* mSidebar = nullptr;
@@ -95,7 +95,7 @@ struct SeparatorLayoutNode : LayoutNode
 	static constexpr int NodeType = 'SEPA';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 };
 
 struct GridLayoutNode : LayoutNode
@@ -105,7 +105,7 @@ struct GridLayoutNode : LayoutNode
 	static constexpr int NodeType = 'GRID';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 };
 
 struct GridColumnLayoutNode : LayoutNode
@@ -123,7 +123,7 @@ struct LinearLayoutNode : LayoutNode
 	static constexpr int NodeType = 'LINE';
 	virtual int GetType() const override { return NodeType; }
 
-	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals, bool& outRecurse) override;
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 	bool mFill = true;
