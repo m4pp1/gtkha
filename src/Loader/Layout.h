@@ -156,13 +156,34 @@ struct ControlLayoutNode : LayoutNode
 	virtual int GetType() const override { return NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
+
+	static UIControl* Static_CreateControlFromName(const std::string& name, UIFactory* uiFactory);
 	void CreateUI(std::vector<UIControl*>& outControls);
 	void PostAttach();
 
 	// private:
-	struct Control
+	std::vector<std::string> mControlTypes;
+	struct Control : Reflectable
 	{
-		UIControl* mUIControl = nullptr;
+		~Control()
+		{
+			delete[] mData;
+		}
+
+		virtual THash GetType() const override
+		{
+			return 'TEMP';
+		}
+
+		virtual void Reflect(Data& reflect) const override
+		{
+			reflect = mReflectDefs;
+		}
+
+		Reflectable::Data mReflectDefs; // TODO: why is it called ::Data >_<
+		unsigned char* mData;
+
+		std::vector<UIControl*> mUIControls;
 	} mControl;
 
 	static std::vector<Control*> gControls;

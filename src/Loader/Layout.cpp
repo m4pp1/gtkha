@@ -446,29 +446,76 @@ void ControlLayoutNode::Static_Init(UIMain* uiMain)
 
 const bool ControlLayoutNode::Static_IsValid(const HNode* hNode)
 {
-	return hNode->mName == "uilabel";
+	if (UIControl* dummy = Static_CreateControlFromName(hNode->mName, nullptr))
+	{
+		delete dummy;
+		return true;
+	}
+
+	return false;
+}
+
+UIControl* ControlLayoutNode::Static_CreateControlFromName(const std::string& name, UIFactory* uiFactory)
+{
+	// TODO: probably some way of storing names in the types
+	// also we probably want to support types with more than one control, so this would be something like CreateControls(std::vector<UIControl*>& outControls)
+	if (name == "uilabel")
+		return uiFactory ? uiFactory->CreateLabel() : new UILabel;
+
+	return nullptr;
 }
 
 void ControlLayoutNode::Static_ControlCallback(void* param, UIControl* control)
 {
 }
 
+static bool IsInterestingProperty(const PropertyDef& def)
+{
+	// TODO: maybe something with def.mFlags instead
+
+	if (!strcmp(def.mName, "label"))
+		return true;
+
+	return false;
+}
+
+static size_t GetPropertySizeWithPadding(const PropertyDef& def)
+{
+	// TODO: size accessor (somehow)
+	// TODO: alignment
+	return sizeof(FixedStringPropertyData);
+}
+
 ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
 	const std::string& name = hNode->mName;
+	gControls.push_back(&mControl);
 
-	// TODO: string to UIControl* factory function, which we can also use in StaticIsValid()
-	if (name == "uilabel")
+	// creata a dummy to get reflection data from
+	UIControl* dummy = Static_CreateControlFromName(hNode->mName, nullptr);
+	assert(dummy);
+	mControlTypes.push_back(hNode->mName.c_str());
+
+	// create a dynamic set of properties we need to retain
+	// - generally this is stuff we need to serialize/maintain
+	const Reflectable::Data& reflectData = dummy->GetReflectionData();
+	int offset = 0;
+	for(const PropertyDef& def : reflectData.mDefs)
 	{
-		// create our control wrapper, which will hold any state we need to retain/sync
-		gControls.push_back(&mControl);
+		if (IsInterestingProperty(def))
+		{
+			mControl.mReflectDefs.mDefs.push_back(PropertyDef(def.mName, def.mType, offset));
 
-		// annoyingly, i don't think we can create controls at this time
-		// (possibly we could create a dummy)
+			offset += GetPropertySizeWithPadding(def);
+		}
 	}
-	else
-		assert(false);
+
+	mControl.mData = new unsigned char[offset];
+	memset(mControl.mData, 0, offset);
+
+	// delete the temporary
+	delete dummy;
 }
 
 ControlLayoutNode::~ControlLayoutNode()
@@ -498,40 +545,32 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 	uiFactory->SetState(&state);
 
 	// create controls
-	UILabel* label = uiFactory->CreateLabel();
-
-	UIControl* uiControl = label;
-	mControl.mUIControl = uiControl;
-	uiFactory->SetControlCreatedHandler(nullptr); // strictly isn't necessary, as we didn't do anything like DeviceUI ctor's "uiFactory->SetControlCreatedHandler(this);" to get controls
-
-	// LabelDeviceUI::CopyDeviceStateToUIControls()
-	//mDeviceUI->CopyDeviceStateToUIControls();
-	label->mLabel.Set("hello!");
-	label->mSizeX = 100;
-
-	// do stuff with properties
-	const Reflectable::Data& reflectData = uiControl->GetReflectionData();
-	for(const PropertyDef& def : reflectData.mDefs)
+	for(const std::string& controlType : mControlTypes)
 	{
-		const char* name = def.mName;
-		int flags = def.mFlags;
-
+		// we specify a factory and use the actual platform CreateLabel() instead here
+		UILabel* label = (UILabel*)Static_CreateControlFromName(controlType, uiFactory);
+		
+		label->mLabel.Set("hello!");
+		label->mSizeX = 100;
+	
+		mControl.mUIControls.push_back(label);
 	}
 
 	// apply layout
-	outControls.push_back(mControl.mUIControl);
-	gUIMain->ApplyLayout(outControls);
+	gUIMain->ApplyLayout(mControl.mUIControls);
 
 	// Write UIState to native controls
 	//CopyUIControlToNative()		
-	gUIMain->CopyUIControlToNative(outControls);
+	gUIMain->CopyUIControlToNative(mControl.mUIControls);
+
+	// copy to output array for packing into parent
+	for(UIControl* control : mControl.mUIControls)
+		outControls.push_back(control);
 }
 
 // blindly following the convention of LayoutNode::PopulateRecursive()
 // which calls LiveDevice::PostAttach()
 void ControlLayoutNode::PostAttach()
 {
-	UIMain::TControlArray controls;
-	controls.push_back(mControl.mUIControl);
-	gUIMain->PostAttach(controls);
+	gUIMain->PostAttach(mControl.mUIControls);
 }
