@@ -143,6 +143,34 @@ struct DeviceLayoutNode : LayoutNode
 	static int gBadID;
 };
 
+class UIMain;
+struct ControlLayoutNode : LayoutNode
+{
+	ControlLayoutNode(const HNode* hNode, const InitData& init);
+	~ControlLayoutNode();
+
+	static void Static_Init(UIMain* uiMain);
+	static const bool Static_IsValid(const HNode* hNode);
+
+	static constexpr int NodeType = 'CTRL';
+	virtual int GetType() const override { return NodeType; }
+
+	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	void CreateUI(std::vector<UIControl*>& outControls);
+	void PostAttach();
+
+	// private:
+	struct Control
+	{
+		UIControl* mUIControl = nullptr;
+	} mControl;
+
+	static std::vector<Control*> gControls;
+	static UIMain* gUIMain;
+
+	static void Static_ControlCallback(void* param, UIControl* control);
+};
+
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
 void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);
 void Layout_Free();

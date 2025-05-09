@@ -27,6 +27,7 @@
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
+#include "Loader/Layout.h" // TODO:
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"
@@ -420,6 +421,7 @@ int main(int argc,char** argv)
 		AddModules(modulesConfig, gTransientConfig);
 		HookModules();
 		LiveDevice::Static_Init(uiMain);
+		ControlLayoutNode::Static_Init(uiMain); // TODO: weird placement, should at least go through Main
 		AddSources(secretsConfig, modulesConfig);
 
 		for(int i = 1; i < argc; ++i)

@@ -17,6 +17,7 @@
 #include "Device/BaseClasses/Device.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
+#include "UI/UIMain.h"
 #include "Util/atoi_safe.h"
 
 //
@@ -44,6 +45,10 @@ static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode,
 {
 }
 
+static void LayoutLoad_Control(const HNode* hNode, ControlLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+}
+
 static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
@@ -52,6 +57,8 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (ControlLayoutNode::Static_IsValid(hNodeChild))
+			LayoutLoad_Control(hNodeChild, lNode->CreateChild<ControlLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}
@@ -143,6 +150,11 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 		{
 			DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)child;
 			deviceNode->mLiveDevice->PostAttach();
+		}
+		else if (child->GetType() == ControlLayoutNode::NodeType)
+		{
+			ControlLayoutNode* controlNode = (ControlLayoutNode*)child;
+			controlNode->PostAttach();
 		}
 
 	for(LayoutNode* child : mChild)
@@ -268,32 +280,38 @@ GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	{
 		for(LayoutNode* cellNode : columnNode->mChild)
 		{
+			int rowIdx = row[colIdx];
+			std::vector<UIControl*> controls;
+
 			if (cellNode->GetType() == DeviceLayoutNode::NodeType)
 			{
 				DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)cellNode;
 
-				int rowIdx = row[colIdx];
-				
-				std::vector<UIControl*> controls;
 				bool dummy;
 				deviceNode->mLiveDevice->CreateUI(&globals, controls, dummy);
-
-				// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-				constexpr size_t deviceColumns = 2;
-				for(int x = 0; x < std::min(controls.size(), (size_t)deviceColumns); ++x)
-				{
-					UIControl* control = controls[x];
-					GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-					{
-						GtkWidget* widget = native->GetWidget();
-
-						gtk_grid_attach(GTK_GRID(grid), widget, colIdx * deviceColumns + x, rowIdx, 1, 1);
-					}
-				}
-
-				row[colIdx]++;
 			}
+			else if (cellNode->GetType() == ControlLayoutNode::NodeType)
+			{
+				((ControlLayoutNode*)cellNode)->CreateUI(controls);
+			}
+			else
+				break;
+
+			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
+			constexpr size_t deviceColumns = 2;
+			for(int x = 0; x < std::min(controls.size(), (size_t)deviceColumns); ++x)
+			{
+				UIControl* control = controls[x];
+				GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
+				{
+					GtkWidget* widget = native->GetWidget();
+
+					gtk_grid_attach(GTK_GRID(grid), widget, colIdx * deviceColumns + x, rowIdx, 1, 1);
+				}
+			}
+
+			row[colIdx]++;
 		}
 
 		colIdx++;
@@ -338,34 +356,41 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
 	for(LayoutNode* child : mChild)
 	{
+		std::vector<UIControl*> controls;
+		bool shouldFillParent = false;
+
 		if (child->GetType() == DeviceLayoutNode::NodeType)
 		{
 			DeviceLayoutNode* device = (DeviceLayoutNode*)child;
 
-			std::vector<UIControl*> controls;
-			bool shouldFillParent = false;
 			device->mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
+		}
+		else if (child->GetType() == ControlLayoutNode::NodeType)
+		{
+			((ControlLayoutNode*)child)->CreateUI(controls);
+		}
+		else
+			break;
 
-			bool packExpand = false;
-			bool packFill = false;
-			int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
-			if (shouldFillParent)
+		bool packExpand = false;
+		bool packFill = false;
+		int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
+		if (shouldFillParent)
+		{
+			packExpand = true;
+			packFill = true;
+			packPadding = 0;
+		}
+
+		for(UIControl* control : controls)
+		{
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+
+			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
 			{
-				packExpand = true;
-				packFill = true;
-				packPadding = 0;
-			}
+				GtkWidget* widget = native->GetWidget();
 
-			for(UIControl* control : controls)
-			{
-				GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-				if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-				{
-					GtkWidget* widget = native->GetWidget();
-
-					gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
-				}
+				gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
 			}
 		}
 	}
@@ -405,4 +430,108 @@ DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
 bool DeviceLayoutNode::IsValid() const
 {
 	return mDevice && mLiveDevice;
+}
+
+//
+// Control (we're aiming for something like LiveDevice)
+//
+
+std::vector<ControlLayoutNode::Control*> ControlLayoutNode::gControls;
+UIMain* ControlLayoutNode::gUIMain;
+
+void ControlLayoutNode::Static_Init(UIMain* uiMain)
+{
+	gUIMain = uiMain;
+}
+
+const bool ControlLayoutNode::Static_IsValid(const HNode* hNode)
+{
+	return hNode->mName == "uilabel";
+}
+
+void ControlLayoutNode::Static_ControlCallback(void* param, UIControl* control)
+{
+}
+
+ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
+{
+	const std::string& name = hNode->mName;
+
+	// TODO: string to UIControl* factory function, which we can also use in StaticIsValid()
+	if (name == "uilabel")
+	{
+		// create our control wrapper, which will hold any state we need to retain/sync
+		gControls.push_back(&mControl);
+
+		// annoyingly, i don't think we can create controls at this time
+		// (possibly we could create a dummy)
+	}
+	else
+		assert(false);
+}
+
+ControlLayoutNode::~ControlLayoutNode()
+{
+	std::vector<Control*>::iterator iter = std::find(gControls.begin(), gControls.end(), &mControl);
+	assert(iter != gControls.end());
+	gControls.erase(iter);
+}
+
+GtkWidget* ControlLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
+{
+	// afaics unless we're a container, we don't need to implement anything
+	return nullptr;
+}
+
+void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
+{
+	// GridLayoutNode::PopulateNodeCustom() would call 
+	// LiveDevice::CreateUI() which does these things...
+
+	// create the underlying UIControl
+	UIFactory::State state;
+	state.mCallbackFunction = Static_ControlCallback;
+	state.mCallbackParam = &mControl;
+
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(&state);
+
+	// create controls
+	UILabel* label = uiFactory->CreateLabel();
+
+	UIControl* uiControl = label;
+	mControl.mUIControl = uiControl;
+	uiFactory->SetControlCreatedHandler(nullptr); // strictly isn't necessary, as we didn't do anything like DeviceUI ctor's "uiFactory->SetControlCreatedHandler(this);" to get controls
+
+	// LabelDeviceUI::CopyDeviceStateToUIControls()
+	//mDeviceUI->CopyDeviceStateToUIControls();
+	label->mLabel.Set("hello!");
+	label->mSizeX = 100;
+
+	// do stuff with properties
+	const Reflectable::Data& reflectData = uiControl->GetReflectionData();
+	for(const PropertyDef& def : reflectData.mDefs)
+	{
+		const char* name = def.mName;
+		int flags = def.mFlags;
+
+	}
+
+	// apply layout
+	outControls.push_back(mControl.mUIControl);
+	gUIMain->ApplyLayout(outControls);
+
+	// Write UIState to native controls
+	//CopyUIControlToNative()		
+	gUIMain->CopyUIControlToNative(outControls);
+}
+
+// blindly following the convention of LayoutNode::PopulateRecursive()
+// which calls LiveDevice::PostAttach()
+void ControlLayoutNode::PostAttach()
+{
+	UIMain::TControlArray controls;
+	controls.push_back(mControl.mUIControl);
+	gUIMain->PostAttach(controls);
 }
