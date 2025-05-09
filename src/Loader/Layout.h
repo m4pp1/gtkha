@@ -172,7 +172,7 @@ struct ControlLayoutNode : LayoutNode
 
 		virtual THash GetType() const override
 		{
-			return 'TEMP';
+			return 'TEMP'; // TODO: this needs to be unique, as reflection data is looked up by this hash
 		}
 
 		virtual void Reflect(Data& reflect) const override
@@ -181,6 +181,7 @@ struct ControlLayoutNode : LayoutNode
 		}
 
 		Reflectable::Data mReflectDefs; // TODO: why is it called ::Data >_<
+		std::vector<const PropertyDef*> mReflectSrcDefs;
 		unsigned char* mData;
 
 		std::vector<UIControl*> mUIControls;

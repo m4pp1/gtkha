@@ -499,13 +499,34 @@ ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 		if (IsInterestingProperty(def))
 		{
 			mControl.mReflectDefs.mDefs.push_back(PropertyDef(def.mName, def.mType, offset));
+			mControl.mReflectSrcDefs.push_back(&def);
 
 			offset += PropertyData_GetSize(def.mType);
 		}
 	}
 
+	// allocate storage
 	mControl.mData = new unsigned char[offset];
 	memset(mControl.mData, 0, offset);
+
+	// populate from HNode
+	for(const PropertyDef& def : mControl.mReflectDefs.mDefs)
+	{
+		PropertyData* data = mControl.GetPropDataFor(def);
+
+		switch(def.mType)
+		{
+		case PropertyType::FixedString:
+			{
+				FixedStringPropertyData* stringData = (FixedStringPropertyData*)data;
+				if (const char* value = hNode->GetValue(def.mName))
+					stringData->Set(value, false);
+			}
+			break;
+		default:
+			assert(false);
+		}
+	}
 
 	// delete the temporary
 	delete dummy;
@@ -545,6 +566,20 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 		
 		label->mLabel.Set("hello!");
 		label->mSizeX = 100;
+
+		// lazily assume all our defs are for this control (we could have another parallel array, per mReflectSrcDefs[])
+		int index = 0;
+		for(const PropertyDef& srcDef : mControl.mReflectDefs.mDefs)
+		{
+			PropertyData* srcData = mControl.GetPropDataFor(srcDef);
+			
+			const PropertyDef* dstDef = mControl.mReflectSrcDefs[index];
+			PropertyData* dstData = label->GetPropDataFor(*dstDef);
+
+			PropertyData_Copy(srcDef.mType, srcData, dstData, false);
+
+			++index;
+		}
 	
 		mControl.mUIControls.push_back(label);
 	}
