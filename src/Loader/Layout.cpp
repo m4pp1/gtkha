@@ -461,12 +461,42 @@ UIControl* ControlLayoutNode::Static_CreateControlFromName(const std::string& na
 	// also we probably want to support types with more than one control, so this would be something like CreateControls(std::vector<UIControl*>& outControls)
 	if (name == "uilabel")
 		return uiFactory ? uiFactory->CreateLabel() : new UILabel;
+	else if (name == "uibutton")
+		return uiFactory ? uiFactory->CreateButton() : new UIButton;
+	else if (name == "uitogglebutton")
+		return uiFactory ? uiFactory->CreateToggleButton() : new UIToggleButton;
 
 	return nullptr;
 }
 
 void ControlLayoutNode::Static_ControlCallback(void* param, UIControl* control)
 {
+	ControlLayoutNode* node = (ControlLayoutNode*)param;
+	node->ControlCallback(param, control);
+}
+
+void ControlLayoutNode::ControlCallback(void* param, UIControl* control)
+{
+	// void LiveDevice::ProcessEvent(UIControl* control) ->
+	// LiveDevice::CopyNativeToUIControl()
+	gUIMain->CopyNativeToUIControl(mControl.mUIControls);
+
+	// try and do something with the output
+	const PropertyData* data = control->GetEventProperty();
+	assert(data);
+	const PropertyDef* def = control->GetPropDefFor(data);
+	assert(def);
+	switch(def->mType)
+	{
+	case PropertyType::Bool:
+		{
+			const BoolPropertyData* boolData = (const BoolPropertyData*)data;
+			printf("state=%d\n", boolData->Get());
+		}
+		break;
+	default:
+		assert(false);
+	}
 }
 
 static bool IsInterestingProperty(const PropertyDef& def)
@@ -553,19 +583,24 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 	// create the underlying UIControl
 	UIFactory::State state;
 	state.mCallbackFunction = Static_ControlCallback;
-	state.mCallbackParam = &mControl;
+	state.mCallbackParam = this;//&mControl;
 
 	UIFactory* uiFactory = gUIMain->GetFactory();
 	uiFactory->SetState(&state);
 
 	// create controls
+	std::string type = FourCC(mControl.GetType());
 	for(const std::string& controlType : mControlTypes)
 	{
 		// we specify a factory and use the actual platform CreateLabel() instead here
-		UILabel* label = (UILabel*)Static_CreateControlFromName(controlType, uiFactory);
+		#if 0
+		UILabel* control = (UILabel*)Static_CreateControlFromName(controlType, uiFactory);
 		
-		label->mLabel.Set("hello!");
-		label->mSizeX = 100;
+		control->mLabel.Set("hello!");
+		control->mSizeX = 100;
+		#else
+		UIControl* control = Static_CreateControlFromName(controlType, uiFactory);
+		#endif
 
 		// lazily assume all our defs are for this control (we could have another parallel array, per mReflectSrcDefs[])
 		int index = 0;
@@ -574,14 +609,19 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 			PropertyData* srcData = mControl.GetPropDataFor(srcDef);
 			
 			const PropertyDef* dstDef = mControl.mReflectSrcDefs[index];
-			PropertyData* dstData = label->GetPropDataFor(*dstDef);
+			PropertyData* dstData = control->GetPropDataFor(*dstDef);
 
+			#if 1
 			PropertyData_Copy(srcDef.mType, srcData, dstData, false);
+			#else // TOODO: fix this path, crashes :(
+			// TODO: remove the binding in the dtor
+			PropertyBinding::Bind(&mControl, srcData, control, dstData, true);
+			#endif
 
 			++index;
 		}
 	
-		mControl.mUIControls.push_back(label);
+		mControl.mUIControls.push_back(control);
 	}
 
 	// apply layout

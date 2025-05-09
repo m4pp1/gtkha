@@ -165,7 +165,9 @@ linear:
   orient: horizontal
   fill: false
 
-  uilabel:
+  #uilabel:
+  #uibutton:
+  uitogglebutton:
     label: hello
 
   #label:

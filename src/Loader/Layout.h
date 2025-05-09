@@ -191,6 +191,7 @@ struct ControlLayoutNode : LayoutNode
 	static UIMain* gUIMain;
 
 	static void Static_ControlCallback(void* param, UIControl* control);
+	void ControlCallback(void* param, UIControl* control);
 };
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
