@@ -32,3 +32,17 @@ void PropertyData_Copy(PropertyType type, const PropertyData* from, PropertyData
 	if (triggerUpdate)
 		to->Updated();
 }
+
+size_t PropertyData_GetSize(PropertyType type)
+{
+	switch(type)
+	{
+	case PropertyType::Int:         return sizeof(IntPropertyData);
+	case PropertyType::Float:       return sizeof(FloatPropertyData);
+	case PropertyType::Bool:        return sizeof(BoolPropertyData);
+	case PropertyType::FixedString: return sizeof(FixedStringPropertyData);
+	}
+
+	assert(false);
+	return 0;
+}

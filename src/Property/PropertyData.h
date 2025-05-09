@@ -148,3 +148,4 @@ struct PropStringArray : PropBase
 
 void PropertyData_RegisterCopyFuncs();
 void PropertyData_Copy(PropertyType type, const PropertyData* from, PropertyData* to, bool triggerUpdate = true);
+size_t PropertyData_GetSize(PropertyType type); // handling platform padding from struct packing rules is the responsibility of the caller (eg. bool, bool, int)

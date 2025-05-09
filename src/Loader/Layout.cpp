@@ -479,20 +479,13 @@ static bool IsInterestingProperty(const PropertyDef& def)
 	return false;
 }
 
-static size_t GetPropertySizeWithPadding(const PropertyDef& def)
-{
-	// TODO: size accessor (somehow)
-	// TODO: alignment
-	return sizeof(FixedStringPropertyData);
-}
-
 ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
 	const std::string& name = hNode->mName;
 	gControls.push_back(&mControl);
 
-	// creata a dummy to get reflection data from
+	// create a dummy to get reflection data from
 	UIControl* dummy = Static_CreateControlFromName(hNode->mName, nullptr);
 	assert(dummy);
 	mControlTypes.push_back(hNode->mName.c_str());
@@ -507,7 +500,7 @@ ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 		{
 			mControl.mReflectDefs.mDefs.push_back(PropertyDef(def.mName, def.mType, offset));
 
-			offset += GetPropertySizeWithPadding(def);
+			offset += PropertyData_GetSize(def.mType);
 		}
 	}
 
