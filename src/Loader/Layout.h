@@ -163,26 +163,43 @@ struct ControlLayoutNode : LayoutNode
 
 	// private:
 	std::vector<std::string> mControlTypes;
-	struct Control : Reflectable
+	struct Control
 	{
+		// note: nature of Reflectable is that all offsets are stored relative to the 'this' pointer
+		// so we need to make sure we don't just allocate with new, but with a buffer allocate
+		struct MyReflectable : Reflectable
+		{
+			virtual THash GetType() const override
+			{
+				return mHash;
+			}
+	
+			virtual void Reflect(Data& reflect) const override
+			{
+				reflect = *mDefs;
+			}
+	
+			THash mHash = 'TEMP'; // TODO: this needs to be unique, as reflection data is looked up by this hash
+			Reflectable::Data* mDefs;
+		};
+
 		~Control()
 		{
-			delete[] mData;
+			// remove bindings
+			for(PropertyDef& def : mReflectDefs.mDefs)
+			{
+				PropertyData* data = mData->GetPropDataFor(def);
+				PropertyBinding::Deleted(data);
+			}
+
+			// delete the reflectable, using the same mechanism we allocated it
+			unsigned char* buffer = (unsigned char*)mData;
+			delete[] buffer;
 		}
 
-		virtual THash GetType() const override
-		{
-			return 'TEMP'; // TODO: this needs to be unique, as reflection data is looked up by this hash
-		}
-
-		virtual void Reflect(Data& reflect) const override
-		{
-			reflect = mReflectDefs;
-		}
-
-		Reflectable::Data mReflectDefs; // TODO: why is it called ::Data >_<
 		std::vector<const PropertyDef*> mReflectSrcDefs;
-		unsigned char* mData;
+		Reflectable::Data mReflectDefs; // TODO: why is it called ::Data >_<
+		MyReflectable* mData;
 
 		std::vector<UIControl*> mUIControls;
 	} mControl;

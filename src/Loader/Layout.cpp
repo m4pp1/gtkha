@@ -523,7 +523,7 @@ ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 	// create a dynamic set of properties we need to retain
 	// - generally this is stuff we need to serialize/maintain
 	const Reflectable::Data& reflectData = dummy->GetReflectionData();
-	int offset = 0;
+	int offset = sizeof(Control::MyReflectable);
 	for(const PropertyDef& def : reflectData.mDefs)
 	{
 		if (IsInterestingProperty(def))
@@ -536,13 +536,20 @@ ControlLayoutNode::ControlLayoutNode(const HNode* hNode, const InitData& init)
 	}
 
 	// allocate storage
-	mControl.mData = new unsigned char[offset];
-	memset(mControl.mData, 0, offset);
+	unsigned char* buffer = new unsigned char[offset];
+	// clear data section
+	int dataBase = sizeof(Control::MyReflectable);
+	int dataSize = offset - dataBase;
+	memset(buffer + dataBase, 0, dataSize);
+	// initialize struct (members, set vtable etc)
+	mControl.mData = (Control::MyReflectable*)buffer;
+	new (mControl.mData) Control::MyReflectable();
+	mControl.mData->mDefs = &mControl.mReflectDefs;
 
 	// populate from HNode
 	for(const PropertyDef& def : mControl.mReflectDefs.mDefs)
 	{
-		PropertyData* data = mControl.GetPropDataFor(def);
+		PropertyData* data = mControl.mData->GetPropDataFor(def);
 
 		switch(def.mType)
 		{
@@ -589,7 +596,7 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 	uiFactory->SetState(&state);
 
 	// create controls
-	std::string type = FourCC(mControl.GetType());
+	std::string type = FourCC(mControl.mData->GetType());
 	for(const std::string& controlType : mControlTypes)
 	{
 		// we specify a factory and use the actual platform CreateLabel() instead here
@@ -606,16 +613,16 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 		int index = 0;
 		for(const PropertyDef& srcDef : mControl.mReflectDefs.mDefs)
 		{
-			PropertyData* srcData = mControl.GetPropDataFor(srcDef);
+			PropertyData* srcData = mControl.mData->GetPropDataFor(srcDef);
 			
 			const PropertyDef* dstDef = mControl.mReflectSrcDefs[index];
 			PropertyData* dstData = control->GetPropDataFor(*dstDef);
 
-			#if 1
+			#if 0
 			PropertyData_Copy(srcDef.mType, srcData, dstData, false);
-			#else // TOODO: fix this path, crashes :(
-			// TODO: remove the binding in the dtor
-			PropertyBinding::Bind(&mControl, srcData, control, dstData, true);
+			#else
+			const Reflectable::Data& data = mControl.mData->GetReflectionData();
+			PropertyBinding::Bind(mControl.mData, srcData, control, dstData, true);
 			#endif
 
 			++index;
