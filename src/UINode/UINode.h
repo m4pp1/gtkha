@@ -10,6 +10,7 @@ struct HNode;
 struct UINode;
 class  RefreshHandler;
 class  UIMain;
+class  MessageWorker;
 
 struct UINodeMessage : Message
 {
@@ -20,7 +21,7 @@ struct UINodeMessage : Message
 	virtual std::string Describe() const override { return "dummy"; }
 
 	UINode* mNode;
-	PropertyData* mChangedProperty;
+	const PropertyData* mChangedProperty;
 };
 
 // node in visual hierarchy
@@ -45,7 +46,7 @@ struct UINode : Reflectable
 	virtual void Worker_Refresh() {}
 
 	// called from ui, populate a message which will later be serviced on worker
-	virtual void UIEvent(UIControl* control/*, UINodeMessage& outMessage*/) {}
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
 
 	// called from worker thread
 	virtual void Worker_Message(const UINodeMessage& Message) {}
@@ -56,6 +57,7 @@ struct UINode : Reflectable
 
 	std::vector<UIControl*> mControls;
 	bool mIsDynamic = false;
+	MessageWorker* mWorker = nullptr;
 	float mUpdateFrequency;
 };
 

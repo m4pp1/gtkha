@@ -2,6 +2,8 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "Device/Refresh.h" // not ideal
+#include "Message/MessageHandler.h"
+#include "Message/MessageWorker.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 
@@ -35,7 +37,9 @@ void UINode::Load(const HNode& hNode)
 
 void UINode::RegisterForRefresh(RefreshHandler& refresh)
 {
+#if 0 // TODO: fixme. for now i'm removing the check, CON: everything is updated, PRO: everything has a valid mWorker for messaging
 	if (mIsDynamic)
+#endif	
 		refresh.AddUINode(this, mUpdateFrequency);
 }
 
@@ -145,9 +149,14 @@ struct ButtonUINode : UINode
 		mControls.push_back(mButton = uiFactory->CreateButton());
 	}
 
-	virtual void UIEvent(UIControl* control/*, UINodeMessage& outMessage*/) override
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
 	{
 		printf("ButtonUINode::UIEvent\n");
+	}
+
+	virtual void Worker_Message(const UINodeMessage& Message) override
+	{
+		printf("ButtonUINode::Worker_Message\n");
 	}
 
 	virtual void Main_Update() override
@@ -184,29 +193,55 @@ UINode* CreateUINode(const HNode& hNode)
 	return ret;
 }
 
+// very simple case of MessageHandler
+class UINodeMessageHandler : public MessageHandler
+{
+	// see bool DeviceFactory::Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
+	virtual bool Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
+	{
+		Message* message = sharedMessage.get();
+		UINodeMessage* nodeMessage = reinterpret_cast<UINodeMessage*>(message);
+		assert(nodeMessage);
+	
+		//DeviceMessageWorkerData* deviceWorkerData = reinterpret_cast<DeviceMessageWorkerData*>(workerData);
+		//assert(deviceWorkerData);
+		//return Worker_HandleDeviceMessage(*deviceMessage, *deviceWorkerData, outRequeueDelay);
+
+		UINode* node = nodeMessage->mNode;
+		node->Worker_Message(*nodeMessage);
+
+		return true; // TODO: see MessageHandler::Worker_HandleMessage() comment
+	}
+	virtual std::string Worker_Describe() const
+	{
+		// TODO: probably something like DeviceMessage::Describe()
+		return "plap";
+	}
+} gUINodeMessageHandler;
+
 void Static_UINode_Callback(void* param, UIControl* control)
 {
 	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	UINode* uiNode = (UINode*)param;
 
-#if 0 // aim for this	
 	// void LiveDevice::ProcessEvent(UIControl* control)
-	MessageHandler* handler = nullptr; // TODO
-	UINodeMessage* message = new UINodeMessage(handler);
+	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
 
-	uiNode->UIEvent(control, *message);
+	// set a default and check it wasn't null
+	message->mNode = uiNode;
+	message->mChangedProperty = control->GetEventProperty();
 	assert(message->mChangedProperty != nullptr);
 
-	if (message->mChangedProperty != DeviceMessage::PropNone)
-	{
-		DeviceFactory* deviceOwner = mDevice->mOwner;
+	// call event handler, which can adjust message however it likes, or null it
+	uiNode->UIEvent(control, *message);
 
-		deviceOwner->QueueWorkerMessage(message);
+	if (message->mChangedProperty)
+	{
+		MessageWorker* worker = uiNode->mWorker;
+		assert(worker);
+
+		worker->QueueMessage(message);
 	}
-#else // start with this
-	//UINodeMessage message(nullptr);
-	uiNode->UIEvent(control/*, message*/);
-#endif	
 }
 
 void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)

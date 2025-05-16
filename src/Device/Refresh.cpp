@@ -254,6 +254,7 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 void RefreshHandler::AddUINode(UINode* uiNode, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	uiNode->mWorker = targetThread->mWorker;
 	targetThread->mUINodes.push_back(uiNode);
 }
 
