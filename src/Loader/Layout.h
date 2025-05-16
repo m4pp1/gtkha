@@ -144,6 +144,7 @@ struct DeviceLayoutNode : LayoutNode
 };
 
 class UIMain;
+#if 0
 struct ControlLayoutNode : LayoutNode
 {
 	ControlLayoutNode(const HNode* hNode, const InitData& init);
@@ -210,6 +211,26 @@ struct ControlLayoutNode : LayoutNode
 	static void Static_ControlCallback(void* param, UIControl* control);
 	void ControlCallback(void* param, UIControl* control);
 };
+#else
+struct UINode;
+struct UINodeLayoutNode : LayoutNode
+{
+	UINodeLayoutNode(const HNode* hNode, const InitData& init);
+	~UINodeLayoutNode();
+
+	static void Static_Init(UIMain* uiMain);
+	static const bool Static_IsValid(const HNode* hNode);
+
+	static constexpr int NodeType = 'UINO';
+	virtual int GetType() const override { return NodeType; }	
+
+	void CreateControls(std::vector<UIControl*>& outControls) const;
+	void PostAttach();
+
+	static UIMain* gUIMain;
+	UINode* mUINode;
+};
+#endif
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
 void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);

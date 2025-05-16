@@ -421,7 +421,11 @@ int main(int argc,char** argv)
 		AddModules(modulesConfig, gTransientConfig);
 		HookModules();
 		LiveDevice::Static_Init(uiMain);
+		#if 0
 		ControlLayoutNode::Static_Init(uiMain); // TODO: weird placement, should at least go through Main
+		#else
+		UINodeLayoutNode::Static_Init(uiMain);
+		#endif
 		AddSources(secretsConfig, modulesConfig);
 
 		for(int i = 1; i < argc; ++i)

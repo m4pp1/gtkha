@@ -18,6 +18,7 @@
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/UIMain.h"
+#include "UINode/UINode.h"
 #include "Util/atoi_safe.h"
 
 //
@@ -45,9 +46,16 @@ static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode,
 {
 }
 
+#if 0
 static void LayoutLoad_Control(const HNode* hNode, ControlLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 }
+#else
+static void LayoutLoad_UINode(const HNode* hNode, UINodeLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+
+}
+#endif
 
 static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
 {
@@ -57,8 +65,13 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		#if 0			
 		else if (ControlLayoutNode::Static_IsValid(hNodeChild))
 			LayoutLoad_Control(hNodeChild, lNode->CreateChild<ControlLayoutNode>(hNodeChild, init), init);
+		#else
+		else if (UINodeLayoutNode::Static_IsValid(hNodeChild))
+			LayoutLoad_UINode(hNodeChild, lNode->CreateChild<UINodeLayoutNode>(hNodeChild, init), init);
+		#endif
 		else
 			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}
@@ -151,11 +164,18 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 			DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)child;
 			deviceNode->mLiveDevice->PostAttach();
 		}
+		#if 0
 		else if (child->GetType() == ControlLayoutNode::NodeType)
 		{
 			ControlLayoutNode* controlNode = (ControlLayoutNode*)child;
 			controlNode->PostAttach();
 		}
+		#else
+		else if (child->GetType() == UINodeLayoutNode::NodeType)
+		{
+			((UINodeLayoutNode*)child)->PostAttach();
+		}
+		#endif
 
 	for(LayoutNode* child : mChild)
 	{
@@ -290,10 +310,17 @@ GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 				bool dummy;
 				deviceNode->mLiveDevice->CreateUI(&globals, controls, dummy);
 			}
+			#if 0
 			else if (cellNode->GetType() == ControlLayoutNode::NodeType)
 			{
 				((ControlLayoutNode*)cellNode)->CreateUI(controls);
 			}
+			#else
+			else if (cellNode->GetType() == UINodeLayoutNode::NodeType)
+			{
+				((UINodeLayoutNode*)cellNode)->CreateControls(controls);
+			}
+			#endif
 			else
 				break;
 
@@ -365,10 +392,18 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
 			device->mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
 		}
+		#if 0
 		else if (child->GetType() == ControlLayoutNode::NodeType)
 		{
 			((ControlLayoutNode*)child)->CreateUI(controls);
 		}
+		#else
+		else if (child->GetType() == UINodeLayoutNode::NodeType)
+		{
+			// nothing sets shouldFillParent yet
+			((UINodeLayoutNode*)child)->CreateControls(controls);
+		}
+		#endif
 		else
 			break;
 
@@ -432,6 +467,7 @@ bool DeviceLayoutNode::IsValid() const
 	return mDevice && mLiveDevice;
 }
 
+#if 0
 //
 // Control (we're aiming for something like LiveDevice)
 //
@@ -649,3 +685,55 @@ void ControlLayoutNode::PostAttach()
 {
 	gUIMain->PostAttach(mControl.mUIControls);
 }
+#else
+UIMain* UINodeLayoutNode::gUIMain;
+
+void UINodeLayoutNode::Static_Init(UIMain* uiMain)
+{
+	gUIMain = uiMain;
+}
+
+const bool UINodeLayoutNode::Static_IsValid(const HNode* hNode)
+{
+	if (UINode* dummy = CreateUINode(*hNode))
+	{
+		delete dummy;
+		return true;
+	}
+
+	return false;
+}
+
+UINodeLayoutNode::UINodeLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
+	, mUINode(CreateUINode(*hNode))
+{
+}
+
+UINodeLayoutNode::~UINodeLayoutNode()
+{
+	delete mUINode;
+}
+
+void UINodeLayoutNode::CreateControls(std::vector<UIControl*>& outControls) const
+{
+	mUINode->CreateControls(gUIMain->GetFactory());
+
+	for(UIControl* control : mUINode->mControls)
+		outControls.push_back(control);
+
+	// hacky update call, should be <somewhere else>
+	// - UINode properties -> UIControl properties
+	mUINode->Main_Update();
+	// - ?
+	gUIMain->ApplyLayout(mUINode->mControls);
+	// - UIControl properties -> GTK
+	gUIMain->CopyUIControlToNative(mUINode->mControls);
+}
+
+void UINodeLayoutNode::PostAttach()
+{
+	gUIMain->PostAttach(mUINode->mControls);
+}
+#endif
+
