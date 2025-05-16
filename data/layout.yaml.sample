@@ -171,11 +171,14 @@ linear:
   orient: horizontal
   fill: false
 
-  uilabel:
-  #uibutton:
+  #uilabel:
+  #  text: hello
+  #  getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+
   #uitogglebutton:
+  uibutton:
     text: hello
-    getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
+    clickCmd: echo boo!
 
   #label:
   #  width: 80

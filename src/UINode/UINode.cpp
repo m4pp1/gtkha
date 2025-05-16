@@ -50,8 +50,6 @@ void UINode::Main_Update()
 //
 //
 
-//#define BUTTON
-
 struct LabelUINode : UINode
 {
 	// static
@@ -84,12 +82,8 @@ struct LabelUINode : UINode
 
 	virtual void CreateControls(UIFactory* uiFactory) override
 	{
-		#if !defined(BUTTON)
 		mControls.push_back(mLabel = uiFactory->CreateLabel());
 		mLabel->mSizeX.Set(100);
-		#else
-		mControls.push_back(mButton = uiFactory->CreateButton());
-		#endif
 	}
 
 	virtual void Worker_Refresh() override
@@ -106,11 +100,7 @@ struct LabelUINode : UINode
 
 	virtual void Main_Update() override
 	{
-		#if !defined(BUTTON)
 		mLabel->mLabel.Set(mText.Get());
-		#else
-		mButton->mLabel.Set(mText.Get());
-		#endif
 
 		UINode::Main_Update();
 	}
@@ -120,11 +110,59 @@ struct LabelUINode : UINode
 	FixedStringPropertyData mGetCmd;
 
 	// controls
-	#if !defined(BUTTON)
 	UILabel* mLabel;
-	#else
+};
+
+struct ButtonUINode : UINode
+{
+	// static
+	static const char* Static_GetNodeName() { return "uibutton"; }
+
+	// Reflectable
+	virtual THash GetType() const override { return 'LBUT'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
+	}
+
+	// UINode
+	ButtonUINode()
+	{
+	}
+
+	virtual void Load(const HNode& hNode) override
+	{
+		UINode::Load(hNode);
+
+		if (const char* value = hNode.GetValue("text"))
+			mText.Set(value);
+		if (const char* value = hNode.GetValue("clickCmd"))
+			mClickCmd.Set(value);
+	}
+
+	virtual void CreateControls(UIFactory* uiFactory) override
+	{
+		mControls.push_back(mButton = uiFactory->CreateButton());
+	}
+
+	virtual void UIEvent(UIControl* control/*, UINodeMessage& outMessage*/) override
+	{
+		printf("ButtonUINode::UIEvent\n");
+	}
+
+	virtual void Main_Update() override
+	{
+		mButton->mLabel.Set(mText.Get());
+
+		UINode::Main_Update();
+	}	
+
+	// properties
+	FixedStringPropertyData mText;
+	FixedStringPropertyData mClickCmd;
+
+	// controls
 	UIButton* mButton;
-	#endif
 };
 
 //
@@ -137,9 +175,47 @@ UINode* CreateUINode(const HNode& hNode)
 
 	if (hNode.mName == LabelUINode::Static_GetNodeName())
 		ret = new LabelUINode;
+	else if (hNode.mName == ButtonUINode::Static_GetNodeName())
+		ret = new ButtonUINode;
 
 	if (ret)
 		ret->Load(hNode);
 
 	return ret;
+}
+
+void Static_UINode_Callback(void* param, UIControl* control)
+{
+	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
+	UINode* uiNode = (UINode*)param;
+
+#if 0 // aim for this	
+	// void LiveDevice::ProcessEvent(UIControl* control)
+	MessageHandler* handler = nullptr; // TODO
+	UINodeMessage* message = new UINodeMessage(handler);
+
+	uiNode->UIEvent(control, *message);
+	assert(message->mChangedProperty != nullptr);
+
+	if (message->mChangedProperty != DeviceMessage::PropNone)
+	{
+		DeviceFactory* deviceOwner = mDevice->mOwner;
+
+		deviceOwner->QueueWorkerMessage(message);
+	}
+#else // start with this
+	//UINodeMessage message(nullptr);
+	uiNode->UIEvent(control/*, message*/);
+#endif	
+}
+
+void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
+{
+	// hack: globals setup
+	globals->mCallbackFunction = Static_UINode_Callback;
+	globals->mCallbackParam = uiNode;
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(globals);
+
+	uiNode->CreateControls(uiFactory);
 }

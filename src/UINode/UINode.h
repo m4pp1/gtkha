@@ -15,6 +15,10 @@ struct UINodeMessage : Message
 {
 	UINodeMessage(MessageHandler* handler) : Message(handler) {}
 
+	virtual bool ContentsCompatible(const Message& other) const override { return false; }
+	virtual size_t GetSize() const override { return sizeof(*this); }
+	virtual std::string Describe() const override { return "dummy"; }
+
 	UINode* mNode;
 	PropertyData* mChangedProperty;
 };
@@ -41,7 +45,7 @@ struct UINode : Reflectable
 	virtual void Worker_Refresh() {}
 
 	// called from ui, populate a message which will later be serviced on worker
-	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
+	virtual void UIEvent(UIControl* control/*, UINodeMessage& outMessage*/) {}
 
 	// called from worker thread
 	virtual void Worker_Message(const UINodeMessage& Message) {}
@@ -55,4 +59,5 @@ struct UINode : Reflectable
 	float mUpdateFrequency;
 };
 
-UINode* CreateUINode(const HNode& hNode);
+UINode* CreateUINode(const HNode& hNode); // TODO: UINode_Create()
+void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals);

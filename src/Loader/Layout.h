@@ -224,7 +224,7 @@ struct UINodeLayoutNode : LayoutNode
 	static constexpr int NodeType = 'UINO';
 	virtual int GetType() const override { return NodeType; }	
 
-	void CreateControls(std::vector<UIControl*>& outControls) const;
+	void CreateControls(UIFactory::State* globals, std::vector<UIControl*>& outControls) const;
 	void PostAttach();
 
 	static UIMain* gUIMain;

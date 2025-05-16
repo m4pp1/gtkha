@@ -318,7 +318,7 @@ GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 			#else
 			else if (cellNode->GetType() == UINodeLayoutNode::NodeType)
 			{
-				((UINodeLayoutNode*)cellNode)->CreateControls(controls);
+				((UINodeLayoutNode*)cellNode)->CreateControls(&globals, controls);
 			}
 			#endif
 			else
@@ -401,7 +401,7 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 		else if (child->GetType() == UINodeLayoutNode::NodeType)
 		{
 			// nothing sets shouldFillParent yet
-			((UINodeLayoutNode*)child)->CreateControls(controls);
+			((UINodeLayoutNode*)child)->CreateControls(&globals, controls);
 		}
 		#endif
 		else
@@ -717,9 +717,9 @@ UINodeLayoutNode::~UINodeLayoutNode()
 	delete mUINode;
 }
 
-void UINodeLayoutNode::CreateControls(std::vector<UIControl*>& outControls) const
+void UINodeLayoutNode::CreateControls(UIFactory::State* globals, std::vector<UIControl*>& outControls) const
 {
-	mUINode->CreateControls(gUIMain->GetFactory());
+	UINode_CreateControls(mUINode, globals);
 
 	for(UIControl* control : mUINode->mControls)
 		outControls.push_back(control);
