@@ -94,8 +94,14 @@ stack:
       # restarting bluetooth altogether seems more reliable
       # forcing a reconnect after seems to get things going quickly too
       button:
-        label: Reconnect XM4
+        label: Reconnect XM4\n(smol)
         clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+        sizey: 16
+
+      button:
+        label: Reconnect XM3\n(large)
+        #                                                                bluetoothctl devices | pactl list                                pactl list, under 'name', ie. before 'description'
+        clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
         sizey: 16
 
   linear:
