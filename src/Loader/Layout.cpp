@@ -691,6 +691,7 @@ UIMain* UINodeLayoutNode::gUIMain;
 void UINodeLayoutNode::Static_Init(UIMain* uiMain)
 {
 	gUIMain = uiMain;
+	UINode::Static_SetUIMain(uiMain);
 }
 
 const bool UINodeLayoutNode::Static_IsValid(const HNode* hNode)
@@ -708,6 +709,7 @@ UINodeLayoutNode::UINodeLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 	, mUINode(CreateUINode(*hNode))
 {
+	mUINode->RegisterForRefresh(init.mRefresh);
 }
 
 UINodeLayoutNode::~UINodeLayoutNode()

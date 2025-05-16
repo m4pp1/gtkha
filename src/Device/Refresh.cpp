@@ -1,6 +1,7 @@
 #include "Device/Refresh.h"
 #include "Device/Derived/Sources/Source.h"
 #include "Device/Derived/Readers/Reader.h"
+#include "UINode/UINode.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"
 #include "Message/MessageWorker.h"
@@ -73,6 +74,8 @@ public:
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
 			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
+			for (UINode* node : mUINodes)
+				node->Main_Update();
 
 			mData.mNewDevices.clear();
 			mData.mState = State::Idle;
@@ -118,6 +121,8 @@ public:
 			factory->Worker_UpdateState(newDevice);
 			newDevices.push_back(newDevice);
 		}
+		for (UINode* node : mUINodes)
+			node->Worker_Refresh();
 
 		{
 			std::lock_guard<std::mutex> lock(mDataMutex);
@@ -165,6 +170,7 @@ protected:
 
 	std::vector<Source*> mSources;
 	std::vector<Device*> mReaderDevices;
+	std::vector<UINode*> mUINodes;
 	
 	std::vector<Device*> mAllDevices;
 
@@ -243,6 +249,12 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 	targetThread->mReaderDevices.push_back(readerDevice);
 
 	targetThread->mAllDevices.push_back(readerDevice);
+}
+
+void RefreshHandler::AddUINode(UINode* uiNode, const float updateFrequency)
+{
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	targetThread->mUINodes.push_back(uiNode);
 }
 
 bool RefreshHandler::Static_Tick(const bool loggingEnabled)

@@ -8,6 +8,8 @@
 
 struct HNode;
 struct UINode;
+class  RefreshHandler;
+class  UIMain;
 
 struct UINodeMessage : Message
 {
@@ -20,11 +22,17 @@ struct UINodeMessage : Message
 // node in visual hierarchy
 struct UINode : Reflectable
 {
-	UINode() {}
+	UINode();
 	~UINode();
 
+	//
+	static void Static_SetUIMain(UIMain* uiMain);
+
 	// populate local Properties from layout
-	virtual void Load(const HNode& hNode) {}
+	virtual void Load(const HNode& hNode);
+
+	// all UINodes should call this, but internally we'll register conditionally
+	void RegisterForRefresh(RefreshHandler& refresh);
 
 	// populate mControls[]
 	virtual void CreateControls(UIFactory* uiFactory) {}
@@ -39,9 +47,12 @@ struct UINode : Reflectable
 	virtual void Worker_Message(const UINodeMessage& Message) {}
 
 	// called on main thread from tick: copy any updated property data to mControls[]
-	virtual void Main_Update() {}
+	// derived classes should call base update *after* they've updated
+	virtual void Main_Update();
 
 	std::vector<UIControl*> mControls;
+	bool mIsDynamic = false;
+	float mUpdateFrequency;
 };
 
 UINode* CreateUINode(const HNode& hNode);

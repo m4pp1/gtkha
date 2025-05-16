@@ -175,6 +175,7 @@ linear:
   #uibutton:
   #uitogglebutton:
     text: hello
+    getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
 
   #label:
   #  width: 80

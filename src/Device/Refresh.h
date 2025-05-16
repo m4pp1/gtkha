@@ -4,6 +4,7 @@
 
 struct Device;
 class  Source;
+struct UINode;
 class  RefreshThread;
 
 struct RefreshMessage : Message
@@ -27,6 +28,7 @@ public:
 	// Device registration
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
+	void AddUINode(UINode* uiNode, const float updateFrequency);
 
 	// called once per second
 	static bool Static_Tick(const bool loggingEnabled);
