@@ -163,15 +163,15 @@ struct LabelUINode : UINode
 		}
 	}
 
+	#ifdef USE_BINDING
+	#else
 	virtual void Main_Update() override
 	{
-		#ifdef USE_BINDING
-		#else
 		mLabel->mLabel.Set(mText.Get());
-		#endif
 
 		UINode::Main_Update();
 	}
+	#endif
 
 	// properties
 	FixedStringPropertyData mText;
