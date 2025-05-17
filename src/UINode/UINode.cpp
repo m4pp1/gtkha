@@ -171,39 +171,24 @@ struct LabelUINode : UINode
 	UILabel* mLabel;
 };
 
-struct ButtonUINode : UINode
+struct BaseButtonUINode : UINode
 {
-	// static
-	static const char* Static_GetNodeName() { return "uibutton"; }
-
 	// Reflectable
 	virtual THash GetType() const override { return 'LBUT'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "label",       &mText,        PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
-		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
 	}
 
 	// UINode
-	ButtonUINode()
-	{
-	}
-
-	virtual void CreateControls(UIFactory* uiFactory) override
-	{
-		UINode::CreateControls(uiFactory);
-
-		mButton = uiFactory->CreateButton();
-	}
-
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
 	{
-		printf("ButtonUINode::UIEvent\n");
+		printf("BaseButtonUINode::UIEvent\n");
 	}
 
-	virtual void Worker_Message(const UINodeMessage& Message) override
+	virtual void Worker_Message(const UINodeMessage& message) override
 	{
-		printf("ButtonUINode::Worker_Message\n");
+		printf("BaseButtonUINode::Worker_Message\n");
 	}
 
 	virtual void Main_Update() override
@@ -215,10 +200,81 @@ struct ButtonUINode : UINode
 
 	// properties
 	FixedStringPropertyData mText;
-	FixedStringPropertyData mClickCmd;
 
 	// controls
 	UIButton* mButton;
+};
+
+struct ButtonUINode : BaseButtonUINode
+{
+	// static
+	static const char* Static_GetNodeName() { return "uibutton"; }
+
+	// Reflectable
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		BaseButtonUINode::Reflect(data);
+
+		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
+	}
+
+	// UINode
+	virtual void CreateControls(UIFactory* uiFactory) override
+	{
+		UINode::CreateControls(uiFactory);
+
+		mButton = uiFactory->CreateButton();
+	}
+
+	// properties
+	FixedStringPropertyData mClickCmd;
+};
+
+struct ToggleButtonUINode : BaseButtonUINode
+{
+	const bool TogglesNoisy = true;
+
+	// static
+	static const char* Static_GetNodeName() { return "uitogglebutton"; }
+
+	// Reflectable
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		BaseButtonUINode::Reflect(data);
+
+		//TODO:_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
+		//TODO:_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);
+	}
+
+	// UINode
+	virtual void CreateControls(UIFactory* uiFactory) override
+	{
+		UINode::CreateControls(uiFactory);
+
+		mButton = uiFactory->CreateToggleButton();
+	}
+
+	virtual void Worker_Message(const UINodeMessage& message) override
+	{
+		bool pressed = ((UIToggleButton*)mButton)->mPressed.Get();//TODO:bool pressed = mEnabled.Get();
+		const char* cmd = pressed ? mEnableCmd.Get() : mDisableCmd.Get();
+	
+		int ret = Exec::Run(cmd, !TogglesNoisy);
+	
+		if (TogglesNoisy)
+			printf("Toggles: click: %s returned %d\n", cmd, ret);
+	
+		// note: we'll leave the button state in the 'new' state and assume it worked
+		// rather than Refresh()ing now
+	}
+
+	// properties
+	//TODO:BoolPropertyData        mEnabled = BoolPropertyData(false);
+	//TODO:FixedStringPropertyData mCheckCmd;
+	FixedStringPropertyData mEnableCmd;
+	FixedStringPropertyData mDisableCmd;
 };
 
 //
@@ -233,6 +289,8 @@ UINode* CreateUINode(const HNode& hNode)
 		ret = new LabelUINode;
 	else if (hNode.mName == ButtonUINode::Static_GetNodeName())
 		ret = new ButtonUINode;
+	else if (hNode.mName == ToggleButtonUINode::Static_GetNodeName())
+		ret = new ToggleButtonUINode;
 
 	if (ret)
 		ret->Load(hNode);
@@ -268,6 +326,9 @@ void Static_UINode_Callback(void* param, UIControl* control)
 
 	// void LiveDevice::ProcessEvent(UIControl* control)
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
+
+	// read Gtk state into abstract UIState
+	gUIMain->CopyNativeToUIControl(uiNode->mControls);
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;

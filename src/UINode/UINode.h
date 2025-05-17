@@ -55,7 +55,7 @@ struct UINode : Reflectable, public ControlCreatedHandler
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
 
 	// called from worker thread
-	virtual void Worker_Message(const UINodeMessage& Message) {}
+	virtual void Worker_Message(const UINodeMessage& message) {}
 
 	// called on main thread from tick: copy any updated property data to mControls[]
 	// derived classes should call base update *after* they've updated

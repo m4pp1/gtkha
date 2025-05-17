@@ -175,10 +175,12 @@ linear:
   #  text: hello
   #  getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
 
-  #uitogglebutton:
-  uibutton:
+  uitogglebutton:
+  #uibutton:
     label: hello
     clickCmd: echo boo!
+    enableCmd: echo yay
+    disableCmd: echo boo
 
   #label:
   #  width: 80
