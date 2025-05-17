@@ -177,7 +177,7 @@ linear:
 
   #uitogglebutton:
   uibutton:
-    text: hello
+    label: hello
     clickCmd: echo boo!
 
   #label:

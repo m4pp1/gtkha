@@ -30,8 +30,58 @@ UINode::~UINode()
 		delete control;
 }
 
+// from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 void UINode::Load(const HNode& hNode)
 {
+	bool error = false;
+	const char* label = nullptr;
+	const Reflectable::Data& reflectionData = GetReflectionData(); // cache this? [per Device::RefreshFrom()]
+	for(const PropertyDef& def : reflectionData.mDefs)
+	{
+		const char* defName = def.mName;
+		const int flags = def.mFlags;
+		
+		if (flags & PropertyDef::Flag_ConfigIgnore)
+			;
+		else if (const char* text = hNode.GetValue(defName))
+		{
+			switch(def.mType)
+			{
+			case PropertyType::Bool:
+				if (BoolPropertyData* typedData = GetPropDataFor<BoolPropertyData>(def))
+					typedData->Set(!strcmp(text,"true") || atoi(text)==1);
+				break;
+			case PropertyType::Int:
+				if (IntPropertyData* typedData = GetPropDataFor<IntPropertyData>(def))
+					typedData->Set(atoi(text));
+				break;
+			case PropertyType::Float:
+				if (FloatPropertyData* typedData = GetPropDataFor<FloatPropertyData>(def))
+					typedData->Set(atof(text));
+				break;
+			case PropertyType::FixedString:
+				if (FixedStringPropertyData* typedData = GetPropDataFor<FixedStringPropertyData>(def))
+				{
+					label = text;
+					if (flags & PropertyDef::Flag_ConfigParseText)
+						typedData->Set(ParseText(text));
+					else
+						typedData->Set(text);
+				}
+				break;
+			default:
+				printf("unhandled type: %d\n", (int)def.mType); // eg. definitely don't know how to parse enums
+				break;
+			}
+		}
+		else if (flags & PropertyDef::Flag_ConfigMandatory)
+		{
+			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode.GetID(), label); // TODO: config file name
+			error = true;
+		}
+	}
+	assert(!error); // potentially we could return an error here instead
+
 	// TODO: serialize mUpdateFrequency
 }
 
@@ -69,6 +119,8 @@ struct LabelUINode : UINode
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "text",   &mText,   PropertyDef::Flag_ConfigParseText);
+		_Add(data, "getCmd", &mGetCmd, 0);
+		// TODO: LabelDevice::mWidth logic
 	}
 
 	// UINode
@@ -80,13 +132,8 @@ struct LabelUINode : UINode
 	{
 		UINode::Load(hNode);
 
-		if (const char* value = hNode.GetValue("text"))
-			mText.Set(value);
-		if (const char* value = hNode.GetValue("getCmd"))
-		{
-			mGetCmd.Set(value);
+		if (strlen(mGetCmd.Get()))
 			mIsDynamic = true;
-		}
 	}
 
 	virtual void CreateControls(UIFactory* uiFactory) override
@@ -133,22 +180,13 @@ struct ButtonUINode : UINode
 	virtual THash GetType() const override { return 'LBUT'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
+		_Add(data, "label",       &mText,        PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
 		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
 	}
 
 	// UINode
 	ButtonUINode()
 	{
-	}
-
-	virtual void Load(const HNode& hNode) override
-	{
-		UINode::Load(hNode);
-
-		if (const char* value = hNode.GetValue("text"))
-			mText.Set(value);
-		if (const char* value = hNode.GetValue("clickCmd"))
-			mClickCmd.Set(value);
 	}
 
 	virtual void CreateControls(UIFactory* uiFactory) override
