@@ -25,13 +25,19 @@ struct UINodeMessage : Message
 };
 
 // node in visual hierarchy
-struct UINode : Reflectable
+struct UINode : Reflectable, public ControlCreatedHandler
 {
 	UINode();
 	~UINode();
 
 	//
 	static void Static_SetUIMain(UIMain* uiMain);
+
+	// ControlCreatedHandler implementation
+	virtual void ControlCreated(UIControl* control) override
+	{
+		mControls.push_back(control);
+	}
 
 	// populate local Properties from layout
 	virtual void Load(const HNode& hNode);
@@ -40,7 +46,7 @@ struct UINode : Reflectable
 	void RegisterForRefresh(RefreshHandler& refresh);
 
 	// populate mControls[]
-	virtual void CreateControls(UIFactory* uiFactory) {}
+	virtual void CreateControls(UIFactory* uiFactory);
 
 	// called from worker thread, update local properties (TODO: refreshable?)
 	virtual void Worker_Refresh() {}

@@ -43,6 +43,11 @@ void UINode::RegisterForRefresh(RefreshHandler& refresh)
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
+void UINode::CreateControls(UIFactory* uiFactory)
+{
+	uiFactory->SetControlCreatedHandler(this);
+}
+
 void UINode::Main_Update()
 {
 	// note: LiveDevice::CopyUIControlToNative sets a flag around this call
@@ -86,7 +91,9 @@ struct LabelUINode : UINode
 
 	virtual void CreateControls(UIFactory* uiFactory) override
 	{
-		mControls.push_back(mLabel = uiFactory->CreateLabel());
+		UINode::CreateControls(uiFactory);
+
+		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
 	}
 
@@ -146,7 +153,9 @@ struct ButtonUINode : UINode
 
 	virtual void CreateControls(UIFactory* uiFactory) override
 	{
-		mControls.push_back(mButton = uiFactory->CreateButton());
+		UINode::CreateControls(uiFactory);
+
+		mButton = uiFactory->CreateButton();
 	}
 
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
@@ -253,4 +262,7 @@ void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
 	uiFactory->SetState(globals);
 
 	uiNode->CreateControls(uiFactory);
+
+	// clear handler set in base CreateControls
+	uiFactory->SetControlCreatedHandler(nullptr);
 }
