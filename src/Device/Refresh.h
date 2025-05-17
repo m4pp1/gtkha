@@ -4,6 +4,7 @@
 
 struct Device;
 class  Source;
+class  MessageWorker;
 struct UINode;
 class  RefreshThread;
 
@@ -29,6 +30,7 @@ public:
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 	void AddUINode(UINode* uiNode, const float updateFrequency);
+	MessageWorker* GetWorker(const float updateFrequency);
 
 	// called once per second
 	static bool Static_Tick(const bool loggingEnabled);

@@ -37,10 +37,10 @@ void UINode::Load(const HNode& hNode)
 
 void UINode::RegisterForRefresh(RefreshHandler& refresh)
 {
-#if 0 // TODO: fixme. for now i'm removing the check, CON: everything is updated, PRO: everything has a valid mWorker for messaging
 	if (mIsDynamic)
-#endif	
 		refresh.AddUINode(this, mUpdateFrequency);
+
+	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
 void UINode::Main_Update()

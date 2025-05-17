@@ -258,6 +258,12 @@ void RefreshHandler::AddUINode(UINode* uiNode, const float updateFrequency)
 	targetThread->mUINodes.push_back(uiNode);
 }
 
+MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
+{
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	return targetThread->mWorker;
+}
+
 bool RefreshHandler::Static_Tick(const bool loggingEnabled)
 {
 	assert(gRefreshHandler);
