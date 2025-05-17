@@ -202,20 +202,15 @@ UINode* CreateUINode(const HNode& hNode)
 	return ret;
 }
 
-// very simple case of MessageHandler
+// DeviceFactory implementations manage a custom owner, our needs are fairly simple so just use one
 class UINodeMessageHandler : public MessageHandler
 {
-	// see bool DeviceFactory::Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
 	{
 		Message* message = sharedMessage.get();
 		UINodeMessage* nodeMessage = reinterpret_cast<UINodeMessage*>(message);
 		assert(nodeMessage);
 	
-		//DeviceMessageWorkerData* deviceWorkerData = reinterpret_cast<DeviceMessageWorkerData*>(workerData);
-		//assert(deviceWorkerData);
-		//return Worker_HandleDeviceMessage(*deviceMessage, *deviceWorkerData, outRequeueDelay);
-
 		UINode* node = nodeMessage->mNode;
 		node->Worker_Message(*nodeMessage);
 
@@ -224,7 +219,7 @@ class UINodeMessageHandler : public MessageHandler
 	virtual std::string Worker_Describe() const
 	{
 		// TODO: probably something like DeviceMessage::Describe()
-		return "plap";
+		return "generic UINodeMessageHandler";
 	}
 } gUINodeMessageHandler;
 
