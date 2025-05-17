@@ -142,6 +142,13 @@ struct LabelUINode : UINode
 
 		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
+
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(
+			this,   &mText, 
+			mLabel, &mLabel->mLabel, 
+			USE_BINDING_BIDIRECTIONAL);
+		#endif		
 	}
 
 	virtual void Worker_Refresh() override
@@ -158,7 +165,10 @@ struct LabelUINode : UINode
 
 	virtual void Main_Update() override
 	{
+		#ifdef USE_BINDING
+		#else
 		mLabel->mLabel.Set(mText.Get());
+		#endif
 
 		UINode::Main_Update();
 	}
@@ -174,7 +184,6 @@ struct LabelUINode : UINode
 struct BaseButtonUINode : UINode
 {
 	// Reflectable
-	virtual THash GetType() const override { return 'LBUT'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "label",       &mText,        PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
@@ -191,12 +200,15 @@ struct BaseButtonUINode : UINode
 		printf("BaseButtonUINode::Worker_Message\n");
 	}
 
+	#ifdef USE_BINDING
+	#else
 	virtual void Main_Update() override
 	{
 		mButton->mLabel.Set(mText.Get());
 
 		UINode::Main_Update();
-	}	
+	}
+	#endif
 
 	// properties
 	FixedStringPropertyData mText;
@@ -211,6 +223,7 @@ struct ButtonUINode : BaseButtonUINode
 	static const char* Static_GetNodeName() { return "uibutton"; }
 
 	// Reflectable
+	virtual THash GetType() const override { return 'LBUT'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		BaseButtonUINode::Reflect(data);
@@ -224,6 +237,10 @@ struct ButtonUINode : BaseButtonUINode
 		UINode::CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateButton();
+
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(this, &mText, mButton, &mButton->mLabel, false);
+		#endif
 	}
 
 	// properties
@@ -238,12 +255,13 @@ struct ToggleButtonUINode : BaseButtonUINode
 	static const char* Static_GetNodeName() { return "uitogglebutton"; }
 
 	// Reflectable
+	virtual THash GetType() const override { return 'LTOG'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		BaseButtonUINode::Reflect(data);
 
-		//TODO:_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
-		//TODO:_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);
 	}
@@ -254,11 +272,44 @@ struct ToggleButtonUINode : BaseButtonUINode
 		UINode::CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
+
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(this, &mText,    mButton, &mButton->mLabel,   false);
+		PropertyBinding::Bind(this, &mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
+		#endif
+	}
+
+	// implementation note:
+	// - Toggles used the original class design, where Refresh created a clone of the class,
+	//   ran refresh on it on the worker thread, then did a copy back on the main thread.
+	// - In an attempt to reduce copying, UINode runs the worker update on the live data.
+	//   However, this means state is updated immediately and also risks threading issues.
+	// - We can workaround the threading issues with mutexes, but the UIControl state
+	//   will still be updated immediately due to the binding.
+	//   Note that the UIControl state won't be copied back to gtk until the 
+	//   refresh completes on the main thread though
+	// - I toyed with the idea of 'lazy bindings', which are similar to bindings,
+	//   but copied at a later date (eg. end of refresh). I don't think that helps us here,
+	//   though maybe it's more useful when we can read from Sources
+	virtual void Worker_Refresh() override
+	{
+		std::string cmd = mCheckCmd.Get();
+	
+		int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
+		// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
+		// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
+		bool enabled = (ret == 0);
+	
+		if (TogglesNoisy)
+			printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
+
+		// note: USE_BINDING will propogate (Toggles just set the flag, but it was running from a clone)
+		mEnabled.Set(enabled);
 	}
 
 	virtual void Worker_Message(const UINodeMessage& message) override
 	{
-		bool pressed = ((UIToggleButton*)mButton)->mPressed.Get();//TODO:bool pressed = mEnabled.Get();
+		bool pressed = mEnabled.Get();
 		const char* cmd = pressed ? mEnableCmd.Get() : mDisableCmd.Get();
 	
 		int ret = Exec::Run(cmd, !TogglesNoisy);
@@ -271,8 +322,8 @@ struct ToggleButtonUINode : BaseButtonUINode
 	}
 
 	// properties
-	//TODO:BoolPropertyData        mEnabled = BoolPropertyData(false);
-	//TODO:FixedStringPropertyData mCheckCmd;
+	BoolPropertyData        mEnabled = BoolPropertyData(false);
+	FixedStringPropertyData mCheckCmd;
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
 };
@@ -337,6 +388,10 @@ void Static_UINode_Callback(void* param, UIControl* control)
 
 	// call event handler, which can adjust message however it likes, or null it
 	uiNode->UIEvent(control, *message);
+
+	// LiveDevice::ProcessEvent() copied UIControl state to GTK state here.
+	// in practice, i don't think much modified state directly in the event handler,
+	// it was more common in the worker
 
 	if (message->mChangedProperty)
 	{

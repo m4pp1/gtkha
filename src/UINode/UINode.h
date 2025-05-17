@@ -52,6 +52,7 @@ struct UINode : Reflectable, public ControlCreatedHandler
 	virtual void Worker_Refresh() {}
 
 	// called from ui, populate a message which will later be serviced on worker
+	// only implement this if you want to change this behaviour, otherwise: just implement Worker_Message()
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
 
 	// called from worker thread

@@ -178,9 +178,9 @@ linear:
   uitogglebutton:
   #uibutton:
     label: hello
-    clickCmd: echo boo!
-    enableCmd: echo yay
-    disableCmd: echo boo
+    checkCmd: "!ss_is_enabled"
+    enableCmd: "!ss_enable"
+    disableCmd: "!ss_disable"
 
   #label:
   #  width: 80
