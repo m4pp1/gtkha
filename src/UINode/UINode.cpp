@@ -6,6 +6,7 @@
 #include "Message/MessageWorker.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
+#include <unistd.h>
 
 //
 //
@@ -181,6 +182,10 @@ struct LabelUINode : UINode
 	UILabel* mLabel;
 };
 
+//
+//
+//
+
 struct BaseButtonUINode : UINode
 {
 	// Reflectable
@@ -217,6 +222,10 @@ struct BaseButtonUINode : UINode
 	UIButton* mButton;
 };
 
+//
+//
+//
+
 struct ButtonUINode : BaseButtonUINode
 {
 	// static
@@ -247,6 +256,10 @@ struct ButtonUINode : BaseButtonUINode
 	FixedStringPropertyData mClickCmd;
 };
 
+//
+//
+//
+
 struct ToggleButtonUINode : BaseButtonUINode
 {
 	const bool TogglesNoisy = true;
@@ -267,6 +280,14 @@ struct ToggleButtonUINode : BaseButtonUINode
 	}
 
 	// UINode
+	virtual void Load(const HNode& hNode) override
+	{
+		BaseButtonUINode::Load(hNode);
+
+		// our caller checks mIsDynamic, so we need to set it here (or ctor)
+		mIsDynamic = true;
+	}
+
 	virtual void CreateControls(UIFactory* uiFactory) override
 	{
 		UINode::CreateControls(uiFactory);
@@ -284,7 +305,7 @@ struct ToggleButtonUINode : BaseButtonUINode
 	//   ran refresh on it on the worker thread, then did a copy back on the main thread.
 	// - In an attempt to reduce copying, UINode runs the worker update on the live data.
 	//   However, this means state is updated immediately and also risks threading issues.
-	// - We can workaround the threading issues with mutexes, but the UIControl state
+	// - We workaround the threading issues with mDataMutex, but the UIControl state
 	//   will still be updated immediately due to the binding.
 	//   Note that the UIControl state won't be copied back to gtk until the 
 	//   refresh completes on the main thread though
@@ -304,12 +325,21 @@ struct ToggleButtonUINode : BaseButtonUINode
 			printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
 		// note: USE_BINDING will propogate (Toggles just set the flag, but it was running from a clone)
-		mEnabled.Set(enabled);
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+			//sleep(4); // enable and breakpoint lock in Static_UINode_Callback, confirms other thread will wait
+			mEnabled.Set(enabled);
+		}			
 	}
 
 	virtual void Worker_Message(const UINodeMessage& message) override
 	{
-		bool pressed = mEnabled.Get();
+		bool pressed;
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+			pressed = mEnabled.Get();
+		}
+
 		const char* cmd = pressed ? mEnableCmd.Get() : mDisableCmd.Get();
 	
 		int ret = Exec::Run(cmd, !TogglesNoisy);
@@ -379,7 +409,10 @@ void Static_UINode_Callback(void* param, UIControl* control)
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
 
 	// read Gtk state into abstract UIState
-	gUIMain->CopyNativeToUIControl(uiNode->mControls);
+	{
+		std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+		gUIMain->CopyNativeToUIControl(uiNode->mControls);
+	}
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;
@@ -414,4 +447,12 @@ void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
 
 	// clear handler set in base CreateControls
 	uiFactory->SetControlCreatedHandler(nullptr);
+}
+
+void UINode_MainUpdate(UINode* uiNode)
+{
+	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
+	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
+	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+	uiNode->Main_Update();
 }

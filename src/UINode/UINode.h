@@ -5,6 +5,7 @@
 #include "Message/Message.h"
 #include "Property/PropertyReflect.h"
 #include "UI/UIFactory.h"
+#include <mutex>
 
 struct HNode;
 struct UINode;
@@ -66,7 +67,11 @@ struct UINode : Reflectable, public ControlCreatedHandler
 	bool mIsDynamic = false;
 	MessageWorker* mWorker = nullptr;
 	float mUpdateFrequency;
+	// mutex for properties of this class and UIControl[]: try to lock minimally
+	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
+	std::recursive_mutex mDataMutex;
 };
 
 UINode* CreateUINode(const HNode& hNode); // TODO: UINode_Create()
 void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals);
+void UINode_MainUpdate(UINode* uiNode);
