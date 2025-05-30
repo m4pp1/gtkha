@@ -160,23 +160,7 @@ void LayoutNode::PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider)
 	GtkWidget* container = PopulateNodeCustom(globals);
 
 	for(LayoutNode* child : mChild)
-		if (child->GetType() == DeviceLayoutNode::NodeType)
-		{
-			DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)child;
-			deviceNode->mLiveDevice->PostAttach();
-		}
-		#if 0
-		else if (child->GetType() == ControlLayoutNode::NodeType)
-		{
-			ControlLayoutNode* controlNode = (ControlLayoutNode*)child;
-			controlNode->PostAttach();
-		}
-		#else
-		else if (child->GetType() == UINodeLayoutNode::NodeType)
-		{
-			((UINodeLayoutNode*)child)->PostAttach();
-		}
-		#endif
+		child->PostAttach();
 
 	for(LayoutNode* child : mChild)
 	{
@@ -440,6 +424,11 @@ bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UI
 	bool dummy;
 	mLiveDevice->CreateUI(&globals, outControls, dummy);
 	return true;
+}
+
+void DeviceLayoutNode::PostAttach()
+{
+	mLiveDevice->PostAttach();
 }
 
 #if 0
@@ -717,4 +706,3 @@ void UINodeLayoutNode::PostAttach()
 	gUIMain->PostAttach(mUINode->mControls);
 }
 #endif
-
