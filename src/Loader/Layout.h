@@ -214,7 +214,7 @@ struct ControlLayoutNode : LayoutNode
 	static void Static_ControlCallback(void* param, UIControl* control);
 	void ControlCallback(void* param, UIControl* control);
 };
-#else
+#elif 0
 struct UINode;
 struct UINodeLayoutNode : LayoutNode
 {
@@ -235,6 +235,7 @@ struct UINodeLayoutNode : LayoutNode
 };
 #endif
 
+void Layout_UIInit(UIMain* uiMain); // replaces direct call to UINodeLayoutNode::Static_Init()
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
 void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);
 void Layout_Free();

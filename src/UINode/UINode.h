@@ -5,6 +5,7 @@
 #include "Message/Message.h"
 #include "Property/PropertyReflect.h"
 #include "UI/UIFactory.h"
+#include "Loader/Layout.h"
 #include <mutex>
 
 struct HNode;
@@ -26,13 +27,16 @@ struct UINodeMessage : Message
 };
 
 // node in visual hierarchy
-struct UINode : Reflectable, public ControlCreatedHandler
+struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 {
-	UINode();
+	UINode(const HNode* hNode, const InitData& init);
 	~UINode();
 
 	//
 	static void Static_SetUIMain(UIMain* uiMain);
+
+	// TODO: idk what happens with this
+	static const bool Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
 
 	// ControlCreatedHandler implementation
 	virtual void ControlCreated(UIControl* control) override
@@ -47,7 +51,10 @@ struct UINode : Reflectable, public ControlCreatedHandler
 	void RegisterForRefresh(RefreshHandler& refresh);
 
 	// populate mControls[]
-	virtual void CreateControls(UIFactory* uiFactory);
+	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override; // LayoutNode method
+	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
+
+	virtual void PostAttach() override;
 
 	// called from worker thread, update local properties (TODO: refreshable?)
 	virtual void Worker_Refresh() {}
@@ -72,6 +79,7 @@ struct UINode : Reflectable, public ControlCreatedHandler
 	std::recursive_mutex mDataMutex;
 };
 
-UINode* CreateUINode(const HNode& hNode); // TODO: UINode_Create()
-void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals);
+UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
+//UINode* CreateUINode(const HNode& hNode); // TODO: UINode_Create()
+//void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals);
 void UINode_MainUpdate(UINode* uiNode);

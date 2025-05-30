@@ -50,10 +50,14 @@ static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode,
 static void LayoutLoad_Control(const HNode* hNode, ControlLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 }
-#else
+#elif 0
 static void LayoutLoad_UINode(const HNode* hNode, UINodeLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 
+}
+#else
+static void LayoutLoad_UINode(const HNode* hNode, UINode* lNode, const LayoutNode::InitData& init)
+{
 }
 #endif
 
@@ -68,9 +72,12 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 		#if 0			
 		else if (ControlLayoutNode::Static_IsValid(hNodeChild))
 			LayoutLoad_Control(hNodeChild, lNode->CreateChild<ControlLayoutNode>(hNodeChild, init), init);
-		#else
+		#elif 0
 		else if (UINodeLayoutNode::Static_IsValid(hNodeChild))
 			LayoutLoad_UINode(hNodeChild, lNode->CreateChild<UINodeLayoutNode>(hNodeChild, init), init);
+		#else
+		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
+			LayoutLoad_UINode(hNodeChild, UINode_CreateChildFrom(hNodeChild, lNode, init), init);
 		#endif
 		else
 			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
@@ -651,7 +658,7 @@ void ControlLayoutNode::PostAttach()
 {
 	gUIMain->PostAttach(mControl.mUIControls);
 }
-#else
+#elif 0
 UIMain* UINodeLayoutNode::gUIMain;
 
 void UINodeLayoutNode::Static_Init(UIMain* uiMain)
@@ -704,5 +711,10 @@ bool UINodeLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UI
 void UINodeLayoutNode::PostAttach()
 {
 	gUIMain->PostAttach(mUINode->mControls);
+}
+#else
+void Layout_UIInit(UIMain* uiMain)
+{
+	UINode::Static_SetUIMain(uiMain);
 }
 #endif

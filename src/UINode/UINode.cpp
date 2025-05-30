@@ -19,11 +19,14 @@ void UINode::Static_SetUIMain(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-UINode::UINode()
-	: mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
+UINode::UINode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
+	, mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
 {
-}
+	// TODO: serialize mUpdateFrequency??
 
+	RegisterForRefresh(init.mRefresh); // TODO: this should not be here, if we're going to use the ctor to 'try' to create
+}
 
 UINode::~UINode()
 {
@@ -82,8 +85,6 @@ void UINode::Load(const HNode& hNode)
 		}
 	}
 	assert(!error); // potentially we could return an error here instead
-
-	// TODO: serialize mUpdateFrequency
 }
 
 void UINode::RegisterForRefresh(RefreshHandler& refresh)
@@ -94,9 +95,15 @@ void UINode::RegisterForRefresh(RefreshHandler& refresh)
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
-void UINode::CreateControls(UIFactory* uiFactory)
+void UINode::_CreateControls(UIFactory* uiFactory)
 {
 	uiFactory->SetControlCreatedHandler(this);
+}
+
+void UINode::PostAttach()
+{
+	// moved from UINodeLayoutNode::PostAttach()
+	gUIMain->PostAttach(mControls);
 }
 
 void UINode::Main_Update()
@@ -125,21 +132,16 @@ struct LabelUINode : UINode
 	}
 
 	// UINode
-	LabelUINode()
+	LabelUINode(const HNode* hNode, const InitData& init)
+		: UINode(hNode, init)
 	{
-	}
-
-	virtual void Load(const HNode& hNode) override
-	{
-		UINode::Load(hNode);
-
 		if (strlen(mGetCmd.Get()))
 			mIsDynamic = true;
 	}
 
-	virtual void CreateControls(UIFactory* uiFactory) override
+	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::CreateControls(uiFactory);
+		UINode::_CreateControls(uiFactory);
 
 		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
@@ -195,6 +197,11 @@ struct BaseButtonUINode : UINode
 	}
 
 	// UINode
+	BaseButtonUINode(const HNode* hNode, const InitData& init)
+		: UINode(hNode, init)
+	{
+	}
+
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
 	{
 		printf("BaseButtonUINode::UIEvent\n");
@@ -241,9 +248,14 @@ struct ButtonUINode : BaseButtonUINode
 	}
 
 	// UINode
-	virtual void CreateControls(UIFactory* uiFactory) override
+	ButtonUINode(const HNode* hNode, const InitData& init)
+		: BaseButtonUINode(hNode, init)
 	{
-		UINode::CreateControls(uiFactory);
+	}
+
+	virtual void _CreateControls(UIFactory* uiFactory) override
+	{
+		UINode::_CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateButton();
 
@@ -280,17 +292,16 @@ struct ToggleButtonUINode : BaseButtonUINode
 	}
 
 	// UINode
-	virtual void Load(const HNode& hNode) override
+	ToggleButtonUINode(const HNode* hNode, const InitData& init)
+		: BaseButtonUINode(hNode, init)
 	{
-		BaseButtonUINode::Load(hNode);
-
 		// our caller checks mIsDynamic, so we need to set it here (or ctor)
 		mIsDynamic = true;
 	}
 
-	virtual void CreateControls(UIFactory* uiFactory) override
+	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::CreateControls(uiFactory);
+		UINode::_CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
 
@@ -362,21 +373,42 @@ struct ToggleButtonUINode : BaseButtonUINode
 //
 //
 
-UINode* CreateUINode(const HNode& hNode)
+//UINode* CreateUINode(const HNode& hNode)
+UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
 	UINode* ret = nullptr;
 
-	if (hNode.mName == LabelUINode::Static_GetNodeName())
-		ret = new LabelUINode;
-	else if (hNode.mName == ButtonUINode::Static_GetNodeName())
-		ret = new ButtonUINode;
-	else if (hNode.mName == ToggleButtonUINode::Static_GetNodeName())
-		ret = new ToggleButtonUINode;
+	if (hNode->mName == LabelUINode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<LabelUINode>(hNode, init);
+	else if (hNode->mName == ButtonUINode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<ButtonUINode>(hNode, init);
+	else if (hNode->mName == ToggleButtonUINode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<ToggleButtonUINode>(hNode, init);
 
 	if (ret)
-		ret->Load(hNode);
+		ret->Load(*hNode);
 
 	return ret;
+}
+
+const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+{
+	#if 0 // TODO: fails something to do with parentLayoutNode
+	if (UINode* dummy = UINode_CreateChildFrom(hNode, parentLayoutNode, init))
+	{
+		delete dummy;
+		return true;
+	}
+	#else // so we'll go with this for now (ie. this duplicates the checks in UINode_CreateChildFrom)
+	if (hNode->mName == LabelUINode::Static_GetNodeName())
+		return true;
+	else if (hNode->mName == ButtonUINode::Static_GetNodeName())
+		return true;
+	else if (hNode->mName == ToggleButtonUINode::Static_GetNodeName())
+		return true;
+	#endif
+
+	return false;
 }
 
 // DeviceFactory implementations manage a custom owner, our needs are fairly simple so just use one
@@ -435,18 +467,34 @@ void Static_UINode_Callback(void* param, UIControl* control)
 	}
 }
 
-void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
+//void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
+bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
 	// hack: globals setup
-	globals->mCallbackFunction = Static_UINode_Callback;
-	globals->mCallbackParam = uiNode;
+	globals.mCallbackFunction = Static_UINode_Callback;
+	globals.mCallbackParam = this;
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(globals);
+	uiFactory->SetState(&globals);
 
-	uiNode->CreateControls(uiFactory);
+	_CreateControls(uiFactory);
 
-	// clear handler set in base CreateControls
+	// clear handler set in base _CreateControls
 	uiFactory->SetControlCreatedHandler(nullptr);
+
+	// remaning code was moved from UINodeLayoutNode::CreateControls():
+
+	for(UIControl* control : mControls)
+		outControls.push_back(control);
+
+	// hacky update call, should be <somewhere else>
+	// - UINode properties -> UIControl properties
+	Main_Update();
+	// - ?
+	gUIMain->ApplyLayout(mControls);
+	// - UIControl properties -> GTK
+	gUIMain->CopyUIControlToNative(mControls);
+
+	return true;
 }
 
 void UINode_MainUpdate(UINode* uiNode)

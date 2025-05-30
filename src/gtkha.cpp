@@ -424,7 +424,8 @@ int main(int argc,char** argv)
 		#if 0
 		ControlLayoutNode::Static_Init(uiMain); // TODO: weird placement, should at least go through Main
 		#else
-		UINodeLayoutNode::Static_Init(uiMain);
+		//UINodeLayoutNode::Static_Init(uiMain);
+		Layout_UIInit(uiMain); // we could call UINode directly, but seems less weird to call via Layout
 		#endif
 		AddSources(secretsConfig, modulesConfig);
 
