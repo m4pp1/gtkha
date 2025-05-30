@@ -55,8 +55,12 @@ struct LayoutNode
 
 	virtual bool IsValid() const { return true; }
 
+	// things we call on the parent
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) { return nullptr; }
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) { return nullptr; }
+	// things a parent calls on its child nodes
+	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	//TODO:virtual void PostAtatach() {}
 
 	std::string mName;
 
@@ -131,6 +135,7 @@ struct DeviceLayoutNode : LayoutNode
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
 
 	virtual bool IsValid() const override;
+	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 
 	static constexpr int NodeType = 'DEVI';
 	virtual int GetType() const override { return NodeType; }
@@ -156,7 +161,7 @@ struct ControlLayoutNode : LayoutNode
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 
 	static UIControl* Static_CreateControlFromName(const std::string& name, UIFactory* uiFactory);
-	void CreateUI(std::vector<UIControl*>& outControls);
+	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	void PostAttach();
 
 	// private:
@@ -221,7 +226,7 @@ struct UINodeLayoutNode : LayoutNode
 	static constexpr int NodeType = 'UINO';
 	virtual int GetType() const override { return NodeType; }	
 
-	void CreateControls(UIFactory::State* globals, std::vector<UIControl*>& outControls) const;
+	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	void PostAttach();
 
 	static UIMain* gUIMain;

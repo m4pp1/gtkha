@@ -307,25 +307,7 @@ GtkWidget* GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 			int rowIdx = row[colIdx];
 			std::vector<UIControl*> controls;
 
-			if (cellNode->GetType() == DeviceLayoutNode::NodeType)
-			{
-				DeviceLayoutNode* deviceNode = (DeviceLayoutNode*)cellNode;
-
-				bool dummy;
-				deviceNode->mLiveDevice->CreateUI(&globals, controls, dummy);
-			}
-			#if 0
-			else if (cellNode->GetType() == ControlLayoutNode::NodeType)
-			{
-				((ControlLayoutNode*)cellNode)->CreateUI(controls);
-			}
-			#else
-			else if (cellNode->GetType() == UINodeLayoutNode::NodeType)
-			{
-				((UINodeLayoutNode*)cellNode)->CreateControls(&globals, controls);
-			}
-			#endif
-			else
+			if (cellNode->CreateControls(globals, controls) == false)
 				break;
 
 			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
@@ -390,25 +372,7 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 		std::vector<UIControl*> controls;
 		bool shouldFillParent = false;
 
-		if (child->GetType() == DeviceLayoutNode::NodeType)
-		{
-			DeviceLayoutNode* device = (DeviceLayoutNode*)child;
-
-			device->mLiveDevice->CreateUI(&globals, controls, shouldFillParent);
-		}
-		#if 0
-		else if (child->GetType() == ControlLayoutNode::NodeType)
-		{
-			((ControlLayoutNode*)child)->CreateUI(controls);
-		}
-		#else
-		else if (child->GetType() == UINodeLayoutNode::NodeType)
-		{
-			// nothing sets shouldFillParent yet
-			((UINodeLayoutNode*)child)->CreateControls(&globals, controls);
-		}
-		#endif
-		else
+		if (child->CreateControls(globals, controls) == false)
 			break;
 
 		bool packExpand = false;
@@ -469,6 +433,13 @@ DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
 bool DeviceLayoutNode::IsValid() const
 {
 	return mDevice && mLiveDevice;
+}
+
+bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
+{
+	bool dummy;
+	mLiveDevice->CreateUI(&globals, outControls, dummy);
+	return true;
 }
 
 #if 0
@@ -622,7 +593,7 @@ GtkWidget* ControlLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	return nullptr;
 }
 
-void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
+bool ControlLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
 	// GridLayoutNode::PopulateNodeCustom() would call 
 	// LiveDevice::CreateUI() which does these things...
@@ -681,6 +652,8 @@ void ControlLayoutNode::CreateUI(std::vector<UIControl*>& outControls)
 	// copy to output array for packing into parent
 	for(UIControl* control : mControl.mUIControls)
 		outControls.push_back(control);
+
+	return true;
 }
 
 // blindly following the convention of LayoutNode::PopulateRecursive()
@@ -721,9 +694,9 @@ UINodeLayoutNode::~UINodeLayoutNode()
 	delete mUINode;
 }
 
-void UINodeLayoutNode::CreateControls(UIFactory::State* globals, std::vector<UIControl*>& outControls) const
+bool UINodeLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
-	UINode_CreateControls(mUINode, globals);
+	UINode_CreateControls(mUINode, &globals);
 
 	for(UIControl* control : mUINode->mControls)
 		outControls.push_back(control);
@@ -735,6 +708,8 @@ void UINodeLayoutNode::CreateControls(UIFactory::State* globals, std::vector<UIC
 	gUIMain->ApplyLayout(mUINode->mControls);
 	// - UIControl properties -> GTK
 	gUIMain->CopyUIControlToNative(mUINode->mControls);
+
+	return true;
 }
 
 void UINodeLayoutNode::PostAttach()
