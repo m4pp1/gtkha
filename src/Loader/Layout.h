@@ -50,8 +50,8 @@ struct LayoutNode
 
 	void PopulateRecursive(GtkWidget* parent, GtkCssProvider* provider);
 
-	static constexpr int NodeType = 'NODE';
-	virtual int GetType() const { return NodeType; }
+	static constexpr int Layout_NodeType = 'NODE';
+	virtual int Layout_GetType() const { return Layout_NodeType; }
 
 	virtual bool IsValid() const { return true; }
 
@@ -72,8 +72,8 @@ struct StackLayoutNode : LayoutNode
 	StackLayoutNode(const HNode* hNode, const InitData& init);
 	~StackLayoutNode();
 
-	static constexpr int NodeType = 'STAK';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'STAK';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) override;
@@ -93,8 +93,8 @@ struct SeparatorLayoutNode : LayoutNode
 {
 	SeparatorLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
 
-	static constexpr int NodeType = 'SEPA';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'SEPA';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 };
@@ -103,8 +103,8 @@ struct GridLayoutNode : LayoutNode
 {
 	GridLayoutNode(const HNode* hNode, const InitData& init);
 
-	static constexpr int NodeType = 'GRID';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'GRID';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 };
@@ -113,16 +113,16 @@ struct GridColumnLayoutNode : LayoutNode
 {
 	GridColumnLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
 
-	static constexpr int NodeType = 'GCOL';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'GCOL';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 };
 
 struct LinearLayoutNode : LayoutNode
 {
 	LinearLayoutNode(const HNode* hNode, const InitData& init);
 
-	static constexpr int NodeType = 'LINE';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'LINE';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 
@@ -138,8 +138,8 @@ struct DeviceLayoutNode : LayoutNode
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
 
-	static constexpr int NodeType = 'DEVI';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'DEVI';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	Device* mDevice = nullptr;
 	LiveDevice* mLiveDevice = nullptr;
@@ -156,8 +156,8 @@ struct ControlLayoutNode : LayoutNode
 	static void Static_Init(UIMain* uiMain);
 	static const bool Static_IsValid(const HNode* hNode);
 
-	static constexpr int NodeType = 'CTRL';
-	virtual int GetType() const override { return NodeType; }
+	static constexpr int Layout_NodeType = 'CTRL';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 
@@ -224,8 +224,8 @@ struct UINodeLayoutNode : LayoutNode
 	static void Static_Init(UIMain* uiMain);
 	static const bool Static_IsValid(const HNode* hNode);
 
-	static constexpr int NodeType = 'UINO';
-	virtual int GetType() const override { return NodeType; }	
+	static constexpr int Layout_NodeType = 'UINO';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }	
 
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
