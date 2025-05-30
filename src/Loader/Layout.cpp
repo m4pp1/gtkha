@@ -98,22 +98,23 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Lay
 
 static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
 {
+	lNode->mPageData.resize(hNode->mChildren.size());
+	int childIndex = 0;
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		LayoutNode::PageData* pageData = nullptr;
+		StackLayoutNode::PageData& pageData = lNode->mPageData[childIndex++];
 		if (hNodeChild->GetValue("pageName"))
 		{
-			pageData = new LayoutNode::PageData;
-			pageData->mPageName = hNodeChild->GetValue("pageName");
-			pageData->mPageIcon = hNodeChild->GetValue("pageIcon");
+			pageData.mPageName = hNodeChild->GetValue("pageName");
+			pageData.mPageIcon = hNodeChild->GetValue("pageIcon");
 		}
 		else
 			assertm(false, "children of stack should have pageName");
 
 		if (hNodeChild->mName == "grid")
-			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init, pageData), init);
+			LayoutLoad_Grid(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
-			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init, pageData), init);
+			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNode);
 	}
@@ -235,7 +236,10 @@ GtkWidget* StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 // for each child of the stack (a page), create a custom container to attach to the stack
 GtkWidget* StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child)
 {
-	PageData* pageData = child->mPageData;
+	PageData* pageData = nullptr;
+	for(int i = 0; i < mChild.size(); ++i)
+		if (mChild[i] == child)
+			pageData = &mPageData[i];
 	assert(pageData);
 
 	const char* pageName = pageData->mPageName.c_str();

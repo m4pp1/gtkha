@@ -21,12 +21,6 @@ struct LayoutNode
 		RefreshHandler& mRefresh;
 	};
 	
-	struct PageData
-	{
-		std::string mPageName;
-		std::string mPageIcon;
-	};
-	
 	LayoutNode(const HNode* hNode, const InitData& init)
 	{
 		if (hNode)
@@ -34,19 +28,16 @@ struct LayoutNode
 	}
 	virtual ~LayoutNode()
 	{
-		delete mPageData;
-
 		for (LayoutNode* child : mChild)
 			delete child;
 	}
 
 	template<typename T=LayoutNode>
-	T* CreateChild(const HNode* hNodeChild, const InitData& init, PageData* pageData = nullptr)
+	T* CreateChild(const HNode* hNodeChild, const InitData& init)
 	{
 		T* lNodeChild = new T(hNodeChild, init);
 		if (lNodeChild->IsValid())
 		{
-			lNodeChild->mPageData = pageData;
 			mChild.push_back(lNodeChild);
 			return lNodeChild;
 		}
@@ -68,7 +59,6 @@ struct LayoutNode
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) { return nullptr; }
 
 	std::string mName;
-	PageData* mPageData = nullptr;
 
 	std::vector<LayoutNode*> mChild;
 };
@@ -83,6 +73,13 @@ struct StackLayoutNode : LayoutNode
 
 	virtual GtkWidget* PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual GtkWidget* PopulateNodePreChildCustom(LayoutNode* child) override;
+
+	struct PageData
+	{
+		std::string mPageName;
+		std::string mPageIcon;
+	};
+	std::vector<PageData> mPageData;
 
 	Sidebar* mSidebar = nullptr;
 	GtkWidget* mStack = nullptr;
