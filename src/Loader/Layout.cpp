@@ -383,6 +383,7 @@ GtkWidget* LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
 			{
 				GtkWidget* widget = native->GetWidget();
+				GtkWidget* oldParent = gtk_widget_get_parent(widget);
 
 				gtk_box_pack_start(GTK_BOX(globals.mAttachParent), widget, packExpand, packFill, packPadding);
 			}

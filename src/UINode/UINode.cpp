@@ -393,20 +393,18 @@ UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode,
 
 const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
-	#if 0 // TODO: fails something to do with parentLayoutNode
 	if (UINode* dummy = UINode_CreateChildFrom(hNode, parentLayoutNode, init))
 	{
+		// undo CreateChild()
+		std::vector<LayoutNode*>& vec = parentLayoutNode->mChild;
+		std::vector<LayoutNode*>::iterator iter = std::find(vec.begin(), vec.end(), dummy);
+		assert(iter != vec.end());
+		vec.erase(iter);
+
 		delete dummy;
+
 		return true;
 	}
-	#else // so we'll go with this for now (ie. this duplicates the checks in UINode_CreateChildFrom)
-	if (hNode->mName == LabelUINode::Static_GetNodeName())
-		return true;
-	else if (hNode->mName == ButtonUINode::Static_GetNodeName())
-		return true;
-	else if (hNode->mName == ToggleButtonUINode::Static_GetNodeName())
-		return true;
-	#endif
 
 	return false;
 }
