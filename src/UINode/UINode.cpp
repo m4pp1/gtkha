@@ -24,8 +24,6 @@ UINode::UINode(const HNode* hNode, const InitData& init)
 	, mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
 {
 	// TODO: serialize mUpdateFrequency??
-
-	RegisterForRefresh(init.mRefresh); // TODO: this should not be here, if we're going to use the ctor to 'try' to create
 }
 
 UINode::~UINode()
@@ -374,7 +372,7 @@ struct ToggleButtonUINode : BaseButtonUINode
 //
 
 //UINode* CreateUINode(const HNode& hNode)
-UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
 {
 	UINode* ret = nullptr;
 
@@ -388,12 +386,20 @@ UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode,
 	if (ret)
 		ret->Load(*hNode);
 
+	if (isTestCreate == false)
+	{
+		// since we're not called from Static_IsValid(), 
+		// we're a legit create rather than a test create
+		// so it's safe to do things which might be fiddly to undo
+		ret->RegisterForRefresh(init.mRefresh);
+	}
+
 	return ret;
 }
 
 const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
-	if (UINode* dummy = UINode_CreateChildFrom(hNode, parentLayoutNode, init))
+	if (UINode* dummy = UINode_CreateChildFrom(hNode, parentLayoutNode, init, true))
 	{
 		// undo CreateChild()
 		std::vector<LayoutNode*>& vec = parentLayoutNode->mChild;

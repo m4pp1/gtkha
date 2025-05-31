@@ -79,7 +79,7 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	std::recursive_mutex mDataMutex;
 };
 
-UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
+UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
 //UINode* CreateUINode(const HNode& hNode); // TODO: UINode_Create()
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals);
 void UINode_MainUpdate(UINode* uiNode);
