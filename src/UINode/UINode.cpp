@@ -2,8 +2,10 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "Device/Refresh.h" // not ideal
+#include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Message/MessageHandler.h"
 #include "Message/MessageWorker.h"
+#include "Loader/Main.h" // weird cycle?
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 #include <unistd.h>
@@ -368,6 +370,109 @@ struct ToggleButtonUINode : BaseButtonUINode
 };
 
 //
+// generic button/slider ui node which reads data from a {Source,Device} pair
+// intent is this replaces DeviceLayoutNode
+//
+
+struct DeviceUINode : UINode, Refreshable
+{
+	// static
+	static const char* Static_GetNodeName() { return "uidevice"; }
+
+	// Reflectable
+	virtual THash GetType() const override { return 'LDEV'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		// register properties just so we can bind them, there doesn't seem a reason to load defaults
+		_Add(data, "pressed",    &mPressed,    PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "value",      &mValue,      PropertyDef::Flag_ConfigIgnore);
+	}
+
+	// UINode
+	DeviceUINode(const HNode* hNode, const InitData& init)
+		: UINode(hNode, init)
+	{
+		/*
+		// init Refreshable (see comments there: hopefully these members are temp)
+		const char* sourceName = hNode->GetValue("source");
+		mSourceName = sourceName;
+		const char* deviceName = hNode->GetValue("device");
+		mDeviceName = deviceName;
+		init.mRefresh.AddRefreshable(this);
+		*/
+	}
+
+	// this needs to run
+	// - not inside the ctor, or Load() as both are run during test init and legit init
+	// - so we have this crufty function
+	virtual void PostLoad(const HNode& hNode, const InitData& init) override
+	{
+		// - this will go through the registered 'Source's, find one matching our node (which is going to be a problem cuz it'll clash)
+		//   and use it to create a Device which can be a target for updates during Refresh
+		// - it can actually create a SourceDevice or ReaderDevice, but we're expecting a SourceDevice
+		// - the SourceDevice we created will be registered via refresh.AddSourceDevice()
+		// - when a refresh completes it calls LiveDevice::Static_RefreshCompleted() with the results
+		//   which updates any 'LiveDevice's then deletes the Device
+		//   so we need to get something in first to catch ours
+		const char* sourceName = hNode.GetValue("source");
+		bool ok = CreateRefreshableDevice(this, sourceName, &hNode, init.mRefresh); // set (our) Refreshable.mDevice
+		assert(ok);
+	}
+
+	virtual void _CreateControls(UIFactory* uiFactory) override
+	{
+		UINode::_CreateControls(uiFactory);
+
+		mButton = uiFactory->CreateToggleButton();
+		mButton->mEnabled = false;
+
+		mSlider = uiFactory->CreateSlider();
+		mSlider->mEnabled = false;
+
+		// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(this, &mPressed, mButton, &mButton->mPressed, false);
+		PropertyBinding::Bind(this, &mValue,   mSlider, &mSlider->mValue,   false);
+		#endif
+	}
+
+	// afaics we don't need a Worker_Refresh() or to set mIsDynamic
+	// we'll instead rely on getting our Refreshable callback called
+
+	// Refreshable
+	virtual void Refreshed(/*Device* updatedDevice*/)
+	{
+		// copy data from Device to properties
+		// contextually, this is a BasicDevice, though really we should have some kind of rtti cast to confirm this
+		BasicDevice* basicDevice = (BasicDevice*)/*updatedDevice;*/mDevice;
+
+		// enable things
+		mButton->mEnabled = basicDevice->mValid;
+		mSlider->mEnabled = basicDevice->mValid;
+
+		// setting our property data causes bindings to update our UIControls
+		mPressed.Set(basicDevice->mEnabled.Get()); // note naming disparity
+		mValue.Set(basicDevice->mValue.Get());
+
+		mButton->mLabel.Set(basicDevice->mName.Get());
+
+		// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
+		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to UINode_MainUpdate(this)
+		// which would call our UINode::Main_Update()
+		// so we need to trigger a ui -> gtk update ourselves, which we can do here, as we're on the main thread
+		Main_Update();
+	}
+
+	// properties
+	BoolPropertyData        mPressed = BoolPropertyData(false);
+	FloatPropertyData		mValue = FloatPropertyData(0);
+
+	// controls
+	UIToggleButton* mButton;
+	UISlider*       mSlider;
+};
+
+//
 //
 //
 
@@ -376,18 +481,23 @@ UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode,
 {
 	UINode* ret = nullptr;
 
+	// if nothing else, we can macro this
 	if (hNode->mName == LabelUINode::Static_GetNodeName())
 		ret = parentLayoutNode->CreateChild<LabelUINode>(hNode, init);
 	else if (hNode->mName == ButtonUINode::Static_GetNodeName())
 		ret = parentLayoutNode->CreateChild<ButtonUINode>(hNode, init);
 	else if (hNode->mName == ToggleButtonUINode::Static_GetNodeName())
 		ret = parentLayoutNode->CreateChild<ToggleButtonUINode>(hNode, init);
+	else if (hNode->mName == DeviceUINode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<DeviceUINode>(hNode, init);
 
 	if (ret)
 		ret->Load(*hNode);
 
-	if (isTestCreate == false)
+	if (isTestCreate == false) // TODO: missing 'ret' check, eg. put inside previous 'if'
 	{
+		ret->PostLoad(*hNode, init);
+
 		// since we're not called from Static_IsValid(), 
 		// we're a legit create rather than a test create
 		// so it's safe to do things which might be fiddly to undo

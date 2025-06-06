@@ -38,14 +38,17 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// TODO: idk what happens with this
 	static const bool Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
 
+	// populate local Properties from layout
+	virtual void Load(const HNode& hNode);
+
+	// tbh this is fudgey, we need something which is called when we know it's a legit create, not a test create
+	virtual void PostLoad(const HNode& hNode, const InitData& init) {}
+
 	// ControlCreatedHandler implementation
 	virtual void ControlCreated(UIControl* control) override
 	{
 		mControls.push_back(control);
 	}
-
-	// populate local Properties from layout
-	virtual void Load(const HNode& hNode);
 
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);

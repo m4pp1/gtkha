@@ -73,9 +73,29 @@ public:
 			if (loggingEnabled)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
+			// note: handle Refreshables before we run LiveDevice::Static_RefreshCompleted(), as that will delete Devices
+			for (Refreshable* refreshable : mRefreshables)
+				for(Device* device : mData.mNewDevices)
+					if (device->mIniID == refreshable->mDevice->mIniID)
+					{
+						refreshable->mDevice->RefreshFrom(*device); // roughly per LiveDevice::Static_RefreshCompleted()
+						refreshable->Refreshed();
+					}
 			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
 			for (UINode* node : mUINodes)
 				UINode_MainUpdate(node);
+			/*for (Refreshable* refreshable : mRefreshables)
+			{
+				for(Device* device : mData.mNewDevices)
+				{
+					Source* source = (Source*)device->mOwner; // more dubious casting
+					if (source->GetName() == refreshable->mSourceName &&
+						device->mName.Get() == refreshable->mDeviceName)
+					{
+						refreshable->Refreshed(device);
+					}
+				}
+			}*/
 
 			mData.mNewDevices.clear();
 			mData.mState = State::Idle;
@@ -135,6 +155,20 @@ public:
 	}
 	virtual std::string Worker_Describe() const override { return std::string("Refresh_") + std::to_string(mFrequency); }
 
+	/*bool ContainsSource(const std::string& sourceName)
+	{
+		for(Source* source : mSources)
+			if (source->GetName() == sourceName)
+				return true;
+
+		return false;
+	}
+
+	void AddRefreshable(Refreshable* refreshable)
+	{
+		mRefreshables.push_back(refreshable);
+	}*/
+
 protected:
 	void _Queue()
 	{
@@ -171,6 +205,7 @@ protected:
 	std::vector<Source*> mSources;
 	std::vector<Device*> mReaderDevices;
 	std::vector<UINode*> mUINodes;
+	std::vector<Refreshable*> mRefreshables;
 	
 	std::vector<Device*> mAllDevices;
 
@@ -256,6 +291,36 @@ void RefreshHandler::AddUINode(UINode* uiNode, const float updateFrequency)
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 	uiNode->mWorker = targetThread->mWorker;
 	targetThread->mUINodes.push_back(uiNode);
+}
+
+/* note: this is expected to be called after all 'Source's have been (somehow) added
+void RefreshHandler::AddRefreshable(Refreshable* refreshable)
+{
+	const std::string& sourceName = refreshable->mSourceName.c_str();
+
+	RefreshThread* targetThread = nullptr;
+	for(RefreshThread* iterThread : mThreads)
+		if (iterThread->ContainsSource(sourceName))
+		{
+			iterThread->AddRefreshable(refreshable);
+			return;
+		}
+
+	assertm(false, "unable to find RefreshThread containing source '%s'", sourceName.c_str());
+}*/
+void RefreshHandler::AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency)
+{
+	// cloned from AddSourceDevice() above
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+
+	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
+	if (!sourceAlreadyAdded)
+	{
+		targetThread->mSources.push_back(source);
+		source->SetWorker(targetThread->mWorker);
+	}
+
+	targetThread->mRefreshables.push_back(refreshable); // protected? do we need to call AddRefreshable() instead?
 }
 
 MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)

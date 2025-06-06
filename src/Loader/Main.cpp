@@ -133,6 +133,40 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	delete rootNode;
 }
 
+// probably replacement for CreateDevice() below, though tbh is a bit of a messy clone
+bool CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh)
+{
+	// unfortunate, but we need it for now: the Source doesn't start with a refresh rate, 
+	// it just gets one as a result of being assigned a Worker via SetWorker()
+	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+	if (const char* value = deviceNode->GetValue("frequency"))
+	{
+		updateFrequency = atof(value);
+		assert(updateFrequency > 0.0f);
+	}
+
+	// we definitely need to search gSources[]
+	for(Source* source : gSources)
+		if (source->GetName() == factoryName)
+		{
+			if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
+			{
+				refreshable->mDevice = device;
+
+				// we need to register with something very similar to Refresh.AddSourceDevice(),
+				// but we need to get our Refreshable pointer in, so it can call us back
+				refresh.AddRefreshable(refreshable, source, updateFrequency);
+
+				return true;
+			}
+		}
+	// note: we do not want to search Readers, as our caller is replacing their functionality
+	// possibly we need an error here
+
+	return false;
+}
+
+// legacy accessor
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 {
 	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
@@ -143,7 +177,7 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	}
 
 	const std::string& sectionName = deviceNode->mName;
-	bool bHandled = false;
+	bool bHandled = false; // nothing sets this :P
 	for(Source* source : gSources)
 		if (!bHandled && source->GetName() == sectionName)
 		{

@@ -18,6 +18,23 @@ struct RefreshMessage : Message
 	virtual std::string Describe() const override { return "refresh"; }
 };
 
+/*struct Refreshable
+{
+	// hopefully temp way of identifying us for a callback
+	// probably we pass this along with the AddRefreshable() call,
+	// eg. we look up the source by name then, and make a map<Source*, Refreshable[]>
+	// then there is less need to store the data here
+	std::string mSourceName;
+	std::string mDeviceName;
+
+	virtual void Refreshed(Device* updatedDevice) = 0;
+};*/
+struct Refreshable
+{
+	Device* mDevice;
+	virtual void Refreshed() = 0;
+};
+
 class RefreshHandler
 {
 public:
@@ -30,6 +47,8 @@ public:
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 	void AddUINode(UINode* uiNode, const float updateFrequency);
+	/*void AddRefreshable(Refreshable* refreshable);*/
+	void AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency);
 	MessageWorker* GetWorker(const float updateFrequency);
 
 	// called once per second
