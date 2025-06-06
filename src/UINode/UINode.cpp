@@ -374,6 +374,8 @@ struct ToggleButtonUINode : BaseButtonUINode
 // intent is this replaces DeviceLayoutNode
 //
 
+#define DEVICE_DIRECT_BIND
+
 struct DeviceUINode : UINode, Refreshable
 {
 	// static
@@ -383,9 +385,12 @@ struct DeviceUINode : UINode, Refreshable
 	virtual THash GetType() const override { return 'LDEV'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
+		#ifdef DEVICE_DIRECT_BIND
+		#else
 		// register properties just so we can bind them, there doesn't seem a reason to load defaults
 		_Add(data, "pressed",    &mPressed,    PropertyDef::Flag_ConfigIgnore);
 		_Add(data, "value",      &mValue,      PropertyDef::Flag_ConfigIgnore);
+		#endif
 	}
 
 	// UINode
@@ -431,8 +436,15 @@ struct DeviceUINode : UINode, Refreshable
 
 		// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
 		#ifdef USE_BINDING
+		#ifdef DEVICE_DIRECT_BIND
+		BasicDevice* basicDevice = (BasicDevice*)/*updatedDevice;*/mDevice;
+		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
+		PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, false);
+		PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   false);
+		#else
 		PropertyBinding::Bind(this, &mPressed, mButton, &mButton->mPressed, false);
 		PropertyBinding::Bind(this, &mValue,   mSlider, &mSlider->mValue,   false);
+		#endif
 		#endif
 	}
 
@@ -450,11 +462,13 @@ struct DeviceUINode : UINode, Refreshable
 		mButton->mEnabled = basicDevice->mValid;
 		mSlider->mEnabled = basicDevice->mValid;
 
+		#ifdef DEVICE_DIRECT_BIND
+		#else
 		// setting our property data causes bindings to update our UIControls
 		mPressed.Set(basicDevice->mEnabled.Get()); // note naming disparity
 		mValue.Set(basicDevice->mValue.Get());
-
 		mButton->mLabel.Set(basicDevice->mName.Get());
+		#endif
 
 		// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
 		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to UINode_MainUpdate(this)
@@ -464,8 +478,11 @@ struct DeviceUINode : UINode, Refreshable
 	}
 
 	// properties
+	#ifdef DEVICE_DIRECT_BIND
+	#else
 	BoolPropertyData        mPressed = BoolPropertyData(false);
 	FloatPropertyData		mValue = FloatPropertyData(0);
+	#endif
 
 	// controls
 	UIToggleButton* mButton;
