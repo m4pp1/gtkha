@@ -607,6 +607,11 @@ void Static_UINode_Callback(void* param, UIControl* control)
 
 		worker->QueueMessage(message);
 	}
+	else
+	{
+		// message was not queued, delete it
+		delete message;
+	}
 }
 
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
