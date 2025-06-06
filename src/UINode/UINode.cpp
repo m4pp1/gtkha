@@ -374,8 +374,6 @@ struct ToggleButtonUINode : BaseButtonUINode
 // intent is this replaces DeviceLayoutNode
 //
 
-#define DEVICE_DIRECT_BIND
-
 struct DeviceUINode : UINode, Refreshable
 {
 	// static
@@ -385,26 +383,12 @@ struct DeviceUINode : UINode, Refreshable
 	virtual THash GetType() const override { return 'LDEV'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
-		#ifdef DEVICE_DIRECT_BIND
-		#else
-		// register properties just so we can bind them, there doesn't seem a reason to load defaults
-		_Add(data, "pressed",    &mPressed,    PropertyDef::Flag_ConfigIgnore);
-		_Add(data, "value",      &mValue,      PropertyDef::Flag_ConfigIgnore);
-		#endif
 	}
 
 	// UINode
 	DeviceUINode(const HNode* hNode, const InitData& init)
 		: UINode(hNode, init)
 	{
-		/*
-		// init Refreshable (see comments there: hopefully these members are temp)
-		const char* sourceName = hNode->GetValue("source");
-		mSourceName = sourceName;
-		const char* deviceName = hNode->GetValue("device");
-		mDeviceName = deviceName;
-		init.mRefresh.AddRefreshable(this);
-		*/
 	}
 
 	// this needs to run
@@ -436,15 +420,10 @@ struct DeviceUINode : UINode, Refreshable
 
 		// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
 		#ifdef USE_BINDING
-		#ifdef DEVICE_DIRECT_BIND
-		BasicDevice* basicDevice = (BasicDevice*)/*updatedDevice;*/mDevice;
+		BasicDevice* basicDevice = (BasicDevice*)mDevice;
 		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
 		PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, false);
 		PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   false);
-		#else
-		PropertyBinding::Bind(this, &mPressed, mButton, &mButton->mPressed, false);
-		PropertyBinding::Bind(this, &mValue,   mSlider, &mSlider->mValue,   false);
-		#endif
 		#endif
 	}
 
@@ -452,23 +431,18 @@ struct DeviceUINode : UINode, Refreshable
 	// we'll instead rely on getting our Refreshable callback called
 
 	// Refreshable
-	virtual void Refreshed(/*Device* updatedDevice*/)
+	virtual void Refreshed()
 	{
 		// copy data from Device to properties
 		// contextually, this is a BasicDevice, though really we should have some kind of rtti cast to confirm this
-		BasicDevice* basicDevice = (BasicDevice*)/*updatedDevice;*/mDevice;
+		BasicDevice* basicDevice = (BasicDevice*)mDevice;
 
 		// enable things
 		mButton->mEnabled = basicDevice->mValid;
 		mSlider->mEnabled = basicDevice->mValid;
 
-		#ifdef DEVICE_DIRECT_BIND
-		#else
-		// setting our property data causes bindings to update our UIControls
-		mPressed.Set(basicDevice->mEnabled.Get()); // note naming disparity
-		mValue.Set(basicDevice->mValue.Get());
-		mButton->mLabel.Set(basicDevice->mName.Get());
-		#endif
+		// note that the bulk of our already updated by our caller calling our mDevice->RefreshFrom()
+		// and then that triggering bindings to update our ui
 
 		// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
 		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to UINode_MainUpdate(this)
@@ -477,12 +451,7 @@ struct DeviceUINode : UINode, Refreshable
 		Main_Update();
 	}
 
-	// properties
-	#ifdef DEVICE_DIRECT_BIND
-	#else
-	BoolPropertyData        mPressed = BoolPropertyData(false);
-	FloatPropertyData		mValue = FloatPropertyData(0);
-	#endif
+	// properties (none: we use ones from Device)
 
 	// controls
 	UIToggleButton* mButton;
