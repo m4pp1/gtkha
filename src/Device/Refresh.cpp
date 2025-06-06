@@ -78,7 +78,9 @@ public:
 				for(Device* device : mData.mNewDevices)
 					if (device->mIniID == refreshable->mDevice->mIniID)
 					{
-						refreshable->mDevice->RefreshFrom(*device); // roughly per LiveDevice::Static_RefreshCompleted()
+						if (refreshable->mApplyRefresh)
+							refreshable->mDevice->RefreshFrom(*device); // roughly per LiveDevice::Static_RefreshCompleted()
+						refreshable->mApplyRefresh = true;
 						refreshable->Refreshed();
 					}
 			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);

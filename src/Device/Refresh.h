@@ -21,6 +21,7 @@ struct RefreshMessage : Message
 struct Refreshable
 {
 	Device* mDevice;
+	bool mApplyRefresh = true;
 	virtual void Refreshed() = 0;
 };
 

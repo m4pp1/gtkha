@@ -2,6 +2,7 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "Device/Refresh.h" // not ideal
+#include "Device/BaseClasses/DeviceFactory.h"
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Message/MessageHandler.h"
 #include "Message/MessageWorker.h"
@@ -15,6 +16,7 @@
 //
 
 static UIMain* gUIMain;
+static bool gInCallback; // equivalent of same flag in LiveDevice to prevent reentrancy when we update ui
 
 void UINode::Static_SetUIMain(UIMain* uiMain)
 {
@@ -108,9 +110,9 @@ void UINode::PostAttach()
 
 void UINode::Main_Update()
 {
-	// note: LiveDevice::CopyUIControlToNative sets a flag around this call
-	//       to prevent LiveDevice::Static_DeviceCommon() from stomping code assigned data over refresh data
+	gInCallback = true;
 	gUIMain->CopyUIControlToNative(mControls);
+	gInCallback = false;
 }
 
 //
@@ -451,6 +453,43 @@ struct DeviceUINode : UINode, Refreshable
 		Main_Update();
 	}
 
+	// we have options
+	// - implement UIEvent(), forward the event to the DeviceFactory, 
+	//   which means the message is processed on its own MessageQueue (sounds safest, also has a public accessor)
+	// - implement Worker_Message and relay the message that way,
+	//   but this will be executed on the UINodes queue
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
+	{
+		// build a new DeviceMessage to pass to factory
+		DeviceFactory* source = mDevice->mOwner;
+		DeviceMessage* deviceMessage = new DeviceMessage(source); // remember to new, handler will delete
+		deviceMessage->mDevice = mDevice;
+
+		// remap from UIControl property to a Device property
+		BasicDevice* basicDevice = (BasicDevice*)mDevice;
+		if (outMessage.mChangedProperty == &mButton->mPressed)
+		{
+			basicDevice->mEnabled = mButton->mPressed; // feels like the binding should have done this
+			deviceMessage->mChangedProperty = &basicDevice->mEnabled;
+		}
+		else if (outMessage.mChangedProperty == &mSlider->mValue)
+		{
+			basicDevice->mValue = mSlider->mValue; // ditto
+			deviceMessage->mChangedProperty = &basicDevice->mValue;
+		}
+		else
+			assert(false);
+		source->QueueWorkerMessage(deviceMessage);
+
+		// clear mChangedProperty, so caller won't attempt to relay message to our own handler
+		outMessage.mChangedProperty = nullptr;
+
+		// prevent the next refresh from stomping the basicDevice state we've set above
+		// feels like this should really block updates until the message has been processed by the Source
+		// but we don't get a callback, so it's just reset 'next refresh'
+		mApplyRefresh = false;
+	}
+
 	// properties (none: we use ones from Device)
 
 	// controls
@@ -535,6 +574,9 @@ class UINodeMessageHandler : public MessageHandler
 void Static_UINode_Callback(void* param, UIControl* control)
 {
 	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
+	if (gInCallback)
+		return;
+
 	UINode* uiNode = (UINode*)param;
 
 	// void LiveDevice::ProcessEvent(UIControl* control)
