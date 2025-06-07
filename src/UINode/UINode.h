@@ -82,4 +82,5 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// mutex for properties of this class and UIControl[]: try to lock minimally
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
 	std::recursive_mutex mDataMutex;
+	int mLockCount = 0;
 };

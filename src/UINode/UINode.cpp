@@ -327,9 +327,6 @@ struct ToggleButtonUINode : BaseButtonUINode
 	//   though maybe it's more useful when we can read from Sources
 	virtual void Worker_Refresh() override
 	{
-		if (mLocked)
-			return;
-
 		std::string cmd = mCheckCmd.Get();
 	
 		int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
@@ -349,11 +346,6 @@ struct ToggleButtonUINode : BaseButtonUINode
 		}			
 	}
 
-	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage)
-	{
-		mLocked = true;
-	}
-
 	virtual void Worker_Message(const UINodeMessage& message) override
 	{
 		bool pressed;
@@ -371,8 +363,6 @@ struct ToggleButtonUINode : BaseButtonUINode
 	
 		// note: we'll leave the button state in the 'new' state and assume it worked
 		// rather than Refresh()ing now
-
-		mLocked = false;
 	}
 
 	// properties
@@ -380,9 +370,6 @@ struct ToggleButtonUINode : BaseButtonUINode
 	FixedStringPropertyData mCheckCmd;
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
-
-	//
-	bool mLocked = false; // when a UIEvent is queued, we want to lock the state until it has been processed, preventing (at that point, pending) 'ticks' later stomping it
 };
 
 //
@@ -581,6 +568,8 @@ class UINodeMessageHandler : public MessageHandler
 	
 		UINode* node = nodeMessage->mNode;
 		node->Worker_Message(*nodeMessage);
+		assert(node->mLockCount);
+		node->mLockCount--;
 
 		return true; // TODO: see MessageHandler::Worker_HandleMessage() comment
 	}
@@ -626,6 +615,8 @@ void Static_UINode_Callback(void* param, UIControl* control)
 		assert(worker);
 
 		worker->QueueMessage(message);
+
+		uiNode->mLockCount++;
 	}
 	else
 	{

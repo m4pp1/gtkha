@@ -132,7 +132,8 @@ public:
 			newDevices.push_back(newDevice);
 		}
 		for (UINode* node : mUINodes)
-			node->Worker_Refresh();
+			if (node->mLockCount == 0)
+				node->Worker_Refresh();
 
 		{
 			std::lock_guard<std::mutex> lock(mDataMutex);
