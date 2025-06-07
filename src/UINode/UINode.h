@@ -82,5 +82,9 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// mutex for properties of this class and UIControl[]: try to lock minimally
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
 	std::recursive_mutex mDataMutex;
+	// unlike Source, we update our own state directly from Worker_Refresh()
+	// rather than creating a new Device during refresh and copying the result out at the end (guarding the copy with a 'mData.mValid' check).
+	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
+	// i _think_ we still need mDataMutex.
 	int mLockCount = 0;
 };
