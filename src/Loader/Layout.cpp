@@ -59,7 +59,7 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 		else if (hNodeChild->mName == "linear")
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
-			LayoutLoad_UINode(hNodeChild, UINode_CreateChildFrom(hNodeChild, lNode, init), init);
+			LayoutLoad_UINode(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
 		else
 			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}

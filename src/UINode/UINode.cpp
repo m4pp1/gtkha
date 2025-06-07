@@ -508,7 +508,7 @@ struct DeviceUINode : UINode, Refreshable
 //
 
 //UINode* CreateUINode(const HNode& hNode)
-UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
+UINode* UINode::Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
 {
 	UINode* ret = nullptr;
 
@@ -540,7 +540,7 @@ UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode,
 
 const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
-	if (UINode* dummy = UINode_CreateChildFrom(hNode, parentLayoutNode, init, true))
+	if (UINode* dummy = Static_CreateChildFrom(hNode, parentLayoutNode, init, true))
 	{
 		// undo CreateChild()
 		std::vector<LayoutNode*>& vec = parentLayoutNode->mChild;

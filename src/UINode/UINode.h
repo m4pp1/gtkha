@@ -37,6 +37,7 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 
 	// TODO: idk what happens with this
 	static const bool Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
+	static UINode* Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
 
 	// populate local Properties from layout
 	virtual void Load(const HNode& hNode);
@@ -82,5 +83,4 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	std::recursive_mutex mDataMutex;
 };
 
-UINode* UINode_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
 void UINode_MainUpdate(UINode* uiNode);
