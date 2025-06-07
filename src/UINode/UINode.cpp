@@ -423,9 +423,9 @@ struct DeviceUINode : UINode, Refreshable
 		// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
 		#ifdef USE_BINDING
 		BasicDevice* basicDevice = (BasicDevice*)mDevice;
-		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
-		PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, false);
-		PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   false);
+		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   USE_BINDING_BIDIRECTIONAL);
+		PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
+		PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   USE_BINDING_BIDIRECTIONAL);
 		#endif
 	}
 
@@ -465,16 +465,22 @@ struct DeviceUINode : UINode, Refreshable
 		DeviceMessage* deviceMessage = new DeviceMessage(source); // remember to new, handler will delete
 		deviceMessage->mDevice = mDevice;
 
-		// remap from UIControl property to a Device property
+		// remap from UIControl property to a Device property, per BasicDeviceUI::UIControlStateChangedUpdateDevice()
 		BasicDevice* basicDevice = (BasicDevice*)mDevice;
 		if (outMessage.mChangedProperty == &mButton->mPressed)
 		{
-			basicDevice->mEnabled = mButton->mPressed; // feels like the binding should have done this
+			#ifdef USE_BINDING_BIDIRECTIONAL
+			#else
+			basicDevice->mEnabled = mButton->mPressed;
+			#endif
 			deviceMessage->mChangedProperty = &basicDevice->mEnabled;
 		}
 		else if (outMessage.mChangedProperty == &mSlider->mValue)
 		{
-			basicDevice->mValue = mSlider->mValue; // ditto
+			#ifdef USE_BINDING_BIDIRECTIONAL
+			#else
+			basicDevice->mValue = mSlider->mValue;
+			#endif
 			deviceMessage->mChangedProperty = &basicDevice->mValue;
 		}
 		else
