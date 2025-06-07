@@ -72,6 +72,7 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 
 	// called on main thread from tick: copy any updated property data to mControls[]
 	// derived classes should call base update *after* they've updated
+	static void Static_MainUpdate(UINode* uiNode); // external callers should use this, consider Main_Update() as private.
 	virtual void Main_Update();
 
 	std::vector<UIControl*> mControls;
@@ -82,5 +83,3 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
 	std::recursive_mutex mDataMutex;
 };
-
-void UINode_MainUpdate(UINode* uiNode);

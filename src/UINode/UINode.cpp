@@ -447,10 +447,10 @@ struct DeviceUINode : UINode, Refreshable
 		// and then that triggering bindings to update our ui
 
 		// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
-		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to UINode_MainUpdate(this)
+		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to Static_MainUpdate(this)
 		// which would call our UINode::Main_Update()
 		// so we need to trigger a ui -> gtk update ourselves, which we can do here, as we're on the main thread
-		Main_Update();
+		Main_Update(); // TODO: should use Static_MainUpdate() instead?
 	}
 
 	// we have options
@@ -650,7 +650,7 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 	return true;
 }
 
-void UINode_MainUpdate(UINode* uiNode)
+void UINode::Static_MainUpdate(UINode* uiNode)
 {
 	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
