@@ -176,16 +176,16 @@ linear:
   #  getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date +%H:%M)</span>"
 
   #uibutton:
-  #uitogglebutton:
-  #  label: hello
-  #  checkCmd: "!ss_is_enabled"
-  #  enableCmd: "!ss_enable"
-  #  disableCmd: "!ss_disable"
+  uitogglebutton:
+    label: hello
+    checkCmd: "!ss_is_enabled"
+    enableCmd: "!ss_enable"
+    disableCmd: "!ss_disable"
 
-  uidevice:
-    source: hue
-    id: office main light
-    label: Main light
+  #uidevice:
+  #  source: hue
+  #  id: office main light
+  #  label: Main light
 
   #label:
   #  width: 80

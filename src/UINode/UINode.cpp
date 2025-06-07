@@ -327,6 +327,9 @@ struct ToggleButtonUINode : BaseButtonUINode
 	//   though maybe it's more useful when we can read from Sources
 	virtual void Worker_Refresh() override
 	{
+		if (mLocked)
+			return;
+
 		std::string cmd = mCheckCmd.Get();
 	
 		int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
@@ -338,11 +341,17 @@ struct ToggleButtonUINode : BaseButtonUINode
 			printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
 
 		// note: USE_BINDING will propogate (Toggles just set the flag, but it was running from a clone)
+		// but only update the UIControl data, no gtk logic will run
 		{
 			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 			//sleep(4); // enable and breakpoint lock in Static_UINode_Callback, confirms other thread will wait
 			mEnabled.Set(enabled);
 		}			
+	}
+
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage)
+	{
+		mLocked = true;
 	}
 
 	virtual void Worker_Message(const UINodeMessage& message) override
@@ -362,6 +371,8 @@ struct ToggleButtonUINode : BaseButtonUINode
 	
 		// note: we'll leave the button state in the 'new' state and assume it worked
 		// rather than Refresh()ing now
+
+		mLocked = false;
 	}
 
 	// properties
@@ -369,6 +380,9 @@ struct ToggleButtonUINode : BaseButtonUINode
 	FixedStringPropertyData mCheckCmd;
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
+
+	//
+	bool mLocked = false; // when a UIEvent is queued, we want to lock the state until it has been processed, preventing (at that point, pending) 'ticks' later stomping it
 };
 
 //
