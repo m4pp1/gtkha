@@ -490,11 +490,6 @@ struct DeviceUINode : UINode, Refreshable
 
 		// clear mChangedProperty, so caller won't attempt to relay message to our own handler
 		outMessage.mChangedProperty = nullptr;
-
-		// prevent the next refresh from stomping the basicDevice state we've set above
-		// feels like this should really block updates until the message has been processed by the Source
-		// but we don't get a callback, so it's just reset 'next refresh'
-		mApplyRefresh = false;
 	}
 
 	// properties (none: we use ones from Device)
