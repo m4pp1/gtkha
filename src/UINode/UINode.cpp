@@ -518,118 +518,7 @@ struct DeviceUINode : UINode, Refreshable
 	UIToggleButton* mButton;
 	UISlider*       mSlider;
 };
-/* untested
-//
-// custom impl per NestDeviceUI
-// - this basic implementation is really only moving the logic 
-//   from a BasicDeviceUI derived to a DeviceUINode derived class
-// - per comments below, i suspect quite a bit of this could be moved into NestSource
-//
 
-struct NestDeviceUINode : DeviceUINode
-{
-	// static
-	static const char* Static_GetNodeName() { return "nestuidevice"; }
-
-	// Reflectable
-	virtual THash GetType() const override { return 'NEST'; }
-
-	// UINode
-	NestDeviceUINode(const HNode* hNode, const InitData& init)
-		: DeviceUINode(hNode, init)
-	{
-	}
-
-	// Refreshable
-	virtual void Refreshed()
-	{
-		NestDevice* device = (NestDevice*)mDevice;
-
-		// read properties
-		const float current = device->mCurrent.Get();
-		const float target  = device->mValue.Get();
-
-		// update ui
-		UIToggleButton& uiButton = *mButton;
-		UISlider& uiSlider = *mSlider;
-
-		uiButton.mPressed.Set(mDevice->mValid ? (target > current) : false); // could abstract this into NestSource itself?
-		UpdateText(uiButton, current);
-
-		uiSlider.mMin.Set(TempMin);
-		uiSlider.mMax.Set(TempMax);
-		uiSlider.mStep.Set(TempStep);
-
-		// call base *after* as it calls Main_Update()
-		// possibly we could abstract this behaviour by wrapping in another virtual and always doing this at the end
-		DeviceUINode::Refreshed();
-	}
-
-	// i suspect this could also be abstracted inside NestSource, providing
-	// - we are prepared to tie that class to DeviceMessage (which seems reasonble).
-	// - we can somehow get the ui state (eg. supplying a modified device)
-	// i think we could even add a 'label' property and move the text logic in there
-	virtual void ModifyDeviceMessage(DeviceMessage& message) override
-	{
-		NestDevice* device = (NestDevice*)mDevice;
-
-		const float current = device->mCurrent.Get();
-
-		// read ui
-		UIToggleButton& uiButton = *mButton;
-		UISlider& uiSlider = *mSlider;
-		bool enabled;
-		float target;
-
-		if (message.mChangedProperty == &mButton->mPressed)
-		{
-			// read ui
-			enabled = uiButton.mPressed.Get();
-			target = enabled ? TempMax : TempMin;
-
-			// update other ui elements
-			uiSlider.mValue.Set(target);
-			UpdateText(uiButton, current);
-
-			// update other device property
-			device->mValue.Set(target);
-
-			// setup message (curio: we change the event type)
-			message.mChangedProperty = &device->mValue;
-		}
-		else if (message.mChangedProperty == &mSlider->mValue)
-		{
-			// read ui
-			target = uiSlider.mValue.Get();
-			enabled = (target > current);
-
-			// update other ui elements
-			uiButton.mPressed.Set(enabled);
-			UpdateText(uiButton, current);
-
-			// update other device property
-			device->mEnabled.Set(enabled);
-
-			// NestDeviceUI::UIControlStateChangedUpdateDevice() set mChangedProperty, that is redundant here
-		}
-	}
-
-private:
-	const float TempMin = 9.0f;
-	const float TempMax = 22.0f; // should be in the .ini
-	const float TempStep = 1.0f;
-
-	void UpdateText(UIButton& uiButton, float current) const
-	{
-		if (mDevice->mValid)
-		{
-			char text[256];
-			sprintf(text, " (%d)", (int)current);
-			uiButton.mLabelSuffix.Set(text);
-		}
-	}	
-};
-*/
 //
 //
 //
@@ -733,10 +622,7 @@ void Static_UINode_Callback(void* param, UIControl* control)
 	// call event handler, which can adjust message however it likes, or null it
 	uiNode->UIEvent(control, *message);
 
-	// LiveDevice::ProcessEvent() copied UIControl state to GTK state here.
-	// in practice, i don't think much modified state directly in the event handler,
-	// it was more common in the worker
-	uiNode->Main_Update(); // contradict above comment: nest needs it :P
+	uiNode->Main_Update();
 
 	if (message->mChangedProperty)
 	{
@@ -779,11 +665,7 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 	// - ?
 	gUIMain->ApplyLayout(mControls);
 	// - UIControl properties -> GTK
-#if 0
-	gUIMain->CopyUIControlToNative(mControls);
-#else // if we call via Main_Update(), we also get the gInCallback set/clear, per the original LiveDevice::CopyUIControlToNative()
-	Main_Update();
-#endif	
+	Main_Update(); // (yes, it's odd this is called twice, but we do need some copy here)
 
 	return true;
 }
