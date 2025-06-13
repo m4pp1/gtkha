@@ -4,7 +4,6 @@
 #include "Device/Refresh.h" // not ideal
 #include "Device/BaseClasses/DeviceFactory.h"
 #include "Device/Derived/Sources/BasicDeviceUI.h"
-#include "Device/Derived/Sources/Nest/Nest.h"
 #include "Message/MessageHandler.h"
 #include "Message/MessageWorker.h"
 #include "Loader/Main.h" // weird cycle?
@@ -423,13 +422,10 @@ struct DeviceUINode : UINode, Refreshable
 		mSlider = uiFactory->CreateSlider();
 		mSlider->mEnabled = false;
 
-		if (mDevice->GetType() == 'DNES')
+		DeviceFactory* factory = mDevice->mOwner;
+		float sliderMin, sliderMax, sliderStep;
+		if (factory->UI_GetSliderRanges(sliderMin, sliderMax, sliderStep))
 		{
-			NestSource* nestSource = (NestSource*)mDevice->mOwner;
-
-			float sliderMin, sliderMax, sliderStep;
-			nestSource->GetSliderRanges(sliderMin, sliderMax, sliderStep);
-
 			mSlider->mMin.Set(sliderMin);
 			mSlider->mMax.Set(sliderMax);
 			mSlider->mStep.Set(sliderStep);
@@ -438,14 +434,11 @@ struct DeviceUINode : UINode, Refreshable
 		// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
 		#ifdef USE_BINDING
 		BasicDevice* basicDevice = (BasicDevice*)mDevice;
-		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   /*USE_BINDING_BIDIRECTIONAL*/false); // BasicDeviceUI passes false here
+		PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
 		PropertyBinding::Bind(basicDevice, &basicDevice->mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
 		PropertyBinding::Bind(basicDevice, &basicDevice->mValue,   mSlider, &mSlider->mValue,   USE_BINDING_BIDIRECTIONAL);
-		if (mDevice->GetType() == 'DNES')
-		{
-			NestDevice* nestDevice = (NestDevice*)mDevice;
-			PropertyBinding::Bind(nestDevice, &nestDevice->mSuffix, mButton, &mButton->mLabelSuffix, false);
-		}
+		if (PropertyData* suffixProperty = factory->UI_GetLabelSuffixPropertyFor(*mDevice))
+			PropertyBinding::Bind(mDevice, suffixProperty, mButton, &mButton->mLabelSuffix, false);
 		#endif
 	}
 
@@ -513,15 +506,10 @@ struct DeviceUINode : UINode, Refreshable
 		outMessage.mChangedProperty = nullptr;
 	}
 
-	virtual void ModifyDeviceMessage(DeviceMessage& message)
+	void ModifyDeviceMessage(DeviceMessage& message)
 	{
-		if (mDevice->GetType() == 'DNES')
-		{
-			NestDevice* nestDevice = (NestDevice*)mDevice;
-			NestSource* nestSource = (NestSource*)nestDevice->mOwner;
-			nestSource->UIChangedDeviceProperty(*nestDevice, message);
-			//printf("device:%d button:%d\n", nestDevice->mEnabled.Get(), mButton->mPressed.Get());
-		}
+		mDevice->mOwner->UI_ChangedDeviceProperty(*mDevice, message);
+		//printf("device:%d button:%d\n", nestDevice->mEnabled.Get(), mButton->mPressed.Get());
 	}
 
 	// properties (none: we use ones from Device)

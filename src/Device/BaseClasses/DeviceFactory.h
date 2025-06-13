@@ -25,6 +25,11 @@ public:
 
 	virtual std::string Worker_Describe() const override { return GetName(); }
 
+	//v2: new interface used by DeviceUINode to reduce need for specialization present in NestDeviceUI (clunky, but at least grouped)
+	virtual bool UI_GetSliderRanges(float& outMin, float& outMax, float& outStep) const { return false; }
+	virtual PropertyData* UI_GetLabelSuffixPropertyFor(Device& device) const { return nullptr; }
+	virtual void UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const {}
+
 	void SetWorker(MessageWorker* worker) { mWorker = worker; }
 	MessageWorker* GetWorker() { return mWorker; } // really only intended for comparing Worker pointers, ideally anything else is abstracted
 	void QueueWorkerMessage(Message* message);

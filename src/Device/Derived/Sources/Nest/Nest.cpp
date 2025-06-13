@@ -139,14 +139,22 @@ float NestSource::GetSendDelay() const
 	return 1.0f;
 }
 
-void NestSource::GetSliderRanges(float& outMin, float& outMax, float& outStep) const
+bool NestSource::UI_GetSliderRanges(float& outMin, float& outMax, float& outStep) const
 {
 	outMin = TempMin;
 	outMax = TempMax;
 	outStep = TempStep;	
+
+	return true;
 }
 
-void NestSource::UIChangedDeviceProperty(Device& device, DeviceMessage& message) const
+PropertyData* NestSource::UI_GetLabelSuffixPropertyFor(Device& device) const
+{
+	NestDevice& nestDevice = (NestDevice&)device;
+	return &nestDevice.mSuffix;
+}
+
+void NestSource::UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const
 {
 	NestDevice& nestDevice = (NestDevice&)device;
 

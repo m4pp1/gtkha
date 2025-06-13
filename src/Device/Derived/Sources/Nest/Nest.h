@@ -43,8 +43,10 @@ public:
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual float GetSendDelay() const override;
 
-	void GetSliderRanges(float& outMin, float& outMax, float& outStep) const;
-	void UIChangedDeviceProperty(Device& device, DeviceMessage& message) const; //v2: TODO: virtual
+	//v2: new interface used by DeviceUINode to reduce need for specialization present in NestDeviceUI
+	virtual bool UI_GetSliderRanges(float& outMin, float& outMax, float& outStep) const override;
+	virtual PropertyData* UI_GetLabelSuffixPropertyFor(Device& device) const override;
+	virtual void UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const override;
 
 protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
