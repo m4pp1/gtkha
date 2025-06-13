@@ -139,6 +139,47 @@ float NestSource::GetSendDelay() const
 	return 1.0f;
 }
 
+void NestSource::GetSliderRanges(float& outMin, float& outMax, float& outStep) const
+{
+	outMin = TempMin;
+	outMax = TempMax;
+	outStep = TempStep;	
+}
+
+void NestSource::UIChangedDeviceProperty(Device& device, DeviceMessage& message) const
+{
+	NestDevice& nestDevice = (NestDevice&)device;
+
+	if (message.mChangedProperty == &nestDevice.mEnabled)
+	{
+		float target = nestDevice.mEnabled.Get() ? TempMax : TempMin;
+
+		nestDevice.mValue.Set(target);
+
+		message.mChangedProperty = &nestDevice.mValue;
+	}
+	else if (message.mChangedProperty == &nestDevice.mValue)
+	{
+		UpdateDeviceEnabled(nestDevice);
+	}
+	else assert(false);
+}
+
+void NestSource::UpdateDeviceEnabled(NestDevice& nestDevice) const
+{
+	float target  = nestDevice.mValue.Get();
+	float current = nestDevice.mCurrent.Get();
+
+	nestDevice.mEnabled.Set(target > current); // TODO: possible to assign nestDevice.mEnabled directly, but then the callback isn't fired - this should probably be invalid
+
+	if (nestDevice.mValid)
+	{
+		char text[256] = { 0 };
+		sprintf(text, " (%d)", (int)current);
+		nestDevice.mSuffix.Set(text);
+	}
+}
+
 void NestSource::Worker_RefreshBearerToken(DeviceMessageWorkerData& workerData)
 {
 	char url[512];
@@ -240,6 +281,12 @@ void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 
 							device->mCurrent.Set(currTempFloat);
 							device->mValue.Set(targetTempFloat);
+
+							//v2: can't see a reason why this shouldn't be managed here >>
+							device->mValid = true;
+							device->mSuffix.Set("");
+							UpdateDeviceEnabled(*device); 
+							//v2: <<
 
 							devices.push_back(device);
 						}

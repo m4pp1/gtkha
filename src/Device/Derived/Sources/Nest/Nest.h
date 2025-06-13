@@ -22,12 +22,14 @@ struct NestDevice : BasicDevice
 	NestDevice(DeviceFactory* owner) : BasicDevice(owner) {}
 
 	FloatPropertyData mCurrent = FloatPropertyData(0.0f);
+	FixedStringPropertyData mSuffix; //v2:
 
 	virtual THash GetType() const override { return 'DNES'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		BasicDevice::Reflect(data);
 		_Add(data, "current", &mCurrent);
+		_Add(data, "suffix", &mSuffix); //v2:
 	}
 };
 
@@ -41,6 +43,9 @@ public:
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 	virtual float GetSendDelay() const override;
 
+	void GetSliderRanges(float& outMin, float& outMax, float& outStep) const;
+	void UIChangedDeviceProperty(Device& device, DeviceMessage& message) const; //v2: TODO: virtual
+
 protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 
@@ -48,6 +53,8 @@ protected:
 	bool Worker_SetTarget(DeviceMessageWorkerData& workerData, const char* deviceID, float target);
 
 private:
+	void UpdateDeviceEnabled(NestDevice& nestDevice) const; // v2: this could be a Device method, but feels more consistent to handle here
+
 	std::string mClientID;
 	std::string mClientSecret;
 	std::string mRefreshToken;
