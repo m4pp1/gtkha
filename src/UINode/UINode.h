@@ -75,7 +75,6 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	static void Static_MainUpdate(UINode* uiNode); // external callers should use this, consider Main_Update() as private.
 	virtual void Main_Update();
 
-	std::vector<UIControl*> mControls;
 	bool mIsDynamic = false;
 	MessageWorker* mWorker = nullptr;
 	float mUpdateFrequency;

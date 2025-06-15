@@ -17,6 +17,13 @@ public:
 	{
 	}
 
+	virtual void InitAttach(UIAttach& attach, UIControl* control) override
+	{
+		GtkUIControl* native = (GtkUIControl*)control;
+
+		attach.mData = native->GetWidget();
+	}
+
 	virtual void SetState(const UIFactory::State* state) override
 	{
 		mGlobals = (GtkUIFactoryState*)state;
