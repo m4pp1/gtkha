@@ -18,6 +18,7 @@ enum class EControlType
 	Select,
 	Image,
 	BoxContainer,
+	GridContainer,
 	Frame,
 	Separator,
 };
@@ -326,6 +327,39 @@ struct UIBoxContainer : UIContainer
 			bool mExpand;
 			bool mFill;
 			int mPadding;
+		};
+	};
+};
+
+struct UIGridContainer : UIContainer
+{
+	UIGridContainer() : UIContainer(EControlType::GridContainer) {}
+	
+	virtual THash GetType() const override { return 'CGRI'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIControl::Reflect(data);
+	}
+
+	struct Setup : UIContainer::Setup
+	{
+		Setup() {}
+
+		void AddChild(UIControl* control, int column)
+		{
+			CellPacking* packing = new CellPacking;
+			packing->mColumn = column;
+
+			Child child;
+			child.mControl = control;
+			child.mPacking = packing;
+
+			mChildren.push_back(child);
+		}
+
+		struct CellPacking : public Packing
+		{
+			int mColumn;
 		};
 	};
 };

@@ -86,6 +86,13 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
+	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup) override
+	{
+		UIGridContainer* control = new UIGridContainer;
+		GtkUIGridContainer* native = new GtkUIGridContainer(*mGlobals, *control, setup);
+		SetupControl(control, native);
+		return control;
+	}
 	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) override
 	{
 		UIFrame* control = new UIFrame;

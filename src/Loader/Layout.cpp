@@ -261,6 +261,54 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 
 void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
+#if 1
+	UIFactory* uiFactory = gUIMain->GetFactory();
+
+	// it's a bit odd, but each child doesn't have its own container, all children's controls are owned are contained by 'this' node
+	UIGridContainer::Setup* setup = new UIGridContainer::Setup();
+
+	// foreach child
+	int colIdx = 0;
+	for(LayoutNode* columnNode : mChild)
+	{
+		for(LayoutNode* cellNode : columnNode->mChild)
+		{
+			std::vector<UIControl*> controls;
+
+			if (cellNode->CreateControls(globals, controls) == false)
+				break;
+				
+			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
+			constexpr size_t deviceColumns = 2;
+			for(int x = 0; x < std::min(controls.size(), (size_t)deviceColumns); ++x)
+			{
+				UIControl* control = controls[x];
+				GtkUIControl* native = (GtkUIControl*)control->mImpl;
+				if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
+					setup->AddChild(control, colIdx * deviceColumns + x);
+			}
+		}
+
+		colIdx++;
+	}
+
+	UIGridContainer* container = uiFactory->CreateGridContainer(setup);
+	mControls.push_back(container);
+
+	// follow UINode::CreateControls(), which calls ApplyLayout() immediately after creating controls
+	// LiveDevice does it in CreateUI(), which is effectively the same - ie. after the DeviceUI is created
+	gUIMain->ApplyLayout(mControls);
+
+	// backup current parent
+	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
+
+	// get the GtkWidget from the box and update AttachParent to point to it
+	uiFactory->InitAttach(globals.mAttachParent, container);
+
+	// add newly set mAttachParent to containerParent
+	GtkWidget* grid = (GtkWidget*)globals.mAttachParent.mData;
+	gtk_container_add(GTK_CONTAINER(containerParent), grid);
+#else
 	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
 	
 	GtkWidget* grid = gtk_grid_new();
@@ -310,6 +358,7 @@ void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
 		colIdx++;
 	}
+#endif
 }
 
 //
@@ -384,7 +433,6 @@ void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 		gtk_box_pack_start(GTK_BOX(containerParent), box, mFill, mFill, 0);
 	else
 		gtk_container_add(GTK_CONTAINER(containerParent), box);
-
 #else
 	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
