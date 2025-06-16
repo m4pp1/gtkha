@@ -93,6 +93,13 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
+	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) override
+	{
+		UIStackContainer* control = new UIStackContainer;
+		GtkUIStackContainer* native = new GtkUIStackContainer(*mGlobals, *control, setup);
+		SetupControl(control, native);
+		return control;
+	}
 	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) override
 	{
 		UIFrame* control = new UIFrame;
@@ -123,7 +130,7 @@ private:
 	}
 
 private:
-	GtkUIFactoryState* mGlobals;
+	GtkUIFactoryState* mGlobals = nullptr;
 };
 
 UIFactory* CreateGtkUIFactory()

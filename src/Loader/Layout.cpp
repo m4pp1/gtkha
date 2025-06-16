@@ -173,6 +173,8 @@ void Layout_Free()
 // StackLayoutNode
 //
 
+#define NEW_STACK
+
 StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
@@ -185,6 +187,56 @@ StackLayoutNode::~StackLayoutNode()
 
 void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
+#ifdef NEW_STACK
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(&globals); // TODO: fixme - horrible hack so we can call UIFactory::Create() methods, which deref GtkUIFactory::mGlobals, for bad reasons
+
+	UIStackContainer::Setup* setup = new UIStackContainer::Setup();
+
+	// foreach child (the children will be the pages)
+	int childIndex = 0;
+	for(LayoutNode* child : mChild)
+	{
+		PageData& pageData = mPageData[childIndex];
+		size_t pageIndex = setup->AddPage(pageData.mPageName, pageData.mPageIcon);
+
+		#if 0 // currently we won't get any controls. possibly if we could fix LinearLayoutNode::CreateControls() to make their UIControls, we'd have more consistency and this could work
+		// create controls for this child
+		// since the child is a container (UIBoxContainer or UIGridContainer) it is still a control
+		std::vector<UIControl*> childControls;
+		if (child->CreateControls(globals, childControls) == false)
+			break;
+
+		// add children as usual
+		for(UIControl* control : childControls)
+		{
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
+				setup->AddChild(control, pageIndex);
+		}
+		#endif
+
+		childIndex++;
+	}
+
+	// per LinearLayoutNode::PopulateNodeCustom()...
+	// create the container
+	UIStackContainer* container = uiFactory->CreateStackContainer(setup);
+	mControls.push_back(container);
+
+	// build pages and add child containers
+	gUIMain->ApplyLayout(mControls);
+
+	/* GtkUIStackContainer already adds the newly created container to attachParent	(for better or worse)
+	// add us to our parent
+	// note we modify globals.mAttachParent, but afaics is unused
+	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
+	uiFactory->InitAttach(globals.mAttachParent, container); // see comment in GtkUIStackContainer ctor, globals.mAttachParent won't be used
+	GtkWidget* stack = (GtkWidget*)globals.mAttachParent.mData;
+	gtk_container_add(GTK_CONTAINER(containerParent), stack);
+	*/
+
+#else
 	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
 
 	mSidebar = Sidebar::Static_Create();
@@ -209,11 +261,30 @@ void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	}
 
 	globals.mAttachParent.mData = mStack;
+#endif
 }
 
 // for each child of the stack (a page), create a custom container to attach to the stack
 void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach)
 {
+#ifdef NEW_STACK
+	// we've already created the pages
+	// but currently there is no way to get the attach point for this child
+	// (tbh it's not even clear how to get the data for this child :P)
+
+	// we need some way of determining the index and this evidently still works
+	int childIndex = -1;
+	for(int i = 0; i < mChild.size(); ++i)
+		if (mChild[i] == child)
+			childIndex = i;
+	assert(childIndex != -1);
+
+	// all we need to do is set attach
+	// - everything to do with creating the page has been done
+	// - and everything to do with adding controls to it will happen after this point
+	assert(mControls.size() == 1); // we should have 1 control and it should be a UIStackContainer
+	mControls[0]->mImpl->InitAttachForChild(childIndex, attach);
+#else	
 	PageData* pageData = nullptr;
 	for(int i = 0; i < mChild.size(); ++i)
 		if (mChild[i] == child)
@@ -234,6 +305,7 @@ void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& at
 	mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
 
 	attach.mData = vbox;
+#endif	
 }
 
 //

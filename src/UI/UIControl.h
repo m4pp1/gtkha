@@ -3,6 +3,7 @@
 #include "Property/PropertyReflect.h"
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
+struct UIAttach;
 
 // Abstract UIControl state representations
 // to be manipulated by Device methods
@@ -19,7 +20,8 @@ enum class EControlType
 	Image,
 	BoxContainer,
 	GridContainer,
-	Frame,
+	StackContainer,
+	Frame, // TODO: rename to FrameContainer?
 	Separator,
 };
 
@@ -34,6 +36,11 @@ class UIControlImpl
 {
 public:
 	virtual ~UIControlImpl() {}
+
+	// temp hack for Stack: currently we don't have all the child UIComponents (eg. grid, linear)
+	// when we construct it setup and there's no way of communicating with it after that point
+	// (arguably there should be, just updating properties is a little unusual)
+	virtual void InitAttachForChild(int pageIndex, UIAttach& attach) { assert(false); }
 };
 
 // - UIControl holds the various Properties for an individual control.
@@ -360,6 +367,55 @@ struct UIGridContainer : UIContainer
 		struct CellPacking : public Packing
 		{
 			int mColumn;
+		};
+	};
+};
+
+struct UIStackContainer : UIContainer
+{
+	UIStackContainer() : UIContainer(EControlType::StackContainer) {}
+
+	virtual THash GetType() const override { return 'CSTA'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIControl::Reflect(data);
+	}
+
+	struct Setup : UIContainer::Setup
+	{
+		Setup() {}
+
+		size_t AddPage(const std::string& pageName, const std::string& pageIcon)
+		{
+			Page page;
+			page.mPageName = pageName;
+			page.mPageIcon = pageIcon;
+			mPages.push_back(page);
+			return mPages.size() - 1;
+		}
+
+		void AddChild(UIControl* control, size_t page)
+		{
+			PagePacking* packing = new PagePacking;
+			packing->mPageIndex = page;
+
+			Child child;
+			child.mControl = control;
+			child.mPacking = packing;
+
+			mChildren.push_back(child);
+		}
+
+		struct Page
+		{
+			std::string mPageName;
+			std::string mPageIcon;
+		};
+		std::vector<Page> mPages;
+
+		struct PagePacking : public Packing
+		{
+			size_t mPageIndex;
 		};
 	};
 };
