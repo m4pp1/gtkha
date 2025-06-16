@@ -242,12 +242,29 @@ void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& at
 
 void SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
+#if 0
 	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
 
 	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL); // TODO: one day this will need to serialize
 	gtk_box_pack_start(GTK_BOX(attachParent), separator, false, false, 2);
 
 	globals.mAttachParent.mData = separator;
+#else
+	// create our controller and add it to mControls
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	UISeparator* separator = uiFactory->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize
+	mControls.push_back(separator);
+
+	// largely redundant, as GtkUISeparator doesn't implement ApplyLayout(), but can set size
+	gUIMain->ApplyLayout(mControls);
+
+	// set globals.mAttachParent, but tbh only as a way to get the GtkWidget we created
+	// so we can add it to the current parent
+	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
+	uiFactory->InitAttach(globals.mAttachParent, separator);
+	GtkWidget* widget = (GtkWidget*)globals.mAttachParent.mData;
+	gtk_container_add(GTK_CONTAINER(containerParent), widget);
+#endif
 }
 
 //
