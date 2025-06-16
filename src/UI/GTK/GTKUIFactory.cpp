@@ -19,7 +19,7 @@ public:
 
 	virtual void InitAttach(UIAttach& attach, UIControl* control) override
 	{
-		GtkUIControl* native = (GtkUIControl*)control;
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
 
 		attach.mData = native->GetWidget();
 	}

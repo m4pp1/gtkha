@@ -33,6 +33,15 @@ public:
 
 			UIBoxContainer::Setup::BoxPacking& packing = *((UIBoxContainer::Setup::BoxPacking*)child.mPacking);
 
+			// check for 'child has already had a parent assigned'
+			// - the child should not have already been parented
+			// - search GetNeedsAdd(), eg. Chooser has a container hierarchy already, we only want to add the top-level widgets,
+			//   deeper nodes have already been parented, so shouldn't have been added to mSetup->mChildren[]
+			// - potentially we could catch that here (definitely simpler), 
+			//   but it feels like they shouldn't have been added in the first place
+			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
+			assert(!childParent);
+
 			if (childNative->IsContainer())
 			{
 				// Note: packing parameters will be ignored

@@ -332,11 +332,11 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 
 void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
-#if 0 // candidate new code. i think a lot is missing - eg. stuff in UINode::CreateControls()
+#if 1
 	UIFactory* uiFactory = gUIMain->GetFactory();
 
 	// it's a bit odd, but each child doesn't have its own container, all children's controls are owned are contained by 'this' node
-	UIBoxContainer::Setup setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
+	UIBoxContainer::Setup* setup = new UIBoxContainer::Setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
 
 	// foreach child
 	for(LayoutNode* child : mChild)
@@ -355,15 +355,36 @@ void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 		int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
 		
 		for(UIControl* control : childControls) // where has the GetNeedsAdd() logic gone. do we need it here
-			setup.AddChild(control, packExpand, packFill, packPadding);
+		{
+			// things like Chooser have complex composition (ie. have their own nested containers), in this case they already have a parent assigned
+			// so we should not attempt to parent them to our this container
+			GtkUIControl* native = (GtkUIControl*)control->mImpl;
+			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
+				setup->AddChild(control, packExpand, packFill, packPadding);
+		}
 	}
 
-	UIBoxContainer* container = uiFactory->CreateBoxContainer(&setup);
+	UIBoxContainer* container = uiFactory->CreateBoxContainer(setup);
 	mControls.push_back(container);
 
 	// follow UINode::CreateControls(), which calls ApplyLayout() immediately after creating controls
 	// LiveDevice does it in CreateUI(), which is effectively the same - ie. after the DeviceUI is created
 	gUIMain->ApplyLayout(mControls);
+
+	// backup current parent
+	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
+
+	// get the GtkWidget from the box and update AttachParent to point to it
+	uiFactory->InitAttach(globals.mAttachParent, container);
+
+	// add newly set mAttachParent to containerParent
+	// fix for box's container_add doesn't auto-fill
+	GtkWidget* box = (GtkWidget*)globals.mAttachParent.mData;
+	if (GTK_IS_BOX(containerParent))
+		gtk_box_pack_start(GTK_BOX(containerParent), box, mFill, mFill, 0);
+	else
+		gtk_container_add(GTK_CONTAINER(containerParent), box);
+
 #else
 	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
 	GtkWidget* box = gtk_box_new(mOrientation, 0);
