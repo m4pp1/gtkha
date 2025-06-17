@@ -66,6 +66,24 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 	}
 }
 
+#ifdef FLAT_GRID
+static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	int columnIndex = 0;
+	for(const HNode* hNodeColumn : hNode->mChildren)
+	{
+		assert(hNodeColumn->mName == "col");
+		for(const HNode* hNodeCell : hNodeColumn->mChildren)
+		{
+			//assert(hNodeColumn->mName == "whatever device uses"); << it's too varied to know
+			DeviceLayoutNode* deviceLayoutNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init);
+			LayoutLoad_Device(hNodeCell, deviceLayoutNode, init);
+			lNode->mChildToColumn.emplace(deviceLayoutNode, columnIndex);
+		}
+		++columnIndex;
+	}
+}
+#else
 static void LayoutLoad_GridColumn(const HNode* hNode, GridColumnLayoutNode* lNode, const LayoutNode::InitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
@@ -84,6 +102,7 @@ static void LayoutLoad_Grid(const HNode* hNode, GridLayoutNode* lNode, const Lay
 			LayoutLoad_Fail(hNodeChild);
 	}
 }
+#endif
 
 static void LayoutLoad_Stack(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
 {
@@ -357,11 +376,17 @@ void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	UIGridContainer::Setup* setup = new UIGridContainer::Setup();
 
 	// foreach child
+#ifdef FLAT_GRID
+	for(LayoutNode* cellNode : mChild)
+	{
+		int colIdx = mChildToColumn[cellNode];
+#else
 	int colIdx = 0;
 	for(LayoutNode* columnNode : mChild)
 	{
 		for(LayoutNode* cellNode : columnNode->mChild)
 		{
+#endif			
 			std::vector<UIControl*> controls;
 
 			if (cellNode->CreateControls(globals, controls) == false)
@@ -376,9 +401,12 @@ void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 				if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
 					setup->AddChild(control, colIdx * deviceColumns + x);
 			}
+#ifdef FLAT_GRID
+#else
 		}
 
 		colIdx++;
+#endif		
 	}
 
 	UIGridContainer* container = uiFactory->CreateGridContainer(setup);

@@ -9,6 +9,8 @@ class  LiveDevice;
 class  RefreshHandler;
 struct Sidebar;
 
+#define FLAT_GRID
+
 struct LayoutNode
 {
 	struct InitData
@@ -108,8 +110,14 @@ struct GridLayoutNode : LayoutNode
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+
+#ifdef FLAT_GRID
+	std::map<LayoutNode*, int> mChildToColumn;
+#endif
 };
 
+#ifdef FLAT_GRID
+#else
 struct GridColumnLayoutNode : LayoutNode
 {
 	GridColumnLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
@@ -117,6 +125,7 @@ struct GridColumnLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'GCOL';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 };
+#endif
 
 struct LinearLayoutNode : LayoutNode
 {
