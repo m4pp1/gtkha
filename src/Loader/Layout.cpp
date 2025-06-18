@@ -792,10 +792,43 @@ bool DeviceLayoutNode::IsValid() const
 	return mDevice && mLiveDevice;
 }
 
+// cloned from same UINode method. see there as we inherit all its issues
+UIControl* DeviceLayoutNode::CreateRootControl()
+{
+	GtkUIFactoryState dummy;
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(&dummy);
+
+	mBoxSetup = new UIBoxContainer::Setup(EOrientation::Horizontal);
+	return uiFactory->CreateBoxContainer(mBoxSetup);
+}
+
 bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
 	bool dummy;
 	mLiveDevice->CreateUI(&globals, outControls, dummy);
+
+	// - LayoutNode::VisitNodeAndCreateRoot() adds the RootControl to mControls - which was a problem in UINode
+	// - LiveDevice::CreateUI() looks like it will store the control array in DeviceUI and we'll get that back
+	//   so afaics we won't have to deal with removing the root
+	/* as it's not able to do it itself, remove the root
+	assert(outControls.size());
+	outControls.erase(outControls.begin());
+	*/
+
+	// since we're not a container type (we don't implement Container_CreateSetup()), 
+	// it actually doesn't matter what we return here anyway
+
+	// but we do still need to make sure that
+	// - outControls[] are all added as children of the root
+	for(UIControl* control : outControls)
+		mBoxSetup->AddChild(control);
+	// - we call ApplyLayout() on the root
+	std::vector<UIControl*> rootControls;
+	assert(mControls.size() == 1); // since DeviceUI maintains its own controls array, this should just contain the root control
+	rootControls.push_back(mControls[0]);
+	gUIMain->ApplyLayout(rootControls);
+
 	return true;
 }
 

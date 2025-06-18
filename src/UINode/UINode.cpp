@@ -649,7 +649,7 @@ UIControl* UINode::CreateRootControl()
 
 	// frame is admittedly an odd choice, since it has visible edges, but it's a nice simple container type
 	mFrameSetup = new UIFrame::Setup(); // we'll leak this, but since 1/ we can't easily return it and 2/ we don't want to call ApplyLayout inside every CreateRootControl, we don't have great options now
-	UIControl* frame = uiFactory->CreateFrame(mFrameSetup);
+	UIControl* frame = uiFactory->CreateFrame(mFrameSetup); // TODO: turns out Frame can only support a single child, convert to Linear: which tbh will remove the pointless outline anyway
 
 	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
 

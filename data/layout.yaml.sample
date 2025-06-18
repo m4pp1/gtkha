@@ -5,6 +5,10 @@ linear:
   orient: horizontal
   #fill: 1
 
+  hue:
+    id: office main light
+    label: Main light    
+
   uilabel:
     text: hello
   uilabel:

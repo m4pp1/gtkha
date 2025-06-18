@@ -192,7 +192,7 @@ struct DeviceLayoutNode : LayoutNode
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
 
 	virtual bool IsValid() const override;
-	virtual UIControl* CreateRootControl() override { return nullptr; }
+	virtual UIControl* CreateRootControl() override;
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
 
@@ -200,6 +200,7 @@ struct DeviceLayoutNode : LayoutNode
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	Device* mDevice = nullptr;
+	UIBoxContainer::Setup* mBoxSetup = nullptr;
 	LiveDevice* mLiveDevice = nullptr;
 	static int gBadID;
 };
