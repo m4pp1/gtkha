@@ -160,7 +160,7 @@ void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider)
 	#if 0
 	gRoot->PopulateRecursive(attach, provider);
 	#else
-	gRoot->VisitNodeAndCreateRoot(attach, provider);
+	gRoot->VisitNodeAndCreateRoot(attach, provider, true);
 	#endif
 }
 
@@ -188,7 +188,7 @@ void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
 	}
 }
 #else
-UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider)
+UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider, bool isRoot)
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
 
@@ -203,21 +203,24 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 	UIControl* rootControl = CreateRootControl();
 	mControls.push_back(rootControl);
 
-	// add the rootControl to the current attachParent
-	GtkWidget* containerWidget = (GtkWidget*)globals.mAttachParent.mData;
-	GtkUIControl* gtkRootControl = (GtkUIControl*)rootControl->mImpl;
-	GtkWidget* rootWidget = gtkRootControl->GetWidget();
-	bool isBox = false; // clearly this is awful, but we attach at a weird point and i'd like the functionality
-	if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
+	if (isRoot)
 	{
-		LinearLayoutNode* thisLinear = (LinearLayoutNode*)this;
-		if (thisLinear->mFill)
-			isBox = true;
+		// add the rootControl to the current attachParent
+		GtkWidget* containerWidget = (GtkWidget*)globals.mAttachParent.mData;
+		GtkUIControl* gtkRootControl = (GtkUIControl*)rootControl->mImpl;
+		GtkWidget* rootWidget = gtkRootControl->GetWidget();
+		bool isBox = false; // clearly this is awful, but we attach at a weird point and i'd like the functionality
+		if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
+		{
+			LinearLayoutNode* thisLinear = (LinearLayoutNode*)this;
+			if (thisLinear->mFill)
+				isBox = true;
+		}
+		if (isBox)
+			gtk_box_pack_start(GTK_BOX(containerWidget), rootWidget, true, true, 0);
+		else
+			gtk_container_add(GTK_CONTAINER(containerWidget), rootWidget);
 	}
-	if (isBox)
-		gtk_box_pack_start(GTK_BOX(containerWidget), rootWidget, true, true, 0);
-	else
-		gtk_container_add(GTK_CONTAINER(containerWidget), rootWidget);
 
 	// update attach ready for creation of children in CreateControls()
 	uiFactory->InitAttach(globals.mAttachParent, rootControl);
@@ -245,7 +248,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 
 		for(LayoutNode* childNode : mChild)
 		{
-			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(globals.mAttachParent, provider);
+			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(globals.mAttachParent, provider, false);
 			// this is a virtual function
 			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
 			// - it does <something> with childRoot, generally its going to build a Packing
@@ -608,7 +611,16 @@ void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode*
 	bool packExpand = false;
 	bool packFill = false;
 	int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
-packExpand = packFill = mFill;
+#if 0 // there's a logic here, but this adds our children to us with the fill parameter
+	packExpand = packFill = mFill;
+#else // the previous impl is that a node is added to its parent with the fill parameter, so simulate that
+	if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
+	{
+		LinearLayoutNode* childLinear = (LinearLayoutNode*)childNode;
+		if (childLinear->mFill)
+			packExpand = packFill = true;
+	}
+#endif	
 
 	mSetup->AddChild(childRoot, packExpand, packFill, packPadding);
 }
@@ -624,7 +636,7 @@ void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICo
 	native->SetNeedsAdd(false);
 
 	gUIMain->ApplyLayout(mControls);
-#else
+#elif 0
 	// this is a more accurate implementation of what the above was intending to do
 	// because ApplyLayout() doesn't handle GetNeedsAdd() stuff, that happened earlier.
 	// whether it's actually the right thing to do is tbd - without it we double parent the frame tho
@@ -636,6 +648,13 @@ void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICo
 			nonRootControls.push_back(control);
 
 	gUIMain->ApplyLayout(nonRootControls);
+#else
+	// the above is horribly wrong ;P
+	// - it's actually only the root we want to ApplyLayout
+	// - the non-root controls are in mSetup->mChildren[], added via Container_AddChild() calls
+	std::vector<UIControl*> rootControls;
+	rootControls.push_back(rootControl);
+	gUIMain->ApplyLayout(rootControls);
 #endif
 }
 

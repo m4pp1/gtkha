@@ -43,12 +43,14 @@ public:
 			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
 			assert(!childParent);
 
+			#if 0 // removing: this is causing breaks when a LinearLayoutNode adds a UIFrame. its presence implies something didn't specify valid packing
 			if (childNative->IsContainer())
 			{
 				// Note: packing parameters will be ignored
 				gtk_container_add(GTK_CONTAINER(mWidget), childNative->GetWidget());
 			}
 			else
+			#endif
 			{
 				gtk_box_pack_start(
 					parentWidget, childWidget, 

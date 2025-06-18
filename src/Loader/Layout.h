@@ -62,7 +62,7 @@ struct LayoutNode
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChild[]),
 	// recursively call this, to create and attach controls
-	UIControl* VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider);
+	UIControl* VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider, bool isRoot);
 
 	// things we call on the parent
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
