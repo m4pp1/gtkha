@@ -29,6 +29,17 @@ struct LayoutNode
 		{
 			mName = hNode->mName;
 			mID = hNode->mID; // for debugging
+
+			// initial crude packing information
+			// - existing yaml spec is that a node specifies packing for its parent
+			// - this previously only worked on LinearLayoutNode
+			// - roll it out so all nodes can have a 'fill'
+			// - while it seems a bit confusing for the child of a Linear to have the packing struct of the Linear
+			//   it is at least logical
+			// - however, this seriously restricts our ability to represent packing information in a child
+			//   because (at time of writing) the HNode is no longer available by the point we're applying packing
+			//   so for now just keep it very simple: a flag
+			hNode->GetBool("fill", mPackingForParent.mFill);
 		}
 	}
 	virtual ~LayoutNode()
@@ -89,6 +100,10 @@ struct LayoutNode
 
 	std::string mName;
 	std::string mID;
+	struct PackingForParent
+	{
+		bool mFill = true;
+	} mPackingForParent;
 
 	std::vector<LayoutNode*> mChild; // rename to mChildNodes[]?
 	std::vector<UIControl*> mControls;
