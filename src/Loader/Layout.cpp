@@ -239,7 +239,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 				Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
 		}
 		#else // simpler just to use supplementalControls[]
-		for(UIControl* control : mControls)
+		for(UIControl* control : supplementalControls)
 			Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
 		#endif
 
