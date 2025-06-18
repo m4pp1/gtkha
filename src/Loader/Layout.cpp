@@ -61,7 +61,7 @@ static void LayoutLoad_Linear(const HNode* hNode, LinearLayoutNode* lNode, const
 			LayoutLoad_Linear(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
 			LayoutLoad_UINode(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
-			else
+		else
 			LayoutLoad_Device(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}
 }
@@ -157,9 +157,14 @@ void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider)
 	UIAttach attach;
 	attach.mData = parent;
 
+	#if 0
 	gRoot->PopulateRecursive(attach, provider);
+	#else
+	gRoot->VisitNodeAndCreateRoot(attach, provider);
+	#endif
 }
 
+#if 0
 void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
 {
 	GtkUIFactoryState globals;
@@ -182,6 +187,79 @@ void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
 		child->PopulateRecursive(childParent, provider);
 	}
 }
+#else
+UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider)
+{
+	UIFactory* uiFactory = gUIMain->GetFactory();
+
+	GtkUIFactoryState globals;
+	globals.mAttachParent = parent;
+	globals.mProvider = provider;
+	// globals.mCallbackParam will be set later
+
+	// create this nodes root
+	// - it may be the only UIControl we have
+	// - or it may be a UIContainer for the other controls
+	UIControl* rootControl = CreateRootControl();
+	mControls.push_back(rootControl);
+
+	// add the rootControl to the current attachParent
+	GtkWidget* containerWidget = (GtkWidget*)globals.mAttachParent.mData;
+	GtkUIControl* gtkRootControl = (GtkUIControl*)rootControl->mImpl;
+	GtkWidget* rootWidget = gtkRootControl->GetWidget();
+	bool isBox = false; // clearly this is awful, but we attach at a weird point and i'd like the functionality
+	if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
+	{
+		LinearLayoutNode* thisLinear = (LinearLayoutNode*)this;
+		if (thisLinear->mFill)
+			isBox = true;
+	}
+	if (isBox)
+		gtk_box_pack_start(GTK_BOX(containerWidget), rootWidget, true, true, 0);
+	else
+		gtk_container_add(GTK_CONTAINER(containerWidget), rootWidget);
+
+	// update attach ready for creation of children in CreateControls()
+	uiFactory->InitAttach(globals.mAttachParent, rootControl);
+
+	// use the legacy function to create the supplemental controls
+	// they add to mControls[], as before
+	std::vector<UIControl*> supplementalControls;
+	CreateControls(globals, supplementalControls); // note: this also has a return value
+
+	// now we need to recurse to child nodes
+	if (UIContainer::Setup* setup  = Container_CreateSetup())
+	{
+		#if 0
+		for(UIControl* control : mControls)
+		{
+			if (control == mControls[0])
+				; // this is the root control :P
+			else
+				Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
+		}
+		#else // simpler just to use supplementalControls[]
+		for(UIControl* control : mControls)
+			Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
+		#endif
+
+		for(LayoutNode* childNode : mChild)
+		{
+			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(globals.mAttachParent, provider);
+			// this is a virtual function
+			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
+			// - it does <something> with childRoot, generally its going to build a Packing
+			Container_AddChild(setup, childNode, childRoot);
+		}
+		Container_AttachChildNodes((UIContainer*)rootControl, setup);
+	}
+
+	// i'm not supre sure this is the right order, but i think it's roughly consistent with what went before
+	PostAttach();
+
+	return rootControl;
+}
+#endif
 
 void Layout_Free()
 {
@@ -204,6 +282,7 @@ StackLayoutNode::~StackLayoutNode()
 	delete mSidebar;
 }
 
+#if 0
 void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 #ifdef NEW_STACK
@@ -326,11 +405,13 @@ void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& at
 	attach.mData = vbox;
 #endif	
 }
+#endif
 
 //
 // SeparatorLayoutNode
 //
 
+#if 0
 void SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 #if 0
@@ -357,6 +438,7 @@ void SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	gtk_container_add(GTK_CONTAINER(containerParent), widget);
 #endif
 }
+#endif
 
 //
 // GridLayoutNode
@@ -367,6 +449,8 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
+#if 1
+#else
 void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 #if 1
@@ -477,6 +561,7 @@ void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	}
 #endif
 }
+#endif
 
 //
 // LinearLayoutNode
@@ -496,6 +581,65 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	hNode->GetBool("fill", mFill);
 }
 
+#if 1
+// - due to the current setup, we need to create the Setup here, as UIControl::ApplyLayout() 
+//   assumes we'll add children to the mSetup which went to the UIControl ctor.
+//   it doesn't actually require that the children are added to the mSetup until ApplyLayout() so we can be a bit cheeky and hold onto it
+// - ultimately i hope we can separate everything to do with packing from UIControl::Setup, into a separate structure
+UIControl* LinearLayoutNode::CreateRootControl()
+{
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	GtkUIFactoryState dummy;
+	uiFactory->SetState(&dummy);
+
+	mSetup = new UIBoxContainer::Setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
+
+	return uiFactory->CreateBoxContainer(mSetup);
+}
+
+UIContainer::Setup* LinearLayoutNode::Container_CreateSetup()
+{
+	return mSetup;
+}
+
+// uses mSetup to avoid a cast
+void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+{
+	bool packExpand = false;
+	bool packFill = false;
+	int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
+packExpand = packFill = mFill;
+
+	mSetup->AddChild(childRoot, packExpand, packFill, packPadding);
+}
+
+void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+{
+#if 0	
+	// ApplyLayout() isn't currently aware of root controls, yet the rootControl is in mControls[]
+	// which it will use to attach children.
+	// however, it is aware of S/GetNeedsAdd(), which is used for UINodes with their own containers inside
+	// so we can (ab)use that mechanic
+	GtkUIControl* native = (GtkUIControl*)rootControl->mImpl;
+	native->SetNeedsAdd(false);
+
+	gUIMain->ApplyLayout(mControls);
+#else
+	// this is a more accurate implementation of what the above was intending to do
+	// because ApplyLayout() doesn't handle GetNeedsAdd() stuff, that happened earlier.
+	// whether it's actually the right thing to do is tbd - without it we double parent the frame tho
+	std::vector<UIControl*> nonRootControls;
+	for(UIControl* control : mControls)
+		if (control == mControls[0])
+			;
+		else
+			nonRootControls.push_back(control);
+
+	gUIMain->ApplyLayout(nonRootControls);
+#endif
+}
+
+#else
 void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 #if 1
@@ -599,6 +743,7 @@ void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 	}
 #endif
 }
+#endif
 
 //
 // DeviceLayoutNode

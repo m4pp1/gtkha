@@ -123,8 +123,17 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 
 	LayoutNode::InitData init(refresh);
 
+	#if 0
 	LayoutNode* lNode = new LayoutNode(nullptr, init);
+	#else
+	// we can't create an abstract LayoutNode any more, and tbh it was always a bit weird anyway
+	// so let's try creating a LinearLayoutNode, which feels more expected
+	HNode dummy;
+	dummy.AddKeyValue("orient", "vertical");
+	//dummy.AddKeyValue("fill", "0");
+	LinearLayoutNode* lNode = new LinearLayoutNode(&dummy, init);
 	lNode->mName = "root";
+	#endif
 
 	Layout_Init(rootNode, lNode, init);
 

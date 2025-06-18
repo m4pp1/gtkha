@@ -26,7 +26,10 @@ struct LayoutNode
 	LayoutNode(const HNode* hNode, const InitData& init)
 	{
 		if (hNode)
+		{
 			mName = hNode->mName;
+			mID = hNode->mID; // for debugging
+		}
 	}
 	virtual ~LayoutNode()
 	{
@@ -57,14 +60,35 @@ struct LayoutNode
 
 	virtual bool IsValid() const { return true; }
 
+	// once our entire LayoutNode hierachy has been created (ie. all mChild[]),
+	// recursively call this, to create and attach controls
+	UIControl* VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider);
+
 	// things we call on the parent
-	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
-	virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) { } // may change attach
+	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
+	//virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) { } // may change attach
 	// things a parent calls on its child nodes
+
+	// create the main control
+	// - all layout nodes need a root control
+	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
+	virtual UIControl* CreateRootControl() = 0;
+	// UINode/UIDeviceNodes are slightly different: 
+	// - their contents is not created from LayoutNodes
+	// - they do still have a single RootControl (eg. a frame/hbox)
+	// - but all their other controls can be conisdered supplemental (and are parented to the root)
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
+	// so we instead add these virtuals to handle this
+	// only container types need implement these functions
+	virtual UIContainer::Setup* Container_CreateSetup() { return nullptr; }
+	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
+	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) {}
+
 	virtual void PostAttach() {}
 
 	std::string mName;
+	std::string mID;
 
 	std::vector<LayoutNode*> mChild; // rename to mChildNodes[]?
 	std::vector<UIControl*> mControls;
@@ -78,8 +102,9 @@ struct StackLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
-	virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) override;
+	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	//virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) override;
+	virtual UIControl* CreateRootControl() override { return nullptr; }
 
 	struct PageData
 	{
@@ -99,7 +124,8 @@ struct SeparatorLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'SEPA';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	virtual UIControl* CreateRootControl() override { return nullptr; }
 };
 
 struct GridLayoutNode : LayoutNode
@@ -109,7 +135,8 @@ struct GridLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'GRID';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	virtual UIControl* CreateRootControl() override { return nullptr; }
 
 #ifdef FLAT_GRID
 	std::map<LayoutNode*, int> mChildToColumn;
@@ -134,8 +161,13 @@ struct LinearLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
+	virtual UIControl* CreateRootControl() override;
+	virtual UIContainer::Setup* Container_CreateSetup() override;
+	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
+	UIBoxContainer::Setup* mSetup; // TEMP
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 	bool mFill = true;
 };
@@ -145,6 +177,7 @@ struct DeviceLayoutNode : LayoutNode
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
 
 	virtual bool IsValid() const override;
+	virtual UIControl* CreateRootControl() override { return nullptr; }
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
 

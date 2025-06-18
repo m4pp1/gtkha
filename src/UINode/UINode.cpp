@@ -640,6 +640,24 @@ void Static_UINode_Callback(void* param, UIControl* control)
 	}
 }
 
+UIControl* UINode::CreateRootControl()
+{
+	GtkUIFactoryState dummy;
+
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->SetState(&dummy); // SetState should seriously die, it's really confusing/bad keeping a pointer to state which is generally on the stack
+
+	// frame is admittedly an odd choice, since it has visible edges, but it's a nice simple container type
+	mFrameSetup = new UIFrame::Setup(); // we'll leak this, but since 1/ we can't easily return it and 2/ we don't want to call ApplyLayout inside every CreateRootControl, we don't have great options now
+	UIControl* frame = uiFactory->CreateFrame(mFrameSetup);
+
+	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
+
+	// note: since we don't call _CreateControls, nothing set a ControlCreatedHandler(), so we have nothing to clear
+	// but that does mean our caller will have to add the returned UIControl to mControls[]
+	return frame;
+}
+
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
 bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
@@ -656,8 +674,19 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 
 	// remaning code was moved from UINodeLayoutNode::CreateControls():
 
+#if 0	
 	for(UIControl* control : mControls)
 		outControls.push_back(control);
+#else
+	// add the controls we just created (ie. not the root) to outControls
+	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
+	for(UIControl* control : mControls)
+		if (control != mControls[0])
+		{
+			outControls.push_back(control);
+			mFrameSetup->AddChild(control);
+		}
+#endif
 
 	// hacky update call, should be <somewhere else>
 	// - UINode properties -> UIControl properties

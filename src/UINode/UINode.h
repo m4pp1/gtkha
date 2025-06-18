@@ -54,6 +54,9 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);
 
+	// TODO: create container
+	virtual UIControl* CreateRootControl() override;
+
 	// populate mControls[]
 	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override; // LayoutNode method
 	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
@@ -86,4 +89,6 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
 	// i _think_ we still need mDataMutex.
 	int mLockCount = 0;
+
+	UIFrame::Setup* mFrameSetup = nullptr;
 };
