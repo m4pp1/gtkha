@@ -614,7 +614,7 @@ void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode*
 #if 0 // there's a logic here, but this adds our children to us with the fill parameter
 	packExpand = packFill = mFill;
 #else // the previous impl is that a node is added to its parent with the fill parameter, so simulate that
-	if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
+	if (childNode->Layout_GetType() == LinearLayoutNode::Layout_NodeType)
 	{
 		LinearLayoutNode* childLinear = (LinearLayoutNode*)childNode;
 		if (childLinear->mFill)
