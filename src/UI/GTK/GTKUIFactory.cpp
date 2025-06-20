@@ -122,7 +122,8 @@ public:
 	}
 	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup)
 	{
-		// TODO:
+		GtkUIGridContainer* native = (GtkUIGridContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
 	}
 	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup)
 	{

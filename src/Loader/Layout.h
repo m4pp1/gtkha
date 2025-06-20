@@ -151,7 +151,10 @@ struct GridLayoutNode : LayoutNode
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
-	virtual UIControl* CreateRootControl() override { return nullptr; }
+	virtual UIControl* CreateRootControl() override;
+	virtual UIContainer::Setup* Container_CreateSetup() override;
+	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 #ifdef FLAT_GRID
 	std::map<LayoutNode*, int> mChildToColumn;

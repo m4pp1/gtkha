@@ -445,6 +445,36 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 }
 
 #if 1
+
+UIControl* GridLayoutNode::CreateRootControl()
+{
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	GtkUIFactoryState dummy;
+	uiFactory->SetState(&dummy);
+
+	return uiFactory->CreateGridContainer();
+}
+
+UIContainer::Setup* GridLayoutNode::Container_CreateSetup()
+{
+	return new UIGridContainer::Setup;
+}
+
+// at time of writing the only valid child is a DeviceLayoutNode
+void GridLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+{
+	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
+	int colIdx = mChildToColumn[childNode];
+	containerSetup->AddChild(childRoot, colIdx);
+}
+
+void GridLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+{
+	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
+	UIGridContainer* container = (UIGridContainer*)rootControl;
+
+	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
+}
 #else
 void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {

@@ -76,7 +76,6 @@ class GtkUIGridContainer : public GtkUIControl
 public:
 	GtkUIGridContainer(const GtkUIFactoryState& globals, const UIGridContainer& uiState, const UIGridContainer::Setup* setup)
 		: GtkUIControl(globals, uiState)
-		, mSetup(setup)
 	{
 		GtkWidget* grid = gtk_grid_new();
 
@@ -84,15 +83,18 @@ public:
 		gtk_grid_set_column_spacing(GTK_GRID(grid), 2);
 
 		mWidget = grid;
+
+		if (setup)
+			ContainerApply(uiState, *setup);
 	}
 
-	virtual void ApplyLayout(const UIControl& uiControl) override
+	void ContainerApply(const UIControl& uiControl, const UIGridContainer::Setup& setup)
 	{
 		const UIGridContainer& uiState = (const UIGridContainer&)uiControl;
 		GtkGrid* parentWidget = GTK_GRID(mWidget);
 
 		int numColumns = 0;
-		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
+		for(const UIContainer::Setup::Child& child : setup.mChildren)
 		{
 			UIGridContainer::Setup::CellPacking& packing = *((UIGridContainer::Setup::CellPacking*)child.mPacking);
 			numColumns = std::max(packing.mColumn + 1, numColumns);
@@ -102,7 +104,7 @@ public:
 		for(int i = 0; i < numColumns; ++i)
 			row.push_back(0);
 
-		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
+		for(const UIContainer::Setup::Child& child : setup.mChildren)
 		{
 			UIControl* childControl = child.mControl;
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
@@ -123,18 +125,12 @@ public:
 			// increase column for this row
 			row[colIdx]++;
 		}
-
-		delete mSetup;
-		mSetup = nullptr;
 	}
 
 	virtual bool IsContainer() const override
 	{
 		return true;
 	}
-
-private:
-	const UIGridContainer::Setup* mSetup;
 };
 
 class GtkUIStackContainer : public GtkUIControl

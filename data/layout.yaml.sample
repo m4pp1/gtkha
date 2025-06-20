@@ -5,9 +5,17 @@ linear:
   orient: horizontal
   #fill: 1
 
-  hue:
-    id: office main light
-    label: Main light    
+  grid:
+    col:
+      hue:
+        id: office main light
+        label: Main light
+      hue:
+        id: pc backlight
+        label: PC Backlight        
+    col:
+      hue:
+        id: Fridge
 
   uilabel:
     text: hello
