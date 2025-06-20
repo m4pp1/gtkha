@@ -138,7 +138,6 @@ class GtkUIStackContainer : public GtkUIControl
 public:
 	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState, const UIStackContainer::Setup* setup)
 		: GtkUIControl(globals, uiState)
-		, mSetup(setup)
 	{
 		GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
 
@@ -162,13 +161,15 @@ GtkWidget* ret;
 			gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 5);
 			gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
 
+			#if 0 // afaics we don't need this: providing mWidget is our root, the parent will add us (possibly the fill options are wrong, but that's a side issue)
 			// add the hbox to the vbox (expanded to max remaining size and filling)
 			gtk_box_pack_start(GTK_BOX(attachParent), hbox, true, true, 0);
+			#endif
 
 ret = hbox;			
 		}
 
-#if 0		
+#if 0
 		// mWidget will be used by GtkUIFactory::InitAttach() to get the GtkWidget to add children to.
 		// unusually, this is not the topmost object (which is the hbox)
 		mWidget = mStack;
@@ -178,16 +179,19 @@ ret = hbox;
 		// as we'll be setting it in StackLayoutNode::PopulateNodePreChildCustom() anyway
 		mWidget = ret;
 #endif		
+
+		if (setup)
+			ContainerApply(uiState, *setup);
 	}
 
 	// mainly code from: StackLayoutNode::PopulateNodePreChildCustom()
 	// unusually this also _creates_ controls
-	virtual void ApplyLayout(const UIControl& uiControl) override
+	void ContainerApply(const UIControl& uiControl, const UIStackContainer::Setup& setup)
 	{
 		const UIStackContainer& uiState = (const UIStackContainer&)uiControl;
 		
 		// create a box widget per page
-		for(const UIStackContainer::Setup::Page& page : mSetup->mPages)
+		for(const UIStackContainer::Setup::Page& page : setup.mPages)
 		{
 			const char* pageName = page.mPageName.c_str();
 			printf("add page %s\n", pageName);
@@ -206,17 +210,16 @@ ret = hbox;
 			mPageBox.push_back(vbox);
 		}
 
-		#if 0 // the controls aren't available to us currently, so this code is pointless
 		// iterate children and add them to their corresponding page
 		// (afaics the children are also containers; grid or linear)
-		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
+		for(const UIContainer::Setup::Child& child : setup.mChildren)
 		{
 			UIControl* childControl = child.mControl;
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
 			GtkWidget* childWidget = childNative->GetWidget();
 
 			UIStackContainer::Setup::PagePacking& packing = *((UIStackContainer::Setup::PagePacking*)child.mPacking);
-			GtkWidget* parentWidget = pageBox[packing.mPageIndex];
+			GtkWidget* parentWidget = mPageBox[packing.mPageIndex];
 
 			// see comment in GtkUIBoxContainer::ApplyLayout()
 			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
@@ -224,12 +227,9 @@ ret = hbox;
 
 			gtk_container_add(GTK_CONTAINER(parentWidget), childNative->GetWidget());
 		}
-		#endif
-		
-		delete mSetup;
-		mSetup = nullptr;		
 	}
 
+	// afaics this is now redundant
 	virtual void InitAttachForChild(int pageIndex, UIAttach& attach) override
 	{
 		attach.mData = mPageBox[pageIndex];
@@ -247,7 +247,6 @@ ret = hbox;
 	}
 
 private:
-	const UIStackContainer::Setup* mSetup;
 	std::vector<GtkWidget*> mPageBox;
 
 	Sidebar* mSidebar = nullptr;

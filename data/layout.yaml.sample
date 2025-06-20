@@ -1,55 +1,65 @@
 # note 'root' is vertical', which linears also default to
 
-# horizontal with two items
-linear:
-  orient: horizontal
-  #fill: 1
-
-  grid:
-    col:
-      hue:
-        id: office main light
-        label: Main light
-      hue:
-        id: pc backlight
-        label: PC Backlight        
-    col:
-      hue:
-        id: Fridge
-
-  uilabel:
-    text: hello
-  uilabel:
-    text: goodbye
-
-# another horizontal with a single item
-linear:
-  fill: 0
-  #uilabel:
-  #  text: plap
-
-  chooser:
-    id: chooser
-
-linear:
-  orient: horizontal
-
-  # effectively a column
+stack:
+  # horizontal with two items
   linear:
-    orient: vertical
+    pageName: Lights
+    pageIcon: "dialog-information"
+
+    orient: horizontal
+    #fill: 1
+
+    grid:
+      col:
+        hue:
+          id: office main light
+          label: Main light
+        hue:
+          id: pc backlight
+          label: PC Backlight        
+      col:
+        hue:
+          id: Fridge
 
     uilabel:
-      text: col 1 cell 1
-
+      text: hello
     uilabel:
-      text: col 1 cell 2
+      text: goodbye
 
-  # another column
+  # another horizontal with a single item
   linear:
-    orient: vertical
+    pageName: Play
+    pageIcon: media-optical
 
-    uilabel:
-      text: col 2 cell 1
+    fill: 0
+    #uilabel:
+    #  text: plap
 
-    uilabel:
-      text: col 2 cell 2
+    chooser:
+      id: chooser
+
+  linear:
+    pageName: Overview
+    pageIcon: "help-faq"
+      
+    orient: horizontal
+
+    # effectively a column
+    linear:
+      orient: vertical
+
+      uilabel:
+        text: col 1 cell 1
+
+      uilabel:
+        text: col 1 cell 2
+
+    # another column
+    linear:
+      orient: vertical
+
+      uilabel:
+        text: col 2 cell 1
+
+      uilabel:
+        text: col 2 cell 2

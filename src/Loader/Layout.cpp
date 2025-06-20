@@ -277,6 +277,53 @@ StackLayoutNode::~StackLayoutNode()
 	delete mSidebar;
 }
 
+UIControl* StackLayoutNode::CreateRootControl()
+{
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	GtkUIFactoryState dummy;
+	uiFactory->SetState(&dummy);
+
+	return uiFactory->CreateStackContainer();
+}
+
+UIContainer::Setup* StackLayoutNode::Container_CreateSetup()
+{
+	UIStackContainer::Setup* setup = new UIStackContainer::Setup;
+
+	for(const PageData& pageData : mPageData)
+		setup->AddPage(pageData.mPageName, pageData.mPageIcon);
+
+	return setup;
+}
+
+void StackLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+{
+	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
+
+	// we don't have a child *index* and the child date is stored in a vector, not a map
+	// so just search to find the page index of the given child
+	size_t searchIndex = 0;
+	for(LayoutNode* searchChild : mChild)
+	{
+		if (searchChild == childNode)
+		{
+			containerSetup->AddChild(childRoot, searchIndex);
+			return;
+		}
+		++searchIndex;
+	}
+
+	assert(false); // failed to find childNode
+}
+
+void StackLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+{
+	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
+	UIStackContainer* container = (UIStackContainer*)rootControl;
+
+	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
+}
+
 #if 0
 void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {

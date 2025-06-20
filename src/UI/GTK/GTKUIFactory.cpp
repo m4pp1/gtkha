@@ -127,7 +127,8 @@ public:
 	}
 	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup)
 	{
-		// TODO:
+		GtkUIStackContainer* native = (GtkUIStackContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
 	}
 
 private:

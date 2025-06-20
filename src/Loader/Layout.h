@@ -119,8 +119,11 @@ struct StackLayoutNode : LayoutNode
 
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	//virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) override;
-	virtual UIControl* CreateRootControl() override { return nullptr; }
-
+	virtual UIControl* CreateRootControl() override;
+	virtual UIContainer::Setup* Container_CreateSetup() override;
+	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
+	
 	struct PageData
 	{
 		std::string mPageName;
