@@ -182,7 +182,6 @@ struct LinearLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
-	//UIBoxContainer::Setup* mSetup; // TEMP
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 	bool mFill = true;
 };
