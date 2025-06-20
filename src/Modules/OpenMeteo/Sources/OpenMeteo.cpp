@@ -113,7 +113,7 @@ OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFact
 {
 	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
 
-	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal, 0, true);
+	UIBoxContainer::Setup hSetup(0, true);
 	for(int i = 0; i < MaxBand; ++i)
 	{
 		Band& band = mBand[i];
@@ -124,20 +124,20 @@ OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFact
 
 		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::Start, true);
 
-		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
-		vSetup->AddChild(band.mTime,  false, false, 5);
-		vSetup->AddChild(band.mImage, false, false, 5);
-		vSetup->AddChild(band.mState, false, false, 5);
-		band.mVertical = uiFactory->CreateBoxContainer(vSetup);
+		UIBoxContainer::Setup vSetup;
+		vSetup.AddChild(band.mTime,  false, false, 5);
+		vSetup.AddChild(band.mImage, false, false, 5);
+		vSetup.AddChild(band.mState, false, false, 5);
+		band.mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vSetup);
 
-		UIFrame::Setup* fSetup = new UIFrame::Setup;
-		fSetup->AddChild(band.mVertical);
-		band.mFrame = uiFactory->CreateFrame(fSetup);
+		UIFrame::Setup fSetup;
+		fSetup.AddChild(band.mVertical);
+		band.mFrame = uiFactory->CreateFrame(&fSetup);
 
-		hSetup->AddChild(band.mFrame, false, false, 5);
+		hSetup.AddChild(band.mFrame, false, false, 5);
 	}
 
-	mHorizontal = uiFactory->CreateBoxContainer(hSetup);
+	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 }
 
 void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const

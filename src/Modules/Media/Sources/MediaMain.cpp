@@ -36,28 +36,30 @@ MediaMainUI::MediaMainUI(Device* device, UIFactory* uiFactory, MediaModule& medi
     // i suspect technically there's no longer any need to create layout as a deferred process, 
     // as the newer design means components are created on the fly.
     // we could probably just create our setup on the stack and pass it in directly.
-    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(EOrientation::Vertical))
     {
-        if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
+		UIBoxContainer::Setup vertical;
+
         {
-            top->AddChild(mLabelPre , false, false, 5);
-            top->AddChild(mLabelMain, true,  true,  5);
-            top->AddChild(mLabelPost, false, false, 5);
-            mTopRow = uiFactory->CreateBoxContainer(top);
+			UIBoxContainer::Setup top;
+
+            top.AddChild(mLabelPre , false, false, 5);
+            top.AddChild(mLabelMain, true,  true,  5);
+            top.AddChild(mLabelPost, false, false, 5);
+            mTopRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &top);
         }
 
-        if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
         {
-            bot->AddChild(mSeekBar   , true,  true,  5);
-            bot->AddChild(mButtonPrev, false, false, ControlGap);
-            bot->AddChild(mButtonPlay, false, false, ControlGap);
-            bot->AddChild(mButtonNext, false, false, ControlGap);
-            mBotRow = uiFactory->CreateBoxContainer(bot);
+			UIBoxContainer::Setup bot;
+            bot.AddChild(mSeekBar   , true,  true,  5);
+            bot.AddChild(mButtonPrev, false, false, ControlGap);
+            bot.AddChild(mButtonPlay, false, false, ControlGap);
+            bot.AddChild(mButtonNext, false, false, ControlGap);
+            mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
         }
 
-        vertical->AddChild(mTopRow);
-        vertical->AddChild(mBotRow);
-        mVertical = uiFactory->CreateBoxContainer(vertical);
+        vertical.AddChild(mTopRow);
+        vertical.AddChild(mBotRow);
+        mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
     }
 }
 

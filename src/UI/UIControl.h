@@ -294,7 +294,7 @@ struct UIContainer : UIControl
 
 struct UIBoxContainer : UIContainer
 {
-	UIBoxContainer() : UIContainer(EControlType::BoxContainer) {}
+	UIBoxContainer(EOrientation orientation): UIContainer(EControlType::BoxContainer), mOrientation(orientation) {}
 
 	virtual THash GetType() const override { return 'CBOX'; }
 	virtual void Reflect(Reflectable::Data& data) const override
@@ -304,9 +304,8 @@ struct UIBoxContainer : UIContainer
 
 	struct Setup : UIContainer::Setup
 	{
-		Setup(EOrientation orientation, int spacing = 0, bool homogeneous = false)
-			: mOrientation(orientation)
-			, mSpacing(spacing)
+		Setup(int spacing = 0, bool homogeneous = false)
+			: mSpacing(spacing)
 			, mHomogeneous(homogeneous)
 		{
 		}
@@ -336,6 +335,8 @@ struct UIBoxContainer : UIContainer
 			int mPadding;
 		};
 	};
+
+	const EOrientation mOrientation;
 };
 
 struct UIGridContainer : UIContainer

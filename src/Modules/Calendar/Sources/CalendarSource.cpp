@@ -13,7 +13,7 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 	const bool homogeneous = true;
 	const int w = 80;
 
-	UIBoxContainer::Setup* hSetup = new UIBoxContainer::Setup(EOrientation::Horizontal, 0, homogeneous);
+	UIBoxContainer::Setup hSetup(0, homogeneous);
 	for(int i = 0; i < MaxDays; ++i)
 	{
 		Record& record = mRecords[i];
@@ -27,32 +27,32 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 			if (!homogeneous) record.mRows[rowIndex]->mSizeX.Set(w);
 		}
 
-		UIBoxContainer::Setup* vSetup = new UIBoxContainer::Setup(EOrientation::Vertical);
-		vSetup->AddChild(record.mTime,  false, false, 5);
+		UIBoxContainer::Setup vSetup;
+		vSetup.AddChild(record.mTime,  false, false, 5);
 		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
-			vSetup->AddChild(record.mRows[rowIndex], false, false, 1);
-		record.mVertical = uiFactory->CreateBoxContainer(vSetup);
+			vSetup.AddChild(record.mRows[rowIndex], false, false, 1);
+		record.mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vSetup);
 
 		if (frame)
 		{
-			UIFrame::Setup* fSetup = new UIFrame::Setup;
-			fSetup->AddChild(record.mVertical);
-			record.mFrame = uiFactory->CreateFrame(fSetup);
+			UIFrame::Setup fSetup;
+			fSetup.AddChild(record.mVertical);
+			record.mFrame = uiFactory->CreateFrame(&fSetup);
 
-			hSetup->AddChild(record.mFrame, false, false, 5);
+			hSetup.AddChild(record.mFrame, false, false, 5);
 		}
 		else
-			hSetup->AddChild(record.mVertical, false, false, 5);
+			hSetup.AddChild(record.mVertical, false, false, 5);
 
 		// don't add separators if homogeneous; they are also children so get as much space as the records ;P
 		if (i != MaxDays - 1 && !homogeneous)
 		{
 			record.mSeparator = uiFactory->CreateSeparator(EOrientation::Horizontal);
-			hSetup->AddChild(record.mSeparator, false, false, 5);
+			hSetup.AddChild(record.mSeparator, false, false, 5);
 		}
 	}
 
-	mHorizontal = uiFactory->CreateBoxContainer(hSetup);
+	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 }
 
 void CalendarDeviceUI::CopyDeviceStateToUIControls() const

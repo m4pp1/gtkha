@@ -182,7 +182,7 @@ struct LinearLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
-	UIBoxContainer::Setup* mSetup; // TEMP
+	//UIBoxContainer::Setup* mSetup; // TEMP
 	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
 	bool mFill = true;
 };
@@ -200,7 +200,7 @@ struct DeviceLayoutNode : LayoutNode
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	Device* mDevice = nullptr;
-	UIBoxContainer::Setup* mBoxSetup = nullptr;
+	//UIBoxContainer::Setup* mBoxSetup = nullptr;
 	LiveDevice* mLiveDevice = nullptr;
 	static int gBadID;
 };

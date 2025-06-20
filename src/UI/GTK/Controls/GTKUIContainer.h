@@ -7,26 +7,30 @@ class GtkUIBoxContainer : public GtkUIControl
 public:
 	GtkUIBoxContainer(const GtkUIFactoryState& globals, const UIBoxContainer& uiState, const UIBoxContainer::Setup* setup)
 		: GtkUIControl(globals, uiState)
-		, mSetup(setup)
 	{
 		GtkOrientation gtkOrient = 
-			mSetup->mOrientation == EOrientation::Horizontal ?
+			uiState.mOrientation == EOrientation::Horizontal ?
 			GTK_ORIENTATION_HORIZONTAL :
 			GTK_ORIENTATION_VERTICAL;
 
-		GtkWidget* box = gtk_box_new(gtkOrient, mSetup->mSpacing);
-		if (mSetup->mHomogeneous)
-			gtk_box_set_homogeneous(GTK_BOX(box), true);
+		GtkWidget* box = gtk_box_new(gtkOrient, 0);
 
 		mWidget = box;
+
+		if (setup)
+			ContainerApply(uiState, *setup);
 	}
 
-	virtual void ApplyLayout(const UIControl& uiControl) override
+	void ContainerApply(const UIControl& uiControl, const UIBoxContainer::Setup& setup)
 	{
 		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
-		GtkBox* parentWidget = GTK_BOX(mWidget);
+		GtkBox* box = GTK_BOX(mWidget);
 
-		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
+		gtk_box_set_spacing(box, setup.mSpacing);
+		if (setup.mHomogeneous)
+			gtk_box_set_homogeneous(box, true);
+
+		for(const UIContainer::Setup::Child& child : setup.mChildren)
 		{
 			UIControl* childControl = child.mControl;
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
@@ -53,24 +57,18 @@ public:
 			#endif
 			{
 				gtk_box_pack_start(
-					parentWidget, childWidget, 
+					box, childWidget, 
 					packing.mExpand, packing.mFill, packing.mPadding);
 			}
 
 			childNative->SetNeedsAdd(false);
 		}
-
-		delete mSetup;
-		mSetup = nullptr;
 	}
 
 	virtual bool IsContainer() const override
 	{
 		return true;
 	}
-
-private:
-	const UIBoxContainer::Setup* mSetup;
 };
 
 class GtkUIGridContainer : public GtkUIControl

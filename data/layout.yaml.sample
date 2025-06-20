@@ -17,8 +17,11 @@ linear:
 # another horizontal with a single item
 linear:
   fill: 0
-  uilabel:
-    text: plap
+  #uilabel:
+  #  text: plap
+
+  chooser:
+    id: chooser
 
 linear:
   orient: horizontal

@@ -37,20 +37,21 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 	mHomeButton->mSizeX = mUpButton->mSizeX = UIControl::Auto;
 	mHomeButton->mSizeY = mUpButton->mSizeY = UIControl::Auto;
 
-    if (UIBoxContainer::Setup* vertical = new UIBoxContainer::Setup(EOrientation::Vertical))
 	{
-		if (UIBoxContainer::Setup* top = new UIBoxContainer::Setup(EOrientation::Horizontal))
+		UIBoxContainer::Setup vertical;
 		{
-			top->AddChild(mHomeButton, false, false, 0);
-			top->AddChild(mPathLabel,  true,  true,  5);
-			top->AddChild(mUpButton,   false, false, 0);
-			mTopRow = uiFactory->CreateBoxContainer(top);
+			UIBoxContainer::Setup top;
+			top.AddChild(mHomeButton, false, false, 0);
+			top.AddChild(mPathLabel,  true,  true,  5);
+			top.AddChild(mUpButton,   false, false, 0);
+			mTopRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &top);
 		}
 
 		mListbox = uiFactory->CreateListbox();
 
-		if (UIBoxContainer::Setup* bot = new UIBoxContainer::Setup(EOrientation::Horizontal))
 		{
+			UIBoxContainer::Setup bot;
+
 			mScanDatabaseButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
 			mScanDatabaseButton->mSizeY = UIControl::Auto;
 
@@ -60,16 +61,16 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 			mLoadButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Load");
 			mLoadButton->mSizeY = UIControl::Auto;
 
-			bot->AddChild(mScanDatabaseButton, false, false, 0);
-			bot->AddChild(mRefreshButton,      false, false, 5);
-			bot->AddChild(mLoadButton,         true,  true,  0);
-			mBotRow = uiFactory->CreateBoxContainer(bot);
+			bot.AddChild(mScanDatabaseButton, false, false, 0);
+			bot.AddChild(mRefreshButton,      false, false, 5);
+			bot.AddChild(mLoadButton,         true,  true,  0);
+			mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
 		}
 
-		vertical->AddChild(mTopRow,     false, false, 5);
-		vertical->AddChild(mListbox,    true,  true,  5);
-		vertical->AddChild(mBotRow,     false, false, 5);
-		mVertical = uiFactory->CreateBoxContainer(vertical);
+		vertical.AddChild(mTopRow,     false, false, 5);
+		vertical.AddChild(mListbox,    true,  true,  5);
+		vertical.AddChild(mBotRow,     false, false, 5);
+		mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
 	}
 
 	PopulateListbox();

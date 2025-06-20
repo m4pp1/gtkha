@@ -79,9 +79,9 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIBoxContainer* CreateBoxContainer(const UIBoxContainer::Setup* setup) override
+	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup) override
 	{
-		UIBoxContainer* control = new UIBoxContainer;
+		UIBoxContainer* control = new UIBoxContainer(orientation);
 		GtkUIBoxContainer* native = new GtkUIBoxContainer(*mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;
@@ -113,6 +113,20 @@ public:
 		GtkUISeparator* native = new GtkUISeparator(*mGlobals, *control, orientation);
 		SetupControl(control, native);
 		return control;
+	}
+
+	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup)
+	{
+		GtkUIBoxContainer* native = (GtkUIBoxContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
+	}
+	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup)
+	{
+		// TODO:
+	}
+	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup)
+	{
+		// TODO:
 	}
 
 private:

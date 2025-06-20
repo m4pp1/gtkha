@@ -39,11 +39,15 @@ public:
 	virtual UIListbox* CreateListbox() = 0;
 	virtual UISelect* CreateSelect() = 0;
 	virtual UIImage* CreateImage() = 0;
-	virtual UIBoxContainer* CreateBoxContainer(const UIBoxContainer::Setup* setup) = 0; // note: setup will be deleted once layout is complete
+	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup = nullptr) = 0; // note: setup will be deleted once layout is complete
 	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup) = 0;
 	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) = 0;
 	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
+
+	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup) = 0;
+	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup) = 0;
+	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) = 0;
 
 protected:
 	// derived implementation are responsible for calling this after each control is created

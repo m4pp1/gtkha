@@ -595,14 +595,14 @@ UIControl* LinearLayoutNode::CreateRootControl()
 	GtkUIFactoryState dummy;
 	uiFactory->SetState(&dummy);
 
-	mSetup = new UIBoxContainer::Setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
+	//mSetup = new UIBoxContainer::Setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
 
-	return uiFactory->CreateBoxContainer(mSetup);
+	return uiFactory->CreateBoxContainer(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
 }
 
 UIContainer::Setup* LinearLayoutNode::Container_CreateSetup()
 {
-	return mSetup;
+	return new UIBoxContainer::Setup;
 }
 
 // uses mSetup to avoid a cast
@@ -618,7 +618,8 @@ void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode*
 		packExpand = packFill = true;
 #endif
 
-	mSetup->AddChild(childRoot, packExpand, packFill, packPadding);
+	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
+	boxSetup->AddChild(childRoot, packExpand, packFill, packPadding);
 }
 
 void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
@@ -644,13 +645,18 @@ void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICo
 			nonRootControls.push_back(control);
 
 	gUIMain->ApplyLayout(nonRootControls);
-#else
+#elif 0
 	// the above is horribly wrong ;P
 	// - it's actually only the root we want to ApplyLayout
 	// - the non-root controls are in mSetup->mChildren[], added via Container_AddChild() calls
 	std::vector<UIControl*> rootControls;
 	rootControls.push_back(rootControl);
 	gUIMain->ApplyLayout(rootControls);
+#else
+	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
+	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
+
+	gUIMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
 #endif
 }
 
@@ -799,8 +805,8 @@ UIControl* DeviceLayoutNode::CreateRootControl()
 	UIFactory* uiFactory = gUIMain->GetFactory();
 	uiFactory->SetState(&dummy);
 
-	mBoxSetup = new UIBoxContainer::Setup(EOrientation::Horizontal);
-	return uiFactory->CreateBoxContainer(mBoxSetup);
+	//mBoxSetup = new UIBoxContainer::Setup();
+	return uiFactory->CreateBoxContainer(/*mBoxSetup*/EOrientation::Horizontal);
 }
 
 bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
@@ -821,13 +827,21 @@ bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UI
 
 	// but we do still need to make sure that
 	// - outControls[] are all added as children of the root
+	UIBoxContainer::Setup setup;
 	for(UIControl* control : outControls)
-		mBoxSetup->AddChild(control);
+	{
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
+		if (native->GetNeedsAdd())
+			setup.AddChild(control);
+	}
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
 	assert(mControls.size() == 1); // since DeviceUI maintains its own controls array, this should just contain the root control
 	rootControls.push_back(mControls[0]);
 	gUIMain->ApplyLayout(rootControls);
+
+	UIBoxContainer* boxContainer = (UIBoxContainer*)mControls[0];
+	gUIMain->GetFactory()->ContainerApply(*boxContainer, setup);
 
 	return true;
 }
