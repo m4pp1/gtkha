@@ -69,6 +69,7 @@ struct UIControl : Reflectable
 
 	bool mVisible = true;
 	bool mEnabled = true; // strictly, this means 'interactive'
+	std::string mDebugName;
 
 	// original comment:
 	// painted myself into a corner here - there's no simple way of getting these to a constructor for derived types,

@@ -102,7 +102,7 @@ struct LayoutNode
 	std::string mID;
 	struct PackingForParent
 	{
-		bool mFill = true;
+		bool mFill = false;
 	} mPackingForParent;
 
 	std::vector<LayoutNode*> mChild; // rename to mChildNodes[]?

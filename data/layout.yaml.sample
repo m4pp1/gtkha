@@ -21,17 +21,17 @@ stack:
         hue:
           id: Fridge
 
-    uilabel:
-      text: hello
-    uilabel:
-      text: goodbye
+    #uilabel:
+    #  text: hello
+    #uilabel:
+    #  text: goodbye
 
   # another horizontal with a single item
   linear:
     pageName: Play
     pageIcon: media-optical
 
-    fill: 0
+    fill: 1
     #uilabel:
     #  text: plap
 

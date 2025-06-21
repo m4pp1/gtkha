@@ -21,6 +21,9 @@ void GtkUIControl::ApplyLayout(const UIControl& uiControl)
 		// calling the function at all seems to have some layout consequences (eg. for grids)
 		gtk_widget_set_size_request(mWidget, uiControl.mSizeX.mValue, uiControl.mSizeY.mValue);
 	}
+
+	if (uiControl.mDebugName.size())
+		gtk_widget_set_name(mWidget, uiControl.mDebugName.c_str());
 }
 
 void GtkUIControl::CopyNativeToUIControl(UIControl& control) const // copy (our const) gtk state to the (non-const) UIControl

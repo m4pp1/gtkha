@@ -71,6 +71,7 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 		vertical.AddChild(mListbox,    true,  true,  5);
 		vertical.AddChild(mBotRow,     false, false, 5);
 		mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
+		mVertical->mDebugName = "vertical";
 	}
 
 	PopulateListbox();

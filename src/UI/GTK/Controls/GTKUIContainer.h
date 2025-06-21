@@ -225,7 +225,14 @@ ret = hbox;
 			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
 			assert(!childParent);
 
+			#if 0
 			gtk_container_add(GTK_CONTAINER(parentWidget), childNative->GetWidget());
+			#else
+			if (GTK_IS_BOX(parentWidget))
+				gtk_box_pack_start(GTK_BOX(parentWidget), childNative->GetWidget(), true, true, 0);
+			else
+				gtk_container_add(GTK_CONTAINER(parentWidget), childNative->GetWidget());
+			#endif
 		}
 	}
 

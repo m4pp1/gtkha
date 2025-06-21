@@ -201,7 +201,9 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 	// - it may be the only UIControl we have
 	// - or it may be a UIContainer for the other controls
 	UIControl* rootControl = CreateRootControl();
+	rootControl->mDebugName = mName;
 	mControls.push_back(rootControl);
+	//printf("%p setting name %s\n", rootControl->mImpl, mName.c_str());
 
 	if (isRoot)
 	{
@@ -247,6 +249,29 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 
 		Container_AttachChildNodes((UIContainer*)rootControl, setup);
 		delete setup;
+
+		// all the container fill logic has moved to GtkUI*Container::ContainerApply()
+		// but that means nothing is calling GtkUIControl::ApplyLayout() on them
+
+		#if 0
+		printf("%p applying name %s\n", rootControl->mImpl, mName.c_str());
+		gUIMain->ApplyLayout(mControls);
+		#else // we do miss some nodes this way, but it ensures that names overridden in Container_AddChild() are applied
+		for(LayoutNode* childNode : mChild)
+		{
+			UIControl* childRoot = childNode->mControls[0];
+
+			switch(childNode->Layout_GetType())
+			{
+			case StackLayoutNode::Layout_NodeType:
+			case GridLayoutNode::Layout_NodeType:
+			case LinearLayoutNode::Layout_NodeType:
+				//printf("%p applying name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
+				gUIMain->ApplyLayout(childNode->mControls);
+				break;
+			}
+		}
+		#endif
 	}
 
 	// i'm not supre sure this is the right order, but i think it's roughly consistent with what went before
@@ -270,6 +295,7 @@ void Layout_Free()
 StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
+	mPackingForParent.mFill = true;
 }
 
 StackLayoutNode::~StackLayoutNode()
@@ -307,6 +333,9 @@ void StackLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* 
 	{
 		if (searchChild == childNode)
 		{
+			childRoot->mDebugName = mPageData[searchIndex].mPageName; // overwrite yaml node name with page name
+			//printf("%p stomping name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
+
 			containerSetup->AddChild(childRoot, searchIndex);
 			return;
 		}
@@ -842,8 +871,16 @@ UIControl* DeviceLayoutNode::CreateRootControl()
 
 bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
-	bool dummy;
-	mLiveDevice->CreateUI(&globals, outControls, dummy);
+	bool shouldFillParent;
+	mLiveDevice->CreateUI(&globals, outControls, shouldFillParent);
+	mPackingForParent.mFill = shouldFillParent;
+
+	// clunky dupe of code in LinearLayoutNode::Container_AddChild()
+	bool packExpand = false;
+	bool packFill = false;
+	int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
+	if (shouldFillParent)
+		packExpand = packFill = true;
 
 	// since we're not a container type (we don't implement Container_CreateSetup()), 
 	// it actually doesn't matter what we return here anyway
@@ -855,7 +892,7 @@ bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UI
 	{
 		GtkUIControl* native = (GtkUIControl*)control->mImpl;
 		if (native->GetNeedsAdd())
-			setup.AddChild(control);
+			setup.AddChild(control, packExpand, packFill, packPadding);
 	}
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
