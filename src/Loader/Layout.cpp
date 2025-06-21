@@ -195,7 +195,8 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 	GtkUIFactoryState globals;
 	globals.mAttachParent = parent;
 	globals.mProvider = provider;
-	// globals.mCallbackParam will be set later
+	uiFactory->SetState(&globals);
+	// mCallbackParam will be set later
 
 	// create this nodes root
 	// - it may be the only UIControl we have
@@ -306,9 +307,6 @@ StackLayoutNode::~StackLayoutNode()
 UIControl* StackLayoutNode::CreateRootControl()
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	GtkUIFactoryState dummy;
-	uiFactory->SetState(&dummy);
-
 	return uiFactory->CreateStackContainer();
 }
 
@@ -486,9 +484,6 @@ void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& at
 UIControl* SeparatorLayoutNode::CreateRootControl()
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	GtkUIFactoryState dummy;
-	uiFactory->SetState(&dummy);
-
 	return uiFactory->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
 }
 #else
@@ -534,9 +529,6 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 UIControl* GridLayoutNode::CreateRootControl()
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	GtkUIFactoryState dummy;
-	uiFactory->SetState(&dummy);
-
 	return uiFactory->CreateGridContainer();
 }
 
@@ -699,9 +691,6 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 UIControl* LinearLayoutNode::CreateRootControl()
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	GtkUIFactoryState dummy;
-	uiFactory->SetState(&dummy);
-
 	return uiFactory->CreateBoxContainer(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
 }
 
@@ -871,10 +860,7 @@ bool DeviceLayoutNode::IsValid() const
 // cloned from same UINode method. see there as we inherit all its issues
 UIControl* DeviceLayoutNode::CreateRootControl()
 {
-	GtkUIFactoryState dummy;
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(&dummy);
-
 	return uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 }
 

@@ -22,11 +22,16 @@ public:
 	// state which persists accross several Create* calls()
 	struct State
 	{
-		void (*mCallbackFunction)(void* param, UIControl* control);
-		void* mCallbackParam;
 		UIAttach mAttachParent;
 	};
-	virtual void SetState(const State* state) = 0;
+	virtual void SetState(const State* state) = 0; // dodgy: data is often created on the stack
+	struct CallbackData
+	{
+		void (*mCallbackFunction)(void* param, UIControl* control) = nullptr;
+		void* mCallbackParam = nullptr;
+	};
+	void PushCallbackData(const CallbackData& callback) { mCallbackDatas.push_back(callback); }
+	void PopCallbackData() { mCallbackDatas.pop_back(); }
 	void SetControlCreatedHandler(ControlCreatedHandler* handler) { mControlCreatedHandler = handler; }
 
 	virtual void InitAttach(UIAttach& attach, UIControl* control) = 0;
@@ -52,4 +57,15 @@ public:
 protected:
 	// derived implementation are responsible for calling this after each control is created
 	ControlCreatedHandler* mControlCreatedHandler = nullptr;
+
+	const CallbackData* GetCallbackData() const
+	{
+		if (mCallbackDatas.size())
+			return &mCallbackDatas.back();
+
+		return nullptr;
+	}
+
+private:
+	std::vector<CallbackData> mCallbackDatas;
 };

@@ -642,11 +642,7 @@ void Static_UINode_Callback(void* param, UIControl* control)
 
 UIControl* UINode::CreateRootControl()
 {
-	GtkUIFactoryState dummy;
-
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(&dummy); // SetState should seriously die, it's really confusing/bad keeping a pointer to state which is generally on the stack
-
 	UIControl* box = uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 
 	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
@@ -659,11 +655,11 @@ UIControl* UINode::CreateRootControl()
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
 bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
 {
-	// hack: globals setup
-	globals.mCallbackFunction = Static_UINode_Callback;
-	globals.mCallbackParam = this;
+	UIFactory::CallbackData callbackData;
+	callbackData.mCallbackFunction = Static_UINode_Callback;
+	callbackData.mCallbackParam = this;
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(&globals);
+	uiFactory->PushCallbackData(callbackData);
 
 	_CreateControls(uiFactory);
 
@@ -699,6 +695,8 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 
 	// - UIControl properties -> GTK
 	Main_Update(); // (yes, it's odd this is called twice, but we do need some copy here)
+
+	uiFactory->PopCallbackData();
 
 	return true;
 }

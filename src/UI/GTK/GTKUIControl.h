@@ -12,6 +12,12 @@ public:
 	virtual ~GtkUIControl() {}
 
 	//
+	void SetCallbackData(UIControl* control, const UIFactory::CallbackData& callbackData)
+	{
+		mCallbackData.mCallbackFunction = callbackData.mCallbackFunction;
+		mCallbackData.mCallbackParam = callbackData.mCallbackParam;
+		mCallbackData.mUIControl = control;
+	}
 	virtual void ConnectSignals(void* callbackData) {}
 	virtual void ApplyLayout(const UIControl& uiControl);
 	virtual bool IsContainer() const { return false; }
@@ -27,17 +33,16 @@ public:
 
 	GtkWidget* GetWidget() { return mWidget; }
 
-	struct CallbackData
+	struct GtkCallbackData : UIFactory::CallbackData
 	{
-		UIFactory::State mFactoryState;
 		UIControl* mUIControl;
 	} mCallbackData;
 
 protected:
 	static void Static_SendMessage(GtkWidget* widget, gpointer data)
 	{
-		const CallbackData* callbackData = (const CallbackData*)data;
-		callbackData->mFactoryState.mCallbackFunction(callbackData->mFactoryState.mCallbackParam, callbackData->mUIControl);
+		const GtkCallbackData* callbackData = (const GtkCallbackData*)data;
+		callbackData->mCallbackFunction(callbackData->mCallbackParam, callbackData->mUIControl);
 	}
 
 	GtkWidget* mWidget;

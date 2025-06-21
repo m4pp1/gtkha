@@ -4,12 +4,7 @@
 
 GtkUIControl::GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState)
 {
-	// check for: no call to UIFactory::SetState() was made by this point so our caller passed in null
-	const GtkUIFactoryState* pGlobals = &globals;
-	assert(pGlobals);
-
-	mCallbackData.mFactoryState = globals;
-	mCallbackData.mUIControl = (UIControl*)&uiState;
+	// mCallbackData was previously set here, now moved to GtkUIFactory::SetupControl()
 }
 
 void GtkUIControl::ApplyLayout(const UIControl& uiControl)

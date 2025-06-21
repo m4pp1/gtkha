@@ -63,11 +63,11 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 {
 	assert(mDevice);
 
-	// hack: globals setup
-	globals->mCallbackFunction = Static_DeviceCommon;
-	globals->mCallbackParam = this;
+	UIFactory::CallbackData callbackData;
+	callbackData.mCallbackFunction = Static_DeviceCommon;
+	callbackData.mCallbackParam = this;
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(globals);
+	uiFactory->PushCallbackData(callbackData);
 
 	// Create controls
 	assert(!mDeviceUI);
@@ -117,6 +117,8 @@ void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& ou
 
 	// mark inited
 	mHadCreateUI = true;
+
+	uiFactory->PopCallbackData();
 }
 
 //
