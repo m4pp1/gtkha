@@ -89,6 +89,4 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
 	// i _think_ we still need mDataMutex.
 	int mLockCount = 0;
-
-	UIFrame::Setup* mFrameSetup = nullptr;
 };

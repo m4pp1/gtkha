@@ -143,7 +143,7 @@ struct SeparatorLayoutNode : LayoutNode
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
-	virtual UIControl* CreateRootControl() override { return nullptr; }
+	virtual UIControl* CreateRootControl() override;
 };
 
 struct GridLayoutNode : LayoutNode

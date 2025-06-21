@@ -647,15 +647,13 @@ UIControl* UINode::CreateRootControl()
 	UIFactory* uiFactory = gUIMain->GetFactory();
 	uiFactory->SetState(&dummy); // SetState should seriously die, it's really confusing/bad keeping a pointer to state which is generally on the stack
 
-	// frame is admittedly an odd choice, since it has visible edges, but it's a nice simple container type
-	mFrameSetup = new UIFrame::Setup(); // we'll leak this, but since 1/ we can't easily return it and 2/ we don't want to call ApplyLayout inside every CreateRootControl, we don't have great options now
-	UIControl* frame = uiFactory->CreateFrame(mFrameSetup); // TODO: turns out Frame can only support a single child, convert to Linear: which tbh will remove the pointless outline anyway
+	UIControl* box = uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 
 	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
 
 	// note: since we don't call _CreateControls, nothing set a ControlCreatedHandler(), so we have nothing to clear
 	// but that does mean our caller will have to add the returned UIControl to mControls[]
-	return frame;
+	return box;
 }
 
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
@@ -680,11 +678,12 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 #else
 	// add the controls we just created (ie. not the root) to outControls
 	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
+	UIBoxContainer::Setup setup;
 	for(UIControl* control : mControls)
 		if (control != mControls[0])
 		{
 			outControls.push_back(control);
-			mFrameSetup->AddChild(control);
+			setup.AddChild(control);
 		}
 #endif
 
@@ -693,6 +692,11 @@ bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>&
 	Main_Update();
 	// - ?
 	gUIMain->ApplyLayout(mControls);
+
+	// new-style layout apply
+	UIBoxContainer* root = (UIBoxContainer*)mControls[0];
+	uiFactory->ContainerApply(*root, setup);
+
 	// - UIControl properties -> GTK
 	Main_Update(); // (yes, it's odd this is called twice, but we do need some copy here)
 

@@ -6,19 +6,21 @@ class GtkUIFrame : public GtkUIControl
 public:
 	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrame& uiState, const UIFrame::Setup* setup)
 		: GtkUIControl(globals, uiState)
-		, mSetup(setup)
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
 
 		mWidget = frame;
+
+		if (setup)
+			ContainerApply(uiState, *setup);
 	}
 
-	virtual void ApplyLayout(const UIControl& uiControl) override
+	void ContainerApply(const UIControl& uiControl, const UIFrame::Setup& setup)
 	{
 		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
 		//GtkFrame* parentWidget = GTK_FRAME(mWidget);
 
-		for(const UIContainer::Setup::Child& child : mSetup->mChildren)
+		for(const UIContainer::Setup::Child& child : setup.mChildren)
 		{
 			UIControl* childControl = child.mControl;
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
@@ -28,16 +30,10 @@ public:
 
 			childNative->SetNeedsAdd(false);
 		}
-
-		delete mSetup;
-		mSetup = nullptr;
 	}
 
 	virtual bool IsContainer() const override
 	{
 		return true;
 	}
-
-private:
-	const UIFrame::Setup* mSetup;
 };

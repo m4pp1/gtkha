@@ -482,7 +482,16 @@ void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& at
 // SeparatorLayoutNode
 //
 
-#if 0
+#if 1
+UIControl* SeparatorLayoutNode::CreateRootControl()
+{
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	GtkUIFactoryState dummy;
+	uiFactory->SetState(&dummy);
+
+	return uiFactory->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
+}
+#else
 void SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 {
 #if 0
