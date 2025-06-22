@@ -1,13 +1,11 @@
 #pragma once
 #include "common.h"
-#include <gtk/gtk.h>
-#include "UI/GTK/GTKUIFactory.h"
+#include "UI/UIControl.h"
 #include "Util/Config/HNode.h"
 
 class  Device;
 class  LiveDevice;
 class  RefreshHandler;
-struct Sidebar;
 
 #define FLAT_GRID
 
@@ -112,7 +110,6 @@ struct LayoutNode
 struct StackLayoutNode : LayoutNode
 {
 	StackLayoutNode(const HNode* hNode, const InitData& init);
-	~StackLayoutNode();
 
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
@@ -130,9 +127,6 @@ struct StackLayoutNode : LayoutNode
 		std::string mPageIcon;
 	};
 	std::vector<PageData> mPageData;
-
-	Sidebar* mSidebar = nullptr;
-	GtkWidget* mStack = nullptr;
 };
 
 struct SeparatorLayoutNode : LayoutNode
@@ -188,7 +182,7 @@ struct LinearLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
-	GtkOrientation mOrientation = GTK_ORIENTATION_VERTICAL;
+	EOrientation mOrientation = EOrientation::Vertical;
 	bool mFill = true;
 };
 

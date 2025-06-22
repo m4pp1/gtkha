@@ -6,8 +6,6 @@
  * The outer levels of the layout tend to contain grouping, while the inner parts
  * describe 'Device's to create, which merely consume their child data as inputs
  * rather than being literal control definitions we get in the outer parts.
- *
- * Currently contains gtk code, where it would ideally use UIControl abstraction.
  */
 
 #include "Loader/Layout.h"
@@ -265,11 +263,6 @@ StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
 	mPackingForParent.mFill = true;
-}
-
-StackLayoutNode::~StackLayoutNode()
-{
-	delete mSidebar;
 }
 
 UIControl* StackLayoutNode::CreateRootControl()
@@ -642,9 +635,9 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 {
 	if (const char* value = hNode->GetValue("orient"))
 		if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
-			mOrientation = GTK_ORIENTATION_VERTICAL;
+			mOrientation = EOrientation::Vertical;
 		else if (!strcmp(value, "horizontal"))
-			mOrientation = GTK_ORIENTATION_HORIZONTAL;
+			mOrientation = EOrientation::Horizontal;
 		else
 			assert(false);
 
@@ -659,7 +652,7 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 UIControl* LinearLayoutNode::CreateRootControl()
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateBoxContainer(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
+	return uiFactory->CreateBoxContainer(mOrientation);
 }
 
 UIContainer::Setup* LinearLayoutNode::Container_CreateSetup()
