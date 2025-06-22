@@ -10,7 +10,6 @@
 
 #include "Loader/Layout.h"
 #include "Loader/Main.h"
-#include "Loader/Sidebar.h"
 #include "Device/Live/LiveDevice.h"
 #include "Device/BaseClasses/Device.h"
 #include "UI/UIMain.h"

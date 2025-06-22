@@ -1,6 +1,6 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
-#include "Loader/Sidebar.h" // obviously this is a weird place to be pulling code in from, we'll move it after. for now we're porting Layout.cpp's StackLayoutNode
+#include "UI/GTK/Controls/Util/Sidebar.h"
 
 class GtkUIBoxContainer : public GtkUIControl
 {

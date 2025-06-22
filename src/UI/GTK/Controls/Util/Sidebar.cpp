@@ -1,4 +1,4 @@
-#include "Loader/Sidebar.h"
+#include "UI/GTK/Controls/Util/Sidebar.h"
 
 Sidebar* Sidebar::Static_Create()
 {
