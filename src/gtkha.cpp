@@ -36,6 +36,7 @@
 #include "Message/MessageDebug.h"
 #include "Message/MessageWorker.h"
 #include "UI/GTK/GTKUIMain.h"
+#include "UI/GTK/GTKUIControl.h"
 #include "UnitTests.h"
 
 
@@ -240,7 +241,13 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
 	// create main layout
-	Main_Populate(vbox, gApplicatonState.mProvider);
+	UIControl* rootControl = Main_Populate(/*vbox, */gApplicatonState.mProvider);
+	{
+		GtkUIControl* gtkRoot = (GtkUIControl*)rootControl->mImpl; // possibly use some kind of helper
+		GtkWidget* rootWidget = gtkRoot->GetWidget();
+
+		gtk_box_pack_start(GTK_BOX(vbox), rootWidget, true, true, 0);
+	}
 
 	// show
 	gtk_widget_show_all(window);

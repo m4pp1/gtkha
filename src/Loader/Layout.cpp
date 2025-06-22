@@ -151,16 +151,16 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitDa
 // Populate LayoutNodes (with gtk widgets etc)
 //
 
-void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider)
+UIControl* Layout_Populate(GtkCssProvider* provider)
 {
+	#if 0
 	// since we aren't attaching to a UIControl, we'll skip the factory and create an attach directly
 	UIAttach attach;
 	attach.mData = parent;
 
-	#if 0
 	gRoot->PopulateRecursive(attach, provider);
 	#else
-	gRoot->VisitNodeAndCreateRoot(attach, provider, true);
+	return gRoot->VisitNodeAndCreateRoot(provider, true);
 	#endif
 }
 
@@ -188,12 +188,11 @@ void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
 	}
 }
 #else
-UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider, bool isRoot)
+UIControl* LayoutNode::VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isRoot)
 {
 	UIFactory* uiFactory = gUIMain->GetFactory();
 
 	GtkUIFactoryState globals;
-	globals.mAttachParent = parent;
 	globals.mProvider = provider;
 	uiFactory->SetState(&globals);
 	// mCallbackParam will be set later
@@ -205,28 +204,6 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 	rootControl->mDebugName = mName;
 	mControls.push_back(rootControl);
 	//printf("%p setting name %s\n", rootControl->mImpl, mName.c_str());
-
-	if (isRoot)
-	{
-		// add the rootControl to the current attachParent
-		GtkWidget* containerWidget = (GtkWidget*)globals.mAttachParent.mData;
-		GtkUIControl* gtkRootControl = (GtkUIControl*)rootControl->mImpl;
-		GtkWidget* rootWidget = gtkRootControl->GetWidget();
-		bool isBox = false; // clearly this is awful, but we attach at a weird point and i'd like the functionality
-		if (Layout_GetType() == LinearLayoutNode::Layout_NodeType)
-		{
-			LinearLayoutNode* thisLinear = (LinearLayoutNode*)this;
-			if (thisLinear->mFill)
-				isBox = true;
-		}
-		if (isBox)
-			gtk_box_pack_start(GTK_BOX(containerWidget), rootWidget, true, true, 0);
-		else
-			gtk_container_add(GTK_CONTAINER(containerWidget), rootWidget);
-	}
-
-	// update attach ready for creation of children in CreateControls()
-	uiFactory->InitAttach(globals.mAttachParent, rootControl);
 
 	// use the legacy function to create the supplemental controls
 	// they add to mControls[], as before
@@ -241,7 +218,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* 
 
 		for(LayoutNode* childNode : mChild)
 		{
-			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(globals.mAttachParent, provider, false);
+			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(provider, false);
 			// this is a virtual function
 			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
 			// - it does <something> with childRoot, generally its going to build a Packing

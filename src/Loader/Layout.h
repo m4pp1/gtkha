@@ -73,7 +73,7 @@ struct LayoutNode
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChild[]),
 	// recursively call this, to create and attach controls
-	UIControl* VisitNodeAndCreateRoot(UIAttach& parent, GtkCssProvider* provider, bool isRoot);
+	UIControl* VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isRoot);
 
 	// things we call on the parent
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
@@ -214,5 +214,5 @@ class UIMain;
 
 void Layout_UIInit(UIMain* uiMain); // replaces direct call to UINodeLayoutNode::Static_Init()
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
-void Layout_Populate(GtkWidget* parent, GtkCssProvider* provider);
+UIControl* Layout_Populate(GtkCssProvider* provider);
 void Layout_Free();

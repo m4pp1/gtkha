@@ -213,9 +213,9 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
-void Main_Populate(GtkWidget* parent, GtkCssProvider* provider)
+UIControl* Main_Populate(GtkCssProvider* provider)
 {
-	Layout_Populate(parent, provider);
+	return Layout_Populate(provider);
 }
 
 void Main_FreeLayout()
