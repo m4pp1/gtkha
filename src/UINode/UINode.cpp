@@ -561,7 +561,7 @@ const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNo
 	if (UINode* dummy = Static_CreateChildFrom(hNode, parentLayoutNode, init, true))
 	{
 		// undo CreateChild()
-		std::vector<LayoutNode*>& vec = parentLayoutNode->mChild;
+		std::vector<LayoutNode*>& vec = parentLayoutNode->mChildNodes;
 		std::vector<LayoutNode*>::iterator iter = std::find(vec.begin(), vec.end(), dummy);
 		assert(iter != vec.end());
 		vec.erase(iter);

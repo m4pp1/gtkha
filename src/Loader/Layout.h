@@ -40,7 +40,7 @@ struct LayoutNode
 	}
 	virtual ~LayoutNode()
 	{
-		for (LayoutNode* child : mChild)
+		for (LayoutNode* child : mChildNodes)
 			delete child;
 	}
 
@@ -50,7 +50,7 @@ struct LayoutNode
 		T* lNodeChild = new T(hNodeChild, init);
 		if (lNodeChild->IsValid())
 		{
-			mChild.push_back(lNodeChild);
+			mChildNodes.push_back(lNodeChild);
 			return lNodeChild;
 		}
 		else
@@ -67,7 +67,7 @@ struct LayoutNode
 
 	virtual bool IsValid() const { return true; }
 
-	// once our entire LayoutNode hierachy has been created (ie. all mChild[]),
+	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(bool isRoot);
 
@@ -96,7 +96,7 @@ struct LayoutNode
 		bool mFill = false;
 	} mPackingForParent;
 
-	std::vector<LayoutNode*> mChild; // rename to mChildNodes[]?
+	std::vector<LayoutNode*> mChildNodes;
 	std::vector<UIControl*> mControls;
 };
 

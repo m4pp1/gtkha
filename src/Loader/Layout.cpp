@@ -152,7 +152,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 		for(UIControl* control : supplementalControls)
 			Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
 
-		for(LayoutNode* childNode : mChild)
+		for(LayoutNode* childNode : mChildNodes)
 		{
 			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(false);
 			// this is a virtual function
@@ -171,7 +171,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 		printf("%p applying name %s\n", rootControl->mImpl, mName.c_str());
 		gUIMain->ApplyLayout(mControls);
 		#else // we do miss some nodes this way, but it ensures that names overridden in Container_AddChild() are applied
-		for(LayoutNode* childNode : mChild)
+		for(LayoutNode* childNode : mChildNodes)
 		{
 			UIControl* childRoot = childNode->mControls[0];
 
@@ -231,7 +231,7 @@ void StackLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* 
 	// we don't have a child *index* and the child date is stored in a vector, not a map
 	// so just search to find the page index of the given child
 	size_t searchIndex = 0;
-	for(LayoutNode* searchChild : mChild)
+	for(LayoutNode* searchChild : mChildNodes)
 	{
 		if (searchChild == childNode)
 		{
