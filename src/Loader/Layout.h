@@ -130,6 +130,8 @@ private:
 class SeparatorLayoutNode : public LayoutNode
 {
 public:
+	static void Static_LayoutLoad(const HNode* hNode, struct SeparatorLayoutNode* lNode, const LayoutNode::InitData& init);
+
 	SeparatorLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
 
 	static constexpr int Layout_NodeType = 'SEPA';

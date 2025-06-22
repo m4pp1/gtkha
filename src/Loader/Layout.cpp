@@ -29,76 +29,8 @@ static void LayoutLoad_Fail(const HNode* hNode)
 	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 }
 
-void DeviceLayoutNode::Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init)
-{
-	if (lNode)
-		;
-	else
-		LayoutLoad_Fail(hNode);
-}
-
-static void LayoutLoad_Separator(const HNode* hNode, SeparatorLayoutNode* lNode, const LayoutNode::InitData& init)
-{
-}
-
 static void LayoutLoad_UINode(const HNode* hNode, UINode* lNode, const LayoutNode::InitData& init)
 {
-}
-
-void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
-{
-	for(const HNode* hNodeChild : hNode->mChildren)
-	{
-		if (hNodeChild->mName == "grid")
-			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "linear")
-			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
-			LayoutLoad_UINode(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
-		else
-			DeviceLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
-	}
-}
-
-void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
-{
-	int columnIndex = 0;
-	for(const HNode* hNodeColumn : hNode->mChildren)
-	{
-		assert(hNodeColumn->mName == "col");
-		for(const HNode* hNodeCell : hNodeColumn->mChildren)
-		{
-			//assert(hNodeColumn->mName == "whatever device uses"); << it's too varied to know
-			DeviceLayoutNode* deviceLayoutNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init);
-			DeviceLayoutNode::Static_LayoutLoad(hNodeCell, deviceLayoutNode, init);
-			lNode->mChildToColumn.emplace(deviceLayoutNode, columnIndex);
-		}
-		++columnIndex;
-	}
-}
-
-void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
-{
-	lNode->mPageData.resize(hNode->mChildren.size());
-	int childIndex = 0;
-	for(const HNode* hNodeChild : hNode->mChildren)
-	{
-		StackLayoutNode::PageData& pageData = lNode->mPageData[childIndex++];
-		if (hNodeChild->GetValue("pageName"))
-		{
-			pageData.mPageName = hNodeChild->GetValue("pageName");
-			pageData.mPageIcon = hNodeChild->GetValue("pageIcon");
-		}
-		else
-			assertm(false, "children of stack should have pageName");
-
-		if (hNodeChild->mName == "grid")
-			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "linear")
-			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else
-			LayoutLoad_Fail(hNode);
-	}
 }
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init)
@@ -114,7 +46,7 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitDa
 		else if (hNodeChild->mName == "linear")
 			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "separator")
-			LayoutLoad_Separator(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
+			SeparatorLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
@@ -201,6 +133,30 @@ void Layout_Free()
 // StackLayoutNode
 //
 
+void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	lNode->mPageData.resize(hNode->mChildren.size());
+	int childIndex = 0;
+	for(const HNode* hNodeChild : hNode->mChildren)
+	{
+		StackLayoutNode::PageData& pageData = lNode->mPageData[childIndex++];
+		if (hNodeChild->GetValue("pageName"))
+		{
+			pageData.mPageName = hNodeChild->GetValue("pageName");
+			pageData.mPageIcon = hNodeChild->GetValue("pageIcon");
+		}
+		else
+			assertm(false, "children of stack should have pageName");
+
+		if (hNodeChild->mName == "grid")
+			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "linear")
+			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else
+			LayoutLoad_Fail(hNode);
+	}
+}
+
 StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
@@ -257,6 +213,10 @@ void StackLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICon
 // SeparatorLayoutNode
 //
 
+void SeparatorLayoutNode::Static_LayoutLoad(const HNode* hNode, SeparatorLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+}
+
 UIControl* SeparatorLayoutNode::CreateRootControl()
 {
 	return gUIMain->GetFactory()->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
@@ -265,6 +225,23 @@ UIControl* SeparatorLayoutNode::CreateRootControl()
 //
 // GridLayoutNode
 //
+
+void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	int columnIndex = 0;
+	for(const HNode* hNodeColumn : hNode->mChildren)
+	{
+		assert(hNodeColumn->mName == "col");
+		for(const HNode* hNodeCell : hNodeColumn->mChildren)
+		{
+			//assert(hNodeColumn->mName == "whatever device uses"); << it's too varied to know
+			DeviceLayoutNode* deviceLayoutNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init);
+			DeviceLayoutNode::Static_LayoutLoad(hNodeCell, deviceLayoutNode, init);
+			lNode->mChildToColumn.emplace(deviceLayoutNode, columnIndex);
+		}
+		++columnIndex;
+	}
+}
 
 GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
@@ -300,6 +277,21 @@ void GridLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICont
 //
 // LinearLayoutNode
 //
+
+void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	for(const HNode* hNodeChild : hNode->mChildren)
+	{
+		if (hNodeChild->mName == "grid")
+			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "linear")
+			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
+			LayoutLoad_UINode(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
+		else
+			DeviceLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
+	}
+}
 
 LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
@@ -354,6 +346,14 @@ void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICo
 //
 
 int DeviceLayoutNode::gBadID = 0;
+
+void DeviceLayoutNode::Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	if (lNode)
+		;
+	else
+		LayoutLoad_Fail(hNode);
+}
 
 DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
