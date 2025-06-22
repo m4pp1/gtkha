@@ -56,10 +56,10 @@ public:
 	void RegisterForRefresh(RefreshHandler& refresh);
 
 	// TODO: create container
-	virtual UIControl* CreateRootControl() override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 
 	// populate mControls[]
-	virtual bool CreateControls(std::vector<UIControl*>& outControls) override; // LayoutNode method
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override; // LayoutNode method
 	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
 
 	virtual void PostAttach() override;

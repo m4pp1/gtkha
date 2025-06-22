@@ -645,9 +645,9 @@ void UINode::Static_Control_Callback(void* param, UIControl* control)
 	}
 }
 
-UIControl* UINode::CreateRootControl()
+UIControl* UINode::CreateRootControl(UIMain* uiMain)
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
+	UIFactory* uiFactory = uiMain->GetFactory();
 	UIControl* box = uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 
 	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
@@ -658,12 +658,12 @@ UIControl* UINode::CreateRootControl()
 }
 
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
-bool UINode::CreateControls(std::vector<UIControl*>& outControls)
+bool UINode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls)
 {
 	UIFactory::CallbackData callbackData;
 	callbackData.mCallbackFunction = Static_Control_Callback;
 	callbackData.mCallbackParam = this;
-	UIFactory* uiFactory = gUIMain->GetFactory();
+	UIFactory* uiFactory = uiMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
 
 	_CreateControls(uiFactory);
@@ -692,7 +692,7 @@ bool UINode::CreateControls(std::vector<UIControl*>& outControls)
 	// - UINode properties -> UIControl properties
 	Main_Update();
 	// - ?
-	gUIMain->ApplyLayout(mControls);
+	uiMain->ApplyLayout(mControls);
 
 	// new-style layout apply
 	UIBoxContainer* root = (UIBoxContainer*)mControls[0];

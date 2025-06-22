@@ -6,6 +6,7 @@
 class  Device;
 class  LiveDevice;
 class  RefreshHandler;
+class  UIMain;
 
 class LayoutNode
 {
@@ -46,23 +47,23 @@ public:
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
 	// recursively call this, to create and attach controls
-	UIControl* VisitNodeAndCreateRoot(bool isRoot);
+	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
 
 	// create the main control
 	// - all layout nodes need a root control
 	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
-	virtual UIControl* CreateRootControl() = 0;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) = 0;
 	// UINode/UIDeviceNodes are slightly different: 
 	// - their contents is not created from LayoutNodes
 	// - they do still have a single RootControl (eg. a frame/hbox)
 	// - but all their other controls can be conisdered supplemental (and are parented to the root)
-	virtual bool CreateControls(std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
 	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
 	// so we instead add these virtuals to handle this
 	// only container types need implement these functions
-	virtual UIContainer::Setup* Container_CreateSetup() { return nullptr; }
-	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
-	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) {}
+	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
+	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
+	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
 
 	virtual void PostAttach() {}
 
@@ -91,10 +92,10 @@ public:
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual UIControl* CreateRootControl() override;
-	virtual UIContainer::Setup* Container_CreateSetup() override;
-	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
-	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
+	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 	
 private:
 	struct PageData
@@ -115,7 +116,7 @@ public:
 	static constexpr int Layout_NodeType = 'SEPA';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual UIControl* CreateRootControl() override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 };
 
 class GridLayoutNode : public LayoutNode
@@ -128,10 +129,10 @@ public:
 	static constexpr int Layout_NodeType = 'GRID';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual UIControl* CreateRootControl() override;
-	virtual UIContainer::Setup* Container_CreateSetup() override;
-	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
-	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
+	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
 	std::map<LayoutNode*, int> mChildToColumn;
@@ -147,10 +148,10 @@ public:
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	virtual UIControl* CreateRootControl() override;
-	virtual UIContainer::Setup* Container_CreateSetup() override;
-	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
-	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
+	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
+	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
 	EOrientation mOrientation = EOrientation::Vertical;
@@ -165,8 +166,8 @@ public:
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
 
 	virtual bool IsValid() const override;
-	virtual UIControl* CreateRootControl() override;
-	virtual bool CreateControls(std::vector<UIControl*>& outControls) override;
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
 
 	static constexpr int Layout_NodeType = 'DEVI';
@@ -183,5 +184,5 @@ class UIMain;
 
 void Layout_UIInit(UIMain* uiMain); // replaces direct call to UINodeLayoutNode::Static_Init()
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
-UIControl* Layout_Populate();
+UIControl* Layout_Populate(UIMain* uiMain);
 void Layout_Free();

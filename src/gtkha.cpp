@@ -247,7 +247,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	state.mProvider = gApplicatonState.mProvider;
 	uiMain->GetFactory()->SetState(state);
 
-	UIControl* rootControl = Main_Populate();
+	UIControl* rootControl = Main_Populate(uiMain);
 	{
 		GtkUIControl* gtkRoot = (GtkUIControl*)rootControl->mImpl; // possibly use some kind of helper
 		GtkWidget* rootWidget = gtkRoot->GetWidget();

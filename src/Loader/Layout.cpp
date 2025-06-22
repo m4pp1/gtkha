@@ -21,7 +21,6 @@
 //
 
 LayoutNode* gRoot;
-static UIMain* gUIMain; // clumsy
 
 static void LayoutLoad_Fail(const HNode* hNode)
 {
@@ -85,17 +84,17 @@ LayoutNode::~LayoutNode()
 // Populate LayoutNodes (with gtk widgets etc)
 //
 
-UIControl* Layout_Populate()
+UIControl* Layout_Populate(UIMain* uiMain)
 {
-	return gRoot->VisitNodeAndCreateRoot(true);
+	return gRoot->VisitNodeAndCreateRoot(uiMain, true);
 }
 
-UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
+UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 {
 	// create this nodes root
 	// - it may be the only UIControl we have
 	// - or it may be a UIContainer for the other controls
-	UIControl* rootControl = CreateRootControl();
+	UIControl* rootControl = CreateRootControl(uiMain);
 	rootControl->mDebugName = mName;
 	mControls.push_back(rootControl);
 	//printf("%p setting name %s\n", rootControl->mImpl, mName.c_str());
@@ -103,24 +102,24 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 	// use the legacy function to create the supplemental controls
 	// they add to mControls[], as before
 	std::vector<UIControl*> supplementalControls;
-	CreateControls(supplementalControls); // note: this also has a return value
+	CreateControls(uiMain, supplementalControls); // note: this also has a return value
 
 	// now we need to recurse to child nodes
-	if (UIContainer::Setup* setup = Container_CreateSetup())
+	if (UIContainer::Setup* setup = Container_CreateSetup(uiMain))
 	{
 		for(UIControl* control : supplementalControls)
-			Container_AddChild(setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
+			Container_AddChild(uiMain, setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
 
 		for(LayoutNode* childNode : mChildNodes)
 		{
-			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(false);
+			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(uiMain, false);
 			// this is a virtual function
 			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
 			// - it does <something> with childRoot, generally its going to build a Packing
-			Container_AddChild(setup, childNode, childRoot);
+			Container_AddChild(uiMain, setup, childNode, childRoot);
 		}
 
-		Container_AttachChildNodes((UIContainer*)rootControl, setup);
+		Container_AttachChildNodes(uiMain, (UIContainer*)rootControl, setup);
 		delete setup;
 
 		// all the container fill logic has moved to GtkUI*Container::ContainerApply()
@@ -128,7 +127,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 
 		#if 0
 		printf("%p applying name %s\n", rootControl->mImpl, mName.c_str());
-		gUIMain->ApplyLayout(mControls);
+		uiMain->ApplyLayout(mControls);
 		#else // we do miss some nodes this way, but it ensures that names overridden in Container_AddChild() are applied
 		for(LayoutNode* childNode : mChildNodes)
 		{
@@ -140,7 +139,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 			case GridLayoutNode::Layout_NodeType:
 			case LinearLayoutNode::Layout_NodeType:
 				//printf("%p applying name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
-				gUIMain->ApplyLayout(childNode->mControls);
+				uiMain->ApplyLayout(childNode->mControls);
 				break;
 			}
 		}
@@ -192,12 +191,12 @@ StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	mPackingForParent.mFill = true;
 }
 
-UIControl* StackLayoutNode::CreateRootControl()
+UIControl* StackLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return gUIMain->GetFactory()->CreateStackContainer();
+	return uiMain->GetFactory()->CreateStackContainer();
 }
 
-UIContainer::Setup* StackLayoutNode::Container_CreateSetup()
+UIContainer::Setup* StackLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	UIStackContainer::Setup* setup = new UIStackContainer::Setup;
 
@@ -207,7 +206,7 @@ UIContainer::Setup* StackLayoutNode::Container_CreateSetup()
 	return setup;
 }
 
-void StackLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void StackLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 
@@ -230,12 +229,12 @@ void StackLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* 
 	assert(false); // failed to find childNode
 }
 
-void StackLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+void StackLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 	UIStackContainer* container = (UIStackContainer*)rootControl;
 
-	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
+	uiMain->GetFactory()->ContainerApply(*container, *containerSetup);
 }
 
 //
@@ -246,9 +245,9 @@ void SeparatorLayoutNode::Static_LayoutLoad(const HNode* hNode, SeparatorLayoutN
 {
 }
 
-UIControl* SeparatorLayoutNode::CreateRootControl()
+UIControl* SeparatorLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return gUIMain->GetFactory()->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
+	return uiMain->GetFactory()->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
 }
 
 //
@@ -277,30 +276,30 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
-UIControl* GridLayoutNode::CreateRootControl()
+UIControl* GridLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return gUIMain->GetFactory()->CreateGridContainer();
+	return uiMain->GetFactory()->CreateGridContainer();
 }
 
-UIContainer::Setup* GridLayoutNode::Container_CreateSetup()
+UIContainer::Setup* GridLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	return new UIGridContainer::Setup;
 }
 
 // at time of writing the only valid child is a DeviceLayoutNode
-void GridLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void GridLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
 	int colIdx = mChildToColumn[childNode];
 	containerSetup->AddChild(childRoot, colIdx);
 }
 
-void GridLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+void GridLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
 	UIGridContainer* container = (UIGridContainer*)rootControl;
 
-	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
+	uiMain->GetFactory()->ContainerApply(*container, *containerSetup);
 }
 
 //
@@ -340,17 +339,17 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 //   assumes we'll add children to the mSetup which went to the UIControl ctor.
 //   it doesn't actually require that the children are added to the mSetup until ApplyLayout() so we can be a bit cheeky and hold onto it
 // - ultimately i hope we can separate everything to do with packing from UIControl::Setup, into a separate structure
-UIControl* LinearLayoutNode::CreateRootControl()
+UIControl* LinearLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return gUIMain->GetFactory()->CreateBoxContainer(mOrientation);
+	return uiMain->GetFactory()->CreateBoxContainer(mOrientation);
 }
 
-UIContainer::Setup* LinearLayoutNode::Container_CreateSetup()
+UIContainer::Setup* LinearLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	return new UIBoxContainer::Setup;
 }
 
-void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	bool packExpand = false;
 	bool packFill = false;
@@ -362,12 +361,12 @@ void LinearLayoutNode::Container_AddChild(UIContainer::Setup* setup, LayoutNode*
 	boxSetup->AddChild(childRoot, packExpand, packFill, packPadding);
 }
 
-void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup)
+void LinearLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
 	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
 
-	gUIMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
+	uiMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
 }
 
 //
@@ -411,12 +410,12 @@ bool DeviceLayoutNode::IsValid() const
 }
 
 // cloned from same UINode method. see there as we inherit all its issues
-UIControl* DeviceLayoutNode::CreateRootControl()
+UIControl* DeviceLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return gUIMain->GetFactory()->CreateBoxContainer(EOrientation::Horizontal);
+	return uiMain->GetFactory()->CreateBoxContainer(EOrientation::Horizontal);
 }
 
-bool DeviceLayoutNode::CreateControls(std::vector<UIControl*>& outControls)
+bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls)
 {
 	bool shouldFillParent;
 	mLiveDevice->CreateUI(outControls, shouldFillParent);
@@ -436,17 +435,17 @@ bool DeviceLayoutNode::CreateControls(std::vector<UIControl*>& outControls)
 	// - outControls[] are all added as children of the root
 	UIBoxContainer::Setup setup;
 	for(UIControl* control : outControls)
-		if (gUIMain->ControlNeedsContainerAdd(control))
+		if (uiMain->ControlNeedsContainerAdd(control))
 			setup.AddChild(control, packExpand, packFill, packPadding);
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
 	assert(mControls.size() == 1); // since DeviceUI maintains its own controls array, this should just contain the root control
 	rootControls.push_back(mControls[0]);
-	gUIMain->ApplyLayout(rootControls);
+	uiMain->ApplyLayout(rootControls);
 
 	// apply container packing
 	UIBoxContainer* boxContainer = (UIBoxContainer*)mControls[0];
-	gUIMain->GetFactory()->ContainerApply(*boxContainer, setup);
+	uiMain->GetFactory()->ContainerApply(*boxContainer, setup);
 
 	return true;
 }
@@ -458,6 +457,5 @@ void DeviceLayoutNode::PostAttach()
 
 void Layout_UIInit(UIMain* uiMain)
 {
-	gUIMain = uiMain;
 	UINode::Static_SetUIMain(uiMain);
 }

@@ -212,9 +212,9 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
-UIControl* Main_Populate()
+UIControl* Main_Populate(UIMain* uiMain)
 {
-	return Layout_Populate();
+	return Layout_Populate(uiMain);
 }
 
 void Main_FreeLayout()
