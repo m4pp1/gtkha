@@ -18,7 +18,7 @@ public:
 	struct State
 	{
 	};
-	virtual void SetState(const State* state) = 0; // dodgy: data is often created on the stack
+	virtual void SetState(const State& state) = 0;
 	struct CallbackData
 	{
 		void (*mCallbackFunction)(void* param, UIControl* control) = nullptr;

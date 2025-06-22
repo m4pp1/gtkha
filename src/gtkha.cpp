@@ -188,6 +188,8 @@ constexpr bool  gTimerWarn = true; // imo you'd be mad to turn this off
 
 static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
+	UIMain* uiMain = (UIMain*)user_data;
+
 	printf("GtkActivate\n");
 
 	// match pi dimensions for testing
@@ -241,7 +243,11 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gtk_container_add(GTK_CONTAINER(window), vbox);
 
 	// create main layout
-	UIControl* rootControl = Main_Populate(/*vbox, */gApplicatonState.mProvider);
+	GtkUIFactoryState state;
+	state.mProvider = gApplicatonState.mProvider;
+	uiMain->GetFactory()->SetState(state);
+
+	UIControl* rootControl = Main_Populate();
 	{
 		GtkUIControl* gtkRoot = (GtkUIControl*)rootControl->mImpl; // possibly use some kind of helper
 		GtkWidget* rootWidget = gtkRoot->GetWidget();
@@ -456,7 +462,7 @@ int main(int argc,char** argv)
 
 		GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
 		gApplicatonState.mApp = app;
-		g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), NULL);
+		g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
 		g_signal_connect(app, "shutdown", G_CALLBACK(GtkShutdown), NULL);
 
 		status = g_application_run(G_APPLICATION(app), argc, argv);

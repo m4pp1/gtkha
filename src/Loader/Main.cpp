@@ -213,9 +213,9 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
-UIControl* Main_Populate(GtkCssProvider* provider)
+UIControl* Main_Populate()
 {
-	return Layout_Populate(provider);
+	return Layout_Populate();
 }
 
 void Main_FreeLayout()

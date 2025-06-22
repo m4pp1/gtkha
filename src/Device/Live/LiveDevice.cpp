@@ -3,6 +3,7 @@
 #include "Device/BaseClasses/DeviceUI.h"
 #include "Device/DeviceMessage.h"
 #include "UI/UIMain.h"
+#include "UI/UIFactory.h"
 
 //
 //
@@ -59,7 +60,7 @@ LiveDevice::~LiveDevice()
 // Control setup
 //
 
-void LiveDevice::CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outShouldFillParent)
+void LiveDevice::CreateUI(std::vector<UIControl*>& outControls, bool& outShouldFillParent)
 {
 	assert(mDevice);
 

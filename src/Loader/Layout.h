@@ -73,7 +73,7 @@ struct LayoutNode
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChild[]),
 	// recursively call this, to create and attach controls
-	UIControl* VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isRoot);
+	UIControl* VisitNodeAndCreateRoot(bool isRoot);
 
 	// things we call on the parent
 	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
@@ -88,7 +88,7 @@ struct LayoutNode
 	// - their contents is not created from LayoutNodes
 	// - they do still have a single RootControl (eg. a frame/hbox)
 	// - but all their other controls can be conisdered supplemental (and are parented to the root)
-	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	virtual bool CreateControls(std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
 	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
 	// so we instead add these virtuals to handle this
 	// only container types need implement these functions
@@ -198,7 +198,7 @@ struct DeviceLayoutNode : LayoutNode
 
 	virtual bool IsValid() const override;
 	virtual UIControl* CreateRootControl() override;
-	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override;
+	virtual bool CreateControls(std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
 
 	static constexpr int Layout_NodeType = 'DEVI';
@@ -214,5 +214,5 @@ class UIMain;
 
 void Layout_UIInit(UIMain* uiMain); // replaces direct call to UINodeLayoutNode::Static_Init()
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init);
-UIControl* Layout_Populate(GtkCssProvider* provider);
+UIControl* Layout_Populate();
 void Layout_Free();

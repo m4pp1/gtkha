@@ -653,7 +653,7 @@ UIControl* UINode::CreateRootControl()
 }
 
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
-bool UINode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
+bool UINode::CreateControls(std::vector<UIControl*>& outControls)
 {
 	UIFactory::CallbackData callbackData;
 	callbackData.mCallbackFunction = Static_UINode_Callback;

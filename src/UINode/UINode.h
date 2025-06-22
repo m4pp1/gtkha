@@ -58,7 +58,7 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	virtual UIControl* CreateRootControl() override;
 
 	// populate mControls[]
-	virtual bool CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls) override; // LayoutNode method
+	virtual bool CreateControls(std::vector<UIControl*>& outControls) override; // LayoutNode method
 	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
 
 	virtual void PostAttach() override;

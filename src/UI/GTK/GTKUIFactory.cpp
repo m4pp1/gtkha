@@ -17,93 +17,93 @@ public:
 	{
 	}
 
-	virtual void SetState(const UIFactory::State* state) override
+	virtual void SetState(const UIFactory::State& state) override
 	{
-		mGlobals = (GtkUIFactoryState*)state;
+		mGlobals = (const GtkUIFactoryState&)state;
 	}
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, bool justifyCentre = false) override
 	{
 		UILabel* control = new UILabel;
-		GtkUILabel* native = new GtkUILabel(*mGlobals, *control, ellipsize, justifyCentre);
+		GtkUILabel* native = new GtkUILabel(mGlobals, *control, ellipsize, justifyCentre);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
 	{
 		UIButton* control = new UIButton;
-		GtkUIButton* native = new GtkUIButton(*mGlobals, *control, childType, initial);
+		GtkUIButton* native = new GtkUIButton(mGlobals, *control, childType, initial);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
 	{
 		UIToggleButton* control = new UIToggleButton;
-		GtkUIToggleButton* native = new GtkUIToggleButton(*mGlobals, *control, childType, initial);
+		GtkUIToggleButton* native = new GtkUIToggleButton(mGlobals, *control, childType, initial);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UISlider* CreateSlider(const bool drawValue = true) override
 	{
 		UISlider* control = new UISlider;
-		GtkUISlider* native = new GtkUISlider(*mGlobals, *control, drawValue);
+		GtkUISlider* native = new GtkUISlider(mGlobals, *control, drawValue);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIListbox* CreateListbox() override
 	{
 		UIListbox* control = new UIListbox;
-		GtkUIListbox* native = new GtkUIListbox(*mGlobals, *control);
+		GtkUIListbox* native = new GtkUIListbox(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UISelect* CreateSelect() override
 	{
 		UISelect* control = new UISelect();
-		GtkUISelect* native = new GtkUISelect(*mGlobals, *control);
+		GtkUISelect* native = new GtkUISelect(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIImage* CreateImage() override
 	{
 		UIImage* control = new UIImage();
-		GtkUIImage* native = new GtkUIImage(*mGlobals, *control);
+		GtkUIImage* native = new GtkUIImage(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup) override
 	{
 		UIBoxContainer* control = new UIBoxContainer(orientation);
-		GtkUIBoxContainer* native = new GtkUIBoxContainer(*mGlobals, *control, setup);
+		GtkUIBoxContainer* native = new GtkUIBoxContainer(mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup) override
 	{
 		UIGridContainer* control = new UIGridContainer;
-		GtkUIGridContainer* native = new GtkUIGridContainer(*mGlobals, *control, setup);
+		GtkUIGridContainer* native = new GtkUIGridContainer(mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) override
 	{
 		UIStackContainer* control = new UIStackContainer;
-		GtkUIStackContainer* native = new GtkUIStackContainer(*mGlobals, *control, setup);
+		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) override
 	{
 		UIFrame* control = new UIFrame;
-		GtkUIFrame* native = new GtkUIFrame(*mGlobals, *control, setup);
+		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UISeparator* CreateSeparator(EOrientation orientation) override
 	{
 		UISeparator* control = new UISeparator;
-		GtkUISeparator* native = new GtkUISeparator(*mGlobals, *control, orientation);
+		GtkUISeparator* native = new GtkUISeparator(mGlobals, *control, orientation);
 		SetupControl(control, native);
 		return control;
 	}
@@ -144,7 +144,7 @@ private:
 	}
 
 private:
-	GtkUIFactoryState* mGlobals = nullptr;
+	GtkUIFactoryState mGlobals;
 };
 
 UIFactory* CreateGtkUIFactory()

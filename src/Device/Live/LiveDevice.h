@@ -1,11 +1,11 @@
 #pragma once
 #include "common.h"
-#include "UI/UIFactory.h"
 
 class  Device;
 class  DeviceUI;
 struct Page;
 class  UIMain;
+struct UIControl;
 
 // LiveDevice: Device and DeviceUI requested to be included in the UI via a layout file
 // - Layout has specified DeviceFactory Name and Device ID to create
@@ -27,7 +27,7 @@ public:
 	static void Static_CleanUp();
 
 	Device* GetDevice() { return mDevice; }
-	void CreateUI(UIFactory::State* globals, std::vector<UIControl*>& outControls, bool& outShouldFillParent);
+	void CreateUI(std::vector<UIControl*>& outControls, bool& outShouldFillParent);
 	void PostAttach();
 
 protected:

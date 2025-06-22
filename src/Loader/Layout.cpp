@@ -151,7 +151,7 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitDa
 // Populate LayoutNodes (with gtk widgets etc)
 //
 
-UIControl* Layout_Populate(GtkCssProvider* provider)
+UIControl* Layout_Populate()
 {
 	#if 0
 	// since we aren't attaching to a UIControl, we'll skip the factory and create an attach directly
@@ -160,7 +160,7 @@ UIControl* Layout_Populate(GtkCssProvider* provider)
 
 	gRoot->PopulateRecursive(attach, provider);
 	#else
-	return gRoot->VisitNodeAndCreateRoot(provider, true);
+	return gRoot->VisitNodeAndCreateRoot(true);
 	#endif
 }
 
@@ -188,15 +188,8 @@ void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
 	}
 }
 #else
-UIControl* LayoutNode::VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isRoot)
+UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-
-	GtkUIFactoryState globals;
-	globals.mProvider = provider;
-	uiFactory->SetState(&globals);
-	// mCallbackParam will be set later
-
 	// create this nodes root
 	// - it may be the only UIControl we have
 	// - or it may be a UIContainer for the other controls
@@ -208,7 +201,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isR
 	// use the legacy function to create the supplemental controls
 	// they add to mControls[], as before
 	std::vector<UIControl*> supplementalControls;
-	CreateControls(globals, supplementalControls); // note: this also has a return value
+	CreateControls(supplementalControls); // note: this also has a return value
 
 	// now we need to recurse to child nodes
 	if (UIContainer::Setup* setup = Container_CreateSetup())
@@ -218,7 +211,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(GtkCssProvider* provider, bool isR
 
 		for(LayoutNode* childNode : mChild)
 		{
-			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(provider, false);
+			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(false);
 			// this is a virtual function
 			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
 			// - it does <something> with childRoot, generally its going to build a Packing
@@ -841,10 +834,10 @@ UIControl* DeviceLayoutNode::CreateRootControl()
 	return uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 }
 
-bool DeviceLayoutNode::CreateControls(GtkUIFactoryState& globals, std::vector<UIControl*>& outControls)
+bool DeviceLayoutNode::CreateControls(std::vector<UIControl*>& outControls)
 {
 	bool shouldFillParent;
-	mLiveDevice->CreateUI(&globals, outControls, shouldFillParent);
+	mLiveDevice->CreateUI(outControls, shouldFillParent);
 	mPackingForParent.mFill = shouldFillParent;
 
 	// clunky dupe of code in LinearLayoutNode::Container_AddChild()
