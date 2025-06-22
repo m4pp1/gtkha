@@ -120,7 +120,7 @@ void UILayoutNode::Main_Update()
 //
 //
 
-class LabelUINode : public UILayoutNode
+class LabelUILayoutNode : public UILayoutNode
 {
 public:
 	// static
@@ -136,7 +136,7 @@ public:
 	}
 
 	// UINode
-	LabelUINode(const HNode* hNode, const InitData& init)
+	LabelUILayoutNode(const HNode* hNode, const InitData& init)
 		: UILayoutNode(hNode, init)
 	{
 		if (strlen(mGetCmd.Get()))
@@ -192,7 +192,7 @@ public:
 //
 //
 
-class BaseButtonUINode : public UILayoutNode
+class BaseButtonUILayoutNode : public UILayoutNode
 {
 public:
 	// Reflectable
@@ -202,19 +202,19 @@ public:
 	}
 
 	// UINode
-	BaseButtonUINode(const HNode* hNode, const InitData& init)
+	BaseButtonUILayoutNode(const HNode* hNode, const InitData& init)
 		: UILayoutNode(hNode, init)
 	{
 	}
 
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override
 	{
-		printf("BaseButtonUINode::UIEvent\n");
+		printf("BaseButtonUILayoutNode::UIEvent\n");
 	}
 
 	virtual void Worker_Message(const UINodeMessage& message) override
 	{
-		printf("BaseButtonUINode::Worker_Message\n");
+		printf("BaseButtonUILayoutNode::Worker_Message\n");
 	}
 
 	#ifdef USE_BINDING
@@ -238,7 +238,7 @@ public:
 //
 //
 
-class ButtonUINode : public BaseButtonUINode
+class ButtonUILayoutNode : public BaseButtonUILayoutNode
 {
 public:
 	// static
@@ -248,14 +248,14 @@ public:
 	virtual THash GetType() const override { return 'LBUT'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
-		BaseButtonUINode::Reflect(data);
+		BaseButtonUILayoutNode::Reflect(data);
 
 		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
 	}
 
 	// UINode
-	ButtonUINode(const HNode* hNode, const InitData& init)
-		: BaseButtonUINode(hNode, init)
+	ButtonUILayoutNode(const HNode* hNode, const InitData& init)
+		: BaseButtonUILayoutNode(hNode, init)
 	{
 	}
 
@@ -278,7 +278,7 @@ public:
 //
 //
 
-class ToggleButtonUINode : public BaseButtonUINode
+class ToggleButtonUILayoutNode : public BaseButtonUILayoutNode
 {
 public:
 	const bool TogglesNoisy = true;
@@ -290,7 +290,7 @@ public:
 	virtual THash GetType() const override { return 'LTOG'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
-		BaseButtonUINode::Reflect(data);
+		BaseButtonUILayoutNode::Reflect(data);
 
 		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
 		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
@@ -299,8 +299,8 @@ public:
 	}
 
 	// UINode
-	ToggleButtonUINode(const HNode* hNode, const InitData& init)
-		: BaseButtonUINode(hNode, init)
+	ToggleButtonUILayoutNode(const HNode* hNode, const InitData& init)
+		: BaseButtonUILayoutNode(hNode, init)
 	{
 		// our caller checks mIsDynamic, so we need to set it here (or ctor)
 		mIsDynamic = true;
@@ -382,7 +382,7 @@ public:
 // intent is this replaces DeviceLayoutNode
 //
 
-class DeviceUINode : public UILayoutNode, Refreshable
+class DeviceUILayoutNode : public UILayoutNode, Refreshable
 {
 public:
 	// static
@@ -395,7 +395,7 @@ public:
 	}
 
 	// UINode
-	DeviceUINode(const HNode* hNode, const InitData& init)
+	DeviceUILayoutNode(const HNode* hNode, const InitData& init)
 		: UILayoutNode(hNode, init)
 	{
 	}
@@ -534,16 +534,16 @@ UILayoutNode* UILayoutNode::Static_CreateChildFrom(const HNode* hNode, LayoutNod
 	UILayoutNode* ret = nullptr;
 
 	// if nothing else, we can macro this
-	if (hNode->mName == LabelUINode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<LabelUINode>(hNode, init);
-	else if (hNode->mName == ButtonUINode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<ButtonUINode>(hNode, init);
-	else if (hNode->mName == ToggleButtonUINode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<ToggleButtonUINode>(hNode, init);
+	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, init);
+	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, init);
+	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, init);*/
-	else if (hNode->mName == DeviceUINode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<DeviceUINode>(hNode, init);
+	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
+		ret = parentLayoutNode->CreateChild<DeviceUILayoutNode>(hNode, init);
 
 	if (ret)
 		ret->Load(*hNode);
