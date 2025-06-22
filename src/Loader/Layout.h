@@ -71,11 +71,6 @@ struct LayoutNode
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(bool isRoot);
 
-	// things we call on the parent
-	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) { } // may change globals.mAttachParent
-	//virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) { } // may change attach
-	// things a parent calls on its child nodes
-
 	// create the main control
 	// - all layout nodes need a root control
 	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
@@ -112,8 +107,6 @@ struct StackLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
-	//virtual void PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach) override;
 	virtual UIControl* CreateRootControl() override;
 	virtual UIContainer::Setup* Container_CreateSetup() override;
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
@@ -134,7 +127,6 @@ struct SeparatorLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'SEPA';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual UIControl* CreateRootControl() override;
 };
 
@@ -145,7 +137,6 @@ struct GridLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'GRID';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual UIControl* CreateRootControl() override;
 	virtual UIContainer::Setup* Container_CreateSetup() override;
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
@@ -161,7 +152,6 @@ struct LinearLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
-	//virtual void PopulateNodeCustom(GtkUIFactoryState& globals) override;
 	virtual UIControl* CreateRootControl() override;
 	virtual UIContainer::Setup* Container_CreateSetup() override;
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;

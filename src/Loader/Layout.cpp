@@ -128,41 +128,9 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitDa
 
 UIControl* Layout_Populate()
 {
-	#if 0
-	// since we aren't attaching to a UIControl, we'll skip the factory and create an attach directly
-	UIAttach attach;
-	attach.mData = parent;
-
-	gRoot->PopulateRecursive(attach, provider);
-	#else
 	return gRoot->VisitNodeAndCreateRoot(true);
-	#endif
 }
 
-#if 0
-void LayoutNode::PopulateRecursive(UIAttach& parent, GtkCssProvider* provider)
-{
-	GtkUIFactoryState globals;
-	globals.mAttachParent = parent;
-	globals.mProvider = provider;
-	// globals.mCallbackParam will be set later
-
-	// give the node the opportunity to specify a custom parent
-	// (there are some definite quirks here, along with inconsistencies about globals.mAttachParent)
-	PopulateNodeCustom(globals);
-
-	for(LayoutNode* child : mChild)
-		child->PostAttach();
-
-	for(LayoutNode* child : mChild)
-	{
-		UIAttach childParent = globals.mAttachParent;
-		PopulateNodePreChildCustom(child, childParent);
-
-		child->PopulateRecursive(childParent, provider);
-	}
-}
-#else
 UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 {
 	// create this nodes root
@@ -225,7 +193,6 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(bool isRoot)
 
 	return rootControl;
 }
-#endif
 
 void Layout_Free()
 {
@@ -236,8 +203,6 @@ void Layout_Free()
 // StackLayoutNode
 //
 
-#define NEW_STACK
-
 StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 {
@@ -246,8 +211,7 @@ StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
 
 UIControl* StackLayoutNode::CreateRootControl()
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateStackContainer();
+	return gUIMain->GetFactory()->CreateStackContainer();
 }
 
 UIContainer::Setup* StackLayoutNode::Container_CreateSetup()
@@ -291,169 +255,14 @@ void StackLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICon
 	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
 }
 
-#if 0
-void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
-{
-#ifdef NEW_STACK
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	uiFactory->SetState(&globals); // TODO: fixme - horrible hack so we can call UIFactory::Create() methods, which deref GtkUIFactory::mGlobals, for bad reasons
-
-	UIStackContainer::Setup* setup = new UIStackContainer::Setup();
-
-	// foreach child (the children will be the pages)
-	int childIndex = 0;
-	for(LayoutNode* child : mChild)
-	{
-		PageData& pageData = mPageData[childIndex];
-		size_t pageIndex = setup->AddPage(pageData.mPageName, pageData.mPageIcon);
-
-		#if 0 // currently we won't get any controls. possibly if we could fix LinearLayoutNode::CreateControls() to make their UIControls, we'd have more consistency and this could work
-		// create controls for this child
-		// since the child is a container (UIBoxContainer or UIGridContainer) it is still a control
-		std::vector<UIControl*> childControls;
-		if (child->CreateControls(globals, childControls) == false)
-			break;
-
-		// add children as usual
-		for(UIControl* control : childControls)
-		{
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-				setup->AddChild(control, pageIndex);
-		}
-		#endif
-
-		childIndex++;
-	}
-
-	// per LinearLayoutNode::PopulateNodeCustom()...
-	// create the container
-	UIStackContainer* container = uiFactory->CreateStackContainer(setup);
-	mControls.push_back(container);
-
-	// build pages and add child containers
-	gUIMain->ApplyLayout(mControls);
-
-	/* GtkUIStackContainer already adds the newly created container to attachParent	(for better or worse)
-	// add us to our parent
-	// note we modify globals.mAttachParent, but afaics is unused
-	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
-	uiFactory->InitAttach(globals.mAttachParent, container); // see comment in GtkUIStackContainer ctor, globals.mAttachParent won't be used
-	GtkWidget* stack = (GtkWidget*)globals.mAttachParent.mData;
-	gtk_container_add(GTK_CONTAINER(containerParent), stack);
-	*/
-
-#else
-	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
-
-	mSidebar = Sidebar::Static_Create();
-
-	// stack: afaics one uber high page which the sidebar scrolls to individual pages of
-	mStack = gtk_stack_new();
-	assert(mStack);
-	gtk_stack_set_transition_type(GTK_STACK(mStack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
-
-	// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
-	GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);
-	gtk_container_add(GTK_CONTAINER(rscroll), mStack);
-
-	if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
-	{
-		// add things to hbox
-		gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 5);
-		gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
-
-		// add the hbox to the vbox (expanded to max remaining size and filling)
-		gtk_box_pack_start(GTK_BOX(attachParent), hbox, true, true, 0);
-	}
-
-	globals.mAttachParent.mData = mStack;
-#endif
-}
-
-// for each child of the stack (a page), create a custom container to attach to the stack
-void StackLayoutNode::PopulateNodePreChildCustom(LayoutNode* child, UIAttach& attach)
-{
-#ifdef NEW_STACK
-	// we've already created the pages
-	// but currently there is no way to get the attach point for this child
-	// (tbh it's not even clear how to get the data for this child :P)
-
-	// we need some way of determining the index and this evidently still works
-	int childIndex = -1;
-	for(int i = 0; i < mChild.size(); ++i)
-		if (mChild[i] == child)
-			childIndex = i;
-	assert(childIndex != -1);
-
-	// all we need to do is set attach
-	// - everything to do with creating the page has been done
-	// - and everything to do with adding controls to it will happen after this point
-	assert(mControls.size() == 1); // we should have 1 control and it should be a UIStackContainer
-	mControls[0]->mImpl->InitAttachForChild(childIndex, attach);
-#else	
-	PageData* pageData = nullptr;
-	for(int i = 0; i < mChild.size(); ++i)
-		if (mChild[i] == child)
-			pageData = &mPageData[i];
-	assert(pageData);
-
-	const char* pageName = pageData->mPageName.c_str();
-	printf("add page %s\n", pageName);
-
-	// create a container
-	GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	assert(vbox);
-
-	// add vbox to stack
-	gtk_stack_add_titled(GTK_STACK(mStack), vbox, pageName, pageName);
-
-	// register with sidebar
-	mSidebar->AddRow(mStack, pageName, pageData->mPageIcon);		
-
-	attach.mData = vbox;
-#endif	
-}
-#endif
-
 //
 // SeparatorLayoutNode
 //
 
-#if 1
 UIControl* SeparatorLayoutNode::CreateRootControl()
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
+	return gUIMain->GetFactory()->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize (or have knowledge of its parent and infer)
 }
-#else
-void SeparatorLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
-{
-#if 0
-	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
-
-	GtkWidget* separator = gtk_separator_new(GTK_ORIENTATION_VERTICAL); // TODO: one day this will need to serialize
-	gtk_box_pack_start(GTK_BOX(attachParent), separator, false, false, 2);
-
-	globals.mAttachParent.mData = separator;
-#else
-	// create our controller and add it to mControls
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	UISeparator* separator = uiFactory->CreateSeparator(EOrientation::Vertical); // TODO: one day this will need to serialize
-	mControls.push_back(separator);
-
-	// largely redundant, as GtkUISeparator doesn't implement ApplyLayout(), but can set size
-	gUIMain->ApplyLayout(mControls);
-
-	// set globals.mAttachParent, but tbh only as a way to get the GtkWidget we created
-	// so we can add it to the current parent
-	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
-	uiFactory->InitAttach(globals.mAttachParent, separator);
-	GtkWidget* widget = (GtkWidget*)globals.mAttachParent.mData;
-	gtk_container_add(GTK_CONTAINER(containerParent), widget);
-#endif
-}
-#endif
 
 //
 // GridLayoutNode
@@ -464,12 +273,9 @@ GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
 {
 }
 
-#if 1
-
 UIControl* GridLayoutNode::CreateRootControl()
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateGridContainer();
+	return gUIMain->GetFactory()->CreateGridContainer();
 }
 
 UIContainer::Setup* GridLayoutNode::Container_CreateSetup()
@@ -492,104 +298,6 @@ void GridLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICont
 
 	gUIMain->GetFactory()->ContainerApply(*container, *containerSetup);
 }
-#else
-void GridLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
-{
-#if 1
-	UIFactory* uiFactory = gUIMain->GetFactory();
-
-	// it's a bit odd, but each child doesn't have its own container, all children's controls are owned are contained by 'this' node
-	UIGridContainer::Setup* setup = new UIGridContainer::Setup();
-
-	// foreach child
-	for(LayoutNode* cellNode : mChild)
-	{
-		int colIdx = mChildToColumn[cellNode];
-			std::vector<UIControl*> controls;
-
-			if (cellNode->CreateControls(globals, controls) == false)
-				break;
-				
-			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-			constexpr size_t deviceColumns = 2;
-			for(int x = 0; x < std::min(controls.size(), (size_t)deviceColumns); ++x)
-			{
-				UIControl* control = controls[x];
-				GtkUIControl* native = (GtkUIControl*)control->mImpl;
-				if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-					setup->AddChild(control, colIdx * deviceColumns + x);
-			}
-	}
-
-	UIGridContainer* container = uiFactory->CreateGridContainer(setup);
-	mControls.push_back(container);
-
-	// follow UINode::CreateControls(), which calls ApplyLayout() immediately after creating controls
-	// LiveDevice does it in CreateUI(), which is effectively the same - ie. after the DeviceUI is created
-	gUIMain->ApplyLayout(mControls);
-
-	// backup current parent
-	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
-
-	// get the GtkWidget from the box and update AttachParent to point to it
-	uiFactory->InitAttach(globals.mAttachParent, container);
-
-	// add newly set mAttachParent to containerParent
-	GtkWidget* grid = (GtkWidget*)globals.mAttachParent.mData;
-	gtk_container_add(GTK_CONTAINER(containerParent), grid);
-#else
-	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
-	
-	GtkWidget* grid = gtk_grid_new();
-	gtk_container_add(GTK_CONTAINER(attachParent), grid);
-
-	gtk_grid_set_row_spacing(GTK_GRID(grid), 2);
-	gtk_grid_set_column_spacing(GTK_GRID(grid), 2);
-
-	// temporarily patch globals.mAttachParent to be the grid (as we're adding a level of hierarchy).
-	// note that in CreateUI() through to GtkUIControl creation it will only be the prospective parent.
-	// it can only be assumed actually attached in GtkUIControl::PostAttach() later.
-	// possibly we could make this less weird by copy-ctor'ing globals and passing the copied one
-	globals.mAttachParent.mData = grid;
-
-	size_t numColumns = mChild.size();
-	std::vector<int> row; // row number for each of the columns
-	for(LayoutNode* columnNode : mChild)
-		row.push_back(0);
-
-	int colIdx = 0;
-	for(LayoutNode* columnNode : mChild)
-	{
-		for(LayoutNode* cellNode : columnNode->mChild)
-		{
-			int rowIdx = row[colIdx];
-			std::vector<UIControl*> controls;
-
-			if (cellNode->CreateControls(globals, controls) == false)
-				break;
-
-			// each column in the .ini is actually two columns of grid; button + slider (slider is optional)
-			constexpr size_t deviceColumns = 2;
-			for(int x = 0; x < std::min(controls.size(), (size_t)deviceColumns); ++x)
-			{
-				UIControl* control = controls[x];
-				GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-				{
-					GtkWidget* widget = native->GetWidget();
-
-					gtk_grid_attach(GTK_GRID(grid), widget, colIdx * deviceColumns + x, rowIdx, 1, 1);
-				}
-			}
-
-			row[colIdx]++;
-		}
-
-		colIdx++;
-	}
-#endif
-}
-#endif
 
 //
 // LinearLayoutNode
@@ -609,15 +317,13 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 	hNode->GetBool("fill", mFill);
 }
 
-#if 1
 // - due to the current setup, we need to create the Setup here, as UIControl::ApplyLayout() 
 //   assumes we'll add children to the mSetup which went to the UIControl ctor.
 //   it doesn't actually require that the children are added to the mSetup until ApplyLayout() so we can be a bit cheeky and hold onto it
 // - ultimately i hope we can separate everything to do with packing from UIControl::Setup, into a separate structure
 UIControl* LinearLayoutNode::CreateRootControl()
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateBoxContainer(mOrientation);
+	return gUIMain->GetFactory()->CreateBoxContainer(mOrientation);
 }
 
 UIContainer::Setup* LinearLayoutNode::Container_CreateSetup()
@@ -644,112 +350,6 @@ void LinearLayoutNode::Container_AttachChildNodes(UIContainer* rootControl, UICo
 
 	gUIMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
 }
-
-#else
-void LinearLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
-{
-#if 1
-	UIFactory* uiFactory = gUIMain->GetFactory();
-
-	// it's a bit odd, but each child doesn't have its own container, all children's controls are owned are contained by 'this' node
-	UIBoxContainer::Setup* setup = new UIBoxContainer::Setup(mOrientation == GTK_ORIENTATION_HORIZONTAL ? EOrientation::Horizontal : EOrientation::Vertical);
-
-	// foreach child
-	for(LayoutNode* child : mChild)
-	{
-		// gather the controls 
-		// note that UINode's CreateControls() implementation will add UIControls it creates to its own mControls[] via its SetControlCreatedHandler call
-		std::vector<UIControl*> childControls;
-		bool shouldFillParent = false;
-
-		if (child->CreateControls(globals, childControls) == false)
-			break;
-
-		// add all of those controls to globals.mAttachParent, with the specified padding (applied to all)
-		bool packExpand = false;
-		bool packFill = false;
-		int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
-		
-		for(UIControl* control : childControls) // where has the GetNeedsAdd() logic gone. do we need it here
-		{
-			// things like Chooser have complex composition (ie. have their own nested containers), in this case they already have a parent assigned
-			// so we should not attempt to parent them to our this container
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-				setup->AddChild(control, packExpand, packFill, packPadding);
-		}
-	}
-
-	UIBoxContainer* container = uiFactory->CreateBoxContainer(setup);
-	mControls.push_back(container);
-
-	// follow UINode::CreateControls(), which calls ApplyLayout() immediately after creating controls
-	// LiveDevice does it in CreateUI(), which is effectively the same - ie. after the DeviceUI is created
-	gUIMain->ApplyLayout(mControls);
-
-	// backup current parent
-	GtkWidget* containerParent = (GtkWidget*)globals.mAttachParent.mData;
-
-	// get the GtkWidget from the box and update AttachParent to point to it
-	uiFactory->InitAttach(globals.mAttachParent, container);
-
-	// add newly set mAttachParent to containerParent
-	// fix for box's container_add doesn't auto-fill
-	GtkWidget* box = (GtkWidget*)globals.mAttachParent.mData;
-	if (GTK_IS_BOX(containerParent))
-		gtk_box_pack_start(GTK_BOX(containerParent), box, mFill, mFill, 0);
-	else
-		gtk_container_add(GTK_CONTAINER(containerParent), box);
-#else
-	GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData;
-	GtkWidget* box = gtk_box_new(mOrientation, 0);
-
-	// fix for box's container_add doesn't auto-fill
-	if (GTK_IS_BOX(attachParent))
-		gtk_box_pack_start(GTK_BOX(attachParent), box, mFill, mFill, 0);
-	else
-		gtk_container_add(GTK_CONTAINER(attachParent), box);
-
-	// patch parent, see comment in GridLayout::PopulateNodeCustom()
-	globals.mAttachParent.mData = box;
-
-	// foreach child
-	for(LayoutNode* child : mChild)
-	{
-		// gather the controls 
-		std::vector<UIControl*> controls;
-		bool shouldFillParent = false;
-
-		if (child->CreateControls(globals, controls) == false)
-			break;
-
-		bool packExpand = false;
-		bool packFill = false;
-		int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
-		if (shouldFillParent)
-		{
-			packExpand = true;
-			packFill = true;
-			packPadding = 0;
-		}
-
-		// add all of those controls (except the ones already contained) to globals.mAttachParent, with the specified padding (applied to all)
-		for(UIControl* control : controls)
-		{
-			GtkUIControl* native = (GtkUIControl*)control->mImpl;
-
-			if (native->GetNeedsAdd()) // weird quirk: contained objects have already been added
-			{
-				GtkWidget* widget = native->GetWidget();
-				GtkWidget* oldParent = gtk_widget_get_parent(widget);
-
-				gtk_box_pack_start(GTK_BOX(globals.mAttachParent.mData), widget, packExpand, packFill, packPadding);
-			}
-		}
-	}
-#endif
-}
-#endif
 
 //
 // DeviceLayoutNode
@@ -786,8 +386,7 @@ bool DeviceLayoutNode::IsValid() const
 // cloned from same UINode method. see there as we inherit all its issues
 UIControl* DeviceLayoutNode::CreateRootControl()
 {
-	UIFactory* uiFactory = gUIMain->GetFactory();
-	return uiFactory->CreateBoxContainer(EOrientation::Horizontal);
+	return gUIMain->GetFactory()->CreateBoxContainer(EOrientation::Horizontal);
 }
 
 bool DeviceLayoutNode::CreateControls(std::vector<UIControl*>& outControls)
