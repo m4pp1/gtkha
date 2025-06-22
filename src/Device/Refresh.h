@@ -5,7 +5,7 @@
 struct Device;
 class  Source;
 class  MessageWorker;
-struct UINode;
+struct UILayoutNode;
 class  RefreshThread;
 
 struct RefreshMessage : Message
@@ -35,7 +35,7 @@ public:
 	// Device registration
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
-	void AddUINode(UINode* uiNode, const float updateFrequency);
+	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
 	void AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency);
 	MessageWorker* GetWorker(const float updateFrequency);
 

@@ -20,7 +20,7 @@
 
 void Layout_UIInit(UIMain* uiMain)
 {
-	UINode::Static_SetUIMain(uiMain);
+	UILayoutNode::Static_SetUIMain(uiMain);
 }
 
 //

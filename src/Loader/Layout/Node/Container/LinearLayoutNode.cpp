@@ -11,8 +11,8 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
-			UINode::Static_LayoutLoad(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
+		else if (UILayoutNode::Static_IsValid(hNodeChild, lNode, init))
+			UILayoutNode::Static_LayoutLoad(hNodeChild, UILayoutNode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
 		else
 			DeviceLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
 	}

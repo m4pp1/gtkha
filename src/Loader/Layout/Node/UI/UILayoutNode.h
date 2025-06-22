@@ -9,7 +9,7 @@
 #include <mutex>
 
 struct HNode;
-struct UINode;
+class  UILayoutNode;
 class  RefreshHandler;
 class  UIMain;
 class  MessageWorker;
@@ -22,27 +22,27 @@ struct UINodeMessage : Message
 	virtual size_t GetSize() const override { return sizeof(*this); }
 	virtual std::string Describe() const override { return "dummy"; }
 
-	UINode* mNode;
+	UILayoutNode* mNode;
 	const PropertyData* mChangedProperty;
 };
 
 // node in visual hierarchy
-class UINode : public Reflectable, public LayoutNode, public ControlCreatedHandler
+class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, UINode* lNode, const LayoutNode::InitData& init)
+	static void Static_LayoutLoad(const HNode* hNode, UILayoutNode* lNode, const LayoutNode::InitData& init)
 	{
 	}
 
-	UINode(const HNode* hNode, const InitData& init);
-	~UINode();
+	UILayoutNode(const HNode* hNode, const InitData& init);
+	~UILayoutNode();
 
 	//
 	static void Static_SetUIMain(UIMain* uiMain);
 
 	// TODO: idk what happens with this
 	static const bool Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
-	static UINode* Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
+	static UILayoutNode* Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
 
 	// populate local Properties from layout
 	virtual void Load(const HNode& hNode);
@@ -80,7 +80,7 @@ public:
 
 	// called on main thread from tick: copy any updated property data to mControls[]
 	// derived classes should call base update *after* they've updated
-	static void Static_MainUpdate(UINode* uiNode); // external callers should use this, consider Main_Update() as private.
+	static void Static_MainUpdate(UILayoutNode* uiNode); // external callers should use this, consider Main_Update() as private.
 	virtual void Main_Update();
 
 	static void Static_Control_Callback(void* param, UIControl* control);

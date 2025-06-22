@@ -18,12 +18,12 @@
 static UIMain* gUIMain;
 static bool gInCallback; // equivalent of same flag in LiveDevice to prevent reentrancy when we update ui
 
-void UINode::Static_SetUIMain(UIMain* uiMain)
+void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
 {
 	gUIMain = uiMain;
 }
 
-UINode::UINode(const HNode* hNode, const InitData& init)
+UILayoutNode::UILayoutNode(const HNode* hNode, const InitData& init)
 	: LayoutNode(hNode, init)
 	, mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
 {
@@ -31,14 +31,14 @@ UINode::UINode(const HNode* hNode, const InitData& init)
 		mUpdateFrequency = atof(value);
 }
 
-UINode::~UINode()
+UILayoutNode::~UILayoutNode()
 {
 	for(UIControl* control : mControls)
 		delete control;
 }
 
 // from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
-void UINode::Load(const HNode& hNode)
+void UILayoutNode::Load(const HNode& hNode)
 {
 	bool error = false;
 	const char* label = nullptr;
@@ -90,7 +90,7 @@ void UINode::Load(const HNode& hNode)
 	assert(!error); // potentially we could return an error here instead
 }
 
-void UINode::RegisterForRefresh(RefreshHandler& refresh)
+void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 {
 	if (mIsDynamic)
 		refresh.AddUINode(this, mUpdateFrequency);
@@ -98,18 +98,18 @@ void UINode::RegisterForRefresh(RefreshHandler& refresh)
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
-void UINode::_CreateControls(UIFactory* uiFactory)
+void UILayoutNode::_CreateControls(UIFactory* uiFactory)
 {
 	uiFactory->SetControlCreatedHandler(this);
 }
 
-void UINode::PostAttach()
+void UILayoutNode::PostAttach()
 {
 	// moved from UINodeLayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
 }
 
-void UINode::Main_Update()
+void UILayoutNode::Main_Update()
 {
 	gInCallback = true;
 	gUIMain->CopyUIControlToNative(mControls);
@@ -120,7 +120,7 @@ void UINode::Main_Update()
 //
 //
 
-class LabelUINode : public UINode
+class LabelUINode : public UILayoutNode
 {
 public:
 	// static
@@ -137,7 +137,7 @@ public:
 
 	// UINode
 	LabelUINode(const HNode* hNode, const InitData& init)
-		: UINode(hNode, init)
+		: UILayoutNode(hNode, init)
 	{
 		if (strlen(mGetCmd.Get()))
 			mIsDynamic = true;
@@ -145,7 +145,7 @@ public:
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::_CreateControls(uiFactory);
+		UILayoutNode::_CreateControls(uiFactory);
 
 		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
@@ -192,7 +192,7 @@ public:
 //
 //
 
-class BaseButtonUINode : public UINode
+class BaseButtonUINode : public UILayoutNode
 {
 public:
 	// Reflectable
@@ -203,7 +203,7 @@ public:
 
 	// UINode
 	BaseButtonUINode(const HNode* hNode, const InitData& init)
-		: UINode(hNode, init)
+		: UILayoutNode(hNode, init)
 	{
 	}
 
@@ -261,7 +261,7 @@ public:
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::_CreateControls(uiFactory);
+		UILayoutNode::_CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateButton();
 
@@ -308,7 +308,7 @@ public:
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::_CreateControls(uiFactory);
+		UILayoutNode::_CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
 
@@ -382,7 +382,7 @@ public:
 // intent is this replaces DeviceLayoutNode
 //
 
-class DeviceUINode : public UINode, Refreshable
+class DeviceUINode : public UILayoutNode, Refreshable
 {
 public:
 	// static
@@ -396,7 +396,7 @@ public:
 
 	// UINode
 	DeviceUINode(const HNode* hNode, const InitData& init)
-		: UINode(hNode, init)
+		: UILayoutNode(hNode, init)
 	{
 	}
 
@@ -419,7 +419,7 @@ public:
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
 	{
-		UINode::_CreateControls(uiFactory);
+		UILayoutNode::_CreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
 		mButton->mEnabled = false;
@@ -529,9 +529,9 @@ public:
 //
 
 //UINode* CreateUINode(const HNode& hNode)
-UINode* UINode::Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
+UILayoutNode* UILayoutNode::Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
 {
-	UINode* ret = nullptr;
+	UILayoutNode* ret = nullptr;
 
 	// if nothing else, we can macro this
 	if (hNode->mName == LabelUINode::Static_GetNodeName())
@@ -561,9 +561,9 @@ UINode* UINode::Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLay
 	return ret;
 }
 
-const bool UINode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+const bool UILayoutNode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
-	if (UINode* dummy = Static_CreateChildFrom(hNode, parentLayoutNode, init, true))
+	if (UILayoutNode* dummy = Static_CreateChildFrom(hNode, parentLayoutNode, init, true))
 	{
 		// undo CreateChild()
 		std::vector<LayoutNode*>& vec = parentLayoutNode->mChildNodes;
@@ -588,7 +588,7 @@ class UINodeMessageHandler : public MessageHandler
 		UINodeMessage* nodeMessage = reinterpret_cast<UINodeMessage*>(message);
 		assert(nodeMessage);
 	
-		UINode* node = nodeMessage->mNode;
+		UILayoutNode* node = nodeMessage->mNode;
 		node->Worker_Message(*nodeMessage);
 		assert(node->mLockCount);
 		node->mLockCount--;
@@ -602,13 +602,13 @@ class UINodeMessageHandler : public MessageHandler
 	}
 } gUINodeMessageHandler;
 
-void UINode::Static_Control_Callback(void* param, UIControl* control)
+void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
 	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	if (gInCallback)
 		return;
 
-	UINode* uiNode = (UINode*)param;
+	UILayoutNode* uiNode = (UILayoutNode*)param;
 
 	// void LiveDevice::ProcessEvent(UIControl* control)
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
@@ -645,7 +645,7 @@ void UINode::Static_Control_Callback(void* param, UIControl* control)
 	}
 }
 
-UIControl* UINode::CreateRootControl(UIMain* uiMain)
+UIControl* UILayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	UIFactory* uiFactory = uiMain->GetFactory();
 	UIControl* box = uiFactory->CreateBoxContainer(EOrientation::Horizontal);
@@ -658,7 +658,7 @@ UIControl* UINode::CreateRootControl(UIMain* uiMain)
 }
 
 //void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
-bool UINode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls)
+bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls)
 {
 	UIFactory::CallbackData callbackData;
 	callbackData.mCallbackFunction = Static_Control_Callback;
@@ -706,7 +706,7 @@ bool UINode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls
 	return true;
 }
 
-void UINode::Static_MainUpdate(UINode* uiNode)
+void UILayoutNode::Static_MainUpdate(UILayoutNode* uiNode)
 {
 	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves

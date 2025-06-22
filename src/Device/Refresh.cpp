@@ -83,8 +83,8 @@ public:
 						refreshable->Refreshed();
 					}
 			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
-			for (UINode* node : mUINodes)
-				UINode::Static_MainUpdate(node);
+			for (UILayoutNode* node : mUINodes)
+				UILayoutNode::Static_MainUpdate(node);
 
 			mData.mNewDevices.clear();
 			mData.mState = State::Idle;
@@ -130,7 +130,7 @@ public:
 			factory->Worker_UpdateState(newDevice);
 			newDevices.push_back(newDevice);
 		}
-		for (UINode* node : mUINodes)
+		for (UILayoutNode* node : mUINodes)
 			if (node->mLockCount == 0)
 				node->Worker_Refresh();
 
@@ -180,7 +180,7 @@ protected:
 
 	std::vector<Source*> mSources;
 	std::vector<Device*> mReaderDevices;
-	std::vector<UINode*> mUINodes;
+	std::vector<UILayoutNode*> mUINodes;
 	std::vector<Refreshable*> mRefreshables;
 	
 	std::vector<Device*> mAllDevices;
@@ -262,7 +262,7 @@ void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFre
 	targetThread->mAllDevices.push_back(readerDevice);
 }
 
-void RefreshHandler::AddUINode(UINode* uiNode, const float updateFrequency)
+void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 	uiNode->mWorker = targetThread->mWorker;

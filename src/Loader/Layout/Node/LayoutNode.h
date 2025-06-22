@@ -53,7 +53,7 @@ public:
 	// - all layout nodes need a root control
 	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
 	virtual UIControl* CreateRootControl(UIMain* uiMain) = 0;
-	// UINode/UIDeviceNodes are slightly different: 
+	// UILayoutNode/UIDeviceNodes are slightly different: 
 	// - their contents is not created from LayoutNodes
 	// - they do still have a single RootControl (eg. a frame/hbox)
 	// - but all their other controls can be conisdered supplemental (and are parented to the root)
@@ -68,7 +68,7 @@ public:
 	virtual void PostAttach() {}
 
 protected:
-	friend class UINode;
+	friend class UILayoutNode;
 	friend class LinearLayoutNode;
 
 	std::string mName;

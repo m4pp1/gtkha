@@ -39,7 +39,7 @@ bool DeviceLayoutNode::IsValid() const
 	return mDevice && mLiveDevice;
 }
 
-// cloned from same UINode method. see there as we inherit all its issues
+// cloned from same UILayoutNode method. see there as we inherit all its issues
 UIControl* DeviceLayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	return uiMain->GetFactory()->CreateBoxContainer(EOrientation::Horizontal);
