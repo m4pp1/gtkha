@@ -14,7 +14,6 @@
 #include "Device/DeviceMessageWorkerData.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
-#include <gtk/gtk.h>
 
 //#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 #define USE_SCRIPTS // use builtin hue when disabled

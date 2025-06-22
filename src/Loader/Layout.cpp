@@ -15,8 +15,6 @@
 #include "Loader/Sidebar.h"
 #include "Device/Live/LiveDevice.h"
 #include "Device/BaseClasses/Device.h"
-#include "UI/GTK/GTKUIControl.h"
-#include "UI/GTK/GTKUIMain.h"
 #include "UI/UIMain.h"
 #include "UINode/UINode.h"
 #include "Util/atoi_safe.h"
@@ -854,11 +852,8 @@ bool DeviceLayoutNode::CreateControls(std::vector<UIControl*>& outControls)
 	// - outControls[] are all added as children of the root
 	UIBoxContainer::Setup setup;
 	for(UIControl* control : outControls)
-	{
-		GtkUIControl* native = (GtkUIControl*)control->mImpl;
-		if (native->GetNeedsAdd())
+		if (gUIMain->ControlNeedsContainerAdd(control))
 			setup.AddChild(control, packExpand, packFill, packPadding);
-	}
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
 	assert(mControls.size() == 1); // since DeviceUI maintains its own controls array, this should just contain the root control

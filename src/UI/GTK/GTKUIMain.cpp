@@ -16,6 +16,12 @@ public:
 		delete mFactory;
 	}
 
+	virtual bool ControlNeedsContainerAdd(UIControl* control) const override
+	{
+		const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
+		return nativeControl->GetNeedsAdd();
+	}
+
 	virtual void CopyNativeToUIControl(TControlArray& Controls) override
 	{
 		for(size_t id = 0; id < Controls.size(); ++id)

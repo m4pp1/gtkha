@@ -12,6 +12,8 @@ public:
 
 	typedef std::vector<UIControl*> TControlArray;
 
+	virtual bool ControlNeedsContainerAdd(UIControl* control) const = 0;
+
 	virtual void CopyNativeToUIControl(TControlArray& Controls) = 0;
 	virtual void CopyUIControlToNative(const TControlArray& Controls) = 0;
 	virtual void ApplyLayout(TControlArray& Controls) = 0;
