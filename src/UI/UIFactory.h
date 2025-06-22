@@ -8,11 +8,6 @@ public:
 	virtual void ControlCreated(UIControl* control) = 0;
 };
 
-struct UIAttach
-{
-	void* mData = nullptr;
-};
-
 class UIFactory
 {
 public:
@@ -22,7 +17,6 @@ public:
 	// state which persists accross several Create* calls()
 	struct State
 	{
-		UIAttach mAttachParent;
 	};
 	virtual void SetState(const State* state) = 0; // dodgy: data is often created on the stack
 	struct CallbackData
@@ -33,8 +27,6 @@ public:
 	void PushCallbackData(const CallbackData& callback) { mCallbackDatas.push_back(callback); }
 	void PopCallbackData() { mCallbackDatas.pop_back(); }
 	void SetControlCreatedHandler(ControlCreatedHandler* handler) { mControlCreatedHandler = handler; }
-
-	virtual void InitAttach(UIAttach& attach, UIControl* control) = 0;
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, bool justifyCentre = false) = 0;

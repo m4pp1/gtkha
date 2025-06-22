@@ -139,7 +139,7 @@ public:
 	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState, const UIStackContainer::Setup* setup)
 		: GtkUIControl(globals, uiState)
 	{
-		GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
+		//GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
 
 		// mainly code moved from: void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
@@ -234,12 +234,6 @@ ret = hbox;
 				gtk_container_add(GTK_CONTAINER(parentWidget), childNative->GetWidget());
 			#endif
 		}
-	}
-
-	// afaics this is now redundant
-	virtual void InitAttachForChild(int pageIndex, UIAttach& attach) override
-	{
-		attach.mData = mPageBox[pageIndex];
 	}
 
 	virtual void ConnectSignals(void* callbackData) override

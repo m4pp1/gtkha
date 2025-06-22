@@ -3,7 +3,6 @@
 #include "Property/PropertyReflect.h"
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
-struct UIAttach;
 
 // Abstract UIControl state representations
 // to be manipulated by Device methods
@@ -36,11 +35,6 @@ class UIControlImpl
 {
 public:
 	virtual ~UIControlImpl() {}
-
-	// temp hack for Stack: currently we don't have all the child UIComponents (eg. grid, linear)
-	// when we construct it setup and there's no way of communicating with it after that point
-	// (arguably there should be, just updating properties is a little unusual)
-	virtual void InitAttachForChild(int pageIndex, UIAttach& attach) { assert(false); }
 };
 
 // - UIControl holds the various Properties for an individual control.

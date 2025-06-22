@@ -64,7 +64,7 @@ struct LayoutNode
 		}
 	}
 
-	void PopulateRecursive(UIAttach& parent, GtkCssProvider* provider);
+	//void PopulateRecursive(UIAttach& parent, GtkCssProvider* provider);
 
 	static constexpr int Layout_NodeType = 'NODE';
 	virtual int Layout_GetType() const { return Layout_NodeType; }
