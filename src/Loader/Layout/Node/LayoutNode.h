@@ -1,0 +1,85 @@
+#pragma once
+#include "common.h"
+#include "UI/UIControl.h"
+#include "Util/Config/HNode.h"
+#include "UI/UIMain.h"
+#include "UI/UIFactory.h"
+
+class  RefreshHandler;
+class  UIMain;
+
+class LayoutNode
+{
+public:
+	struct InitData
+	{
+		InitData(RefreshHandler& refresh)
+			: mRefresh(refresh)
+		{
+		}
+	
+		RefreshHandler& mRefresh;
+	};
+	
+	LayoutNode(const HNode* hNode, const InitData& init);
+	virtual ~LayoutNode();
+
+	template<typename T=LayoutNode>
+	T* CreateChild(const HNode* hNodeChild, const InitData& init)
+	{
+		T* lNodeChild = new T(hNodeChild, init);
+		if (lNodeChild->IsValid())
+		{
+			mChildNodes.push_back(lNodeChild);
+			return lNodeChild;
+		}
+		else
+		{
+			delete lNodeChild;
+			return nullptr;
+		}
+	}
+
+	static constexpr int Layout_NodeType = 'NODE';
+	virtual int Layout_GetType() const { return Layout_NodeType; }
+
+	virtual bool IsValid() const { return true; }
+
+	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
+	// recursively call this, to create and attach controls
+	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
+
+	// create the main control
+	// - all layout nodes need a root control
+	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
+	virtual UIControl* CreateRootControl(UIMain* uiMain) = 0;
+	// UINode/UIDeviceNodes are slightly different: 
+	// - their contents is not created from LayoutNodes
+	// - they do still have a single RootControl (eg. a frame/hbox)
+	// - but all their other controls can be conisdered supplemental (and are parented to the root)
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
+	// so we instead add these virtuals to handle this
+	// only container types need implement these functions
+	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
+	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
+	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
+
+	virtual void PostAttach() {}
+
+protected:
+	friend class UINode;
+	friend class LinearLayoutNode;
+
+	std::string mName;
+	std::string mID;
+	struct PackingForParent
+	{
+		bool mFill = false;
+	} mPackingForParent;
+
+	std::vector<LayoutNode*> mChildNodes;
+	std::vector<UIControl*> mControls;
+};
+
+void LayoutLoad_Fail(const HNode* hNode);

@@ -27,7 +27,7 @@
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
-#include "Loader/Layout.h" // TODO:
+#include "Loader/Layout/Layout.h" // TODO:
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Device/Live/LiveDevice.h"

@@ -5,7 +5,7 @@
 #include "Message/Message.h"
 #include "Property/PropertyReflect.h"
 #include "UI/UIFactory.h"
-#include "Loader/Layout.h"
+#include "Loader/Layout/Node/LayoutNode.h"
 #include <mutex>
 
 struct HNode;
@@ -30,6 +30,10 @@ struct UINodeMessage : Message
 class UINode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:
+	static void Static_LayoutLoad(const HNode* hNode, UINode* lNode, const LayoutNode::InitData& init)
+	{
+	}
+
 	UINode(const HNode* hNode, const InitData& init);
 	~UINode();
 

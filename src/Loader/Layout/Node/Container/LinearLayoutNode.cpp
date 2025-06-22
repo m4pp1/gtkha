@@ -1,0 +1,62 @@
+#include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Loader/Layout/Node/Container/GridLayoutNode.h"
+#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
+#include "Loader/Layout/Node/UI/UINode.h"
+
+void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
+{
+	for(const HNode* hNodeChild : hNode->mChildren)
+	{
+		if (hNodeChild->mName == "grid")
+			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "linear")
+			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (UINode::Static_IsValid(hNodeChild, lNode, init))
+			UINode::Static_LayoutLoad(hNodeChild, UINode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
+		else
+			DeviceLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
+	}
+}
+
+LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
+	: LayoutNode(hNode, init)
+{
+	if (const char* value = hNode->GetValue("orient"))
+		if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
+			mOrientation = EOrientation::Vertical;
+		else if (!strcmp(value, "horizontal"))
+			mOrientation = EOrientation::Horizontal;
+		else
+			assert(false);
+
+	hNode->GetBool("fill", mFill);
+}
+UIControl* LinearLayoutNode::CreateRootControl(UIMain* uiMain)
+{
+	return uiMain->GetFactory()->CreateBoxContainer(mOrientation);
+}
+
+UIContainer::Setup* LinearLayoutNode::Container_CreateSetup(UIMain* uiMain)
+{
+	return new UIBoxContainer::Setup;
+}
+
+void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+{
+	bool packExpand = false;
+	bool packFill = false;
+	int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
+	if (childNode->mPackingForParent.mFill)
+		packExpand = packFill = true;
+
+	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
+	boxSetup->AddChild(childRoot, packExpand, packFill, packPadding);
+}
+
+void LinearLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+{
+	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
+	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
+
+	uiMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
+}
