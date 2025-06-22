@@ -27,8 +27,9 @@ struct UINodeMessage : Message
 };
 
 // node in visual hierarchy
-struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
+class UINode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
+public:
 	UINode(const HNode* hNode, const InitData& init);
 	~UINode();
 
@@ -77,6 +78,8 @@ struct UINode : Reflectable, public LayoutNode, ControlCreatedHandler
 	// derived classes should call base update *after* they've updated
 	static void Static_MainUpdate(UINode* uiNode); // external callers should use this, consider Main_Update() as private.
 	virtual void Main_Update();
+
+	static void Static_Control_Callback(void* param, UIControl* control);
 
 	bool mIsDynamic = false;
 	MessageWorker* mWorker = nullptr;

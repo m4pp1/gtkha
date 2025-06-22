@@ -7,8 +7,9 @@ class  Device;
 class  LiveDevice;
 class  RefreshHandler;
 
-struct LayoutNode
+class LayoutNode
 {
+public:
 	struct InitData
 	{
 		InitData(RefreshHandler& refresh)
@@ -60,8 +61,6 @@ struct LayoutNode
 		}
 	}
 
-	//void PopulateRecursive(UIAttach& parent, GtkCssProvider* provider);
-
 	static constexpr int Layout_NodeType = 'NODE';
 	virtual int Layout_GetType() const { return Layout_NodeType; }
 
@@ -89,6 +88,10 @@ struct LayoutNode
 
 	virtual void PostAttach() {}
 
+protected:
+	friend class UINode;
+	friend class LinearLayoutNode;
+
 	std::string mName;
 	std::string mID;
 	struct PackingForParent
@@ -100,8 +103,11 @@ struct LayoutNode
 	std::vector<UIControl*> mControls;
 };
 
-struct StackLayoutNode : LayoutNode
+class StackLayoutNode : public LayoutNode
 {
+public:
+	static void Static_LayoutLoad(const HNode* hNode, struct StackLayoutNode* lNode, const LayoutNode::InitData& init);
+
 	StackLayoutNode(const HNode* hNode, const InitData& init);
 
 	static constexpr int Layout_NodeType = 'STAK';
@@ -112,6 +118,7 @@ struct StackLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 	
+private:
 	struct PageData
 	{
 		std::string mPageName;
@@ -120,8 +127,9 @@ struct StackLayoutNode : LayoutNode
 	std::vector<PageData> mPageData;
 };
 
-struct SeparatorLayoutNode : LayoutNode
+class SeparatorLayoutNode : public LayoutNode
 {
+public:
 	SeparatorLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
 
 	static constexpr int Layout_NodeType = 'SEPA';
@@ -130,8 +138,11 @@ struct SeparatorLayoutNode : LayoutNode
 	virtual UIControl* CreateRootControl() override;
 };
 
-struct GridLayoutNode : LayoutNode
+class GridLayoutNode : public LayoutNode
 {
+public:
+	static void Static_LayoutLoad(const HNode* hNode, struct GridLayoutNode* lNode, const LayoutNode::InitData& init);
+
 	GridLayoutNode(const HNode* hNode, const InitData& init);
 
 	static constexpr int Layout_NodeType = 'GRID';
@@ -142,11 +153,15 @@ struct GridLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
+private:
 	std::map<LayoutNode*, int> mChildToColumn;
 };
 
-struct LinearLayoutNode : LayoutNode
+class LinearLayoutNode : public LayoutNode
 {
+public:
+	static void Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init);
+
 	LinearLayoutNode(const HNode* hNode, const InitData& init);
 
 	static constexpr int Layout_NodeType = 'LINE';
@@ -157,12 +172,16 @@ struct LinearLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
+private:
 	EOrientation mOrientation = EOrientation::Vertical;
 	bool mFill = true;
 };
 
-struct DeviceLayoutNode : LayoutNode
+class DeviceLayoutNode : public LayoutNode
 {
+public:
+	static void Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init);
+
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
 
 	virtual bool IsValid() const override;
@@ -173,6 +192,7 @@ struct DeviceLayoutNode : LayoutNode
 	static constexpr int Layout_NodeType = 'DEVI';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+private:
 	Device* mDevice = nullptr;
 	//UIBoxContainer::Setup* mBoxSetup = nullptr;
 	LiveDevice* mLiveDevice = nullptr;

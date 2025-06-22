@@ -120,8 +120,9 @@ void UINode::Main_Update()
 //
 //
 
-struct LabelUINode : UINode
+class LabelUINode : public UINode
 {
+public:
 	// static
 	static const char* Static_GetNodeName() { return "uilabel"; }
 
@@ -191,8 +192,9 @@ struct LabelUINode : UINode
 //
 //
 
-struct BaseButtonUINode : UINode
+class BaseButtonUINode : public UINode
 {
+public:
 	// Reflectable
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
@@ -236,8 +238,9 @@ struct BaseButtonUINode : UINode
 //
 //
 
-struct ButtonUINode : BaseButtonUINode
+class ButtonUINode : public BaseButtonUINode
 {
+public:
 	// static
 	static const char* Static_GetNodeName() { return "uibutton"; }
 
@@ -275,8 +278,9 @@ struct ButtonUINode : BaseButtonUINode
 //
 //
 
-struct ToggleButtonUINode : BaseButtonUINode
+class ToggleButtonUINode : public BaseButtonUINode
 {
+public:
 	const bool TogglesNoisy = true;
 
 	// static
@@ -342,7 +346,7 @@ struct ToggleButtonUINode : BaseButtonUINode
 		// but only update the UIControl data, no gtk logic will run
 		{
 			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
-			//sleep(4); // enable and breakpoint lock in Static_UINode_Callback, confirms other thread will wait
+			//sleep(4); // enable and breakpoint lock in Static_Control_Callback, confirms other thread will wait
 			mEnabled.Set(enabled);
 		}			
 	}
@@ -378,8 +382,9 @@ struct ToggleButtonUINode : BaseButtonUINode
 // intent is this replaces DeviceLayoutNode
 //
 
-struct DeviceUINode : UINode, Refreshable
+class DeviceUINode : public UINode, Refreshable
 {
+public:
 	// static
 	static const char* Static_GetNodeName() { return "uidevice"; }
 
@@ -597,7 +602,7 @@ class UINodeMessageHandler : public MessageHandler
 	}
 } gUINodeMessageHandler;
 
-void Static_UINode_Callback(void* param, UIControl* control)
+void UINode::Static_Control_Callback(void* param, UIControl* control)
 {
 	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	if (gInCallback)
@@ -656,7 +661,7 @@ UIControl* UINode::CreateRootControl()
 bool UINode::CreateControls(std::vector<UIControl*>& outControls)
 {
 	UIFactory::CallbackData callbackData;
-	callbackData.mCallbackFunction = Static_UINode_Callback;
+	callbackData.mCallbackFunction = Static_Control_Callback;
 	callbackData.mCallbackParam = this;
 	UIFactory* uiFactory = gUIMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
