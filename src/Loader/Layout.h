@@ -7,8 +7,6 @@ class  Device;
 class  LiveDevice;
 class  RefreshHandler;
 
-#define FLAT_GRID
-
 struct LayoutNode
 {
 	struct InitData
@@ -153,21 +151,8 @@ struct GridLayoutNode : LayoutNode
 	virtual void Container_AddChild(UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_AttachChildNodes(UIContainer* rootControl, UIContainer::Setup* setup) override;
 
-#ifdef FLAT_GRID
 	std::map<LayoutNode*, int> mChildToColumn;
-#endif
 };
-
-#ifdef FLAT_GRID
-#else
-struct GridColumnLayoutNode : LayoutNode
-{
-	GridColumnLayoutNode(const HNode* hNode, const InitData& init) : LayoutNode(hNode, init) {}
-
-	static constexpr int Layout_NodeType = 'GCOL';
-	virtual int Layout_GetType() const override { return Layout_NodeType; }
-};
-#endif
 
 struct LinearLayoutNode : LayoutNode
 {
