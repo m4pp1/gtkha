@@ -269,7 +269,7 @@ struct UIContainer : UIControl
 
 	struct Setup
 	{
-		~Setup()
+		virtual ~Setup()
 		{
 			for(Child& child : mChildren)
 				delete child.mPacking;
