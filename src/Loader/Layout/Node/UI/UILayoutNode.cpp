@@ -31,12 +31,6 @@ UILayoutNode::UILayoutNode(const HNode* hNode, const InitData& init)
 		mUpdateFrequency = atof(value);
 }
 
-UILayoutNode::~UILayoutNode()
-{
-	for(UIControl* control : mControls)
-		delete control;
-}
-
 // from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
 void UILayoutNode::Load(const HNode& hNode)
 {

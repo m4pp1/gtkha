@@ -25,6 +25,9 @@ LayoutNode::LayoutNode(const HNode* hNode, const InitData& init)
 
 LayoutNode::~LayoutNode()
 {
+	for(UIControl* control : mControls)
+		delete control;
+
 	for (LayoutNode* child : mChildNodes)
 		delete child;
 }
