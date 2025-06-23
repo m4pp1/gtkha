@@ -64,8 +64,8 @@ stack:
           label: Speakers
 
         mpdvolume:
-        id: MPD
-        label: MP3
+          id: MPD
+          label: MP3
 
         #select:
         #  label: Current output
