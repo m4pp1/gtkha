@@ -110,6 +110,12 @@ void UILayoutNode::Main_Update()
 	gInCallback = false;
 }
 
+UILayoutNode::~UILayoutNode()
+{
+	if (mIsDynamic)
+		RefreshHandler::Static_RemoveUINode(this);
+}
+
 //
 //
 //
@@ -395,6 +401,9 @@ public:
 	}
 	~DeviceUILayoutNode()
 	{
+		if (mDevice) RefreshHandler::Static_RemoveDevice(mDevice);
+		RefreshHandler::Static_RemoveRefreshable(this);
+
 		// delete Refreshable::mDevice, set in CreateRefreshableDevice()
 		delete mDevice;
 	}

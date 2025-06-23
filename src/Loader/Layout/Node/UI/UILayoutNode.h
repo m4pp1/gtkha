@@ -35,6 +35,7 @@ public:
 	}
 
 	UILayoutNode(const HNode* hNode, const InitData& init);
+	~UILayoutNode();
 
 	//
 	static void Static_SetUIMain(UIMain* uiMain);

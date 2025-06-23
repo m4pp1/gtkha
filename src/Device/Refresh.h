@@ -30,6 +30,9 @@ public:
 	static const float DefaultUpdateFrequency;
 
 	RefreshHandler();
+
+	static void Static_StopWorkers() { gRefreshHandler->StopWorkers(); }
+	void StopWorkers();
 	~RefreshHandler();
 
 	// Device registration
@@ -37,6 +40,15 @@ public:
 	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
 	void AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency);
+
+	// Unregistration
+	static void Static_RemoveDevice(Device* item) { gRefreshHandler->RemoveDevice(item); }
+	static void Static_RemoveUINode(UILayoutNode* item) { gRefreshHandler->RemoveUINode(item); }
+	static void Static_RemoveRefreshable(Refreshable* item) { gRefreshHandler->RemoveRefreshable(item); }
+	void RemoveDevice(Device* device);
+	void RemoveUINode(UILayoutNode* uiNode);
+	void RemoveRefreshable(Refreshable* refreshable);
+
 	MessageWorker* GetWorker(const float updateFrequency);
 
 	// called once per second
@@ -46,5 +58,6 @@ private:
 	bool Tick(const bool loggingEnabled);
 	RefreshThread* FindOrCreateThreadForUpdateFrequency(float updateFrequency);
 
+	static RefreshHandler* gRefreshHandler;
 	std::vector<RefreshThread*> mThreads;
 };

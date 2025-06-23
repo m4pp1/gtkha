@@ -479,11 +479,18 @@ int main(int argc,char** argv)
 
 		delete uiMain;
 		#endif
+
+		// stop worker threads
+		refresh.Static_StopWorkers();
+
+		// run remaining cleanup
+		Main_FreeLayout();
+		LiveDevice::Static_CleanUp();
+
+		// refresh goes out of scope here
+		// and validates everything has been removed
 	}
 
-	// run this after MessageWorker has gone out of scope, as it may read PropertyData/Defs
-	Main_FreeLayout();
-	LiveDevice::Static_CleanUp();
 	FreeSources();
 	PropertyBinding::Done();
 	Reflectable::Static_Done();

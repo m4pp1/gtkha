@@ -2,6 +2,7 @@
 #include "Device/Derived/Sources/Source.h"
 #include "Device/BaseClasses/DeviceUI.h"
 #include "Device/DeviceMessage.h"
+#include "Device/Refresh.h"
 #include "UI/UIMain.h"
 #include "UI/UIFactory.h"
 
@@ -50,6 +51,8 @@ void LiveDevice::Static_CleanUp()
 
 LiveDevice::~LiveDevice()
 {
+	RefreshHandler::Static_RemoveDevice(mDevice);
+
 	std::vector<LiveDevice*>::iterator iter = std::find(gLiveDevices.begin(), gLiveDevices.end(), this);
 	gLiveDevices.erase(iter);
 

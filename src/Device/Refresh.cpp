@@ -19,7 +19,7 @@ constexpr bool RefreshLogTick = false;
 //
 //
 
-RefreshHandler* gRefreshHandler;
+RefreshHandler* RefreshHandler::gRefreshHandler;
 
 //
 //
@@ -39,7 +39,7 @@ public:
 		mWorker = new MessageWorker(new DeviceMessageWorkerData, threadName);
 	}
 
-	~RefreshThread()
+	void StopWorker()
 	{
 		// wait for and shutdown worker queue
 		delete mWorker;
@@ -49,6 +49,14 @@ public:
 		for(Device* device : mData.mNewDevices)
 			delete device;
 		mData.mNewDevices.clear();
+	}
+
+	~RefreshThread()
+	{
+		assert(mAllDevices.size() == 0);
+		assert(mReaderDevices.size() == 0);
+		assert(mUINodes.size() == 0);
+		assert(mRefreshables.size() == 0);
 	}
 
 	bool Tick(const bool loggingEnabled)
@@ -198,6 +206,12 @@ RefreshHandler::RefreshHandler()
 	gRefreshHandler = this;
 }
 
+void RefreshHandler::StopWorkers()
+{
+	for(RefreshThread* thread : mThreads)
+		thread->StopWorker();
+}
+
 RefreshHandler::~RefreshHandler()
 {
 	for(RefreshThread* thread : mThreads)
@@ -282,6 +296,41 @@ void RefreshHandler::AddRefreshable(Refreshable* refreshable, Source* source, co
 	}
 
 	targetThread->mRefreshables.push_back(refreshable);
+}
+
+template<typename T>
+bool VectorErase(std::vector<T*>& vec, T* item)
+{
+	typename std::vector<T*>::iterator iter = std::find(vec.begin(), vec.end(), item);
+	if (iter != vec.end())
+	{
+		vec.erase(iter);
+		return true;
+	}
+	return false;
+}
+
+void RefreshHandler::RemoveDevice(Device* device)
+{
+	for(RefreshThread* iterThread : mThreads)
+	{
+		VectorErase<Device>(iterThread->mAllDevices, device);
+		VectorErase<Device>(iterThread->mReaderDevices, device);
+	}
+}
+
+void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
+{
+	for(RefreshThread* iterThread : mThreads)
+		if (VectorErase<UILayoutNode>(iterThread->mUINodes, uiNode))
+			return;
+}
+
+void RefreshHandler::RemoveRefreshable(Refreshable* refreshable)
+{
+	for(RefreshThread* iterThread : mThreads)
+		if (VectorErase<Refreshable>(iterThread->mRefreshables, refreshable))
+			return;
 }
 
 MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
