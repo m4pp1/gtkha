@@ -183,6 +183,10 @@ ret = hbox;
 		if (setup)
 			ContainerApply(uiState, *setup);
 	}
+	~GtkUIStackContainer()
+	{
+		delete mSidebar;
+	}
 
 	// mainly code from: StackLayoutNode::PopulateNodePreChildCustom()
 	// unusually this also _creates_ controls
