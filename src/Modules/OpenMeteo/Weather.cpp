@@ -120,7 +120,7 @@ void GetWeatherData(float latitude, float longitude, std::vector<WeatherState>& 
 
 					for(int statIndex = 0; statIndex < (int)EWeatherStat::Num; ++statIndex)
 					{
-						const char* value = data.mValue[statIndex];
+						const char* value = data.mValue[statIndex].c_str();
 						if (statIndex == (int)EWeatherStat::Time)
 						{
 							int hour;

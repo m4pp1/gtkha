@@ -214,14 +214,14 @@ void OpenMeteoSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::
 		{
 			OpenMeteoDevice::Weather weatherOut;
 
-			const char* time = weatherIn.mValue[(int)EWeatherStat::Time];
+			const char* time = weatherIn.mValue[(int)EWeatherStat::Time].c_str();
 			if (const char* t = strchr(time, 'T'))
 				weatherOut.mTime = t + 1;
 
-			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual]);
+			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual].c_str());
 			weatherOut.mIsDay      = weatherIn.mIsDay;
-			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance]);
-			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode]);
+			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance].c_str());
+			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode].c_str());
 			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, weatherIn.mIsDay);
 
 			device->mWeather.push_back(weatherOut);
