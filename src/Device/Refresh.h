@@ -20,7 +20,7 @@ struct RefreshMessage : Message
 
 struct Refreshable
 {
-	Device* mDevice;
+	Device* mDevice = nullptr;
 	virtual void Refreshed() = 0;
 };
 
