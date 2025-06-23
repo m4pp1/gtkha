@@ -393,6 +393,11 @@ public:
 		: UILayoutNode(hNode, init)
 	{
 	}
+	~DeviceUILayoutNode()
+	{
+		// delete Refreshable::mDevice, set in CreateRefreshableDevice()
+		delete mDevice;
+	}
 
 	// this needs to run
 	// - not inside the ctor, or Load() as both are run during test init and legit init
