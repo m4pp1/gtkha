@@ -45,13 +45,14 @@ LiveDevice::LiveDevice(Device* device, const std::string& friendlyName, const st
 
 void LiveDevice::Static_CleanUp()
 {
-	for(LiveDevice* device : gLiveDevices)
-		delete device;
-	gLiveDevices.clear();
+	assert(gLiveDevices.size() == 0);
 }
 
 LiveDevice::~LiveDevice()
 {
+	std::vector<LiveDevice*>::iterator iter = std::find(gLiveDevices.begin(), gLiveDevices.end(), this);
+	gLiveDevices.erase(iter);
+
 	delete mDeviceUI;
 	delete mDevice;
 }

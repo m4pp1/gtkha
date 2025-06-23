@@ -26,6 +26,8 @@ public:
 	static void Static_SyncUpdate();
 	static void Static_CleanUp();
 
+	~LiveDevice();
+
 	Device* GetDevice() { return mDevice; }
 	void CreateUI(std::vector<UIControl*>& outControls, bool& outShouldFillParent);
 	void PostAttach();
@@ -34,7 +36,6 @@ protected:
 	// these can be private, but are just the methods called by static functions,
 	// separating from methods called interally
 	LiveDevice(Device* device, const std::string& friendlyName, const std::string& path);
-	~LiveDevice();
 	bool NeedsRefresh(std::vector<Device*>& refreshDevices) const;
 
 	void PostCreate();

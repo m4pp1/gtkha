@@ -34,6 +34,12 @@ DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
 	}
 }
 
+DeviceLayoutNode::~DeviceLayoutNode()
+{
+	delete mLiveDevice;
+	// mLiveDevice deletes mDevice itself
+}
+
 bool DeviceLayoutNode::IsValid() const
 {
 	return mDevice && mLiveDevice;

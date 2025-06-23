@@ -11,6 +11,7 @@ public:
 	static void Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init);
 
 	DeviceLayoutNode(const HNode* hNode, const InitData& init);
+	~DeviceLayoutNode();
 
 	virtual bool IsValid() const override;
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
