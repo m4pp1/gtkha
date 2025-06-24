@@ -23,17 +23,16 @@ void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-UILayoutNode::UILayoutNode(const HNode* hNode, const InitData& init)
-	: LayoutNode(hNode, init)
-	, mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
+// from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
+bool UILayoutNode::Load(const HNode* hNode, const InitData& init)
 {
+	if (!LayoutNode::Load(hNode, init))
+		return false;
+
+	mUpdateFrequency = RefreshHandler::DefaultUpdateFrequency;
 	if (const char* value = hNode->GetValue("frequency"))
 		mUpdateFrequency = atof(value);
-}
 
-// from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
-void UILayoutNode::Load(const HNode& hNode)
-{
 	bool error = false;
 	const char* label = nullptr;
 	const Reflectable::Data& reflectionData = GetReflectionData(); // cache this? [per Device::RefreshFrom()]
@@ -44,7 +43,7 @@ void UILayoutNode::Load(const HNode& hNode)
 		
 		if (flags & PropertyDef::Flag_ConfigIgnore)
 			;
-		else if (const char* text = hNode.GetValue(defName))
+		else if (const char* text = hNode->GetValue(defName))
 		{
 			switch(def.mType)
 			{
@@ -77,11 +76,12 @@ void UILayoutNode::Load(const HNode& hNode)
 		}
 		else if (flags & PropertyDef::Flag_ConfigMandatory)
 		{
-			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode.GetID(), label); // TODO: config file name
+			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode->GetID(), label); // TODO: config file name
 			error = true;
 		}
 	}
-	assert(!error); // potentially we could return an error here instead
+	assert(!error);
+	return (error == false);
 }
 
 void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
@@ -135,12 +135,16 @@ public:
 		// TODO: LabelDevice::mWidth logic
 	}
 
-	// UINode
-	LabelUILayoutNode(const HNode* hNode, const InitData& init)
-		: UILayoutNode(hNode, init)
+	// UILayoutNode
+	bool Load(const HNode* hNode, const InitData& init)
 	{
+		if (!UILayoutNode::Load(hNode, init))
+			return false;
+
 		if (strlen(mGetCmd.Get()))
 			mIsDynamic = true;
+
+		return true;
 	}
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
@@ -202,8 +206,8 @@ public:
 	}
 
 	// UINode
-	BaseButtonUILayoutNode(const HNode* hNode, const InitData& init)
-		: UILayoutNode(hNode, init)
+	BaseButtonUILayoutNode()
+		: UILayoutNode()
 	{
 	}
 
@@ -254,8 +258,8 @@ public:
 	}
 
 	// UINode
-	ButtonUILayoutNode(const HNode* hNode, const InitData& init)
-		: BaseButtonUILayoutNode(hNode, init)
+	ButtonUILayoutNode()
+		: BaseButtonUILayoutNode()
 	{
 	}
 
@@ -298,9 +302,9 @@ public:
 		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);
 	}
 
-	// UINode
-	ToggleButtonUILayoutNode(const HNode* hNode, const InitData& init)
-		: BaseButtonUILayoutNode(hNode, init)
+	// UILLayoutNode
+	ToggleButtonUILayoutNode()
+		: BaseButtonUILayoutNode()
 	{
 		// our caller checks mIsDynamic, so we need to set it here (or ctor)
 		mIsDynamic = true;
@@ -394,9 +398,9 @@ public:
 	{
 	}
 
-	// UINode
-	DeviceUILayoutNode(const HNode* hNode, const InitData& init)
-		: UILayoutNode(hNode, init)
+	// UILayoutNode
+	DeviceUILayoutNode()
+		: UILayoutNode()
 	{
 	}
 	~DeviceUILayoutNode()
@@ -411,8 +415,11 @@ public:
 	// this needs to run
 	// - not inside the ctor, or Load() as both are run during test init and legit init
 	// - so we have this crufty function
-	virtual void PostLoad(const HNode& hNode, const InitData& init) override
+	virtual bool Load(const HNode* hNode, const InitData& init) override
 	{
+		if (!UILayoutNode::Load(hNode, init))
+			return false;
+
 		// - this will go through the registered 'Source's, find one matching our node (which is going to be a problem cuz it'll clash)
 		//   and use it to create a Device which can be a target for updates during Refresh
 		// - it can actually create a SourceDevice or ReaderDevice, but we're expecting a SourceDevice
@@ -420,9 +427,9 @@ public:
 		// - when a refresh completes it calls LiveDevice::Static_RefreshCompleted() with the results
 		//   which updates any 'LiveDevice's then deletes the Device
 		//   so we need to get something in first to catch ours
-		const char* sourceName = hNode.GetValue("source");
-		bool ok = CreateRefreshableDevice(this, sourceName, &hNode, init.mRefresh); // set (our) Refreshable.mDevice
-		assert(ok);
+		const char* sourceName = hNode->GetValue("source");
+		bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) Refreshable.mDevice
+		return ok;
 	}
 
 	virtual void _CreateControls(UIFactory* uiFactory) override
@@ -536,51 +543,66 @@ public:
 //
 //
 
-//UINode* CreateUINode(const HNode& hNode)
-UILayoutNode* UILayoutNode::Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool isTestCreate)
+bool UILayoutNode::Static_SupportsName(const HNode* hNode)
+{
+	UILayoutNode* dummy = nullptr;
+
+	bool supported = Static_PrivateCreate(hNode, nullptr, nullptr, true, &dummy);
+	assertm(!dummy, "Static_PrivateCreate() with bTest should not return an object");
+
+	return supported;
+}
+
+UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
 {
 	UILayoutNode* ret = nullptr;
 
-	// if nothing else, we can macro this
-	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, init);
-	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, init);
-	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, init);
-	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, init);*/
-	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
-		ret = parentLayoutNode->CreateChild<DeviceUILayoutNode>(hNode, init);
+	if (Static_PrivateCreate(hNode, parentLayoutNode, &init, false, &ret))
+		return ret;
 
-	if (ret)
-		ret->Load(*hNode);
-
-	if (isTestCreate == false) // TODO: missing 'ret' check, eg. put inside previous 'if'
-	{
-		ret->PostLoad(*hNode, init);
-
-		// since we're not called from Static_IsValid(), 
-		// we're a legit create rather than a test create
-		// so it's safe to do things which might be fiddly to undo
-		ret->RegisterForRefresh(init.mRefresh);
-	}
-
-	return ret;
+	return nullptr;
 }
 
-const bool UILayoutNode::Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+// goals
+// - i don't want two sets of code, one checking types and another with the same checks
+//   but also creating the appropriate type.
+//   downside is that we need the 'bTest' logic per line
+// - another option was just to 'new' the correct type, but leave it uninitialised.
+//   this is also shorter, but has the downside that we wouldn't be consistently using CreateChild(),
+//   as all other types are
+// - for those reasons, the 'per-class' logic per line is clunky, but still preferable imo
+// - since we call CreateChild<T>, it will call Load() on the class, which may fail.
+//   in that case, everything will be cleaned up and we will return null -
+//   but, critially, no other factory functions have to be aware of a class which we are responsible for
+//   hence the seapration between SupportsName() and Create()
+// - TODO: ideally these create methods would come last method in this cpp
+bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode)
 {
-	if (UILayoutNode* dummy = Static_CreateChildFrom(hNode, parentLayoutNode, init, true))
+	UILayoutNode* ret = nullptr;
+	bool bRecognised = true;
+
+	// if nothing else, we can macro this
+	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, *init);
+	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, *init);
+	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
+	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
+	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<DeviceUILayoutNode>(hNode, *init);
+	else
+		bRecognised = false;
+
+	if (bTest)
+		return bRecognised;
+	else if (ret)
 	{
-		// undo CreateChild()
-		std::vector<LayoutNode*>& vec = parentLayoutNode->mChildNodes;
-		std::vector<LayoutNode*>::iterator iter = std::find(vec.begin(), vec.end(), dummy);
-		assert(iter != vec.end());
-		vec.erase(iter);
+		// any remaining construction goes here
+		ret->RegisterForRefresh(init->mRefresh);
 
-		delete dummy;
-
+		*outChildNode = ret;
 		return true;
 	}
 

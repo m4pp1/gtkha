@@ -5,44 +5,34 @@
 
 int DeviceLayoutNode::gBadID = 0;
 
-void DeviceLayoutNode::Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init)
+bool DeviceLayoutNode::Load(const HNode* hNode, const InitData& init)
 {
-	if (lNode)
-		;
-	else
-		LayoutLoad_Fail(hNode);
-}
+	if (!LayoutNode::Load(hNode, init))
+		return false;
 
-DeviceLayoutNode::DeviceLayoutNode(const HNode* hNode, const InitData& init)
-	: LayoutNode(hNode, init)
-{
-	if (Device* device = CreateDevice(hNode, init.mRefresh))
-	{
-		std::string path = hNode->GetFullPath() + "=" + device->mIniID;
+	Device* device = CreateDevice(hNode, init.mRefresh);
+	if (!device)
+		return false;
 
-		mDevice = device;
+	std::string path = hNode->GetFullPath() + "=" + device->mIniID;
 
-		int badID = gBadID++;
-		printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
-		device->mIDInt = badID;
-		
-		mLiveDevice = LiveDevice::Static_AddUninitDevice(
-			device, 
-			std::string(device->mName.mText),
-			path);
-		assert(mLiveDevice);
-	}
+	mDevice = device;
+
+	int badID = gBadID++;
+	printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
+	device->mIDInt = badID;
+	
+	mLiveDevice = LiveDevice::Static_AddUninitDevice(
+		device, 
+		std::string(device->mName.mText),
+		path);
+	assert(mLiveDevice);
 }
 
 DeviceLayoutNode::~DeviceLayoutNode()
 {
 	delete mLiveDevice;
 	// mLiveDevice deletes mDevice itself
-}
-
-bool DeviceLayoutNode::IsValid() const
-{
-	return mDevice && mLiveDevice;
 }
 
 // cloned from same UILayoutNode method. see there as we inherit all its issues

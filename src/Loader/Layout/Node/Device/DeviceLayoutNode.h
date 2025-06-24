@@ -8,12 +8,11 @@ class  LiveDevice;
 class DeviceLayoutNode : public LayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, DeviceLayoutNode* lNode, const LayoutNode::InitData& init);
-
-	DeviceLayoutNode(const HNode* hNode, const InitData& init);
+	DeviceLayoutNode() : LayoutNode() {}
 	~DeviceLayoutNode();
 
-	virtual bool IsValid() const override;
+	virtual bool Load(const HNode* hNode, const InitData& init) override;
+
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;

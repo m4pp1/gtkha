@@ -10,17 +10,13 @@ void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode
 		for(const HNode* hNodeCell : hNodeColumn->mChildren)
 		{
 			//assert(hNodeColumn->mName == "whatever device uses"); << it's too varied to know
-			DeviceLayoutNode* deviceLayoutNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init);
-			DeviceLayoutNode::Static_LayoutLoad(hNodeCell, deviceLayoutNode, init);
-			lNode->mChildToColumn.emplace(deviceLayoutNode, columnIndex);
+			if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init))
+				lNode->mChildToColumn.emplace(lChildNode, columnIndex);
+			else
+				LayoutLoad_Fail(hNode);
 		}
 		++columnIndex;
 	}
-}
-
-GridLayoutNode::GridLayoutNode(const HNode* hNode, const InitData& init)
-	: LayoutNode(hNode, init)
-{
 }
 
 UIControl* GridLayoutNode::CreateRootControl(UIMain* uiMain)

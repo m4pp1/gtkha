@@ -132,7 +132,9 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	dummy.mName = "root";
 	dummy.AddKeyValue("orient", "vertical");
 	//dummy.AddKeyValue("fill", "0");
-	LinearLayoutNode* lNode = new LinearLayoutNode(&dummy, init);
+	LinearLayoutNode* lNode = new LinearLayoutNode();
+	bool ok = lNode->Load(&dummy, init);
+	assert(ok);
 	#endif
 
 	Layout_Init(rootNode, lNode, init);

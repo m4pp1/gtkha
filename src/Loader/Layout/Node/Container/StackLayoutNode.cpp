@@ -26,8 +26,8 @@ void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNo
 	}
 }
 
-StackLayoutNode::StackLayoutNode(const HNode* hNode, const InitData& init)
-	: LayoutNode(hNode, init)
+StackLayoutNode::StackLayoutNode()
+	: LayoutNode()
 {
 	mPackingForParent.mFill = true;
 }

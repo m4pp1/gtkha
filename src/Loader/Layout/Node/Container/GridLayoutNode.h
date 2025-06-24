@@ -7,7 +7,7 @@ class GridLayoutNode : public LayoutNode
 public:
 	static void Static_LayoutLoad(const HNode* hNode, struct GridLayoutNode* lNode, const LayoutNode::InitData& init);
 
-	GridLayoutNode(const HNode* hNode, const InitData& init);
+	GridLayoutNode() : LayoutNode() {}
 
 	static constexpr int Layout_NodeType = 'GRID';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }

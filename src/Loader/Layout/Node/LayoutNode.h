@@ -21,14 +21,14 @@ public:
 		RefreshHandler& mRefresh;
 	};
 	
-	LayoutNode(const HNode* hNode, const InitData& init);
+	LayoutNode();
 	virtual ~LayoutNode();
 
 	template<typename T=LayoutNode>
 	T* CreateChild(const HNode* hNodeChild, const InitData& init)
 	{
-		T* lNodeChild = new T(hNodeChild, init);
-		if (lNodeChild->IsValid())
+		T* lNodeChild = new T;
+		if (lNodeChild->Load(hNodeChild, init))
 		{
 			mChildNodes.push_back(lNodeChild);
 			return lNodeChild;
@@ -43,7 +43,8 @@ public:
 	static constexpr int Layout_NodeType = 'NODE';
 	virtual int Layout_GetType() const { return Layout_NodeType; }
 
-	virtual bool IsValid() const { return true; }
+	// move all config loading here, this makes construction failable
+	virtual bool Load(const HNode* hNode, const InitData& init);
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
 	// recursively call this, to create and attach controls

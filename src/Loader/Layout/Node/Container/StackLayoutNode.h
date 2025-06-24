@@ -7,7 +7,7 @@ class StackLayoutNode : public LayoutNode
 public:
 	static void Static_LayoutLoad(const HNode* hNode, struct StackLayoutNode* lNode, const LayoutNode::InitData& init);
 
-	StackLayoutNode(const HNode* hNode, const InitData& init);
+	StackLayoutNode();
 
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }

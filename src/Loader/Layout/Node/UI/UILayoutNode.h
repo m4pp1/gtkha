@@ -30,22 +30,15 @@ struct UINodeMessage : Message
 class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, UILayoutNode* lNode, const LayoutNode::InitData& init)
-	{
-	}
+	static bool Static_SupportsName(const HNode* hNode);
+	static UILayoutNode* Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
 
-	UILayoutNode(const HNode* hNode, const InitData& init);
+	UILayoutNode() : LayoutNode() {}
+	virtual bool Load(const HNode* hNode, const InitData& init) override;
 	~UILayoutNode();
 
 	//
 	static void Static_SetUIMain(UIMain* uiMain);
-
-	// TODO: idk what happens with this
-	static const bool Static_IsValid(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
-	static UILayoutNode* Static_CreateChildFrom(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, bool testCreate = false);
-
-	// populate local Properties from layout
-	virtual void Load(const HNode& hNode);
 
 	// tbh this is fudgey, we need something which is called when we know it's a legit create, not a test create
 	virtual void PostLoad(const HNode& hNode, const InitData& init) {}
@@ -96,4 +89,7 @@ public:
 	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
 	// i _think_ we still need mDataMutex.
 	int mLockCount = 0;
+
+private:
+	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
 };

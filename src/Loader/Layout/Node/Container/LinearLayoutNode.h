@@ -7,7 +7,8 @@ class LinearLayoutNode : public LayoutNode
 public:
 	static void Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init);
 
-	LinearLayoutNode(const HNode* hNode, const InitData& init);
+	LinearLayoutNode() : LayoutNode() {}
+	virtual bool Load(const HNode* hNode, const InitData& init) override;
 
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }

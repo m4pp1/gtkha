@@ -11,16 +11,20 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else if (UILayoutNode::Static_IsValid(hNodeChild, lNode, init))
-			UILayoutNode::Static_LayoutLoad(hNodeChild, UILayoutNode::Static_CreateChildFrom(hNodeChild, lNode, init), init);
+		else if (UILayoutNode::Static_SupportsName(hNodeChild))
+			UILayoutNode::Static_Create(hNodeChild, lNode, init);
+		else if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init))
+			;
 		else
-			DeviceLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init), init);
+			LayoutLoad_Fail(hNode);
 	}
 }
 
-LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
-	: LayoutNode(hNode, init)
+bool LinearLayoutNode::Load(const HNode* hNode, const InitData& init)
 {
+	if (!LayoutNode::Load(hNode, init))
+		return false;
+
 	if (const char* value = hNode->GetValue("orient"))
 		if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
 			mOrientation = EOrientation::Vertical;
@@ -30,7 +34,10 @@ LinearLayoutNode::LinearLayoutNode(const HNode* hNode, const InitData& init)
 			assert(false);
 
 	hNode->GetBool("fill", mFill);
+
+	return true;
 }
+
 UIControl* LinearLayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	return uiMain->GetFactory()->CreateBoxContainer(mOrientation);
