@@ -64,6 +64,8 @@ void MPDDatabaseModule::ReadDirectory(const char* dirname, std::vector<DirEntry>
 						entry.mTrack = track;
 					outDirEntries.push_back(entry);
 				}
+
+				mpd_entity_free(entity);
 			}
 		}
 
