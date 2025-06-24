@@ -32,7 +32,7 @@ saver.sh
 set_audio.sh
 test.sh
 gtkha_data/
-leak.txt
+leak*.txt
 
 # these files are either locally created hand-edited versions, or symlinks created with symlink.sh
 data/layout.yaml
