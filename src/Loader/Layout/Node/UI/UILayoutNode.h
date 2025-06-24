@@ -14,6 +14,7 @@ class  RefreshHandler;
 class  UIMain;
 class  MessageWorker;
 
+// for derived UILayoutNode classes
 struct UINodeMessage : Message
 {
 	UINodeMessage(MessageHandler* handler) : Message(handler) {}
@@ -26,7 +27,7 @@ struct UINodeMessage : Message
 	const PropertyData* mChangedProperty;
 };
 
-// node in visual hierarchy
+// UILayout node in visual hierarchy
 class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:

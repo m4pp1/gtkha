@@ -18,6 +18,10 @@
 static UIMain* gUIMain;
 static bool gInCallback; // equivalent of same flag in LiveDevice to prevent reentrancy when we update ui
 
+//
+// TODO: move all these functions after the derived class implementations or move those implementations out
+//
+
 void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
 {
 	gUIMain = uiMain;
@@ -101,6 +105,14 @@ void UILayoutNode::PostAttach()
 {
 	// moved from UINodeLayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
+}
+
+void UILayoutNode::Static_MainUpdate(UILayoutNode* uiNode)
+{
+	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
+	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
+	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+	uiNode->Main_Update();
 }
 
 void UILayoutNode::Main_Update()
@@ -540,76 +552,10 @@ public:
 };
 
 //
+// UI Events
 //
-//
 
-bool UILayoutNode::Static_SupportsName(const HNode* hNode)
-{
-	UILayoutNode* dummy = nullptr;
-
-	bool supported = Static_PrivateCreate(hNode, nullptr, nullptr, true, &dummy);
-	assertm(!dummy, "Static_PrivateCreate() with bTest should not return an object");
-
-	return supported;
-}
-
-UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
-{
-	UILayoutNode* ret = nullptr;
-
-	if (Static_PrivateCreate(hNode, parentLayoutNode, &init, false, &ret))
-		return ret;
-
-	return nullptr;
-}
-
-// goals
-// - i don't want two sets of code, one checking types and another with the same checks
-//   but also creating the appropriate type.
-//   downside is that we need the 'bTest' logic per line
-// - another option was just to 'new' the correct type, but leave it uninitialised.
-//   this is also shorter, but has the downside that we wouldn't be consistently using CreateChild(),
-//   as all other types are
-// - for those reasons, the 'per-class' logic per line is clunky, but still preferable imo
-// - since we call CreateChild<T>, it will call Load() on the class, which may fail.
-//   in that case, everything will be cleaned up and we will return null -
-//   but, critially, no other factory functions have to be aware of a class which we are responsible for
-//   hence the seapration between SupportsName() and Create()
-// - TODO: ideally these create methods would come last method in this cpp
-bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode)
-{
-	UILayoutNode* ret = nullptr;
-	bool bRecognised = true;
-
-	// if nothing else, we can macro this
-	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, *init);
-	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, *init);
-	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
-	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
-	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<DeviceUILayoutNode>(hNode, *init);
-	else
-		bRecognised = false;
-
-	if (bTest)
-		return bRecognised;
-	else if (ret)
-	{
-		// any remaining construction goes here
-		ret->RegisterForRefresh(init->mRefresh);
-
-		*outChildNode = ret;
-		return true;
-	}
-
-	return false;
-}
-
-// DeviceFactory implementations manage a custom owner, our needs are fairly simple so just use one
+// DeviceFactory implementations manage a custom owner, our needs are fairly simple so just use a single one
 class UINodeMessageHandler : public MessageHandler
 {
 	virtual bool Worker_HandleMessage(std::shared_ptr<Message> sharedMessage, MessageWorkerData* workerData, float& outRequeueDelay)
@@ -654,7 +600,7 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 	message->mChangedProperty = control->GetEventProperty();
 	assert(message->mChangedProperty != nullptr);
 
-	// call event handler, which can adjust message however it likes, or null it
+	// call event handler, which can adjust message however it likes, or null mChangedProperty
 	uiNode->UIEvent(control, *message);
 
 	uiNode->Main_Update();
@@ -675,6 +621,10 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 	}
 }
 
+//
+// Controls
+//
+
 UIControl* UILayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	UIFactory* uiFactory = uiMain->GetFactory();
@@ -687,7 +637,6 @@ UIControl* UILayoutNode::CreateRootControl(UIMain* uiMain)
 	return box;
 }
 
-//void UINode_CreateControls(UINode* uiNode, UIFactory::State* globals)
 bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls)
 {
 	UIFactory::CallbackData callbackData;
@@ -701,7 +650,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	// clear handler set in base _CreateControls
 	uiFactory->SetControlCreatedHandler(nullptr);
 
-	// remaning code was moved from UINodeLayoutNode::CreateControls():
+	// remaining code was moved from UINodeLayoutNode::CreateControls():
 
 #if 0	
 	for(UIControl* control : mControls)
@@ -736,10 +685,73 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	return true;
 }
 
-void UILayoutNode::Static_MainUpdate(UILayoutNode* uiNode)
+//
+// Node creation
+//
+// goals
+// - i don't want two sets of code, one checking types and another with the same checks
+//   but also creating the appropriate type.
+//   downside is that we need the 'bTest' logic per line
+// - another option was just to 'new' the correct type, but leave it uninitialised.
+//   this is also shorter, but has the downside that we wouldn't be consistently using CreateChild(),
+//   as all other types are
+// - for those reasons, the 'per-class' logic per line is clunky, but still preferable imo
+// - since we call CreateChild<T>, it will call Load() on the class, which may fail.
+//   in that case, everything will be cleaned up and we will return null -
+//   but, critially, no other factory functions have to be aware of a class which we are responsible for
+//   hence the seapration between SupportsName() and Create()
+// - TODO: ideally these create methods would come last method in this cpp
+//
+
+bool UILayoutNode::Static_SupportsName(const HNode* hNode)
 {
-	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
-	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
-	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
-	uiNode->Main_Update();
+	UILayoutNode* dummy = nullptr;
+
+	bool supported = Static_PrivateCreate(hNode, nullptr, nullptr, true, &dummy);
+	assertm(!dummy, "Static_PrivateCreate() with bTest should not return an object");
+
+	return supported;
+}
+
+UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+{
+	UILayoutNode* ret = nullptr;
+
+	if (Static_PrivateCreate(hNode, parentLayoutNode, &init, false, &ret))
+		return ret;
+
+	return nullptr;
+}
+
+bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode)
+{
+	UILayoutNode* ret = nullptr;
+	bool bRecognised = true;
+
+	// if nothing else, we can macro this
+	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, *init);
+	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, *init);
+	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
+	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
+	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<DeviceUILayoutNode>(hNode, *init);
+	else
+		bRecognised = false;
+
+	if (bTest)
+		return bRecognised;
+	else if (ret)
+	{
+		// any remaining construction goes here
+		ret->RegisterForRefresh(init->mRefresh);
+
+		*outChildNode = ret;
+		return true;
+	}
+
+	return false;
 }
