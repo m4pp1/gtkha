@@ -12,5 +12,6 @@ public:
 	static constexpr int Layout_NodeType = 'SEPA';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 };

@@ -40,16 +40,21 @@ public:
 		}
 	}
 
+	// largely legacy rtti
+	// - UILayoutNode classes will use Reflectable, but we don't need that here
 	static constexpr int Layout_NodeType = 'NODE';
 	virtual int Layout_GetType() const { return Layout_NodeType; }
 
-	// move all config loading here, this makes construction failable
+	// all config loading here, this makes construction failable
 	virtual bool Load(const HNode* hNode, const InitData& init);
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
 
+	virtual void PostAttach() {}
+
+protected:
 	// create the main control
 	// - all layout nodes need a root control
 	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
@@ -58,15 +63,13 @@ public:
 	// - their contents is not created from LayoutNodes
 	// - they do still have a single RootControl (eg. a frame/hbox)
 	// - but all their other controls can be conisdered supplemental (and are parented to the root)
-	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) { return false; } // TODO: should take baseclass UIFactory::State instead of derived GtkUIFactoryState
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) { return false; }
 	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
 	// so we instead add these virtuals to handle this
 	// only container types need implement these functions
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
 	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
-
-	virtual void PostAttach() {}
 
 protected:
 	friend class UILayoutNode;

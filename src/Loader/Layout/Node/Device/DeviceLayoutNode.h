@@ -13,12 +13,13 @@ public:
 
 	virtual bool Load(const HNode* hNode, const InitData& init) override;
 
+	static constexpr int Layout_NodeType = 'DEVI';
+	virtual int Layout_GetType() const override { return Layout_NodeType; }
+
+protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
-
-	static constexpr int Layout_NodeType = 'DEVI';
-	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 private:
 	Device* mDevice = nullptr;

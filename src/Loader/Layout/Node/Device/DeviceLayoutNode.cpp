@@ -27,6 +27,8 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const InitData& init)
 		std::string(device->mName.mText),
 		path);
 	assert(mLiveDevice);
+
+	return true;
 }
 
 DeviceLayoutNode::~DeviceLayoutNode()

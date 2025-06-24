@@ -13,6 +13,7 @@ public:
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
