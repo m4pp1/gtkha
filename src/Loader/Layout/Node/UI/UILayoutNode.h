@@ -94,7 +94,7 @@ protected:
 	//
 
 	virtual void Main_Update();
-	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
+	virtual void InternalCreateControls(UIFactory* uiFactory);
 
 private:
 	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);

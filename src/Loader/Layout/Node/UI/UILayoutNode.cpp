@@ -96,7 +96,7 @@ void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
-void UILayoutNode::_CreateControls(UIFactory* uiFactory)
+void UILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
 	uiFactory->SetControlCreatedHandler(this);
 }
@@ -159,9 +159,9 @@ public:
 		return true;
 	}
 
-	virtual void _CreateControls(UIFactory* uiFactory) override
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::_CreateControls(uiFactory);
+		UILayoutNode::InternalCreateControls(uiFactory);
 
 		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
@@ -275,9 +275,9 @@ public:
 	{
 	}
 
-	virtual void _CreateControls(UIFactory* uiFactory) override
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::_CreateControls(uiFactory);
+		UILayoutNode::InternalCreateControls(uiFactory);
 
 		mButton = uiFactory->CreateButton();
 
@@ -322,9 +322,9 @@ public:
 		mIsDynamic = true;
 	}
 
-	virtual void _CreateControls(UIFactory* uiFactory) override
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::_CreateControls(uiFactory);
+		UILayoutNode::InternalCreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
 
@@ -444,9 +444,9 @@ public:
 		return ok;
 	}
 
-	virtual void _CreateControls(UIFactory* uiFactory) override
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::_CreateControls(uiFactory);
+		UILayoutNode::InternalCreateControls(uiFactory);
 
 		mButton = uiFactory->CreateToggleButton();
 		mButton->mEnabled = false;
@@ -630,10 +630,11 @@ UIControl* UILayoutNode::CreateRootControl(UIMain* uiMain)
 	UIFactory* uiFactory = uiMain->GetFactory();
 	UIControl* box = uiFactory->CreateBoxContainer(EOrientation::Horizontal);
 
-	// i haven't attempted to do any of the things CreateControls() does as afaics they are redundant
-
-	// note: since we don't call _CreateControls, nothing set a ControlCreatedHandler(), so we have nothing to clear
-	// but that does mean our caller will have to add the returned UIControl to mControls[]
+	// - i haven't attempted to do any of the things our CreateControls() does 
+	//   to the root, as afaics they are redundant
+	// - consequently, nothing has set a ControlCreatedHandler yet, so
+	//   - our caller will have to add the returned UIControl to mControls[]
+	//   - we don't need to call SetControlCreatedHandler(null) here
 	return box;
 }
 
@@ -645,9 +646,9 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	UIFactory* uiFactory = uiMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
 
-	_CreateControls(uiFactory);
+	InternalCreateControls(uiFactory);
 
-	// clear handler set in base _CreateControls
+	// clear handler set in base InternalCreateControls
 	uiFactory->SetControlCreatedHandler(nullptr);
 
 	// remaining code was moved from UINodeLayoutNode::CreateControls():
