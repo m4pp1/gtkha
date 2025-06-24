@@ -40,11 +40,8 @@ public:
 	~UILayoutNode();
 
 	// LayoutNode methods
-	// - create container
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
-	// - populate mControls[]
-	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override; // LayoutNode method
-	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override final;
 
 	virtual void PostAttach() override;
 
@@ -97,6 +94,7 @@ protected:
 	//
 
 	virtual void Main_Update();
+	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
 
 private:
 	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
