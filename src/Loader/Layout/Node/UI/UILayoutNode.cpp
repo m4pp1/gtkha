@@ -96,11 +96,6 @@ void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
-void UILayoutNode::InternalCreateControls(UIFactory* uiFactory)
-{
-	uiFactory->SetControlCreatedHandler(this);
-}
-
 void UILayoutNode::PostAttach()
 {
 	// moved from UINodeLayoutNode::PostAttach()
@@ -161,8 +156,6 @@ public:
 
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::InternalCreateControls(uiFactory);
-
 		mLabel = uiFactory->CreateLabel();
 		mLabel->mSizeX.Set(100);
 
@@ -277,8 +270,6 @@ public:
 
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::InternalCreateControls(uiFactory);
-
 		mButton = uiFactory->CreateButton();
 
 		#ifdef USE_BINDING
@@ -324,8 +315,6 @@ public:
 
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::InternalCreateControls(uiFactory);
-
 		mButton = uiFactory->CreateToggleButton();
 
 		#ifdef USE_BINDING
@@ -446,8 +435,6 @@ public:
 
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UILayoutNode::InternalCreateControls(uiFactory);
-
 		mButton = uiFactory->CreateToggleButton();
 		mButton->mEnabled = false;
 
@@ -646,10 +633,15 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	UIFactory* uiFactory = uiMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
 
-	InternalCreateControls(uiFactory);
+	// helper so UIControls created during InternalCreateControls() get auto-added to mControls[]
+	// particularly helpful for DeviceUI classes, which create a lot
+	{
+		uiFactory->SetControlCreatedHandler(this);
 
-	// clear handler set in base InternalCreateControls
-	uiFactory->SetControlCreatedHandler(nullptr);
+		InternalCreateControls(uiFactory);
+
+		uiFactory->SetControlCreatedHandler(nullptr);
+	}
 
 	// remaining code was moved from UINodeLayoutNode::CreateControls():
 

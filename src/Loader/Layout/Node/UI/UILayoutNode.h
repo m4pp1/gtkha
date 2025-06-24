@@ -94,7 +94,7 @@ protected:
 	//
 
 	virtual void Main_Update();
-	virtual void InternalCreateControls(UIFactory* uiFactory);
+	virtual void InternalCreateControls(UIFactory* uiFactory) {}
 
 private:
 	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
