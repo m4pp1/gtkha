@@ -30,6 +30,7 @@ struct UINodeMessage : Message
 class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:
+	static void Static_SetUIMain(UIMain* uiMain);
 	static bool Static_SupportsName(const HNode* hNode);
 	static UILayoutNode* Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
 
@@ -37,11 +38,67 @@ public:
 	virtual bool Load(const HNode* hNode, const InitData& init) override;
 	~UILayoutNode();
 
-	//
-	static void Static_SetUIMain(UIMain* uiMain);
+	// LayoutNode methods
+	// - create container
+	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	// - populate mControls[]
+	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override; // LayoutNode method
+	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
 
-	// tbh this is fudgey, we need something which is called when we know it's a legit create, not a test create
-	virtual void PostLoad(const HNode& hNode, const InitData& init) {}
+	virtual void PostAttach() override;
+
+protected:
+	//
+	// ui event
+	//
+
+	friend class UINodeMessageHandler;
+
+	// - callback we register with 'UIControl's (ie. gtk)
+	static void Static_Control_Callback(void* param, UIControl* control);
+	// - populate a message which will later be serviced on worker
+	//   only implement this if you need to change behaviour (eg. DeviceUILayoutNode).
+	//   otherwise: just implement Worker_Message()
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
+	// - processing to run on worker thread
+	virtual void Worker_Message(const UINodeMessage& message) {}
+
+	//
+	// refresh (updating properties on worker thread)
+	//
+
+	friend class RefreshHandler;
+	friend class RefreshThread;
+
+	// - derived types set this before the end of Load() if they want to be registered Refreshable
+	bool mIsDynamic = false;
+	// - once registered, Refresh will set this
+	MessageWorker* mWorker = nullptr;
+
+	// - called from worker thread, update local properties (TODO: refreshable?)
+	virtual void Worker_Refresh() {}
+
+	// - called on main thread from tick: copy any updated property data to mControls[].
+	//   derived classes should call base update *after* they've updated
+	static void Static_MainUpdate(UILayoutNode* uiNode); // external callers should use this, Main_Update() is internal
+
+	// mutex for properties of this class and UIControl[]: try to lock minimally
+	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
+	std::recursive_mutex mDataMutex;
+	// unlike Source, we update our own state directly from Worker_Refresh()
+	// rather than creating a new Device during refresh and copying the result out at the end (guarding the copy with a 'mData.mValid' check).
+	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
+	// i _think_ we still need mDataMutex.
+	int mLockCount = 0;
+
+	//
+	// other
+	//
+
+	virtual void Main_Update();
+
+private:
+	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
 
 	// ControlCreatedHandler implementation
 	virtual void ControlCreated(UIControl* control) override
@@ -52,44 +109,6 @@ public:
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);
 
-	// TODO: create container
-	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
-
-	// populate mControls[]
-	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override; // LayoutNode method
-	virtual void _CreateControls(UIFactory* uiFactory); // TODO: temp legacy method until we migrate to using CreateControls() directly
-
-	virtual void PostAttach() override;
-
-	// called from worker thread, update local properties (TODO: refreshable?)
-	virtual void Worker_Refresh() {}
-
-	// called from ui, populate a message which will later be serviced on worker
-	// only implement this if you want to change this behaviour, otherwise: just implement Worker_Message()
-	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
-
-	// called from worker thread
-	virtual void Worker_Message(const UINodeMessage& message) {}
-
-	// called on main thread from tick: copy any updated property data to mControls[]
-	// derived classes should call base update *after* they've updated
-	static void Static_MainUpdate(UILayoutNode* uiNode); // external callers should use this, consider Main_Update() as private.
-	virtual void Main_Update();
-
-	static void Static_Control_Callback(void* param, UIControl* control);
-
-	bool mIsDynamic = false;
-	MessageWorker* mWorker = nullptr;
-	float mUpdateFrequency;
-	// mutex for properties of this class and UIControl[]: try to lock minimally
-	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
-	std::recursive_mutex mDataMutex;
-	// unlike Source, we update our own state directly from Worker_Refresh()
-	// rather than creating a new Device during refresh and copying the result out at the end (guarding the copy with a 'mData.mValid' check).
-	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
-	// i _think_ we still need mDataMutex.
-	int mLockCount = 0;
-
 private:
-	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
+	float mUpdateFrequency;
 };
