@@ -101,5 +101,9 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 
 void LayoutLoad_Fail(const HNode* hNode)
 {
+	#if 1
 	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
+	#else
+	printf("unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
+	#endif
 }
