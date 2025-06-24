@@ -155,7 +155,7 @@ void MPVPlayerModule::WriteINI()
 		char prop[64];
 		sprintf(prop, "playlist/%d/filename", i);
 		
-		char* value = nullptr;
+		std::string value;
 		if (!GetPropertyString(prop, value))
 			return;
 
@@ -335,18 +335,18 @@ void MPVPlayerModule::UpdateState()
 			outState.mProgress = (float)percent / 100.0f;
 		}
 
-		char* artist = nullptr;
-		char* title = nullptr;
+		std::string artist;
+		std::string title;
 		if (GetPropertyString("metadata/by-key/artist", artist, false) &&
 			GetPropertyString("metadata/by-key/title",  title,  false))
 		{
 			//printf("mpv artist:%s, title:%s\n",  artist, title);
-			sprintf(outState.mDetail, "%s - %s", artist, title);
+			sprintf(outState.mDetail, "%s - %s", artist.c_str(), title.c_str());
 		}
-		else if (char* text; GetPropertyString("media-title", text))
+		else if (std::string text; GetPropertyString("media-title", text))
 		{
 			//printf("mpv title: %s\n", text);
-			strcpy(outState.mDetail, text);
+			strcpy(outState.mDetail, text.c_str());
 		}
 
 		// for streaming: 
@@ -462,7 +462,15 @@ bool MPVPlayerModule::GetPropertyInt(const char* name, int64_t& outValue, const 
 	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_INT64, &outValue), name, noisy);
 }
 
-bool MPVPlayerModule::GetPropertyString(const char* name, char*& outValue, const bool noisy) const
+bool MPVPlayerModule::GetPropertyString(const char* name, std::string& outValue, const bool noisy) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING/*MPV_FORMAT_OSD_STRING*/, &outValue), name, noisy);
+	if (char* ret; Ok(mpv_get_property(mContext, name, MPV_FORMAT_STRING/*MPV_FORMAT_OSD_STRING*/, &ret), name, noisy))
+	{
+		outValue = ret;
+		mpv_free(ret);
+
+		return true;
+	}
+	
+	return false;
 }
