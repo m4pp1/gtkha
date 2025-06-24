@@ -39,11 +39,10 @@ public:
 	virtual bool Load(const HNode* hNode, const InitData& init) override;
 	~UILayoutNode();
 
-	virtual void PostAttach() override;
-
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override final;
+	virtual void PostAttach() override;
 
 protected:
 	//

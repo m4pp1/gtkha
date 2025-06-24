@@ -98,7 +98,6 @@ void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 
 void UILayoutNode::PostAttach()
 {
-	// moved from UINodeLayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
 }
 

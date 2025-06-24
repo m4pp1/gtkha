@@ -52,8 +52,6 @@ public:
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
 
-	virtual void PostAttach() {}
-
 protected:
 	// create the main control
 	// - all layout nodes need a root control
@@ -70,6 +68,8 @@ protected:
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
 	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
+
+	virtual void PostAttach() {}
 
 protected:
 	friend class UILayoutNode;
