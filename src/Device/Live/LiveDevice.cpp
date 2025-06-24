@@ -230,6 +230,10 @@ void LiveDevice::ProcessEvent(UIControl* control)
 
 		deviceOwner->QueueWorkerMessage(message);
 	}
+	else
+	{
+		delete message;
+	}
 }
 
 //
