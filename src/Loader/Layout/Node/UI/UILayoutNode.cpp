@@ -312,10 +312,10 @@ public:
 class ToggleButtonUILayoutNode : public BaseButtonUILayoutNode
 {
 public:
-	const bool TogglesNoisy = true;
+	const bool TogglesNoisy = false;
 
 	// static
-	static const char* Static_GetNodeName() { return "uitogglebutton"; }
+	static const char* Static_GetNodeName() { return "uitoggle"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LTOG'; }
@@ -378,7 +378,7 @@ public:
 			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 			//sleep(4); // enable and breakpoint lock in Static_Control_Callback, confirms other thread will wait
 			mEnabled.Set(enabled);
-		}			
+		}
 	}
 
 	virtual void Worker_Message(const UINodeMessage& message) override
