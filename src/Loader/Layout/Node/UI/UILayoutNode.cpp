@@ -408,6 +408,101 @@ public:
 };
 
 //
+//
+//
+
+class SliderUILayoutNode : public UILayoutNode
+{
+public:
+	const bool SlidersNoisy = false;
+
+	// static
+	static const char* Static_GetNodeName() { return "uislider"; }
+
+	// Reflectable
+	virtual THash GetType() const override { return 'LSLI'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		_Add(data, "label",   &mText,   PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
+		_Add(data, "value",   &mValue,  PropertyDef::Flag_ConfigIgnore   );
+		_Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "setCmd",  &mSetCmd, PropertyDef::Flag_ConfigMandatory);
+	}
+
+	// UILLayoutNode
+	SliderUILayoutNode()
+		: UILayoutNode()
+	{
+		// our caller checks mIsDynamic, so we need to set it here (or ctor)
+		mIsDynamic = true;
+	}
+
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
+	{
+		mLabel  = uiFactory->CreateLabel();
+		mSlider = uiFactory->CreateSlider();
+
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(this, &mText,  mLabel,  &mLabel->mLabel,  false);
+		PropertyBinding::Bind(this, &mValue, mSlider, &mSlider->mValue, USE_BINDING_BIDIRECTIONAL);
+		#endif
+	}
+
+	virtual void Worker_Refresh() override
+	{
+		const char* cmd = mGetCmd.Get();
+		Exec::TStringArray results;
+		int errorlevel = Exec::Run(cmd, false, &results);
+		if (errorlevel == 0)
+		{
+			for(const std::string& stlLine : results)
+			{
+				const char* line = stlLine.c_str();
+
+				float value = 0;
+				if (sscanf(line, "%f", &value) == 1)
+				{
+					if (SlidersNoisy)
+						printf("Sliders: refresh: %s returned %.02f\n", cmd, value);
+
+					std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+					mValue.Set(value);
+				}
+
+				return;
+			}
+		}
+	}
+
+	virtual void Worker_Message(const UINodeMessage& message) override
+	{
+		float value;
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+			value = mValue.Get();
+		}
+
+		char cmd[512];
+		sprintf(cmd, "%s %.02f", mSetCmd.Get(), value);
+
+		int ret = Exec::Run(cmd, !SlidersNoisy, nullptr);
+
+		if (SlidersNoisy)
+			printf("Sliders: click: %s returned %d\n", cmd, ret);
+	}
+
+	// properties
+	FixedStringPropertyData mText;
+	FloatPropertyData       mValue = FloatPropertyData(0.0f);
+	FixedStringPropertyData mGetCmd;
+	FixedStringPropertyData mSetCmd;
+
+	// controls
+	UILabel*  mLabel;
+	UISlider* mSlider;
+};
+
+//
 // generic button/slider ui node which reads data from a {Source,Device} pair
 // intent is this replaces DeviceLayoutNode
 //
@@ -753,6 +848,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
+	else if (hNode->mName == SliderUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SliderUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
 	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())

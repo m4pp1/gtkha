@@ -27,7 +27,7 @@ struct SliderDevice : Device
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		Device::Reflect(data);
-		_Add(data, "enabled", &mValue,  PropertyDef::Flag_ConfigIgnore   );
+		_Add(data, "enabled", &mValue,  PropertyDef::Flag_ConfigIgnore   ); // BUG: presumably should have been "value"
 		_Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "setCmd",  &mSetCmd, PropertyDef::Flag_ConfigMandatory);
 	}
