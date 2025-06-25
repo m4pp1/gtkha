@@ -22,7 +22,7 @@ void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNo
 		else if (hNodeChild->mName == "linear")
 			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else
-			LayoutLoad_Fail(hNode);
+			LayoutLoad_Fail(hNodeChild);
 	}
 }
 

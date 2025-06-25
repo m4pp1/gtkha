@@ -16,7 +16,7 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 		else if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init))
 			;
 		else
-			LayoutLoad_Fail(hNode);
+			LayoutLoad_Fail(hNodeChild);
 	}
 }
 

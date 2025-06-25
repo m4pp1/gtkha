@@ -1,5 +1,6 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
+#include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
 {
@@ -9,11 +10,17 @@ void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode
 		assert(hNodeColumn->mName == "col");
 		for(const HNode* hNodeCell : hNodeColumn->mChildren)
 		{
-			//assert(hNodeColumn->mName == "whatever device uses"); << it's too varied to know
-			if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init))
-				lNode->mChildToColumn.emplace(lChildNode, columnIndex);
+			LayoutNode* lChildNode = nullptr;
+
+			if (UILayoutNode::Static_SupportsName(hNodeCell))
+				lChildNode = UILayoutNode::Static_Create(hNodeCell, lNode, init);
+			else if (lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init))
+				;
 			else
-				LayoutLoad_Fail(hNode);
+				LayoutLoad_Fail(hNodeCell);
+
+			if (lChildNode)
+				lNode->mChildToColumn.emplace(lChildNode, columnIndex);
 		}
 		++columnIndex;
 	}
