@@ -1,5 +1,6 @@
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
+#include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
@@ -11,6 +12,8 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "separator")
+			SeparatorLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
 		else if (UILayoutNode::Static_SupportsName(hNodeChild))
 			UILayoutNode::Static_Create(hNodeChild, lNode, init);
 		else if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init))
@@ -26,12 +29,10 @@ bool LinearLayoutNode::Load(const HNode* hNode, const InitData& init)
 		return false;
 
 	if (const char* value = hNode->GetValue("orient"))
-		if (!strcmp(value, "vertical")) // beware: this string exists elsewhere
-			mOrientation = EOrientation::Vertical;
-		else if (!strcmp(value, "horizontal"))
-			mOrientation = EOrientation::Horizontal;
-		else
-			assert(false);
+	{
+		bool ok = OrientationFromString(value, mOrientation);
+		assert(ok);
+	}
 
 	hNode->GetBool("fill", mFill);
 
