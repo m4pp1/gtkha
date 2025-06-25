@@ -137,8 +137,8 @@ public:
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "text",   &mText,   PropertyDef::Flag_ConfigParseText);
-		_Add(data, "getCmd", &mGetCmd, 0);
-		// TODO: LabelDevice::mWidth logic
+		_Add(data, "getCmd", &mGetCmd, 0); // Labels used PropertyDef::Flag_ConfigMandatory, seems unncecessary
+		_Add(data, "width",  &mWidth,  0);
 	}
 
 	// UILayoutNode
@@ -156,7 +156,7 @@ public:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
 		mLabel = uiFactory->CreateLabel();
-		mLabel->mSizeX.Set(100);
+		mLabel->mSizeX.Set(mWidth.Get());
 
 		#ifdef USE_BINDING
 		PropertyBinding::Bind(
@@ -191,6 +191,7 @@ public:
 	// properties
 	FixedStringPropertyData mText;
 	FixedStringPropertyData mGetCmd;
+	IntPropertyData         mWidth  = IntPropertyData(UIControl::Auto);
 
 	// controls
 	UILabel* mLabel;
