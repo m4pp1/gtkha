@@ -77,7 +77,7 @@ protected:
 
 	// - called on main thread from tick: copy any updated property data to mControls[].
 	//   derived classes should call base update *after* they've updated
-	static void Static_MainUpdate(UILayoutNode* uiNode); // external callers should use this, Main_Update() is internal
+	static void Static_PostRefresh(UILayoutNode* uiNode); // external callers should use this, CopyUIControlToNative() is internal
 
 	// mutex for properties of this class and UIControl[]: try to lock minimally
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
@@ -92,7 +92,9 @@ protected:
 	// other
 	//
 
-	virtual void Main_Update();
+	void CopyUIControlToNative();
+	virtual void CopyPropertiesToUIControls() {}
+	virtual bool CopyUIControlsToProperties() { return false; }
 	virtual void InternalCreateControls(UIFactory* uiFactory) {}
 
 private:

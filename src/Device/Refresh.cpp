@@ -92,7 +92,7 @@ public:
 					}
 			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
 			for (UILayoutNode* node : mUINodes)
-				UILayoutNode::Static_MainUpdate(node);
+				UILayoutNode::Static_PostRefresh(node);
 
 			mData.mNewDevices.clear();
 			mData.mState = State::Idle;

@@ -234,7 +234,7 @@ struct UISelect : UIControl
 	{
 		UIControl::Reflect(data);
 	}
-	//svirtual const PropertyData* GetEventProperty() const override { return &mSelected; }
+	//virtual const PropertyData* GetEventProperty() const override { return &mSelected; }
 
 	int mSelected = -1;
 	struct Pair

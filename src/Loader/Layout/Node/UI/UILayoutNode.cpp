@@ -101,15 +101,17 @@ void UILayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
 }
 
-void UILayoutNode::Static_MainUpdate(UILayoutNode* uiNode)
+void UILayoutNode::Static_PostRefresh(UILayoutNode* uiNode)
 {
-	// Main_Update() calls CopyUIControlToNative(), which definitely needs guarding.
+	uiNode->CopyPropertiesToUIControls();
+
+	// CopyUIControlToNative() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
 	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
-	uiNode->Main_Update();
+	uiNode->CopyUIControlToNative();
 }
 
-void UILayoutNode::Main_Update()
+void UILayoutNode::CopyUIControlToNative()
 {
 	gInCallback = true;
 	gUIMain->CopyUIControlToNative(mControls);
@@ -180,11 +182,11 @@ public:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void Main_Update() override
+	virtual void CopyPropertiesToUIControls() override
 	{
 		mLabel->mLabel.Set(mText.Get());
 
-		UINode::Main_Update();
+		UINode::CopyPropertiesToUIControls();
 	}
 	#endif
 
@@ -230,11 +232,11 @@ public:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void Main_Update() override
+	virtual void CopyPropertiesToUIControls() override
 	{
 		mButton->mLabel.Set(mText.Get());
 
-		UINode::Main_Update();
+		UINode::CopyPropertiesToUIControls();
 	}
 	#endif
 
@@ -503,6 +505,190 @@ public:
 };
 
 //
+//
+//
+
+//#define SELECT_HAS_LABEL
+
+class SelectUILayoutNode : public UILayoutNode
+{
+public:
+	const bool SelectsNoisy = false;
+
+	// static
+	static const char* Static_GetNodeName() { return "uiselect"; }
+
+	// Reflectable
+	virtual THash GetType() const override { return 'LSEL'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		#ifdef SELECT_HAS_LABEL
+		_Add(data, "label",    &mText,     PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
+		#endif
+		_Add(data, "selected", &mSelected, PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "enumCmd",  &mEnumCmd,  PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "setCmd",   &mSetCmd,   PropertyDef::Flag_ConfigMandatory);
+	}
+
+	// UILLayoutNode
+	SelectUILayoutNode()
+		: UILayoutNode()
+	{
+		// our caller checks mIsDynamic, so we need to set it here (or ctor)
+		mIsDynamic = true;
+	}
+
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
+	{
+		mSelect = uiFactory->CreateSelect();
+
+		#ifdef SELECT_HAS_LABEL
+		mLabel  = uiFactory->CreateLabel();
+
+		#ifdef USE_BINDING
+		PropertyBinding::Bind(this, &mText,  mLabel,  &mLabel->mLabel,  false);
+		#endif
+		#endif
+	}
+	
+	virtual void CopyPropertiesToUIControls() override
+	{
+		mSelect->mOptions = mOptions;
+		mSelect->mSelected = mSelected.Get();
+	}
+
+	virtual bool CopyUIControlsToProperties() override
+	{
+		int selected = mSelect->mSelected;
+		mSelected = selected;
+
+		// - indicate our control doesn't implement GetEventProperty(), 
+		//   we'd like to send a message anyway
+		//   and we won't be checking the message's mChagnedProperty (as it will be null)
+		// - possibly we could instead handle this in UIEvent().
+		//   the only current implementation is DeviceUILayoutNode, which *reads* the node
+		//   though it would be entirely possible to write it instead,
+		//   providing we move the mChangedProperty assert in UILayoutNode::Static_Control_Callback()
+		return true;
+	}
+
+	virtual void Worker_Refresh() override
+	{
+		const char* cmd = mEnumCmd.Get();
+
+		int selected = -1;
+		std::vector<UISelect::Pair> options;
+		bool ok = true;
+
+		Exec::TStringArray lines;
+		int ret = Exec::Run(cmd, !SelectsNoisy, &lines);
+		if (ret == 0)
+		{
+			for(std::string& line : lines)
+			{
+				char* buf = const_cast<char*>(line.c_str()); // mmm tasty corruption
+
+				if (strlen(buf))
+				{
+					char* last = buf + strlen(buf) -1;
+					if (*last == '*')
+					{
+						*last = 0;
+						selected = options.size();
+					}
+
+					char* delimit = strchr(buf, ',');
+					char* text = buf;
+					if (delimit)
+					{
+						*delimit = 0;
+						text = delimit + 1;
+					}
+
+					UISelect::Pair pair;
+					pair.mID = buf;
+					pair.mText = text;
+					options.push_back(pair);
+				}
+			}
+		}
+		else
+			ok = false;
+
+		if (options.size() && selected == -1)
+			selected = 0; // concession to user error
+
+		if (SelectsNoisy)
+			printf("Selects: refresh: %s (selection %d) returned %d\n", cmd, selected, ok);
+
+		// minimal lock to update locals
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+			mSelected = selected;
+			mOptions = options;
+		}
+	}
+
+	virtual void Worker_Message(const UINodeMessage& message) override
+	{
+		int selected, numOptions;
+		std::string param;
+		bool validSelection;
+
+		// minimal lock to fetch locals
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+			selected = mSelected.Get();
+			numOptions = (int)mOptions.size();
+
+			validSelection = (selected >= 0 && selected < numOptions);
+			if (validSelection)
+				param = mOptions[selected].mID;
+		}
+
+		if (validSelection)
+		{
+			std::string cmd = mSetCmd.Get();
+			cmd += " ";
+
+			cmd += param; // TODO: do we need to quote this?
+
+			if (SelectsNoisy == false)
+				cmd += " > /dev/null";
+
+			int ret = system(cmd.c_str());
+
+			if (SelectsNoisy)
+				printf("Selects: click: %s returned %d\n", cmd.c_str(), ret);
+
+			// note: we'll leave the control state in the 'new' state and assume it worked
+			// rather than Refresh()ing now
+		}
+		else
+			printf("Selects: invalid selection %d (num=%d)", selected, numOptions);
+	}
+
+	// properties
+	#ifdef SELECT_HAS_LABEL
+	FixedStringPropertyData mText;
+	#endif
+	IntPropertyData         mSelected = IntPropertyData(-1); // TODO: presumably things like this don't need to be properties any more (unless we're able to bind them to the UIControl property)
+	FixedStringPropertyData mEnumCmd;
+	FixedStringPropertyData mSetCmd;
+	// TODO: obviously this type is not represented as PropertyData so can't be bound
+	// let's at least use the same type as the UIControl though
+	std::vector<UISelect::Pair> mOptions;
+
+	// controls
+	#ifdef SELECT_HAS_LABEL
+	UILabel*  mLabel;
+	#endif
+	UISelect* mSelect;
+};
+
+//
 // generic button/slider ui node which reads data from a {Source,Device} pair
 // intent is this replaces DeviceLayoutNode
 //
@@ -599,10 +785,10 @@ public:
 		// and then that triggering bindings to update our ui
 
 		// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
-		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to Static_MainUpdate(this)
-		// which would call our UINode::Main_Update()
+		// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to Static_PostRefresh(this)
+		// which would call our UINode::CopyUIControlToNative()
 		// so we need to trigger a ui -> gtk update ourselves, which we can do here, as we're on the main thread
-		Main_Update(); // TODO: should use Static_MainUpdate() instead?
+		CopyUIControlToNative(); // TODO: should use Static_PostRefresh() instead?
 	}
 
 	// we have options
@@ -701,18 +887,19 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 		std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
 		gUIMain->CopyNativeToUIControl(uiNode->mControls);
 	}
+	bool fudge = uiNode->CopyUIControlsToProperties(); // we could roll this into UIEvent, per DeviceUI::UIControlStateChangedUpdateDevice
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;
 	message->mChangedProperty = control->GetEventProperty();
-	assert(message->mChangedProperty != nullptr);
+	assert(message->mChangedProperty != nullptr || fudge);
 
 	// call event handler, which can adjust message however it likes, or null mChangedProperty
 	uiNode->UIEvent(control, *message);
 
-	uiNode->Main_Update();
+	uiNode->CopyUIControlToNative();
 
-	if (message->mChangedProperty)
+	if (message->mChangedProperty || fudge)
 	{
 		MessageWorker* worker = uiNode->mWorker;
 		assert(worker);
@@ -782,7 +969,11 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 
 	// hacky update call, should be <somewhere else>
 	// - UINode properties -> UIControl properties
-	Main_Update();
+#if 0	
+	CopyUIControlToNative();
+#else // afaics this is what LiveDevice did and this confusion would explain why we appeared to call the function twice
+	CopyPropertiesToUIControls();
+#endif
 	// - ?
 	uiMain->ApplyLayout(mControls);
 
@@ -791,7 +982,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	uiFactory->ContainerApply(*root, setup);
 
 	// - UIControl properties -> GTK
-	Main_Update(); // (yes, it's odd this is called twice, but we do need some copy here)
+	CopyUIControlToNative(); // (yes, it's odd this is called twice, but we do need some copy here)
 
 	uiFactory->PopCallbackData();
 
@@ -850,6 +1041,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
 	else if (hNode->mName == SliderUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SliderUILayoutNode>(hNode, *init);
+	else if (hNode->mName == SelectUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SelectUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
 	else if (hNode->mName == DeviceUILayoutNode::Static_GetNodeName())
