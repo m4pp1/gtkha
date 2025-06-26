@@ -3,7 +3,7 @@
 #include "Device/Derived/Readers/Reader.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "Device/Live/LiveDevice.h"
+#include "Loader/Layout/Node/Device/DeviceLayoutNode.h" // #include "Device/Live/LiveDevice.h"
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 
@@ -81,16 +81,16 @@ public:
 			if (loggingEnabled)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-			// note: handle Refreshables before we run LiveDevice::Static_RefreshCompleted(), as that will delete Devices
+			// note: handle Refreshables before we run DeviceLayoutNode::Static_RefreshCompleted(), as that will delete Devices
 			for (Refreshable* refreshable : mRefreshables)
 				for(Device* device : mData.mNewDevices)
 					if (device->mIniID == refreshable->mDevice->mIniID)
 					{
 						if (applyResults)
-							refreshable->mDevice->RefreshFrom(*device); // roughly per LiveDevice::Static_RefreshCompleted()
+							refreshable->mDevice->RefreshFrom(*device); // roughly per DeviceLayoutNode::Static_RefreshCompleted()
 						refreshable->Refreshed();
 					}
-			LiveDevice::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
+			DeviceLayoutNode::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
 			for (UILayoutNode* node : mUINodes)
 				UILayoutNode::Static_PostRefresh(node);
 
@@ -162,7 +162,7 @@ protected:
 		Message* message = new RefreshMessage(this);
 		mWorker->QueueMessage(message);
 
-		LiveDevice::Static_RefreshStarted(mAllDevices);
+		DeviceLayoutNode::Static_RefreshStarted(mAllDevices);
 	}
 
 	friend class RefreshHandler; // clumsy, but simpler

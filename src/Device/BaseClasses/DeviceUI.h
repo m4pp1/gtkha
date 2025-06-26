@@ -50,6 +50,7 @@ protected:
 	}
 
 	friend class LiveDevice;
+	friend class DeviceLayoutNode; // replacement for LiveDevice, so also 'friend'
 	std::vector<UIControl*> mControls;
 
 	Device* mDevice;

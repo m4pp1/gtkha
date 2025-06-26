@@ -5,7 +5,7 @@
 #include "Device/Refresh.h"
 #include "UI/UIMain.h"
 #include "UI/UIFactory.h"
-
+/*
 //
 //
 //
@@ -289,7 +289,7 @@ void LiveDevice::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, s
 
 			if (liveDeviceToUpdate)
 			{
-				/*printf("updating device!\n");*/
+				//printf("updating device!\n");
 
 				// note: since we're called from the main thread, we won't conflict with SyncUpdate
 
@@ -341,3 +341,4 @@ void LiveDevice::Static_SyncUpdate()
 			if (liveDevice->mDevice->mValid) // don't update until controls have been created
 				liveDevice->RefreshUIFromDevice();
 }
+*/

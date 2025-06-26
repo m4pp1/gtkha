@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 
+/*
 class  Device;
 class  DeviceUI;
 struct Page;
@@ -67,3 +68,4 @@ protected:
 	static void Static_DeviceCommon(void* param, UIControl* control);
 	static bool gInCallback;
 };
+*/

@@ -30,7 +30,7 @@
 #include "Loader/Layout/Layout.h" // TODO:
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "Device/Live/LiveDevice.h"
+#include "Loader/Layout/Node/Device/DeviceLayoutNode.h" // #include "Device/Live/LiveDevice.h"
 #include "Property/PropertyBinding.h"
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include "Message/MessageDebug.h"
@@ -259,7 +259,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	gtk_widget_show_all(window);
 
 	// hide ;)
-	LiveDevice::Static_PostCreate();
+	DeviceLayoutNode::Static_PostCreate();
 
 	// add tick
 	gTimerHandle = g_timeout_add_seconds(gTimerIntervalS, GtkTimerUpdate, nullptr);
@@ -326,7 +326,7 @@ gboolean GtkTimerUpdate(gpointer data)
 	}
 	#endif
 
-	LiveDevice::Static_SyncUpdate();
+	DeviceLayoutNode::Static_SyncUpdate();
 
 	#ifdef DEBUG_MEMORY
 	rusage r_usage;
@@ -433,7 +433,7 @@ int main(int argc,char** argv)
 
 		AddModules(modulesConfig, gTransientConfig);
 		HookModules();
-		LiveDevice::Static_Init(uiMain);
+		DeviceLayoutNode::Static_Init(uiMain);
 		Layout_UIInit(uiMain); // we could call UINode directly, but seems less weird to call via Layout
 		AddSources(secretsConfig, modulesConfig);
 
@@ -485,7 +485,7 @@ int main(int argc,char** argv)
 
 		// run remaining cleanup
 		Main_FreeLayout();
-		LiveDevice::Static_CleanUp();
+		DeviceLayoutNode::Static_CleanUp();
 
 		// refresh goes out of scope here
 		// and validates everything has been removed
