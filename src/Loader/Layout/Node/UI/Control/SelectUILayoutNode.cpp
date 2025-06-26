@@ -36,7 +36,7 @@ bool SelectUILayoutNode::CopyUIControlsToProperties()
 	//   we'd like to send a message anyway
 	//   and we won't be checking the message's mChagnedProperty (as it will be null)
 	// - possibly we could instead handle this in UIEvent().
-	//   the only current implementation is DeviceUILayoutNode, which *reads* the node
+	//   the only current implementation is BasicDeviceUILayoutNode, which *reads* the node
 	//   though it would be entirely possible to write it instead,
 	//   providing we move the mChangedProperty assert in UILayoutNode::Static_Control_Callback()
 	return true;

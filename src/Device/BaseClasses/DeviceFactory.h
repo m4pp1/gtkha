@@ -25,7 +25,7 @@ public:
 
 	virtual std::string Worker_Describe() const override { return GetName(); }
 
-	//v2: new interface used by DeviceUILayoutNode to reduce need for specialization present in NestDeviceUI (clunky, but at least grouped)
+	//v2: new interface used by BasicDeviceUILayoutNode to reduce need for specialization present in NestDeviceUI (clunky, but at least grouped)
 	virtual bool UI_GetSliderRanges(float& outMin, float& outMax, float& outStep) const { return false; }
 	virtual PropertyData* UI_GetLabelSuffixPropertyFor(Device& device) const { return nullptr; }
 	virtual void UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const {}
