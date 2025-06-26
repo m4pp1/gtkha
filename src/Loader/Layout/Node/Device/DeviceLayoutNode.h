@@ -1,3 +1,15 @@
+// hopefully intermediate implementation to phase out LiveDevice
+//
+// - it still supports the original DeviceUI/Device/[Source|Reader] setup,
+//   and by necessity uses DeviceMessage (not UINodeMessage)
+// - but the intention is we migrate towards UINode classes
+//   - BasicDeviceUILayoutNode can handle all Sources which use BasicDevice
+//     (eg. hue - script or native, alsa, mpdvolume)
+//     assumeing we're keeping them
+//   - UINode based rewrites of things which really only used the Factory model
+//     just because that's all i had and they don't necessarily lend themselves
+//     towards factory implemenations
+
 #pragma once
 #include "common.h"
 #include "Loader/Layout/Node/LayoutNode.h"
