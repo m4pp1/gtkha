@@ -40,7 +40,8 @@ struct Reflectable
 
 		PropertyDef* Find(const char* name)
 		{
-			const PropertyDef* constResult = Find(name);
+			const Data* constThis = (const Data*)this;
+			const PropertyDef* constResult = constThis->Find(name);
 			return const_cast<PropertyDef*>(constResult);
 		}
 
