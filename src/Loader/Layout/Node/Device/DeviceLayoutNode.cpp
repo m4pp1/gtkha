@@ -118,9 +118,6 @@ void DeviceLayoutNode::CreateUI(std::vector<UIControl*>& outControls, bool& outS
 	outControls = controls;
 	outShouldFillParent = mDeviceUI->ShouldFillParent();
 
-	// mark inited
-	mHadCreateUI = true;
-
 	uiFactory->PopCallbackData();
 }
 
@@ -167,8 +164,6 @@ void DeviceLayoutNode::Static_PostCreate()
 
 void DeviceLayoutNode::PostCreate()
 {
-	assertm(mHadCreateUI, "%s: DeviceLayoutNode has not had CreateUI(), eg. no PageCreate_() call\n", mID.c_str());
-
 	// no point updating the state, just re-apply it
 	CopyUIControlToNative();
 }

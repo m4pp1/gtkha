@@ -18,6 +18,7 @@ public:
 
 	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
 	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);
+	
 	static void Static_SyncUpdate();
 
 	static constexpr int Layout_NodeType = 'DEVI';
@@ -48,9 +49,8 @@ private:
 	static std::vector<DeviceLayoutNode*> gAll;
 	static UIMain* gUIMain;
 	static bool gInCallback;
+	static int gBadID;
 
 	Device* mDevice = nullptr;
 	DeviceUI* mDeviceUI = nullptr;
-	static int gBadID;
-	bool mHadCreateUI = false;
 };
