@@ -73,7 +73,7 @@ protected:
 	MessageWorker* mWorker = nullptr;
 
 	// - called from worker thread, update local properties (TODO: refreshable?)
-	virtual void Worker_Refresh() {}
+	virtual void Worker_Refresh() { SetControlsEnabled(true); }
 
 	// - called on main thread from tick: copy any updated property data to mControls[].
 	//   derived classes should call base update *after* they've updated
@@ -108,6 +108,8 @@ private:
 
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);
+
+	void SetControlsEnabled(bool enabled);
 
 private:
 	float mUpdateFrequency;

@@ -66,6 +66,8 @@ void ToggleButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 //   though maybe it's more useful when we can read from Sources
 void ToggleButtonUILayoutNode::Worker_Refresh()
 {
+	BaseButtonUILayoutNode::Worker_Refresh();
+
 	std::string cmd = mCheckCmd.Get();
 
 	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);

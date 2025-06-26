@@ -44,6 +44,8 @@ bool SelectUILayoutNode::CopyUIControlsToProperties()
 
 void SelectUILayoutNode::Worker_Refresh()
 {
+	UILayoutNode::Worker_Refresh();
+
 	const char* cmd = mEnumCmd.Get();
 
 	int selected = -1;

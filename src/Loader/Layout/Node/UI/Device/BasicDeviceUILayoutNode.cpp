@@ -71,6 +71,8 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 // Refreshable
 void BasicDeviceUILayoutNode::Refreshed()
 {
+	UILayoutNode::Worker_Refresh();
+
 	// copy data from Device to properties
 	// contextually, this is a BasicDevice, though really we should have some kind of rtti cast to confirm this
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;

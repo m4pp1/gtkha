@@ -229,6 +229,9 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 		uiFactory->SetControlCreatedHandler(nullptr);
 	}
 
+	if (mIsDynamic)
+		SetControlsEnabled(false);
+
 	// remaining code was moved from UINodeLayoutNode::CreateControls():
 
 #if 0	
@@ -266,6 +269,36 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	uiFactory->PopCallbackData();
 
 	return true;
+}
+
+void UILayoutNode::SetControlsEnabled(bool enabled)
+{
+	if (enabled == false)
+	{
+		// startup disable: copy/paste from DeviceLayoutNode::CreateUI()
+		for(UIControl* control : mControls)
+		{
+			control->mEnabled = false;
+
+			switch(control->mType)
+			{
+			case EControlType::Label:
+				control->mEnabled = true; // doesn't seem any point disabling these
+				break;
+			case EControlType::ToggleButton:
+				UICast::ToToggleButton(*control).mPressed.Set(false);
+				break;
+			case EControlType::Slider:
+				UICast::ToSlider(*control).mValue.Set(0.0f);
+				break;
+			}
+		}
+	}
+	else
+	{
+		for(UIControl* control : mControls)
+			control->mEnabled = true;
+	}
 }
 
 //

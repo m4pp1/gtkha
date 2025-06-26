@@ -28,6 +28,8 @@ void LabelUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 void LabelUILayoutNode::Worker_Refresh()
 {
+	UILayoutNode::Worker_Refresh();
+
 	if (const char* cmd = mGetCmd.Get(); strlen(cmd))
 	{
 		Exec::TStringArray lines;
