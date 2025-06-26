@@ -36,7 +36,7 @@ void UnitTests::TestSource(Source* source)
 
 		printf("- Device name=%s enabled=%d value=%.02f\n", name, enabled, value);
 
-		// see LiveDevice::ProcessEvent()
+		// see DeviceLayoutNode::ProcessEvent()
 		// when the handler is called it'll just find the property, use its current value, then we'll set that on the device
 		MessageHandler* handler = device->mOwner;
 		DeviceMessage message(handler);

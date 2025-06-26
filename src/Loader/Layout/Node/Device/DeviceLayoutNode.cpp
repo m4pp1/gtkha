@@ -1,6 +1,5 @@
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Main.h"
-#include "Device/Live/LiveDevice.h"
 #include "Device/BaseClasses/Device.h"
 #include "Device/BaseClasses/DeviceUI.h"
 #include "Device/Derived/Sources/Source.h" // probably only need factory, parent class
@@ -12,7 +11,6 @@ std::vector<DeviceLayoutNode*> DeviceLayoutNode::gAll;
 UIMain* DeviceLayoutNode::gUIMain;
 bool DeviceLayoutNode::gInCallback;
 
-// replace LiveDevice::Static_Init()
 void DeviceLayoutNode::Static_Init(UIMain* uiMain)
 {
 	gUIMain = uiMain;
@@ -52,7 +50,6 @@ DeviceLayoutNode::~DeviceLayoutNode()
 	delete mDevice;
 }
 
-// replace LiveDevice::Static_CleanUp()
 void DeviceLayoutNode::Static_CleanUp()
 {
 	assert(gAll.size() == 0);
@@ -170,7 +167,7 @@ void DeviceLayoutNode::Static_PostCreate()
 
 void DeviceLayoutNode::PostCreate()
 {
-	assertm(mHadCreateUI, "%s: LiveDevice has not had CreateUI(), eg. no PageCreate_() call\n", mID.c_str());
+	assertm(mHadCreateUI, "%s: DeviceLayoutNode has not had CreateUI(), eg. no PageCreate_() call\n", mID.c_str());
 
 	// no point updating the state, just re-apply it
 	CopyUIControlToNative();
@@ -179,7 +176,6 @@ void DeviceLayoutNode::PostCreate()
 // Admittedly is largely in this file because it has a UIMain
 void DeviceLayoutNode::PostAttach()
 {
-	//mLiveDevice->PostAttach();
 	gUIMain->PostAttach(mDeviceUI->mControls);
 }
 
@@ -201,10 +197,10 @@ void DeviceLayoutNode::CopyUIControlToNative(bool isRefresh)
 }
 
 //
-// Relay events from Gtk to a LiveDevice
+// Relay events from Gtk to a DeviceLayoutNode
 //
 // - when our Gtk types call g_signal_connect() they pass their 'this' pointer, but we don't need it here
-// - this is a fairly awful brute force search, hopefully we could improve on that (e.g. at least pass the LiveDevice)
+// - this is a fairly awful brute force search, hopefully we could improve on that (e.g. at least pass the DeviceLayoutNode)
 //
 
 void DeviceLayoutNode::Static_DeviceCommon(void* param, UIControl* control)
@@ -306,27 +302,27 @@ void DeviceLayoutNode::Static_RefreshCompleted(std::vector<Device*>& refreshDevi
 		if (isValid)
 		{
 			// if this is a known device
-			DeviceLayoutNode* liveDeviceToUpdate = nullptr;
-			for(DeviceLayoutNode* liveDevice : gAll)
-				if (newDevice->mIniID == liveDevice->mDevice->mIniID)
-					liveDeviceToUpdate = liveDevice;
+			DeviceLayoutNode* nodeToUpdate = nullptr;
+			for(DeviceLayoutNode* node : gAll)
+				if (newDevice->mIniID == node->mDevice->mIniID)
+					nodeToUpdate = node;
 
-			if (liveDeviceToUpdate)
+			if (nodeToUpdate)
 			{
 				/*printf("updating device!\n");*/
 
 				// note: since we're called from the main thread, we won't conflict with SyncUpdate
 
 				// sanity check that this device is in the list of devices we're trying to refresh
-				if (liveDeviceToUpdate->NeedsRefresh(refreshDevices) == false)
+				if (nodeToUpdate->NeedsRefresh(refreshDevices) == false)
 					continue;
 
 				// tell the source to update the devices state from the new state
-				Device* deviceToUpdate = liveDeviceToUpdate->mDevice;
+				Device* deviceToUpdate = nodeToUpdate->mDevice;
 				deviceToUpdate->RefreshFrom(*newDevice);
 
 				// update the ui from the updated device
-				liveDeviceToUpdate->RefreshUIFromDevice();
+				nodeToUpdate->RefreshUIFromDevice();
 			}
 		}
 
@@ -334,14 +330,14 @@ void DeviceLayoutNode::Static_RefreshCompleted(std::vector<Device*>& refreshDevi
 		delete newDevice;
 	}
 
-	for(DeviceLayoutNode* liveDevice : gAll)
-		if (liveDevice->NeedsRefresh(refreshDevices))
-			liveDevice->mRefreshing = false;
+	for(DeviceLayoutNode* node : gAll)
+		if (node->NeedsRefresh(refreshDevices))
+			node->mRefreshing = false;
 }
 
 void DeviceLayoutNode::RefreshUIFromDevice()
 {
-	// disable all controls for LiveDevices which have not yet been set Valid (by receiving state from a Populate, during refresh)
+	// disable all controls for DeviceLayoutNodes which have not yet been set Valid (by receiving state from a Populate, during refresh)
 	// - potentially this logic could move to CopyDeviceStateToUIControls(), if derived implementations call the base
 	// - but TBH I'm not convinced the best general solution
 	for(UIControl* control : mDeviceUI->mControls)
@@ -360,8 +356,8 @@ void DeviceLayoutNode::RefreshUIFromDevice()
 
 void DeviceLayoutNode::Static_SyncUpdate()
 {
-	for(DeviceLayoutNode* liveDevice : gAll)
-		if (liveDevice->mDevice->mOwner->NeedsSyncUpdate())
-			if (liveDevice->mDevice->mValid) // don't update until controls have been created
-				liveDevice->RefreshUIFromDevice();
+	for(DeviceLayoutNode* node : gAll)
+		if (node->mDevice->mOwner->NeedsSyncUpdate())
+			if (node->mDevice->mValid) // don't update until controls have been created
+				node->RefreshUIFromDevice();
 }

@@ -18,7 +18,7 @@
 //
 
 static UIMain* gUIMain;
-static bool gInCallback; // equivalent of same flag in LiveDevice to prevent reentrancy when we update ui
+static bool gInCallback; // prevent callbacks firing when we update ui
 
 //
 //
@@ -155,13 +155,10 @@ class UINodeMessageHandler : public MessageHandler
 
 void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
-	// LiveDevice::Static_DeviceCommon(void* param, UIControl* control)
 	if (gInCallback)
 		return;
 
 	UILayoutNode* uiNode = (UILayoutNode*)param;
-
-	// void LiveDevice::ProcessEvent(UIControl* control)
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
 
 	// read Gtk state into abstract UIState

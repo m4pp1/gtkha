@@ -6,7 +6,7 @@ typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portabl
 
 // Abstract UIControl state representations
 // to be manipulated by Device methods
-// then communicated to the platform layer control representations (LiveDevices)
+// then communicated to the platform layer control representations (eg. DeviceLayoutNode)
 
 enum class EControlType
 {

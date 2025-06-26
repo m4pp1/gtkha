@@ -29,8 +29,8 @@ bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const InitData& init)
 	//   and use it to create a Device which can be a target for updates during Refresh
 	// - it can actually create a SourceDevice or ReaderDevice, but we're expecting a SourceDevice
 	// - the SourceDevice we created will be registered via refresh.AddSourceDevice()
-	// - when a refresh completes it calls LiveDevice::Static_RefreshCompleted() with the results
-	//   which updates any 'LiveDevice's then deletes the Device
+	// - when a refresh completes it calls DeviceLayoutNode::Static_RefreshCompleted() with the results
+	//   which updates any 'DeviceLayoutNode's then deletes the Device
 	//   so we need to get something in first to catch ours
 	const char* sourceName = hNode->GetValue("source");
 	bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) Refreshable.mDevice
