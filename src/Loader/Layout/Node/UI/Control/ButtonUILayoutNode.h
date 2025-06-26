@@ -54,7 +54,7 @@ public:
 	static constexpr bool ButtonsNoisy = false;
 
 	// static
-	static const char* Static_GetNodeName() { return "uibutton"; }
+	static const char* Static_GetNodeName() { return "button"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LBUT'; }
@@ -87,7 +87,7 @@ public:
 	const bool TogglesNoisy = false;
 
 	// static
-	static const char* Static_GetNodeName() { return "uitoggle"; }
+	static const char* Static_GetNodeName() { return "toggle"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LTOG'; }

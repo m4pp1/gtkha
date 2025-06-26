@@ -8,7 +8,7 @@ class ImageUILayoutNode : public UILayoutNode
 {
 public:
 	// static
-	static const char* Static_GetNodeName() { return "uiimage"; }
+	static const char* Static_GetNodeName() { return "image"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LIMG'; }

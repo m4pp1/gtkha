@@ -7,7 +7,7 @@ public:
 	const bool SlidersNoisy = false;
 
 	// static
-	static const char* Static_GetNodeName() { return "uislider"; }
+	static const char* Static_GetNodeName() { return "slider"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LSLI'; }

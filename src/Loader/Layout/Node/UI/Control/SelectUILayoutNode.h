@@ -9,7 +9,7 @@ public:
 	const bool SelectsNoisy = false;
 
 	// static
-	static const char* Static_GetNodeName() { return "uiselect"; }
+	static const char* Static_GetNodeName() { return "select"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LSEL'; }

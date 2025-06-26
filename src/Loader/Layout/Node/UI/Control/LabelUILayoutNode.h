@@ -5,7 +5,7 @@ class LabelUILayoutNode : public UILayoutNode
 {
 public:
 	// static
-	static const char* Static_GetNodeName() { return "uilabel"; }
+	static const char* Static_GetNodeName() { return "label"; }
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LLAB'; }
