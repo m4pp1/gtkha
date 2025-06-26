@@ -13,7 +13,8 @@ ImageUILayoutNode::~ImageUILayoutNode()
 {
 	delete mStreamer;
 
-	g_object_unref(mPixBuf);
+	if (mPixBuf)
+		g_object_unref(mPixBuf);
 }
 
 void ImageUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
