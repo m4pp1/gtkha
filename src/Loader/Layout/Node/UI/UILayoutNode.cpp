@@ -1,4 +1,5 @@
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
+#include "Loader/Main.h"
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "Device/Refresh.h" // not ideal
@@ -359,7 +360,7 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
-	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName())
+	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);
 	else
 		bRecognised = false;

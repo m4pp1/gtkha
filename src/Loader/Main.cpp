@@ -21,6 +21,7 @@
 
 std::vector<Source*> gSources;
 std::vector<Reader*> gReaders;
+std::vector<std::string> gBasicSourceNames;
 
 void AddModules(const ModulesReader& config, TransientConfig& transientConfig)
 {
@@ -60,6 +61,24 @@ void AddSource(Source* newSource)
 			assert(false);
 			return;
 		}
+
+	// caveat street:
+	// - without adding any interface on the factory, 
+	//   the simplest way to detect 'BasicDevice' is to create one
+	// - as my clunky rtti only has GetType() and can't detect inheritance,
+	//   the simplest route to that is just checking it contains
+	//   the reflection data BasicDevice requires
+	if (Device* dummy = newSource->CreateDevice())
+	{
+		const Reflectable::Data& reflectionData = dummy->GetReflectionData();
+		if (reflectionData.Find("enabled", false) && 
+			reflectionData.Find("value",   false))
+		{
+			gBasicSourceNames.push_back(newSourceName);
+		}
+
+		delete dummy;
+	}
 
 	gSources.push_back(newSource);
 }
@@ -104,6 +123,15 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 	gReaders.push_back(new Sliders);
 	gReaders.push_back(new Labels);
 	gReaders.push_back(new Separators);
+}
+
+bool IsBasicSourceName(const char* sourceName)
+{
+	for(const std::string& basicSourceName : gBasicSourceNames)
+		if (basicSourceName == sourceName)
+			return true;
+
+	return false;
 }
 
 void FreeSources()

@@ -32,7 +32,11 @@ bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const InitData& init)
 	// - when a refresh completes it calls DeviceLayoutNode::Static_RefreshCompleted() with the results
 	//   which updates any 'DeviceLayoutNode's then deletes the Device
 	//   so we need to get something in first to catch ours
-	const char* sourceName = hNode->GetValue("source");
+	const char* sourceName;
+	if (hNode->mName == Static_GetNodeName())
+		sourceName = hNode->GetValue("source"); // we were created via name "uidevice"
+	else
+		sourceName = hNode->mName.c_str(); // we were created via IsSourceName()
 	bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) Refreshable.mDevice
 	return ok;
 }

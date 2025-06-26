@@ -29,13 +29,19 @@ struct Reflectable
 		typedef std::vector<PropertyDef> TDefArray;
 		TDefArray mDefs;
 
-		PropertyDef* Find(const char* name)
+		const PropertyDef* Find(const char* name, const bool bAssert = true) const
 		{
-			for(PropertyDef& def : mDefs)
+			for(const PropertyDef& def : mDefs)
 				if (!strcmp(def.mName, name))
 					return &def;
-			assert(false);
+			assertm(!bAssert, "Find() failed");
 			return nullptr;
+		}
+
+		PropertyDef* Find(const char* name)
+		{
+			const PropertyDef* constResult = Find(name);
+			return const_cast<PropertyDef*>(constResult);
 		}
 
 		void Log() const

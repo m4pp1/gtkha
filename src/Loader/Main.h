@@ -13,6 +13,7 @@ class  UIMain;
 
 void AddModules(const ModulesReader& config, TransientConfig& transientConfig);
 void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig);
+bool IsBasicSourceName(const char* sourceName);
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh); // called internally
 bool CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh);
