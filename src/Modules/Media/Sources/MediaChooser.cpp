@@ -197,6 +197,11 @@ void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 
 	// don't call Worker_HandleMessage()
 #ifdef NEW_MEDIACHOOSER
+	// avoids us having to set mIsDynamic in ctor
+	// - which is what ImageUILayoutNode does (tbh: hackily, it doesn't need to be Refreshable)
+	// - however this is 1/ cleaner 2/ less laggy
+	CopyPropertiesToUIControls();
+	// as #else path
     outMessage.mChangedProperty = DeviceMessage::PropNone;
 #else
     message.mChangedProperty = DeviceMessage::PropNone;
