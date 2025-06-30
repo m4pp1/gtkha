@@ -22,10 +22,24 @@
 //   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
+#ifdef NEW_MEDIACHOOSER
+MediaChooserUILayoutNode::MediaChooserUILayoutNode()
+	: UILayoutNode()
+	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
+{
+}
+
+void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
+	mPackingForParent.mFill = true;
+
+	MediaModule& media(mMedia); // cruft to reduce change
+#else
 MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule& media)
 	: DeviceUI(device, uiFactory)
 	, mMedia(media)
 {
+#endif
 	mCurrPath = media.GetLastFolder();
 	if (!mCurrPath.length())
 		mCurrPath="/";
@@ -79,7 +93,11 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 
 // #media-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
 // a more consistent implementation would be to store mRows (actually: all state) in the Device.
+#ifdef NEW_MEDIACHOOSER
+void MediaChooserUILayoutNode::CopyPropertiesToUIControls()
+#else
 void MediaChooserUI::CopyDeviceStateToUIControls() const
+#endif
 {
 	if (mDirty)
 	{
@@ -104,7 +122,11 @@ void MediaChooserUI::CopyDeviceStateToUIControls() const
 	}
 }
 
+#ifdef NEW_MEDIACHOOSER
+void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMessage)
+#else
 void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+#endif
 {
 	if (control == mHomeButton)
 	{
@@ -174,10 +196,18 @@ void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 	}
 
 	// don't call Worker_HandleMessage()
+#ifdef NEW_MEDIACHOOSER
+    outMessage.mChangedProperty = DeviceMessage::PropNone;
+#else
     message.mChangedProperty = DeviceMessage::PropNone;
+#endif
 }
 
+#ifdef NEW_MEDIACHOOSER
+void MediaChooserUILayoutNode::PopulateListbox(const char* focus)
+#else
 void MediaChooserUI::PopulateListbox(const char* focus)
+#endif
 {
 	mRows.clear();
 	mRowScrollIndex = -1;
@@ -228,7 +258,11 @@ void MediaChooserUI::PopulateListbox(const char* focus)
 	mPathLabel->mLabel.Set(mCurrPath);
 }
 
+#ifdef NEW_MEDIACHOOSER
+bool MediaChooserUILayoutNode::ChangeDirectory(const char* relativePath)
+#else
 bool MediaChooserUI::ChangeDirectory(const char* relativePath)
+#endif
 {
 	bool ok = false;
 
@@ -258,6 +292,8 @@ bool MediaChooserUI::ChangeDirectory(const char* relativePath)
 	return ok;
 }
 
+#ifdef NEW_MEDIACHOOSER
+#else
 //
 //
 //
@@ -287,3 +323,4 @@ bool MediaChooserSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage
 	assert(false);
     return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }
+#endif

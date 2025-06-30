@@ -11,6 +11,7 @@
 #include "Loader/Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Control/ImageUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Device/BasicDeviceUILayoutNode.h"
+#include "Modules/Media/Sources/MediaChooser.h" // TEMP until i can get a better registration method
 #include "Util/ParseText.h"
 #include <unistd.h>
 
@@ -243,7 +244,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
 	UIBoxContainer::Setup setup;
 	for(UIControl* control : mControls)
-		if (control != mControls[0])
+		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
 		{
 			outControls.push_back(control);
 			setup.AddChild(control);
@@ -360,6 +361,10 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
+#ifdef NEW_MEDIACHOOSER		
+	else if (hNode->mName == "chooser")
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<MediaChooserUILayoutNode>(hNode, *init);
+#endif		
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);
 	else

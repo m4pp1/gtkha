@@ -93,6 +93,18 @@ public:
 		return nullptr;
 	}
 
+	template<typename T>
+	static T& Static_FindRef()
+	{
+		T* ret = Static_Find<T>();
+		// StaticFind() doesn't assert by default (so it can be failable)
+		// and if we want to call this from a ctor: 
+		// - we can't easily assert 
+		// - null derefs look clunky to me under gdb
+		assert(ret);
+		return *ret;
+	}
+
 	static void Static_Tick()
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)

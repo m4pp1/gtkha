@@ -47,7 +47,10 @@ void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Sou
 
 	sources.push_back(new MediaVolumeSource (secretsConfig, *this));
 	sources.push_back(new MediaMainSource   (secretsConfig, *this));
+#ifdef NEW_MEDIACHOOSER
+#else
 	sources.push_back(new MediaChooserSource(secretsConfig, *this));
+#endif
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
