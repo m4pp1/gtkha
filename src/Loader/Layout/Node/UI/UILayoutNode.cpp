@@ -361,10 +361,15 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
-#ifdef NEW_MEDIACHOOSER		
+#ifdef NEW_MEDIACHOOSER
+	#if 0
 	else if (hNode->mName == "chooser")
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<MediaChooserUILayoutNode>(hNode, *init);
-#endif		
+	#else
+	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
+		;
+	#endif
+#endif
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);
 	else

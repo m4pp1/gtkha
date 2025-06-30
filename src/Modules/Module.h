@@ -4,9 +4,11 @@
 #include "Util/Config/SecretsReader.h"
 #include "Util/Config/ModulesReader.h" // for ModuleSection
 #include "Util/Config/TransientData.h"
+#include "Loader/Layout/Node/LayoutNode.h" // for LayoutNode::Init, not ideal (could be split)
 
 class ConfigFile;
 class Source;
+class UILayoutNode;
 typedef struct _GtkWindow GtkWindow;
 
 class Module
@@ -17,6 +19,7 @@ public:
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
 	virtual void InitMainWindow(GtkWindow* window) {}
+	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
 	virtual void Tick() {}
 	virtual void PauseToggled() {}
 };
@@ -121,6 +124,14 @@ public:
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)
 			pair.second->InitMainWindow(window);
+	}
+
+	static bool Static_CreateFromNodeFactory(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode)
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			if (pair.second->CreateUINode(hNode, parentLayoutNode, init, bTest, outNode))
+				return true;
+		return false;
 	}
 
 	static void Static_PauseToggled()

@@ -53,6 +53,19 @@ void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Sou
 #endif
 }
 
+bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode)
+{
+#ifdef NEW_MEDIACHOOSER
+	if (hNode->mName == "chooser")
+	{
+		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaChooserUILayoutNode>(hNode, init);
+		return true;
+	}
+#endif
+
+	return false;
+}
+
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
 void MediaModule::Tick()
 {
