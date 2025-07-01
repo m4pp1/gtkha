@@ -97,6 +97,8 @@ protected:
 	virtual bool CopyUIControlsToProperties() { return false; }
 	virtual void InternalCreateControls(UIFactory* uiFactory) {}
 
+	bool mRootPackingFill = false; // see also mPackingForParent.mFill
+
 private:
 	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
 

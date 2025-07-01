@@ -26,10 +26,10 @@ public:
 	MediaChooserUILayoutNode();
 
 protected:
-	virtual void InternalCreateControls(UIFactory* uiFactory);
-	virtual bool CopyUIControlsToProperties() { return true; } // listbox assert hack, see elsewhere
-	virtual void CopyPropertiesToUIControls();
-	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage);
+	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+	virtual bool CopyUIControlsToProperties() override { return true; } // listbox assert hack, see elsewhere
+	virtual void CopyPropertiesToUIControls() override;
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 
 private:
 #else

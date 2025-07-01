@@ -1,7 +1,8 @@
 #pragma once
-#include "Device/Derived/Sources/Source.h"
-#include "Device/Derived/Sources/BasicDeviceUI.h"
-#include "Util/Curl.h"
+//#include "Device/Derived/Sources/Source.h"
+//#include "Device/Derived/Sources/BasicDeviceUI.h"
+//#include "Util/Curl.h"
+#include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 namespace OpenMeteoIcons
 {
@@ -9,25 +10,61 @@ namespace OpenMeteoIcons
 	void Free();
 };
 
-class OpenMeteoSimpleDeviceUI : public DeviceUI
+struct Weather
+{
+	std::string mTime;
+	bool  mIsDay;
+	float mTemp;
+	float mRainChance;
+	int   mWMOCode;
+	std::string mWeatherName;
+};
+struct WeatherArray
+{
+	bool HasData() const { return mWeather.size(); }
+	void Worker_Refresh();
+
+	std::vector<Weather> mWeather;
+};
+
+class OpenMeteoBaseUILayoutNode : public UILayoutNode
 {
 public:
-	OpenMeteoSimpleDeviceUI(Device* device, UIFactory* uiFactory);
+	OpenMeteoBaseUILayoutNode();
 
-	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
+protected:
+	virtual void Worker_Refresh();
+
+	WeatherArray mWeatherArray;
+};
+
+class OpenMeteoSimpleUILayoutNode : public OpenMeteoBaseUILayoutNode
+{
+public:
+	virtual THash GetType() const override { return 'LOMS'; }
+	virtual void Reflect(Reflectable::Data& data) const override {}
+
+	OpenMeteoSimpleUILayoutNode() : OpenMeteoBaseUILayoutNode() {}
+
+protected:
+	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+	virtual void CopyPropertiesToUIControls() override;
 
 private:
 	UILabel* mLabel;
 };
 
-class OpenMeteoLargeDeviceUI : public DeviceUI
+class OpenMeteoLargeUILayoutNode : public OpenMeteoBaseUILayoutNode
 {
 public:
-	OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFactory);
+	virtual THash GetType() const override { return 'LOML'; }
+	virtual void Reflect(Reflectable::Data& data) const override {}
 
-	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
+	OpenMeteoLargeUILayoutNode();
+
+protected:
+	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+	virtual void CopyPropertiesToUIControls() override;
 
 private:
 	static const size_t MaxBand = 8; // TODO: ideally this wouldn't just a magic number for the number i can fit on the display
@@ -44,50 +81,4 @@ private:
 		UIFrame* mFrame;
 	};
 	mutable Band mBand[MaxBand];
-};
-
-struct OpenMeteoDevice : Device
-{
-	OpenMeteoDevice(DeviceFactory* owner) : Device(owner) {}
-
-	struct Weather
-	{
-		std::string mTime;
-		bool  mIsDay;
-		float mTemp;
-		float mRainChance;
-		int   mWMOCode;
-		std::string mWeatherName;
-	};
-	std::vector<Weather> mWeather;
-
-	virtual THash GetType() const override { return 'DOME'; }
-	virtual void Reflect(Reflectable::Data& data) const override
-	{
-		Device::Reflect(data);
-	}
-
-	virtual void RefreshFrom(const Device& srcDevice)
-	{
-		Device::RefreshFrom(srcDevice);
-
-		const OpenMeteoDevice& srcOpenMeteoDevice = (const OpenMeteoDevice&)srcDevice;
-		mWeather = srcOpenMeteoDevice.mWeather;
-	}
-};
-
-class OpenMeteoSource : public Source
-{
-public:
-	OpenMeteoSource(const SecretsReader& secretsConfig);
-
-	virtual Device* CreateDevice() override { return new OpenMeteoDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new OpenMeteoLargeDeviceUI(device, uiFactory); } // TODO: get a string in here?
-	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
-
-protected:
-	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
-
-private:
-	float mLat, mLong;
 };

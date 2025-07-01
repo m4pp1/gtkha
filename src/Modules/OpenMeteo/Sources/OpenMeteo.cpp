@@ -1,4 +1,5 @@
 #include "Modules/OpenMeteo/Sources/OpenMeteo.h"
+#include "Modules/OpenMeteo/OpenMeteoModule.h"
 #include "Modules/OpenMeteo/Weather.h"
 #include "Modules/OpenMeteo/WeatherDescriptions.h"
 #include "Device/DeviceMessage.h"
@@ -74,25 +75,71 @@ namespace OpenMeteoIcons
 }
 
 //
-//
+// WeatherArray
 //
 
-OpenMeteoSimpleDeviceUI::OpenMeteoSimpleDeviceUI(Device* device, UIFactory* uiFactory)
-	: DeviceUI(device, uiFactory)
+void WeatherArray::Worker_Refresh()
 {
-	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
+	mWeather.clear();
 
+	OpenMeteoModule& mod = ModuleRegistry::Static_FindRef<OpenMeteoModule>();
+	float lat, lon;
+	mod.GetCoordinates(lat, lon);
+
+	std::vector<WeatherState> datas;
+	GetWeatherData(lat, lon, datas);
+	if (datas.size())
+	{
+		for(const WeatherState& weatherIn : datas)
+		{
+			Weather weatherOut;
+
+			const char* time = weatherIn.mValue[(int)EWeatherStat::Time].c_str();
+			if (const char* t = strchr(time, 'T'))
+				weatherOut.mTime = t + 1;
+
+			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual].c_str());
+			weatherOut.mIsDay      = weatherIn.mIsDay;
+			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance].c_str());
+			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode].c_str());
+			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, weatherIn.mIsDay);
+
+			mWeather.push_back(weatherOut);
+		}
+	}
+}
+
+//
+// base
+//
+
+OpenMeteoBaseUILayoutNode::OpenMeteoBaseUILayoutNode()
+{
+	mIsDynamic = true;
+}
+
+void OpenMeteoBaseUILayoutNode::Worker_Refresh()
+{
+	mWeatherArray.Worker_Refresh();
+
+	UILayoutNode::Worker_Refresh();
+}
+
+//
+// simple
+//
+
+void OpenMeteoSimpleUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
 	mLabel = uiFactory->CreateLabel();
 	mLabel->mSizeX.Set(80);
 }
 
-void OpenMeteoSimpleDeviceUI::CopyDeviceStateToUIControls() const
+void OpenMeteoSimpleUILayoutNode::CopyPropertiesToUIControls()
 {
-	OpenMeteoDevice* device = (OpenMeteoDevice*)mDevice;
-
-	if (device->mWeather.size())
+	if (mWeatherArray.HasData())
 	{
-		const OpenMeteoDevice::Weather& current = device->mWeather[0];
+		const Weather& current = mWeatherArray.mWeather[0];
 
 		char text[256];
 		sprintf(text, "Temp: %.01fc\nRain: %d%%\n%s", current.mTemp, (int)current.mRainChance, current.mWeatherName.c_str());
@@ -105,14 +152,19 @@ void OpenMeteoSimpleDeviceUI::CopyDeviceStateToUIControls() const
 }
 
 //
-//
+// large
 //
 
-OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFactory)
-	: DeviceUI(device, uiFactory)
+OpenMeteoLargeUILayoutNode::OpenMeteoLargeUILayoutNode()
+	: OpenMeteoBaseUILayoutNode()
 {
-	OpenMeteoDevice* openMeteoDevice = (OpenMeteoDevice*)mDevice;
+	// children need to fill our root's space
+	// but our root should not fill its parents space (mPackingForParent.mFill)
+	mRootPackingFill = true;
+}
 
+void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
 	UIBoxContainer::Setup hSetup(0, true);
 	for(int i = 0; i < MaxBand; ++i)
 	{
@@ -140,19 +192,17 @@ OpenMeteoLargeDeviceUI::OpenMeteoLargeDeviceUI(Device* device, UIFactory* uiFact
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 }
 
-void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
+void OpenMeteoLargeUILayoutNode::CopyPropertiesToUIControls()
 {
-	OpenMeteoDevice* device = (OpenMeteoDevice*)mDevice;
-
 	for(int i = 0; i < MaxBand; ++i)
 	{
 		// TODO: we're writing to locals from a const method, this is only possible because i've marked the member mutable.
 		// really we should be updating the data somewhere else and merely copying it to the controls here.
 		Band& band = mBand[i];
 
-		if (i < device->mWeather.size())
+		if (i < mWeatherArray.mWeather.size())
 		{
-			const OpenMeteoDevice::Weather& weather = device->mWeather[i];
+			const Weather& weather = mWeatherArray.mWeather[i];
 
 			char text[256];
 			sprintf(text, "%s", weather.mTime.c_str());
@@ -163,7 +213,7 @@ void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
 				weather.mWeatherName.c_str(), 
 				weather.mTemp, (int)weather.mRainChance);
 			#else
-			sprintf(text, "%.01fc\n%d%% rain", 
+			sprintf(text, "%.01fc\n%d%%", 
 				weather.mTemp, (int)weather.mRainChance);
 			#endif
 			band.mState->mLabel.Set(text);
@@ -177,61 +227,4 @@ void OpenMeteoLargeDeviceUI::CopyDeviceStateToUIControls() const
 			band.mState->mLabel.Set("");
 		}
 	}
-}
-
-//
-//
-//
-
-OpenMeteoSource::OpenMeteoSource(const SecretsReader& secretsConfig)
-	: Source("openMeteo", secretsConfig)
-{
-	const char* secretsSection = "Weather"; // generally mName, but we can probably generalise
-
-	if (const char* value = secretsConfig.GetValue(secretsSection, "latitude"))
-		mLat = atof(value);
-
-	if (const char* value = secretsConfig.GetValue(secretsSection, "longitude"))
-		mLong = atof(value);
-}
-
-// TODO: really this should probably be a Reader, but currently Modules can only produce Sources
-void OpenMeteoSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
-{
-	assert(mLong && mLat);
-
-	OpenMeteoDevice* device = (OpenMeteoDevice*)CreateDevice();
-	device->mIniID = "weather";
-	device->mSourceID = "weather";
-	device->mName.Set("weather");
-	devices.push_back(device);
-
-	std::vector<WeatherState> datas;
-	GetWeatherData(mLat, mLong, datas);
-	if (datas.size())
-	{
-		for(const WeatherState& weatherIn : datas)
-		{
-			OpenMeteoDevice::Weather weatherOut;
-
-			const char* time = weatherIn.mValue[(int)EWeatherStat::Time].c_str();
-			if (const char* t = strchr(time, 'T'))
-				weatherOut.mTime = t + 1;
-
-			weatherOut.mTemp       = atof(weatherIn.mValue[(int)EWeatherStat::TempActual].c_str());
-			weatherOut.mIsDay      = weatherIn.mIsDay;
-			weatherOut.mRainChance = atof(weatherIn.mValue[(int)EWeatherStat::RainChance].c_str());
-			weatherOut.mWMOCode    = atof(weatherIn.mValue[(int)EWeatherStat::WMOCode].c_str());
-			weatherOut.mWeatherName= GetWeatherDescription(weatherOut.mWMOCode, weatherIn.mIsDay);
-
-			device->mWeather.push_back(weatherOut);
-		}
-	}
-}
-
-bool OpenMeteoSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
-{
-	assert(false);
-
-	return true;
 }

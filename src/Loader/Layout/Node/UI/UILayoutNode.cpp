@@ -246,7 +246,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	for(UIControl* control : mControls)
 		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
 			numControlsToAdd++;
-	const bool fill = (mPackingForParent.mFill && numControlsToAdd == 1);
+	const bool fill = (mPackingForParent.mFill && numControlsToAdd == 1) || mRootPackingFill;
 	// add the controls we just created (ie. not the root) to outControls
 	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
 	for(UIControl* control : mControls)
