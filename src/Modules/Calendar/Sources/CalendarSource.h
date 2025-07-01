@@ -1,16 +1,19 @@
 #pragma once
-#include "Device/Derived/Sources/Source.h"
-#include "Device/Derived/Sources/BasicDeviceUI.h"
-#include "Util/Curl.h"
-#include "Modules/Calendar/Calendar.h"
+#include "Loader/Layout/Node/UI/UILayoutNode.h"
+#include "Modules/Calendar/Calendar.h" // for Day (which aruably should only have refresh scope anyway)
 
-class CalendarDeviceUI : public DeviceUI
+class CalendarUILayoutNode : public UILayoutNode
 {
 public:
-	CalendarDeviceUI(Device* device, UIFactory* uiFactory);
+	virtual THash GetType() const override { return 'LCAL'; }
+	virtual void Reflect(Reflectable::Data& data) const override {}
 
-	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override { assert(false); }
+	CalendarUILayoutNode();
+
+protected:
+	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+	virtual void Worker_Refresh() override;
+	virtual void CopyPropertiesToUIControls() override;
 
 private:
 	static const size_t MaxDays = 7;
@@ -27,42 +30,8 @@ private:
 
 		UIFrame* mFrame;
 	};
-	mutable Record mRecords[MaxDays];
-};
-
-struct CalendarDevice : Device
-{
-	CalendarDevice(DeviceFactory* owner) : Device(owner) {}
 
 	std::vector<Day> mDays;
 
-	virtual THash GetType() const override { return 'DCAL'; }
-	virtual void Reflect(Reflectable::Data& data) const override
-	{
-		Device::Reflect(data);
-	}
-
-	virtual void RefreshFrom(const Device& srcDevice)
-	{
-		Device::RefreshFrom(srcDevice);
-
-		const CalendarDevice& srcOpenMeteoDevice = (const CalendarDevice&)srcDevice;
-		mDays = srcOpenMeteoDevice.mDays;
-	}
-};
-
-class CalendarSource : public Source
-{
-public:
-	CalendarSource(const SecretsReader& secretsConfig);
-
-	virtual Device* CreateDevice() override { return new CalendarDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new CalendarDeviceUI(device, uiFactory); }
-	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
-
-protected:
-	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
-
-private:
-	std::string mClientID, mClientSecret, mRefreshToken;
+	mutable Record mRecords[MaxDays];
 };

@@ -114,6 +114,7 @@ void WeatherArray::Worker_Refresh()
 //
 
 OpenMeteoBaseUILayoutNode::OpenMeteoBaseUILayoutNode()
+	: UILayoutNode()
 {
 	mIsDynamic = true;
 }
@@ -186,7 +187,7 @@ void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		fSetup.AddChild(band.mVertical);
 		band.mFrame = uiFactory->CreateFrame(&fSetup);
 
-		hSetup.AddChild(band.mFrame, false, false, 5);
+		hSetup.AddChild(band.mFrame, true, true, 5);
 	}
 
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);

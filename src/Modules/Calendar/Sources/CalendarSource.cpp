@@ -1,13 +1,19 @@
 #include "Modules/Calendar/Sources/CalendarSource.h"
+#include "Modules/Calendar/CalendarModule.h"
 
 //
 //
 //
 
-CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
-	: DeviceUI(device, uiFactory)
+CalendarUILayoutNode::CalendarUILayoutNode()
+	: UILayoutNode()
 {
-	CalendarDevice* openMeteoDevice = (CalendarDevice*)mDevice;
+	mIsDynamic = true;
+}
+
+void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
+	mRootPackingFill = true;
 
 	const bool frame = true;
 	const bool homogeneous = true;
@@ -39,10 +45,10 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 			fSetup.AddChild(record.mVertical);
 			record.mFrame = uiFactory->CreateFrame(&fSetup);
 
-			hSetup.AddChild(record.mFrame, false, false, 5);
+			hSetup.AddChild(record.mFrame, true, true, 5);
 		}
 		else
-			hSetup.AddChild(record.mVertical, false, false, 5);
+			hSetup.AddChild(record.mVertical, true, true, 5);
 
 		// don't add separators if homogeneous; they are also children so get as much space as the records ;P
 		if (i != MaxDays - 1 && !homogeneous)
@@ -55,9 +61,22 @@ CalendarDeviceUI::CalendarDeviceUI(Device* device, UIFactory* uiFactory)
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 }
 
-void CalendarDeviceUI::CopyDeviceStateToUIControls() const
+void CalendarUILayoutNode::Worker_Refresh()
 {
-	CalendarDevice* device = (CalendarDevice*)mDevice;
+	CalendarModule& mod = ModuleRegistry::Static_FindRef<CalendarModule>();
+	const CalendarModule::Details& details = mod.GetDetails();
+
+	ReadEvents(
+		details.mClientID.c_str(), 
+		details.mClientSecret.c_str(), 
+		details.mRefreshToken.c_str(), 
+		mDays);
+
+	UILayoutNode::Worker_Refresh();
+}
+
+void CalendarUILayoutNode::CopyPropertiesToUIControls()
+{
 	int lastEventIDInRow[MaxRows];
 	for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
 		lastEventIDInRow[rowIndex] = -1;
@@ -68,9 +87,9 @@ void CalendarDeviceUI::CopyDeviceStateToUIControls() const
 		// really we should be updating the data somewhere else and merely copying it to the controls here.
 		Record& record = mRecords[i];
 
-		if (i < device->mDays.size())
+		if (i < mDays.size())
 		{
-			const Day& day = device->mDays[i];
+			const Day& day = mDays[i];
 
 			record.mTime->mLabel.Set(day.mDateText.c_str());
 
@@ -137,43 +156,4 @@ void CalendarDeviceUI::CopyDeviceStateToUIControls() const
 				record.mRows[rowIndex]->mLabel.Set("");
 		}
 	}
-}
-
-//
-//
-//
-
-CalendarSource::CalendarSource(const SecretsReader& secretsConfig)
-	: Source("calendar", secretsConfig)
-{
-	mClientID     = secretsConfig.GetValue(mName, "ClientID");
-	mClientSecret = secretsConfig.GetValue(mName, "ClientSecret");
-	mRefreshToken = secretsConfig.GetValue(mName, "RefreshToken");
-
-	if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
-	{
-		// yay
-	}
-	else
-		printf("config section missing values\n"); // TODO: better
-}
-
-void CalendarSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
-{
-	assert(mClientID.size() && mClientSecret.size() && mRefreshToken.size());
-
-	CalendarDevice* device = (CalendarDevice*)CreateDevice();
-	device->mIniID = "calendar";    // potentially we could allow the user to filter by calendar id, but i doubt that's helpful
-	device->mSourceID = "calendar";
-	device->mName.Set("calendar");
-	devices.push_back(device);
-
-	ReadEvents(mClientID.c_str(), mClientSecret.c_str(), mRefreshToken.c_str(), device->mDays);
-}
-
-bool CalendarSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
-{
-	assert(false);
-
-	return true;
 }
