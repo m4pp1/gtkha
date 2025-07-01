@@ -83,11 +83,10 @@ void WeatherArray::Worker_Refresh()
 	mWeather.clear();
 
 	OpenMeteoModule& mod = ModuleRegistry::Static_FindRef<OpenMeteoModule>();
-	float lat, lon;
-	mod.GetCoordinates(lat, lon);
+	const OpenMeteoModule::Details& details = mod.GetDetails();
 
 	std::vector<WeatherState> datas;
-	GetWeatherData(lat, lon, datas);
+	GetWeatherData(details.mLat, details.mLon, datas);
 	if (datas.size())
 	{
 		for(const WeatherState& weatherIn : datas)

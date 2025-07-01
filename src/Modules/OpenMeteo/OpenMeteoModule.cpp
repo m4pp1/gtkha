@@ -6,6 +6,36 @@
 
 REGISTER_MODULE_FACTORY(OpenMeteo, OpenMeteoModule, OpenMeteoModule);
 
+void OpenMeteoModule::Details::Read(const SecretsReader& secretsConfig)
+{
+	const char* secretsSection = "Weather";
+	const char* latitude = nullptr;
+	const char* longitude = nullptr;
+
+	if (const char* value = secretsConfig.GetValue(secretsSection, "latitude"))
+		latitude = value;
+
+	if (const char* value = secretsConfig.GetValue(secretsSection, "longitude"))
+		longitude = value;
+
+	if (longitude && latitude)
+	{
+		mLat = atof(latitude);
+		mLon = atof(longitude);
+
+		#if 0 // debug
+		printf("%.02f,%.02f\n", mLat, mLon);
+		std::vector<WeatherState> data;
+		GetWeatherData(mLat, mLon, data);
+		#endif
+	}
+	else
+	{
+		printf("secrets: failed to find either latitude or longitude values in [Weather]\n");
+	}
+}
+
+
 OpenMeteoModule::OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
 	: Module(moduleConfig, transientConfig)
 {
@@ -36,31 +66,5 @@ bool OpenMeteoModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutN
 void OpenMeteoModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
 	// TODO: move me - code is only here as this function gets secretsConfig and ctor does not
-	const char* secretsSection = "Weather";
-	const char* latitude = nullptr;
-	const char* longitude = nullptr;
-
-	if (const char* value = secretsConfig.GetValue(secretsSection, "latitude"))
-		latitude = value;
-
-	if (const char* value = secretsConfig.GetValue(secretsSection, "longitude"))
-		longitude = value;
-
-	if (longitude && latitude)
-	{
-		/*float latF = atof(latitude);
-		float longF = atof(longitude);
-
-		//printf("%.02f,%.02f\n", latF, longF);
-		std::vector<WeatherState> data;
-		GetWeatherData(latF, longF, data);*/
-		mLat = atof(latitude);
-		mLon = atof(longitude);
-	}
-	else
-	{
-		printf("secrets: failed to find either latitude or longitude values in [Weather]\n");
-	}
-
-	//sources.push_back(new OpenMeteoSource(secretsConfig));
+	mDetails.Read(secretsConfig);
 }

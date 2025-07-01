@@ -11,12 +11,13 @@ public:
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode) override;
 
-	void GetCoordinates(float& lat, float& lon) const
+	struct Details
 	{
-		lat = mLat;
-		lon = mLon;
-	}
+		void Read(const SecretsReader& secretsConfig);
+		float mLat, mLon;
+	};
+	const Details& GetDetails() const { return mDetails; }
 
 private:
-	float mLat, mLon;
+	Details mDetails;
 };
