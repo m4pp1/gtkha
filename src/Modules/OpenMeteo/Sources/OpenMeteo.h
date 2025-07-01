@@ -48,7 +48,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void CopyPropertiesToUIControls() override;
+	virtual void CopyPropertiesToUIControls() const override;
 
 private:
 	UILabel* mLabel;
@@ -64,7 +64,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void CopyPropertiesToUIControls() override;
+	virtual void CopyPropertiesToUIControls() const override;
 
 private:
 	static const size_t MaxBand = 8; // TODO: ideally this wouldn't just a magic number for the number i can fit on the display

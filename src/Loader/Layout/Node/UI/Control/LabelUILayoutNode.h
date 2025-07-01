@@ -24,7 +24,7 @@ protected:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void CopyPropertiesToUIControls() override
+	virtual void CopyPropertiesToUIControls() const override
 	{
 		mLabel->mLabel.Set(mText.Get());
 

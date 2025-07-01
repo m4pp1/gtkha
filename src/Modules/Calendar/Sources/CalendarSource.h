@@ -13,11 +13,13 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void Worker_Refresh() override;
-	virtual void CopyPropertiesToUIControls() override;
+	virtual void CopyPropertiesToUIControls() const override;
 
 private:
 	static const size_t MaxDays = 7;
 	static const size_t MaxRows = 3; // otherwise we'll keep extending and push the gutter off the bottom >_<
+
+	std::vector<Day> mDays;
 
 	UIBoxContainer* mHorizontal;
 	struct Record
@@ -30,8 +32,5 @@ private:
 
 		UIFrame* mFrame;
 	};
-
-	std::vector<Day> mDays;
-
-	mutable Record mRecords[MaxDays];
+	Record mRecords[MaxDays];
 };

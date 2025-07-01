@@ -97,7 +97,7 @@ MediaChooserUI::MediaChooserUI(Device* device, UIFactory* uiFactory, MediaModule
 // #media-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
 // a more consistent implementation would be to store mRows (actually: all state) in the Device.
 #ifdef NEW_MEDIACHOOSER
-void MediaChooserUILayoutNode::CopyPropertiesToUIControls()
+void MediaChooserUILayoutNode::CopyPropertiesToUIControls() const
 #else
 void MediaChooserUI::CopyDeviceStateToUIControls() const
 #endif

@@ -93,7 +93,7 @@ protected:
 	//
 
 	void CopyUIControlToNative();
-	virtual void CopyPropertiesToUIControls() {}
+	virtual void CopyPropertiesToUIControls() const {}
 	virtual bool CopyUIControlsToProperties() { return false; }
 	virtual void InternalCreateControls(UIFactory* uiFactory) {}
 

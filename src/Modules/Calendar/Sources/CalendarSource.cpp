@@ -75,7 +75,7 @@ void CalendarUILayoutNode::Worker_Refresh()
 	UILayoutNode::Worker_Refresh();
 }
 
-void CalendarUILayoutNode::CopyPropertiesToUIControls()
+void CalendarUILayoutNode::CopyPropertiesToUIControls() const
 {
 	int lastEventIDInRow[MaxRows];
 	for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
@@ -83,9 +83,7 @@ void CalendarUILayoutNode::CopyPropertiesToUIControls()
 
 	for(int i = 0; i < MaxDays; ++i)
 	{
-		// TODO: we're writing to locals from a const method, this is only possible because i've marked the member mutable.
-		// really we should be updating the data somewhere else and merely copying it to the controls here.
-		Record& record = mRecords[i];
+		const Record& record = mRecords[i];
 
 		if (i < mDays.size())
 		{

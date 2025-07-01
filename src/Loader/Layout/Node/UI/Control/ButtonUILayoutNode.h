@@ -20,7 +20,7 @@ public:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void CopyPropertiesToUIControls() override
+	virtual void CopyPropertiesToUIControls() const override
 	{
 		mButton->mLabel.Set(mText.Get());
 
