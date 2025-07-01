@@ -1,10 +1,10 @@
 #include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 
-void SeparatorLayoutNode::Static_LayoutLoad(const HNode* hNode, SeparatorLayoutNode* lNode, const LayoutNode::InitData& init)
+void SeparatorLayoutNode::Static_LayoutLoad(const HNode* hNode, SeparatorLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 }
 
-bool SeparatorLayoutNode::Load(const HNode* hNode, const InitData& init)
+bool SeparatorLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;

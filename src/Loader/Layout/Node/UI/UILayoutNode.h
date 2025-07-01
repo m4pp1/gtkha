@@ -33,10 +33,10 @@ class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreate
 public:
 	static void Static_SetUIMain(UIMain* uiMain);
 	static bool Static_SupportsName(const HNode* hNode);
-	static UILayoutNode* Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init);
+	static UILayoutNode* Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
 	UILayoutNode() : LayoutNode() {}
-	virtual bool Load(const HNode* hNode, const InitData& init) override;
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	~UILayoutNode();
 
 protected:
@@ -100,7 +100,7 @@ protected:
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill
 
 private:
-	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode);
+	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData* init, bool bTest, UILayoutNode** outChildNode);
 
 	// ControlCreatedHandler implementation
 	virtual void ControlCreated(UIControl* control) override

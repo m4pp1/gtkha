@@ -2,7 +2,7 @@
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
-void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNode::InitData& init)
+void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	int columnIndex = 0;
 	for(const HNode* hNodeColumn : hNode->mChildren)

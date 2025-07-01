@@ -7,7 +7,7 @@ LayoutNode::LayoutNode()
 {
 }
 
-bool LayoutNode::Load(const HNode* hNode, const InitData& init)
+bool LayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	assert(hNode);	
 	mName = hNode->mName;

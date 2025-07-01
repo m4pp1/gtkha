@@ -25,7 +25,7 @@ public:
 	BasicDeviceUILayoutNode();
 	~BasicDeviceUILayoutNode();
 
-	virtual bool Load(const HNode* hNode, const InitData& init) override;
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 
 	virtual void Refreshed();

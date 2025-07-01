@@ -5,7 +5,7 @@
 class GridLayoutNode : public LayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, struct GridLayoutNode* lNode, const LayoutNode::InitData& init);
+	static void Static_LayoutLoad(const HNode* hNode, struct GridLayoutNode* lNode, const LayoutNodeInitData& init);
 
 	GridLayoutNode() : LayoutNode() {}
 

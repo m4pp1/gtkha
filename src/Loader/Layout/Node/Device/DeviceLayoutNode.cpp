@@ -16,7 +16,7 @@ void DeviceLayoutNode::Static_Init(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-bool DeviceLayoutNode::Load(const HNode* hNode, const InitData& init)
+bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;

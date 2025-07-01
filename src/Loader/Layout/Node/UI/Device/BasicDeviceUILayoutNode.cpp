@@ -20,7 +20,7 @@ BasicDeviceUILayoutNode::~BasicDeviceUILayoutNode()
 // this needs to run
 // - not inside the ctor, or Load() as both are run during test init and legit init
 // - so we have this crufty function
-bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const InitData& init)
+bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!UILayoutNode::Load(hNode, init))
 		return false;

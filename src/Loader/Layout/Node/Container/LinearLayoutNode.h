@@ -5,10 +5,10 @@
 class LinearLayoutNode : public LayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init);
+	static void Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNodeInitData& init);
 
 	LinearLayoutNode() : LayoutNode() {}
-	virtual bool Load(const HNode* hNode, const InitData& init) override;
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
 	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }

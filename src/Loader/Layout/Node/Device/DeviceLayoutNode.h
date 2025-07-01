@@ -25,7 +25,7 @@ public:
 	~DeviceLayoutNode();
 	static void Static_CleanUp();
 
-	virtual bool Load(const HNode* hNode, const InitData& init) override;
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	static void Static_PostCreate();
 
 	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);

@@ -47,7 +47,7 @@ OpenMeteoModule::~OpenMeteoModule()
 	OpenMeteoIcons::Free();
 }
 
-bool OpenMeteoModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode)
+bool OpenMeteoModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
 	if (hNode->mName == "openMeteo")
 	{

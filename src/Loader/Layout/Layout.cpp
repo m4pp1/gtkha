@@ -29,7 +29,7 @@ void Layout_UIInit(UIMain* uiMain)
 
 LayoutNode* gRoot;
 
-void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNode::InitData& init)
+void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	gRoot = lNode;
 

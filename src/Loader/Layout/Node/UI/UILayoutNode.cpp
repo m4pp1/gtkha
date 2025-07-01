@@ -32,7 +32,7 @@ void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
 }
 
 // from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
-bool UILayoutNode::Load(const HNode* hNode, const InitData& init)
+bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;
@@ -337,7 +337,7 @@ bool UILayoutNode::Static_SupportsName(const HNode* hNode)
 	return supported;
 }
 
-UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init)
+UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
 {
 	UILayoutNode* ret = nullptr;
 
@@ -347,7 +347,7 @@ UILayoutNode* UILayoutNode::Static_Create(const HNode* hNode, LayoutNode* parent
 	return nullptr;
 }
 
-bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData* init, bool bTest, UILayoutNode** outChildNode)
+bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData* init, bool bTest, UILayoutNode** outChildNode)
 {
 	UILayoutNode* ret = nullptr;
 	bool bRecognised = true;

@@ -8,24 +8,25 @@
 class  RefreshHandler;
 class  UIMain;
 
+struct LayoutNodeInitData
+{
+	LayoutNodeInitData(RefreshHandler& refresh)
+		: mRefresh(refresh)
+	{
+	}
+
+	RefreshHandler& mRefresh;
+};
+
 class LayoutNode
 {
 public:
-	struct InitData
-	{
-		InitData(RefreshHandler& refresh)
-			: mRefresh(refresh)
-		{
-		}
-	
-		RefreshHandler& mRefresh;
-	};
 	
 	LayoutNode();
 	virtual ~LayoutNode();
 
 	template<typename T=LayoutNode>
-	T* CreateChild(const HNode* hNodeChild, const InitData& init)
+	T* CreateChild(const HNode* hNodeChild, const LayoutNodeInitData& init)
 	{
 		T* lNodeChild = new T;
 		if (lNodeChild->Load(hNodeChild, init))
@@ -46,7 +47,7 @@ public:
 	virtual int Layout_GetType() const { return Layout_NodeType; }
 
 	// all config loading here, this makes construction failable
-	virtual bool Load(const HNode* hNode, const InitData& init);
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init);
 
 	// once our entire LayoutNode hierachy has been created (ie. all mChildNodes[]),
 	// recursively call this, to create and attach controls

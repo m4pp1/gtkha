@@ -2,7 +2,7 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 
-void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNode::InitData& init)
+void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	lNode->mPageData.resize(hNode->mChildren.size());
 	int childIndex = 0;

@@ -53,7 +53,7 @@ void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Sou
 #endif
 }
 
-bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode)
+bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
 #ifdef NEW_MEDIACHOOSER
 	if (hNode->mName == "chooser")

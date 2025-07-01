@@ -4,7 +4,7 @@
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
-void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNode::InitData& init)
+void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -23,7 +23,7 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 	}
 }
 
-bool LinearLayoutNode::Load(const HNode* hNode, const InitData& init)
+bool LinearLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;

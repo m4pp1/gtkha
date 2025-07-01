@@ -2,7 +2,7 @@
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
 
-bool LabelUILayoutNode::Load(const HNode* hNode, const InitData& init)
+bool LabelUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!UILayoutNode::Load(hNode, init))
 		return false;

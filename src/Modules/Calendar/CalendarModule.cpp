@@ -30,7 +30,7 @@ void CalendarModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	mDetails.Read(secretsConfig);
 }
 
-bool CalendarModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNode::InitData& init, const bool bTest, UILayoutNode** outNode)
+bool CalendarModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
 	if (hNode->mName == "calendar")
 	{
