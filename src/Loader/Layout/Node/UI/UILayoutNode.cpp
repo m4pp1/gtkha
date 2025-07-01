@@ -240,14 +240,20 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	for(UIControl* control : mControls)
 		outControls.push_back(control);
 #else
+	UIBoxContainer::Setup setup;
+	// container quirk: our parent may already be set to fill, but we also have a container which needs setting
+	int numControlsToAdd = 0;
+	for(UIControl* control : mControls)
+		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
+			numControlsToAdd++;
+	const bool fill = (mPackingForParent.mFill && numControlsToAdd == 1);
 	// add the controls we just created (ie. not the root) to outControls
 	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
-	UIBoxContainer::Setup setup;
 	for(UIControl* control : mControls)
 		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
 		{
 			outControls.push_back(control);
-			setup.AddChild(control);
+			setup.AddChild(control, fill, fill);
 		}
 #endif
 

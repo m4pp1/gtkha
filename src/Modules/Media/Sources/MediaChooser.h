@@ -25,7 +25,7 @@ public:
 
 	MediaChooserUILayoutNode();
 
-protected:	
+protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory);
 	virtual bool CopyUIControlsToProperties() { return true; } // listbox assert hack, see elsewhere
 	virtual void CopyPropertiesToUIControls();

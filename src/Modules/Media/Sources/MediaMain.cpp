@@ -1,15 +1,24 @@
 #include "Modules/Media/Sources/MediaMain.h"
 #include "Modules/Media/MediaModule.h"
-#include "Device/DeviceMessage.h"
 
 //
 //
 //
 
-MediaMainUI::MediaMainUI(Device* device, UIFactory* uiFactory, MediaModule& media)
-	: DeviceUI(device, uiFactory)
-	, mMedia(media)
+MediaMainUILayoutNode::MediaMainUILayoutNode()
+	: UILayoutNode()
+	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
 {
+	// MediaChooserUILayoutNode ::UIEvent() can get away with only triggering an update on click
+	// but we also need a per-frame tick
+	// really: this doesn't need to be a full refresh, anything calling CopyPropertiesToUIControls() would suffice
+	mIsDynamic = true;
+}
+
+void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
+	mPackingForParent.mFill = true;
+
 	mLabelPre  = uiFactory->CreateLabel();
 	mLabelMain = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
 	mLabelPost = uiFactory->CreateLabel();
@@ -63,7 +72,7 @@ MediaMainUI::MediaMainUI(Device* device, UIFactory* uiFactory, MediaModule& medi
     }
 }
 
-void MediaMainUI::CopyDeviceStateToUIControls() const
+void MediaMainUILayoutNode::CopyPropertiesToUIControls()
 {
 	const MediaPlayerModule::State& state = mMedia.GetPlayer().GetState();
 
@@ -106,7 +115,7 @@ void MediaMainUI::CopyDeviceStateToUIControls() const
 	}
 }
 
-void MediaMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message)
+void MediaMainUILayoutNode::UIEvent(UIControl* control, UINodeMessage& message)
 {
     if (control == mSeekBar)
         mMedia.GetPlayer().Seek(mSeekBar->mValue.Get());
@@ -117,37 +126,9 @@ void MediaMainUI::UIControlStateChangedUpdateDevice(UIControl* control, DeviceMe
     else if (control == mButtonNext)
 		mMedia.GetPlayer().Next();
 
+	// see MediaChooserUILayoutNode::UIEvent()
+	CopyPropertiesToUIControls();
+
 	// don't call Worker_HandleMessage()
-    message.mChangedProperty = DeviceMessage::PropNone;
-}
-
-//
-//
-//
-
-MediaMainSource::MediaMainSource(const SecretsReader& secretsConfig, MediaModule& media)
-    : Source("mpdmain", secretsConfig)
-    , mMedia(media)
-{
-}
-
-void MediaMainSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
-{
-    if (mMedia.GetPlayer().IsConnected())
-    {
-    	MediaMainDevice* device = (MediaMainDevice*)CreateDevice();
-    	device->mIDInt = 0;
-        device->mSourceID = "mpdmain";   // handle to identify Device (unused here)
-        device->mIniID = "mpdmain";      // we'll match against this in the ini file
-    	device->mName.Set("mpdmain");    // label (unused here)
-        device->mPlaying.mValue = false; // unused at time of writing, but retaining
-
-        devices.push_back(device);
-    }
-}
-
-bool MediaMainSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
-{
-	assert(false);
-    return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
+    message.mChangedProperty = nullptr;
 }

@@ -1,6 +1,9 @@
 #include "Modules/Media/Sources/MediaChooser.h"
 #include "Modules/Media/MediaModule.h"
+#ifdef NEW_MEDIACHOOSER
+#else
 #include "Device/DeviceMessage.h"
+#endif
 #include <unistd.h>
 #include <dirent.h>
 
@@ -202,7 +205,7 @@ void MediaChooserUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 	// - however this is 1/ cleaner 2/ less laggy
 	CopyPropertiesToUIControls();
 	// as #else path
-    outMessage.mChangedProperty = DeviceMessage::PropNone;
+    outMessage.mChangedProperty = nullptr;
 #else
     message.mChangedProperty = DeviceMessage::PropNone;
 #endif
