@@ -46,16 +46,10 @@ void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Sou
 	mDatabase->LoadSecrets(secretsConfig);
 
 	sources.push_back(new MediaVolumeSource (secretsConfig, *this));
-#ifdef NEW_MEDIACHOOSER
-#else
-	sources.push_back(new MediaMainSource   (secretsConfig, *this));
-	sources.push_back(new MediaChooserSource(secretsConfig, *this));
-#endif
 }
 
 bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
-#ifdef NEW_MEDIACHOOSER
 	if (hNode->mName == "chooser")
 	{
 		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaChooserUILayoutNode>(hNode, init);
@@ -66,7 +60,6 @@ bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaMainUILayoutNode>(hNode, init);
 		return true;
 	}
-#endif
 
 	return false;
 }

@@ -11,7 +11,7 @@
 #include "Loader/Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Control/ImageUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Device/BasicDeviceUILayoutNode.h"
-#include "Modules/Media/Sources/MediaChooser.h" // TEMP until i can get a better registration method
+#include "Modules/Module.h"
 #include "Util/ParseText.h"
 #include <unistd.h>
 
@@ -367,15 +367,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
-#ifdef NEW_MEDIACHOOSER
-	#if 0
-	else if (hNode->mName == "chooser")
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<MediaChooserUILayoutNode>(hNode, *init);
-	#else
 	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
 		;
-	#endif
-#endif
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);
 	else
