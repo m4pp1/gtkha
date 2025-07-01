@@ -1,5 +1,5 @@
 #include "Modules/Calendar/CalendarModule.h"
-#include "Modules/Calendar/Sources/CalendarSource.h"
+#include "Modules/Calendar/Nodes/CalendarNode.h"
 
 REGISTER_MODULE_FACTORY(Calendar, CalendarModule, CalendarModule);
 

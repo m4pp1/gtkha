@@ -1,7 +1,4 @@
 #pragma once
-//#include "Device/Derived/Sources/Source.h"
-//#include "Device/Derived/Sources/BasicDeviceUI.h"
-//#include "Util/Curl.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 namespace OpenMeteoIcons

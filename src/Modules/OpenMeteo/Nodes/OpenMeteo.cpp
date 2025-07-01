@@ -1,4 +1,4 @@
-#include "Modules/OpenMeteo/Sources/OpenMeteo.h"
+#include "Modules/OpenMeteo/Nodes/OpenMeteo.h"
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
 #include "Modules/OpenMeteo/Weather.h"
 #include "Modules/OpenMeteo/WeatherDescriptions.h"

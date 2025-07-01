@@ -1,7 +1,7 @@
 // https://open-meteo.com/en/docs
 
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
-#include "Modules/OpenMeteo/Sources/OpenMeteo.h"
+#include "Modules/OpenMeteo/Nodes/OpenMeteo.h"
 #include "Modules/OpenMeteo/Weather.h"
 
 REGISTER_MODULE_FACTORY(OpenMeteo, OpenMeteoModule, OpenMeteoModule);

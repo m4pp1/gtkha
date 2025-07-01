@@ -1,4 +1,4 @@
-#include "Modules/Calendar/Sources/CalendarSource.h"
+#include "Modules/Calendar/Nodes/CalendarNode.h"
 #include "Modules/Calendar/CalendarModule.h"
 
 //
