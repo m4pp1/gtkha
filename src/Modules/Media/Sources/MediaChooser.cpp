@@ -179,12 +179,13 @@ void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMes
 		#endif
 	}
 
-	// don't call Worker_HandleMessage()
-	// avoids us having to set mIsDynamic in ctor
+	// call our implementation to update the listbox contents.
+	// having the call here avoids us having to set mIsDynamic in ctor
 	// - which is what ImageUILayoutNode does (tbh: hackily, it doesn't need to be Refreshable)
 	// - however this is 1/ cleaner 2/ less laggy
 	CopyPropertiesToUIControls();
-	// as #else path
+
+	// don't call Worker_HandleMessage()
     outMessage.mChangedControl = nullptr;
 }
 

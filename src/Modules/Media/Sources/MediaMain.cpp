@@ -126,8 +126,9 @@ void MediaMainUILayoutNode::UIEvent(UIControl* control, UINodeMessage& message)
     else if (control == mButtonNext)
 		mMedia.GetPlayer().Next();
 
-	// see MediaChooserUILayoutNode::UIEvent() << TODO: i think this is breaking seek: our Seek() call above got a valid value, but inside CopyPropertiesToUIControls(), state.mProgress is 0
+	#if 0 // MediaChooserUILayoutNode::UIEvent() did the below to update state, however for us it will trash seeks with the stale data in the player state
 	CopyPropertiesToUIControls();
+	#endif
 
 	// don't call Worker_HandleMessage()
     message.mChangedControl = nullptr;
