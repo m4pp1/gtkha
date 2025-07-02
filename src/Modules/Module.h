@@ -18,7 +18,7 @@ typedef struct _GtkWindow GtkWindow;
 class Module
 {
 public:
-	Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig) {}
+	Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig, const SecretsReader& secretsConfig) {}
 	virtual ~Module() {}
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
@@ -33,7 +33,7 @@ public:
 struct ModuleFactory
 {
 	ModuleFactory(const char* name);
-	virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) = 0;
+	virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
 	struct NAME##ModuleFactory : public ModuleFactory \
@@ -42,9 +42,9 @@ struct ModuleFactory
 			: ModuleFactory(#NAME) \
 		{ \
 		} \
-		virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig) \
+		virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig) \
 		{ \
-			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig)); \
+			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig, secretsConfig)); \
 		} \
 	} g##NAME##Factory;
 
@@ -64,7 +64,7 @@ public:
 
 	// called by AddModules(), executes the ModuleFactory's create function
 	// which will call our Static_Add<T>()
-	static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig)
+	static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
 	{
 		TFactoryMap::iterator iter = gThis->mFactory.find(name);
 
@@ -72,7 +72,7 @@ public:
 		{
 			ModuleFactory* factory = iter->second;
 
-			return factory->Create(moduleConfig, transientConfig);
+			return factory->Create(moduleConfig, transientConfig, secretsConfig);
 		}
 
 		return nullptr;

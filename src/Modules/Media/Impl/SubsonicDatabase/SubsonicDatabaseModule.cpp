@@ -21,8 +21,8 @@ struct Helper
 	Curl mCurl;
 };
 
-SubsonicDatabaseModule::SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: MediaDatabaseModule(moduleConfig, transientConfig)
+SubsonicDatabaseModule::SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: MediaDatabaseModule(moduleConfig, transientConfig, secretsConfig)
 {
 }
 

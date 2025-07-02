@@ -36,10 +36,12 @@ void OpenMeteoModule::Details::Read(const SecretsReader& secretsConfig)
 }
 
 
-OpenMeteoModule::OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+OpenMeteoModule::OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: Module(moduleConfig, transientConfig, secretsConfig)
 {
 	OpenMeteoIcons::Init();
+
+	mDetails.Read(secretsConfig);
 }
 
 OpenMeteoModule::~OpenMeteoModule()
@@ -61,10 +63,4 @@ bool OpenMeteoModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutN
 	}
 
 	return false;
-}
-
-void OpenMeteoModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
-{
-	// TODO: move me - code is only here as this function gets secretsConfig and ctor does not
-	mDetails.Read(secretsConfig);
 }

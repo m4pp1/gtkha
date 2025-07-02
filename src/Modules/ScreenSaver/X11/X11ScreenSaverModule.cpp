@@ -110,8 +110,8 @@ static int Bang_BlankNow(const char* args, Exec::TStringArray* outStrings)
 // note: needs to be registered as ScreenSaverModule (not X11ScreenSaverModule), as that's the API we'll query
 REGISTER_MODULE_FACTORY(X11ScreenSaver, ScreenSaverModule, X11ScreenSaverModule);
 
-X11ScreenSaverModule::X11ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: ScreenSaverModule(moduleConfig, transientConfig)
+X11ScreenSaverModule::X11ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: ScreenSaverModule(moduleConfig, transientConfig, secretsConfig)
 {
 }
 

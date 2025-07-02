@@ -5,9 +5,8 @@
 class CalendarModule : public Module
 {
 public:
-	CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 
-    virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
 	struct Details

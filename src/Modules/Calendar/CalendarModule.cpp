@@ -20,12 +20,8 @@ void CalendarModule::Details::Read(const SecretsReader& secretsConfig)
 }
 
 
-CalendarModule::CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
-{
-}
-
-void CalendarModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
+CalendarModule::CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: Module(moduleConfig, transientConfig, secretsConfig)
 {
 	mDetails.Read(secretsConfig);
 }

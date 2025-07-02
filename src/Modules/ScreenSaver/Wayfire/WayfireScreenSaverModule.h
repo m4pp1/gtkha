@@ -5,7 +5,7 @@
 class WayfireScreenSaverModule : public ScreenSaverModule
 {
 public:
-	WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	~WayfireScreenSaverModule();
 
 	virtual void InitMainWindow(GtkWindow* window) override;

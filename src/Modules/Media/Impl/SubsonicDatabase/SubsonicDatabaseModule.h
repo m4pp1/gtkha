@@ -8,7 +8,7 @@ struct Helper;
 class SubsonicDatabaseModule : public MediaDatabaseModule
 {
 public:
-	SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	SubsonicDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~SubsonicDatabaseModule();
 
 	virtual void Tick() override;

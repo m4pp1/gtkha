@@ -120,8 +120,8 @@ private:
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
-SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: Module(moduleConfig, transientConfig, secretsConfig)
 	, mServer(gChildArgs, gKillCmd)
 	, mTransientConfig(transientConfig)
 {

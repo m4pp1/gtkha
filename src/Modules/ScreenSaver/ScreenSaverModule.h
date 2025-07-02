@@ -5,7 +5,7 @@
 class ScreenSaverModule : public Module
 {
 public:
-	ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~ScreenSaverModule() {}
 
 	virtual void InitMainWindow(GtkWindow* window) override;

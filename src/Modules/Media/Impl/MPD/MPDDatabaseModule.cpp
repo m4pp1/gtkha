@@ -6,8 +6,8 @@
 
 REGISTER_MODULE_FACTORY(MPDDatabase, MediaDatabaseModule, MPDDatabaseModule);
 
-MPDDatabaseModule::MPDDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: MediaDatabaseModule(moduleConfig, transientConfig)
+MPDDatabaseModule::MPDDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: MediaDatabaseModule(moduleConfig, transientConfig, secretsConfig)
 {
 }
 

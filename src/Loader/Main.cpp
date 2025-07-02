@@ -14,7 +14,7 @@
 std::vector<Source*> gSources;
 std::vector<std::string> gBasicSourceNames;
 
-void AddModules(const ModulesReader& config, TransientConfig& transientConfig)
+void AddModules(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
 {
 	ModuleRegistry::Static_Init();
 
@@ -33,7 +33,7 @@ void AddModules(const ModulesReader& config, TransientConfig& transientConfig)
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
 
-		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, transientConfig);
+		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, transientConfig, secretsConfig);
 		if (!module)
 		{
 			printf("%s: failed to create module\n", moduleName);

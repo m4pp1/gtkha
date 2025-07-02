@@ -16,7 +16,7 @@ struct SparkFunState
 class SparkFunModule : public Module
 {
 public:
-	SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~SparkFunModule();
 
 	virtual void Tick() override;

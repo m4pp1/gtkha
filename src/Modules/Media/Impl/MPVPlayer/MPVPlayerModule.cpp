@@ -2,8 +2,8 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
-MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: MediaPlayerModule(moduleConfig, transientConfig)
+MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: MediaPlayerModule(moduleConfig, transientConfig, secretsConfig)
 	, mTransientConfig(transientConfig)
 {
 	unsigned long version = mpv_client_api_version();

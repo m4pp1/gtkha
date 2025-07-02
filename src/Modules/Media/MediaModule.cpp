@@ -10,8 +10,8 @@
 
 REGISTER_MODULE_FACTORY(Media, MediaModule, MediaModule);
 
-MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: Module(moduleConfig, transientConfig, secretsConfig)
 	, mTransientConfig(transientConfig)
 {
 	const char* rootFolder = moduleConfig.GetValue("root");

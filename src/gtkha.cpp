@@ -430,7 +430,7 @@ int main(int argc,char** argv)
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
-		AddModules(modulesConfig, gTransientConfig);
+		AddModules(modulesConfig, gTransientConfig, secretsConfig);
 		HookModules();
 		DeviceLayoutNode::Static_Init(uiMain);
 		Main_UIInit(uiMain);

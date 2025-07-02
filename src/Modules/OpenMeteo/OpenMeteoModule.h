@@ -5,10 +5,9 @@
 class OpenMeteoModule : public Module
 {
 public:
-	OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	~OpenMeteoModule();
 
-    virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
 	struct Details

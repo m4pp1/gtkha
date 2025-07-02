@@ -3,8 +3,8 @@
 
 REGISTER_MODULE_FACTORY(Nest, NestModule, NestModule);
 
-NestModule::NestModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig)
-	: Module(moduleConfig, transientConfig)
+NestModule::NestModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	: Module(moduleConfig, transientConfig, secretsConfig)
 {
 }
 

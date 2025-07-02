@@ -4,7 +4,7 @@
 class MPDPlayerModule : public MediaPlayerModule
 {
 public:
-	MPDPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig);
+	MPDPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 
 	virtual bool IsConnected() override;
 
