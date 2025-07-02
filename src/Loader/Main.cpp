@@ -3,13 +3,6 @@
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Loader/Yaml.h"
 #include "Device/Derived/Sources/Script/Script.h"
-#include "Device/Derived/Readers/Toggles/Toggles.h"
-#include "Device/Derived/Readers/Buttons/Buttons.h"
-#include "Device/Derived/Readers/Selects/Selects.h"
-#include "Device/Derived/Readers/Images/Images.h"
-#include "Device/Derived/Readers/Sliders/Sliders.h"
-#include "Device/Derived/Readers/Labels/Labels.h"
-#include "Device/Derived/Readers/Separators/Separators.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Modules/Module.h"
@@ -19,7 +12,6 @@
 #define USE_SCRIPTS // use builtin hue when disabled
 
 std::vector<Source*> gSources;
-std::vector<Reader*> gReaders;
 std::vector<std::string> gBasicSourceNames;
 
 void AddModules(const ModulesReader& config, TransientConfig& transientConfig)
@@ -113,15 +105,6 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 		for(Source* source : moduleSources)
 			AddSource(source);
 	}
-
-	// reader classes will specify the section name themselves, as we know all instances are of the same type
-	gReaders.push_back(new Toggles);
-	gReaders.push_back(new Buttons);
-	gReaders.push_back(new Selects);
-	gReaders.push_back(new Images);
-	gReaders.push_back(new Sliders);
-	gReaders.push_back(new Labels);
-	gReaders.push_back(new Separators);
 }
 
 bool IsBasicSourceName(const char* sourceName)
@@ -138,10 +121,6 @@ void FreeSources()
 	for(Source* source : gSources)
 		delete source;
 	gSources.clear();
-
-	for(Reader* reader : gReaders)
-		delete reader;
-	gReaders.clear();	
 }
 
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
@@ -225,13 +204,6 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 				return device;
 			}
 		}
-	for(Reader* reader : gReaders)
-		if (!bHandled && reader->GetName() == sectionName)
-			if (Device* device = reader->CreateDeviceFromHNode(*deviceNode))
-			{
-				refresh.AddReaderDevice(device, updateFrequency);
-				return device;
-			}
 
 	#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 	assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());

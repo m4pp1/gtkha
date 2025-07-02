@@ -37,7 +37,6 @@ public:
 
 	// Device registration
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
-	void AddReaderDevice(Device* readerDevice, const float updateFrequency);
 	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
 	void AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency);
 

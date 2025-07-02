@@ -1,6 +1,6 @@
 #include "Device/Refresh.h"
 #include "Device/Derived/Sources/Source.h"
-#include "Device/Derived/Readers/Reader.h"
+#include "Device/BaseClasses/Device.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
@@ -54,7 +54,6 @@ public:
 	~RefreshThread()
 	{
 		assert(mAllDevices.size() == 0);
-		assert(mReaderDevices.size() == 0);
 		assert(mUINodes.size() == 0);
 		assert(mRefreshables.size() == 0);
 	}
@@ -130,14 +129,6 @@ public:
 		DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 		for(Source* source : mSources) // TODO: read is outside a mutex lock
 			source->Worker_Populate(*deviceWorkerData, newDevices);
-		for (Device* device : mReaderDevices)
-		{
-			Reader* factory = (Reader*)device->mOwner;
-			Device* newDevice = factory->CreateDevice(); // TODO: really this copy should have happened when we created the message
-			newDevice->RefreshFrom(*device); // this changes the meaning of RefreshFrom() into a full Clone()
-			factory->Worker_UpdateState(newDevice);
-			newDevices.push_back(newDevice);
-		}
 		for (UILayoutNode* node : mUINodes)
 			if (node->mLockCount == 0)
 				node->Worker_Refresh();
@@ -187,7 +178,6 @@ protected:
 	float mSecondsSinceRefresh;
 
 	std::vector<Source*> mSources;
-	std::vector<Device*> mReaderDevices;
 	std::vector<UILayoutNode*> mUINodes;
 	std::vector<Refreshable*> mRefreshables;
 	
@@ -242,38 +232,29 @@ RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float update
 void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	MessageWorker* deviceWorker = sourceDevice->mOwner->GetWorker();
 
 	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
 	if (!sourceAlreadyAdded)
 	{
 		targetThread->mSources.push_back(source);
+
+		// - It's possible to move the mWorker pointer from the DeviceFactory to the Device,
+		//   the restriction mainly exists because Sources populate their Devices,
+		//   so Devices on with different Factories mainly makes sense for Readers.
+		// - Having a Refresh and Messaging working on different threads would be peculiar is we want to change the behaviour 
+		//   for Source, though this likely wouldn't change.
+		// - However, per the comment on DeviceFactory::m_Worker, the DeviceFactory is the thing implementing the MessageHandler
+		//   so it feels weird for it to be receiving messages from multiple Workers.
+		//   It implements Worker_Describe() for MESSAGE_DEBUG, a lesser problem, but would need addressing somehow.
+		// - Although it's frustrating that Labels or Images can't refresh at a different rate, the above at least has a logic to it.
+		//   If we plan to change it, at least consider the above
+		assertm(deviceWorker == nullptr || deviceWorker == targetThread->mWorker,
+			"all Devices of a DeviceFactory expected to share a Worker");
 		source->SetWorker(targetThread->mWorker);
 	}
 
 	targetThread->mAllDevices.push_back(sourceDevice);
-}
-
-void RefreshHandler::AddReaderDevice(Device* readerDevice, const float updateFrequency)
-{
-	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	MessageWorker* deviceWorker = readerDevice->mOwner->GetWorker();
-
-	// - It's possible to move the mWorker pointer from the DeviceFactory to the Device,
-	//   the restriction mainly exists because Sources populate their Devices,
-	//   so Devices on with different Factories mainly makes sense for Readers.
-	// - Having a Refresh and Messaging working on different threads would be peculiar is we want to change the behaviour 
-	//   for Source, though this likely wouldn't change.
-	// - However, per the comment on DeviceFactory::m_Worker, the DeviceFactory is the thing implementing the MessageHandler
-	//   so it feels weird for it to be receiving messages from multiple Workers.
-	//   It implements Worker_Describe() for MESSAGE_DEBUG, a lesser problem, but would need addressing somehow.
-	// - Although it's frustrating that Labels or Images can't refresh at a different rate, the above at least has a logic to it.
-	//   If we plan to change it, at least consider the above
-	assertm(deviceWorker == nullptr || deviceWorker == targetThread->mWorker,
-		"all Devices of a DeviceFactory expected to share a Worker");
-	readerDevice->mOwner->SetWorker(targetThread->mWorker);
-	targetThread->mReaderDevices.push_back(readerDevice);
-
-	targetThread->mAllDevices.push_back(readerDevice);
 }
 
 void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
@@ -315,7 +296,6 @@ void RefreshHandler::RemoveDevice(Device* device)
 	for(RefreshThread* iterThread : mThreads)
 	{
 		VectorErase<Device>(iterThread->mAllDevices, device);
-		VectorErase<Device>(iterThread->mReaderDevices, device);
 	}
 }
 
