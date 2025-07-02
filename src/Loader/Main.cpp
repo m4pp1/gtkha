@@ -230,6 +230,11 @@ UIControl* Main_Populate(UIMain* uiMain)
 	return Layout_Populate(uiMain);
 }
 
+void Main_Tick()
+{
+	Layout_Tick();
+}
+
 void Main_FreeLayout()
 {
 	Layout_Free();

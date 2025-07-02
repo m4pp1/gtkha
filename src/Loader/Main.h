@@ -25,6 +25,7 @@ void ListDevicesFromPopulate();
 void Main_UIInit(UIMain* uiMain);
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
 UIControl* Main_Populate(UIMain* uiMain);
+void Main_Tick();
 void Main_FreeLayout();
 
 // runtime resource creation of registered resources

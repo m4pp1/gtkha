@@ -325,7 +325,7 @@ gboolean GtkTimerUpdate(gpointer data)
 	}
 	#endif
 
-	DeviceLayoutNode::Static_SyncUpdate();
+	Main_Tick();
 
 	#ifdef DEBUG_MEMORY
 	rusage r_usage;

@@ -9,10 +9,7 @@ MediaMainUILayoutNode::MediaMainUILayoutNode()
 	: UILayoutNode()
 	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
 {
-	// MediaChooserUILayoutNode ::UIEvent() can get away with only triggering an update on click
-	// but we also need a per-frame tick
-	// really: this doesn't need to be a full refresh, anything calling CopyPropertiesToUIControls() would suffice
-	mIsDynamic = true;
+	mIsTickable = true;
 }
 
 void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)

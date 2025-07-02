@@ -1,4 +1,5 @@
 #include "Loader/Layout/Layout.h"
+#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
@@ -37,6 +38,12 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 UIControl* Layout_Populate(UIMain* uiMain)
 {
 	return gRoot->VisitNodeAndCreateRoot(uiMain, true);
+}
+
+void Layout_Tick()
+{
+	DeviceLayoutNode::Static_SyncUpdate();
+	UILayoutNode::Static_Tick();
 }
 
 void Layout_Free()

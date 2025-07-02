@@ -13,4 +13,6 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 // phase 2: traverse tree, populating each LayoutNode with 'UIControl's
 UIControl* Layout_Populate(UIMain* uiMain);
 
+void Layout_Tick();
+
 void Layout_Free();

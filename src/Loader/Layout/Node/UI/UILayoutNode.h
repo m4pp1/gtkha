@@ -45,6 +45,8 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	~UILayoutNode();
 
+	static void Static_Tick();
+
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override final;
@@ -93,6 +95,16 @@ protected:
 	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
 	// i _think_ we still need mDataMutex.
 	int mLockCount = 0;
+
+	//
+	// tickable: cheaper version of 'refresh'
+	// - happens on main thread, so must be quick
+	// - only things which set mIsTickable early will be ticked
+	//
+
+	void Tick();
+	bool mIsTickable = false; 
+	static std::vector<UILayoutNode*> gTickables;
 
 	//
 	// other

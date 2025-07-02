@@ -5,8 +5,8 @@
 ImageUILayoutNode::ImageUILayoutNode()
 	: UILayoutNode()
 {
-	// our caller checks mIsDynamic, so we need to set it here (or ctor)
-	mIsDynamic = true;
+	// our caller checks mIsTickable, so we need to set it here
+	mIsTickable = true;
 }
 
 ImageUILayoutNode::~ImageUILayoutNode()

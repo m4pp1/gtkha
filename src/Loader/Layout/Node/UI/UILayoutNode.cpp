@@ -21,6 +21,7 @@
 
 static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
 static bool gInCallback; // prevent callbacks firing when we update ui
+std::vector<UILayoutNode*> UILayoutNode::gTickables;
 
 //
 //
@@ -94,9 +95,17 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 
 void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 {
+	// dynamic nodes will get a Static_PostRefresh() callback from Refresh system
 	if (mIsDynamic)
 		refresh.AddUINode(this, mUpdateFrequency);
 
+	if (mIsTickable)
+	{
+		assertm(std::find(gTickables.begin(), gTickables.end(), this) == gTickables.end(), "Tickable registered multiple times");
+		gTickables.push_back(this);
+	}
+
+	// regardless we need a Worker, to dispatch our queued ui events
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
 
@@ -126,6 +135,28 @@ UILayoutNode::~UILayoutNode()
 {
 	if (mIsDynamic)
 		RefreshHandler::Static_RemoveUINode(this);
+
+	if (mIsTickable)
+	{
+		// remove from mTickable
+		// note if we never got as far as RegisterForRefresh(), eg. if construction/load failed, it won't be in the list - this isn't fatal
+		std::vector<UILayoutNode*>::iterator iter = std::find(gTickables.begin(), gTickables.end(), this);
+		if (iter != gTickables.end())
+			gTickables.erase(iter);
+	}
+}
+
+void UILayoutNode::Static_Tick()
+{
+	for(UILayoutNode* node : gTickables)
+		node->Tick();
+}
+
+// this could be a virtual, but for now this call is all we need
+// ie. same functionality as refresh, but without the cost
+void UILayoutNode::Tick()
+{
+	Static_PostRefresh(this);
 }
 
 //
