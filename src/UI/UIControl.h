@@ -85,14 +85,6 @@ struct UIControl : Reflectable
 		_Add(data, "sizey", &mSizeY);
 	}
 
-	// event abstraction is fairly basic
-	// - underlying implementation will just raise a UIFactory::State callback,
-	//   but make no attempt to set which property changed, it will just pass the UIControl*
-	// - as a token implementation, return the PropertyData (as it's very easy to)
-	//   which you can then lookup via Reflectable::GetPropDefFor(PropertyData*)
-	//   to check the PropertyDef's type (and hten read its data)
-	virtual const PropertyData* GetEventProperty() const { return nullptr; }
-
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
 	// store something platform specific here for the factory and internals to manage
 	UIControlImpl* mImpl = nullptr;
@@ -139,10 +131,9 @@ struct UIButton : UIControl
 		_Add(data, "label",       &mLabel);
 		_Add(data, "labelSuffix", &mLabelSuffix);
 		_Add(data, "icon",        &mIcon);
-		// although this is really only intended for UIToggleButton, GetEventProperty() makes more sense if it's stored here
+		// only intended for UIToggleButton
 		_Add(data, "pressed",     &mPressed);
 	}
-	virtual const PropertyData* GetEventProperty() const override { return &mPressed; }
 
 	FixedStringPropertyData mLabel;       // EChildType::Text
 	FixedStringPropertyData mLabelSuffix; // EChildType::Text
@@ -181,7 +172,6 @@ struct UISlider : UIControl
 		_Add(data, "max",   &mMax  );
 		_Add(data, "step",  &mStep );
 	}
-	virtual const PropertyData* GetEventProperty() const override { return &mValue; }
 
 	FloatPropertyData mValue = FloatPropertyData(0.0f);
 
@@ -203,7 +193,6 @@ struct UIListbox : UIControl
 	{
 		UIControl::Reflect(data);
 	}
-	//virtual const PropertyData* GetEventProperty() const override { return &mSelected; }
 
 	struct Row
 	{
@@ -234,7 +223,6 @@ struct UISelect : UIControl
 	{
 		UIControl::Reflect(data);
 	}
-	//virtual const PropertyData* GetEventProperty() const override { return &mSelected; }
 
 	int mSelected = -1;
 	struct Pair

@@ -172,15 +172,14 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;
-	message->mChangedProperty = control->GetEventProperty();
-	assert(message->mChangedProperty != nullptr || fudge);
+	message->mChangedControl = control;
 
 	// call event handler, which can adjust message however it likes, or null mChangedProperty
 	uiNode->UIEvent(control, *message);
 
 	uiNode->CopyUIControlToNative();
 
-	if (message->mChangedProperty || fudge)
+	if (message->mChangedControl || fudge)
 	{
 		MessageWorker* worker = uiNode->mWorker;
 		assert(worker);

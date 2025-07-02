@@ -126,9 +126,9 @@ void MediaMainUILayoutNode::UIEvent(UIControl* control, UINodeMessage& message)
     else if (control == mButtonNext)
 		mMedia.GetPlayer().Next();
 
-	// see MediaChooserUILayoutNode::UIEvent()
+	// see MediaChooserUILayoutNode::UIEvent() << TODO: i think this is breaking seek: our Seek() call above got a valid value, but inside CopyPropertiesToUIControls(), state.mProgress is 0
 	CopyPropertiesToUIControls();
 
 	// don't call Worker_HandleMessage()
-    message.mChangedProperty = nullptr;
+    message.mChangedControl = nullptr;
 }

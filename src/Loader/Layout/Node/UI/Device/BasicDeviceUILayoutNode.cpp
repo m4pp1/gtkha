@@ -109,7 +109,7 @@ void BasicDeviceUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMess
 
 	// remap from UIControl property to a Device property, per BasicDeviceUI::UIControlStateChangedUpdateDevice()
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
-	if (outMessage.mChangedProperty == &mButton->mPressed)
+	if (outMessage.mChangedControl == mButton)
 	{
 		#ifdef USE_BINDING_BIDIRECTIONAL
 		#else
@@ -117,7 +117,7 @@ void BasicDeviceUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMess
 		#endif
 		deviceMessage->mChangedProperty = &basicDevice->mEnabled;
 	}
-	else if (outMessage.mChangedProperty == &mSlider->mValue)
+	else if (outMessage.mChangedControl == mSlider)
 	{
 		#ifdef USE_BINDING_BIDIRECTIONAL
 		#else
@@ -132,7 +132,7 @@ void BasicDeviceUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMess
 	source->QueueWorkerMessage(deviceMessage);
 
 	// clear mChangedProperty, so caller won't attempt to relay message to our own handler
-	outMessage.mChangedProperty = nullptr;
+	outMessage.mChangedControl = nullptr;
 }
 
 void BasicDeviceUILayoutNode::ModifyDeviceMessage(DeviceMessage& message)

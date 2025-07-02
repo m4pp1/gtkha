@@ -30,7 +30,7 @@ struct UINodeMessage : Message
 	virtual std::string Describe() const override { return "dummy"; }
 
 	UILayoutNode* mNode;
-	const PropertyData* mChangedProperty;
+	const UIControl* mChangedControl;
 };
 
 // UILayout node in visual hierarchy

@@ -185,7 +185,7 @@ void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMes
 	// - however this is 1/ cleaner 2/ less laggy
 	CopyPropertiesToUIControls();
 	// as #else path
-    outMessage.mChangedProperty = nullptr;
+    outMessage.mChangedControl = nullptr;
 }
 
 void MediaChooserUILayoutNode::PopulateListbox(const char* focus)
