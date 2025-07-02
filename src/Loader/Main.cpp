@@ -2,7 +2,6 @@
 #include "Loader/Layout/Layout.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Loader/Yaml.h"
-#include "Device/Derived/Sources/Nest/Nest.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Derived/Readers/Toggles/Toggles.h"
 #include "Device/Derived/Readers/Buttons/Buttons.h"
@@ -87,7 +86,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 {
 	// we only want one of each of these
 	// also note that they have a section pointer passed to them
-	AddSource(new NestSource(secretsConfig));
+	//AddSource(new NestSource(secretsConfig));
 	
 	#ifdef USE_SCRIPTS
 	// yet anything with [script] should make a new source
