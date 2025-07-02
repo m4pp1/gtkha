@@ -27,7 +27,6 @@
 #include "Util/atoi_safe.h"
 #include "Util/DirIter.h"
 #include "Loader/Main.h"
-#include "Loader/Layout/Layout.h" // TODO:
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
@@ -434,7 +433,7 @@ int main(int argc,char** argv)
 		AddModules(modulesConfig, gTransientConfig);
 		HookModules();
 		DeviceLayoutNode::Static_Init(uiMain);
-		Layout_UIInit(uiMain); // we could call UINode directly, but seems less weird to call via Layout
+		Main_UIInit(uiMain);
 		AddSources(secretsConfig, modulesConfig);
 
 		for(int i = 1; i < argc; ++i)

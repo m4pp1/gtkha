@@ -2,17 +2,18 @@
 GTK3 based Home-Assistant alike interface to run on Raspberry Pi (or similar Linux device) with a touchscreen.
 Intended as something quite minimal, definitely not reliant on a web-browser as my 1Gb Pi 3 couldn't handle one.
 
-- Some of GTK is abstracted, hope is the interface could come from other things
-- There is a Source/Device/DeviceUI/Property model and the concept of binding those Properties to UI (also avoiding GTK, possibly pointlessly)
-- Property abstraction (rather than just using structs) largely added to try and move toward fetching data from scripts rather than C, with mixed results
-- Kinda abstracted some dependencies into Modules, but no concept of anything complex like module dependencies, and we likely wont .so
-- Legacy ini based .page config exist, but mainly .yaml using a very basic homegrown parser
+- YAML based layout definition with cutdown homebrew loader. Layout supports hierarchies of pages using containing box/grid packing. Beneath these are more functional nodes
+- GTK is largely abstracted, with the hope we could support other UI models
+- Source/Device/DeviceUI/Property model for gathering multiple Devices state from a Source in one call (eg. Hue). Simpler inputs can instead be implemented in a single LayoutNode class
+- Property abstraction (rather than just using c structs) largely added to try and move toward fetching data from scripts rather than C, with mixed results.
+  This is also convenient for binding LayoutNode/Device properties to their UIControls (clearly GTK also supports this)
+- Intention is that anything non-generic goes in Modules (though there is no concept of anything complex like module dependencies - we likely wont use .so)
 
 # Contributions
 - This is a pet project, it has a fair amount of filth as it's something I use every day and function often wins
 - I'm not likely to take contributions
 
 # Setup
-- see ./build.sh
-- dependencies can be reduced, see defines CMakeLists.txt
-- for data either use symlink.sh or create your own using the .sample files as reference (these are my working ones)
+- See ./build.sh
+- Dependencies can be reduced, see defines CMakeLists.txt
+- For data either use symlink.sh, or create your own using the .sample files as reference (these are my working ones)

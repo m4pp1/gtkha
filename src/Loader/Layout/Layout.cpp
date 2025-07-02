@@ -1,13 +1,3 @@
-/*
- * Original goal was just to make it quick to add pages and components to those pages.
- * Now aiming at more control over layout on individual pages and to generally 
- * improve the loading process (e.g. so gutter and pager require less custom flow).
- * 
- * The outer levels of the layout tend to contain grouping, while the inner parts
- * describe 'Device's to create, which merely consume their child data as inputs
- * rather than being literal control definitions we get in the outer parts.
- */
-
 #include "Loader/Layout/Layout.h"
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
@@ -18,16 +8,12 @@
 
 #include "UI/UIMain.h"
 
+LayoutNode* gRoot;
+
 void Layout_UIInit(UIMain* uiMain)
 {
 	UILayoutNode::Static_SetUIMain(uiMain);
 }
-
-//
-// LayoutLoad: create LayoutNodes from HNodes. recursively calls functions to simulate a schema
-//
-
-LayoutNode* gRoot;
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init)
 {
@@ -48,17 +34,13 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 	}
 }
 
-//
-// Populate LayoutNodes (with gtk widgets etc)
-//
-
 UIControl* Layout_Populate(UIMain* uiMain)
 {
 	return gRoot->VisitNodeAndCreateRoot(uiMain, true);
 }
 
-
 void Layout_Free()
 {
 	delete gRoot;
+	gRoot = nullptr;
 }

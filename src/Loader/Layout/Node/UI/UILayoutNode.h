@@ -1,5 +1,11 @@
-// likely we ultimately rename this to LayoutNode to disambiguate it from UIControl
-// but for now LayoutNode is already taken by some wip
+// specialisation of LayoutNode for UINodeMessage
+// - tie us to UINodeMessage structure
+// - interactive LayoutNodes will inherit from this
+// - unlike the Source/Device/DeviceUI design (suitable for gathering state for multiple Devices in a single call)
+//   we only need a single class for a single 'thing'
+// - per Device, we are still Reflectable, and reflection can be used to bind controls to our Properties,
+//   but it's also possible to just create controls and set data on them without Properties
+
 #pragma once
 #include "common.h"
 #include "Message/Message.h"
@@ -111,6 +117,7 @@ private:
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);
 
+	// handles 'greying' of controls which are still fetching their state
 	void SetControlsEnabled(bool enabled);
 
 private:

@@ -19,7 +19,7 @@
 //
 //
 
-static UIMain* gUIMain;
+static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
 static bool gInCallback; // prevent callbacks firing when we update ui
 
 //
@@ -31,7 +31,7 @@ void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
 	gUIMain = uiMain;
 }
 
-// from Device* Reader::CreateDeviceFromHNode(const HNode& deviceNode)
+// load Properties specified in HNodes
 bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
@@ -352,7 +352,7 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 	UILayoutNode* ret = nullptr;
 	bool bRecognised = true;
 
-	// if nothing else, we can macro this
+	// if nothing else, we can macro this (more preferably: we'd use registration macros instead)
 	if (hNode->mName == LabelUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ButtonUILayoutNode::Static_GetNodeName())
@@ -365,8 +365,6 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SelectUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ImageUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
-	/*else if (hNode->mName == NestDeviceUINode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<NestDeviceUINode>(hNode, *init);*/
 	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
 		;
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))

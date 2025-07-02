@@ -1,3 +1,12 @@
+// LayoutNode baseclass: 
+// - intention is to keep the base relatively simple
+// - event handlers are not implemented at this level
+//   so nodes which don't require interaction can derive directly from this
+// - this also means it is not tied to a Message format
+//   as DeviceMessage and UINodeMessage differ
+// - simpler nodes have a 1:1 correlation between what you see in the yaml and the controls which are created,
+//   whereas Device or [media]Chooser nodes compose the ui in code
+
 #pragma once
 #include "common.h"
 #include "UI/UIControl.h"

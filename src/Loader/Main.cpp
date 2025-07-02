@@ -214,6 +214,11 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 	return nullptr;
 }
 
+void Main_UIInit(UIMain* uiMain)
+{
+	Layout_UIInit(uiMain);
+}
+
 UIControl* Main_Populate(UIMain* uiMain)
 {
 	return Layout_Populate(uiMain);
