@@ -29,7 +29,7 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void CopyPropertiesToUIControls() const override;
-	virtual bool CopyUIControlsToProperties() override;
+	virtual void CopyUIControlsToProperties() override;
 	virtual void Worker_Refresh() override;
 	virtual void Worker_Message(const UINodeMessage& message) override;
 

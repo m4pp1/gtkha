@@ -168,7 +168,7 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 		std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
 		gUIMain->CopyNativeToUIControl(uiNode->mControls);
 	}
-	bool fudge = uiNode->CopyUIControlsToProperties(); // we could roll this into UIEvent, per DeviceUI::UIControlStateChangedUpdateDevice
+	uiNode->CopyUIControlsToProperties(); // we could roll this into UIEvent, per DeviceUI::UIControlStateChangedUpdateDevice
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;
@@ -179,7 +179,7 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 
 	uiNode->CopyUIControlToNative();
 
-	if (message->mChangedControl || fudge)
+	if (message->mChangedControl)
 	{
 		MessageWorker* worker = uiNode->mWorker;
 		assert(worker);

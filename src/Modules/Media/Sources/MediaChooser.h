@@ -17,7 +17,6 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual bool CopyUIControlsToProperties() override { return true; } // listbox assert hack, see elsewhere
 	virtual void CopyPropertiesToUIControls() const override;
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 
