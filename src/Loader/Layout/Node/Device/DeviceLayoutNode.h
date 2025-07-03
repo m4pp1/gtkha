@@ -54,7 +54,6 @@ private:
 private:
 	static std::vector<DeviceLayoutNode*> gAll;
 	static UIMain* gUIMain;
-	static bool gInCallback;
 	static int gBadID;
 
 	Device* mDevice = nullptr;

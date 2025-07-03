@@ -20,7 +20,6 @@
 //
 
 static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
-static bool gInCallback; // prevent callbacks firing when we update ui
 std::vector<UILayoutNode*> UILayoutNode::gTickables;
 
 //
@@ -126,9 +125,7 @@ void UILayoutNode::Static_PostRefresh(UILayoutNode* uiNode)
 
 void UILayoutNode::CopyUIControlToNative()
 {
-	gInCallback = true;
 	gUIMain->CopyUIControlToNative(mControls);
-	gInCallback = false;
 }
 
 UILayoutNode::~UILayoutNode()
@@ -188,9 +185,6 @@ class UINodeMessageHandler : public MessageHandler
 
 void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
-	if (gInCallback)
-		return;
-
 	UILayoutNode* uiNode = (UILayoutNode*)param;
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
 

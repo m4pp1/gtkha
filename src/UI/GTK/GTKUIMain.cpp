@@ -35,6 +35,10 @@ public:
 
 	virtual void CopyUIControlToNative(const TControlArray& Controls) override
 	{
+		// gtk setter methods also generate callbacks, making them indistinguishable from actual user interactions.
+		// while we are copying state, disable callbacks
+		GtkUIControl::gCallbackEnabled = false;
+
 		for(size_t id = 0; id < Controls.size(); ++id)
 		{
 			const UIControl* control = Controls[id];
@@ -42,6 +46,8 @@ public:
 
 			nativeControl->CopyUIControlToNative(*control);
 		}
+
+		GtkUIControl::gCallbackEnabled = true;
 	}
 
 	virtual void ApplyLayout(TControlArray& Controls) override

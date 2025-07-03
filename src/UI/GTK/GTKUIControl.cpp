@@ -2,6 +2,8 @@
 #include "UI/GTK/GTKUIFactory.h"
 #include <gtk/gtk.h>
 
+bool GtkUIControl::gCallbackEnabled = true;
+
 GtkUIControl::GtkUIControl(const GtkUIFactoryState& globals, const UIControl& uiState)
 {
 	// mCallbackData was previously set here, now moved to GtkUIFactory::SetupControl()

@@ -9,7 +9,6 @@
 int DeviceLayoutNode::gBadID = 0;
 std::vector<DeviceLayoutNode*> DeviceLayoutNode::gAll;
 UIMain* DeviceLayoutNode::gUIMain;
-bool DeviceLayoutNode::gInCallback;
 
 void DeviceLayoutNode::Static_Init(UIMain* uiMain)
 {
@@ -183,11 +182,7 @@ void DeviceLayoutNode::CopyUIControlToNative(bool isRefresh)
 {
 	if (Refresh_SetChangedAndCheckCanApply(isRefresh))
 	{
-		gInCallback = true;
-
 		gUIMain->CopyUIControlToNative(mDeviceUI->mControls);
-
-		gInCallback = false;
 	}
 }
 
@@ -200,9 +195,6 @@ void DeviceLayoutNode::CopyUIControlToNative(bool isRefresh)
 
 void DeviceLayoutNode::Static_DeviceCommon(void* param, UIControl* control)
 {
-	if (gInCallback)
-		return;
-
 	DeviceLayoutNode* node = (DeviceLayoutNode*)param;
 	assert(node);
 

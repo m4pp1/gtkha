@@ -38,11 +38,16 @@ public:
 		UIControl* mUIControl;
 	} mCallbackData;
 
+	static bool gCallbackEnabled;
+
 protected:
 	static void Static_SendMessage(GtkWidget* widget, gpointer data)
 	{
-		const GtkCallbackData* callbackData = (const GtkCallbackData*)data;
-		callbackData->mCallbackFunction(callbackData->mCallbackParam, callbackData->mUIControl);
+		if (gCallbackEnabled)
+		{
+			const GtkCallbackData* callbackData = (const GtkCallbackData*)data;
+			callbackData->mCallbackFunction(callbackData->mCallbackParam, callbackData->mUIControl);
+		}
 	}
 
 	GtkWidget* mWidget;
