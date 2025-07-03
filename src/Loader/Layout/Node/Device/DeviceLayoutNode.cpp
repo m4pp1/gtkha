@@ -8,12 +8,6 @@
 
 int DeviceLayoutNode::gBadID = 0;
 std::vector<DeviceLayoutNode*> DeviceLayoutNode::gAll;
-UIMain* DeviceLayoutNode::gUIMain;
-
-void DeviceLayoutNode::Static_Init(UIMain* uiMain)
-{
-	gUIMain = uiMain;
-}
 
 bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {

@@ -30,6 +30,7 @@ struct LayoutNodeInitData
 class LayoutNode
 {
 public:
+	static void Static_SetUIMain(UIMain* uiMain);
 	
 	LayoutNode();
 	virtual ~LayoutNode();
@@ -94,6 +95,8 @@ protected:
 
 	std::vector<LayoutNode*> mChildNodes;
 	std::vector<UIControl*> mControls;
+
+	static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
 };
 
 void LayoutLoad_Fail(const HNode* hNode);

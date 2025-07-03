@@ -432,7 +432,6 @@ int main(int argc,char** argv)
 
 		AddModules(modulesConfig, gTransientConfig, secretsConfig);
 		HookModules();
-		DeviceLayoutNode::Static_Init(uiMain);
 		Main_UIInit(uiMain);
 		AddSources(secretsConfig, modulesConfig);
 

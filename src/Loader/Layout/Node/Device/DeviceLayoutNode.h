@@ -14,7 +14,6 @@ class  DeviceUI;
 class DeviceLayoutNode : public LayoutNode
 {
 public:
-	static void Static_Init(UIMain* uiMain);
 	DeviceLayoutNode() : LayoutNode() {}
 	~DeviceLayoutNode();
 	static void Static_CleanUp();
@@ -53,7 +52,6 @@ private:
 
 private:
 	static std::vector<DeviceLayoutNode*> gAll;
-	static UIMain* gUIMain;
 	static int gBadID;
 
 	Device* mDevice = nullptr;

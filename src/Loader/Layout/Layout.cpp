@@ -13,7 +13,7 @@ LayoutNode* gRoot;
 
 void Layout_UIInit(UIMain* uiMain)
 {
-	UILayoutNode::Static_SetUIMain(uiMain);
+	LayoutNode::Static_SetUIMain(uiMain);
 }
 
 void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init)

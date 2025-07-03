@@ -37,7 +37,6 @@ struct UINodeMessage : Message
 class UILayoutNode : public Reflectable, public LayoutNode, public ControlCreatedHandler
 {
 public:
-	static void Static_SetUIMain(UIMain* uiMain);
 	static bool Static_SupportsName(const HNode* hNode);
 	static UILayoutNode* Static_Create(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
@@ -124,7 +123,6 @@ protected:
 
 	// proxy to UIMain::CopyUIControlToNative()
 	// - since this is called from static methods, it makes those calls less clunky
-	// - it requires access to gUIMain, which derived classes don't have (fixable, if we made it static)
 	void CopyUIControlToNative();
 
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill

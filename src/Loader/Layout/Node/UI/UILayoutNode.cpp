@@ -19,17 +19,11 @@
 //
 //
 
-static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
 std::vector<UILayoutNode*> UILayoutNode::gTickables;
 
 //
 //
 //
-
-void UILayoutNode::Static_SetUIMain(UIMain* uiMain)
-{
-	gUIMain = uiMain;
-}
 
 // load Properties specified in HNodes
 bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)

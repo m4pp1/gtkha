@@ -3,6 +3,13 @@
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 
+UIMain* LayoutNode::gUIMain;
+
+void LayoutNode::Static_SetUIMain(UIMain* uiMain)
+{
+	gUIMain = uiMain;
+}
+
 LayoutNode::LayoutNode()
 {
 }
