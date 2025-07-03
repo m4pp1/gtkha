@@ -83,8 +83,6 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	PopulateListbox();
 }
 
-// #media-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
-// a more consistent implementation would be to store mRows (actually: all state) in the Device.
 void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
 	if (mDirty)

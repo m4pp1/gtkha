@@ -5,14 +5,18 @@
 //
 //
 
-// #media-deviation: this calls MediaModule methods directly
-// - possibly instead it could read from properties of a Device (or using bindings)
-// - however, since multiple DeviceUIs read similar values, there wouldn't be a 1:1 mapping
 void MediaVolumeDeviceUI::CopyDeviceStateToUIControls() const
 {
 	BasicDeviceUI::CopyDeviceStateToUIControls();
 
-	// nothing is currently updating our properties, so update the ui directly
+	// nothing is currently updating our Control Properties, so update them directly here
+	// - arguably we could rework the Player to be Reflectable, 
+	//   implement these as Properties and use Bindings
+	//   (bidirectional would also remove the need for our UIControlStateChangedUpdateDevice),
+	//   but that would be binding to something other than the Device
+	// - or, we implement them in the Device, which then also needs coupling to the Player
+	// - probably the first is better, though it can't use commmon code.
+	//   but neither are particularly pretty, so we keep this simple clunky option for now
 	mButton->mPressed.Set(mMedia.GetPlayer().IsPlaying());
 	mSlider->mValue.Set(mMedia.GetPlayer().GetVolume());
 }
