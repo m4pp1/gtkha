@@ -51,10 +51,10 @@ public:
 	MessageWorker* GetWorker(const float updateFrequency);
 
 	// called once per second
-	static bool Static_Tick(const bool loggingEnabled);
+	static bool Static_Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs);
 
 private:
-	bool Tick(const bool loggingEnabled);
+	bool Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs);
 	RefreshThread* FindOrCreateThreadForUpdateFrequency(float updateFrequency);
 
 	static RefreshHandler* gRefreshHandler;

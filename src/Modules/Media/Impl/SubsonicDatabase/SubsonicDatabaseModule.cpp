@@ -386,7 +386,9 @@ void SubsonicDatabaseModule::Scan(const char* verb)
 
 void SubsonicDatabaseModule::Tick()
 {
+#if 0 // we can't do this on the main thread if we want 50ms updates: tbh it only logs to tty anyway
 	Scan("getScanStatus");
+#endif	
 }
 
 void SubsonicDatabaseModule::Rescan(std::string& dirname)

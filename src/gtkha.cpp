@@ -47,6 +47,8 @@
 //#define USE_UNIT_TESTS
 //#define QUIT_AFTER_N_TICKS
 
+#define MANUAL_REQUEUE_TIMER // experimental: smoother webcam, but noticably increases load and random shutdown crash in gtk. our tick is ~3ms atow on pi5
+
 const char* WindowTitle = "Another Home Assistant";
 const char* DataPath = "data"; // note: at time of writing hue.py also needs this path to fetch secrets
 
@@ -54,7 +56,13 @@ TransientConfig gTransientConfig;
 int gTimerHandle;
 ScreenSaverModule* gScreenSaverModule = nullptr;
 
+#ifdef MANUAL_REQUEUE_TIMER
+guint gIntervalMS = 50; // 50 = 20x per second, 1000 = 1x per second
+void GtkTimerUpdate(gpointer data);
+#else
 gboolean GtkTimerUpdate(gpointer data);
+#endif
+
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 //
@@ -261,7 +269,11 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	DeviceLayoutNode::Static_PostCreate();
 
 	// add tick
+#ifdef MANUAL_REQUEUE_TIMER
+	gTimerHandle = g_timeout_add_once(gIntervalMS, GtkTimerUpdate, nullptr);
+#else	
 	gTimerHandle = g_timeout_add_seconds(gTimerIntervalS, GtkTimerUpdate, nullptr);
+#endif
 
 	//
 	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
@@ -276,7 +288,9 @@ void GtkShutdown()
 {
 	printf("shutdown\n");
 
+#if 1 // tried killining: we've reached GtkShutdown() before leaving g_application_run() and then crash inside my gtk code inside GtktimerUpdate(). i could see gTimerHandle then, so potentially this broke it
 	g_object_unref(gApplicatonState.mProvider);
+#endif
 
 	InputEater::Done();
 	gTimerHandle = 0;
@@ -286,16 +300,36 @@ void GtkShutdown()
 //
 //
 
+#ifdef MANUAL_REQUEUE_TIMER
+void GtkTimerUpdate(gpointer data)
+#else
 gboolean GtkTimerUpdate(gpointer data)
+#endif
 {
 	if (!gTimerHandle)
 	{
 		// ideally, shutdown() would remove the timer established with g_timeout_add_seconds() instead
 		printf("timer event after shutdown\n");
+		#ifdef MANUAL_REQUEUE_TIMER
+		#else
 		return false;
+		#endif
 	}
 
+	static gint64 lastTimeUS = g_get_monotonic_time();
 	gint64 startTimeUs = g_get_monotonic_time();
+
+	gint64 deltaTimeUs = startTimeUs - lastTimeUS;
+	lastTimeUS = startTimeUs;
+
+	#ifdef MANUAL_REQUEUE_TIMER
+	float deltaTimeMS = (float)deltaTimeUs / 1000.0f;
+	float deltaTimeS = deltaTimeMS / 1000.0f;
+	if (gTimerSpam)
+		printf("deltaTimeMS=%.02f\n", deltaTimeMS);
+	#else // above calc sometimes comes in very slightly under 1 second, so we don't update on those ticks
+	float deltaTimeS = 1.0f;
+	#endif
 
 	#ifdef DEBUG_QUIT_FROM_TIMER
     g_application_quit(G_APPLICATION(gApplicatonState.mApp));
@@ -320,7 +354,7 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	#ifdef DEBUG_NO_REFRESH
 	#else
-	if (bool applyRefresh = RefreshHandler::Static_Tick(loggingEnabled))
+	if (bool applyRefresh = RefreshHandler::Static_Tick(loggingEnabled, gTimerSpam, deltaTimeS))
 	{
 	}
 	#endif
@@ -328,9 +362,23 @@ gboolean GtkTimerUpdate(gpointer data)
 	Main_Tick();
 
 	#ifdef DEBUG_MEMORY
-	rusage r_usage;
-	getrusage(RUSAGE_SELF,&r_usage);
-	printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
+
+	bool dump = true;
+	#ifdef MANUAL_REQUEUE_TIMER
+	static float timeSinceMemLog = 0;
+	timeSinceMemLog += deltaTimeS;
+	if (timeSinceMemLog >= 1.0f && !gTimerSpam)
+		timeSinceMemLog -= 1.0f;
+	else
+		dump = false;
+	#endif
+
+	if (dump)
+	{
+		rusage r_usage;
+		getrusage(RUSAGE_SELF,&r_usage);
+		printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
+	}
 	#endif
 
 	#if 0
@@ -357,7 +405,7 @@ gboolean GtkTimerUpdate(gpointer data)
 	gint64 durationMs = durationUs / 1000;
 	float durationS = (float)durationMs / 1000.0f;
 	if (gTimerSpam)
-		printf("durationS:%.02f gTimerInterval:%.02f\n", durationS, (float)gTimerIntervalS);
+		printf("durationS:%.04f gTimerInterval:%.02f\n", durationS, (float)gTimerIntervalS);
 	if (gTimerWarn && durationS >= gTimerIntervalS)
 	{
 		// gtk really doesn't like this!
@@ -365,8 +413,12 @@ gboolean GtkTimerUpdate(gpointer data)
 		printf("GtkTimerUpdate() duration (%.02f seconds) exceeded gTimerInterval (%.02f) - expect ui issues\n", durationS, (float)gTimerIntervalS);
 	}
 
+#ifdef MANUAL_REQUEUE_TIMER
+	gTimerHandle = g_timeout_add_once(gIntervalMS, GtkTimerUpdate, nullptr);
+#else
 	bool continueTimer = true;
 	return continueTimer;
+#endif
 }
 
 //

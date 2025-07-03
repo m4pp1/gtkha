@@ -58,7 +58,7 @@ public:
 		assert(mRefreshables.size() == 0);
 	}
 
-	bool Tick(const bool loggingEnabled)
+	bool Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
 	{
 		bool applyRefresh = false;
 
@@ -95,15 +95,22 @@ public:
 
 			mData.mNewDevices.clear();
 			mData.mState = State::Idle;
+			#if 0 // there are good reasons why we might want this, but i'm going with the more correct option of removing it
 			mSecondsSinceRefresh = 0;
+			#endif
 
 			if (loggingEnabled)
 				printf("Msg: Refresh applied\n");
 		}
 		/*else */if (mData.mState == State::Idle) // removed 'else' so it's possible to receive results and queue another refresh in the same tick. useful for 1 second refreshes
 		{
-			if (++mSecondsSinceRefresh >= mFrequency)
+			mSecondsSinceRefresh += deltaSecs;
+
+			if (mSecondsSinceRefresh >= mFrequency)
 			{
+				if (spamLite)
+					printf("queue %.02fs refresh\n", mFrequency);
+
 				mSecondsSinceRefresh = 0;
 				_Queue();
 
@@ -319,16 +326,16 @@ MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
 	return targetThread->mWorker;
 }
 
-bool RefreshHandler::Static_Tick(const bool loggingEnabled)
+bool RefreshHandler::Static_Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
 {
 	assert(gRefreshHandler);
-	return gRefreshHandler->Tick(loggingEnabled);
+	return gRefreshHandler->Tick(loggingEnabled, spamLite, deltaSecs);
 }
 
-bool RefreshHandler::Tick(const bool loggingEnabled)
+bool RefreshHandler::Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
 {
 	for(RefreshThread* thread : mThreads)
-		thread->Tick(loggingEnabled);
+		thread->Tick(loggingEnabled, spamLite, deltaSecs);
 
 	return false; // TODO: remove return value, it is unused
 }
