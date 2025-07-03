@@ -6,7 +6,7 @@
 class SelectUILayoutNode : public UILayoutNode
 {
 public:
-	const bool SelectsNoisy = true;
+	const bool SelectsNoisy = false;
 
 	// static
 	static const char* Static_GetNodeName() { return "select"; }
