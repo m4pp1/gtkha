@@ -116,7 +116,7 @@ void UILayoutNode::PostAttach()
 
 void UILayoutNode::Static_PostRefresh(UILayoutNode* uiNode)
 {
-	uiNode->CopyPropertiesToUIControls();
+	uiNode->ManuallyCopyNonPropertyDataToUIControls();
 
 	// CopyUIControlToNative() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
@@ -303,7 +303,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 		SetControlsEnabled(false);
 
 	// - UINode properties -> UIControl properties
-	CopyPropertiesToUIControls();
+	ManuallyCopyNonPropertyDataToUIControls();
 
 	// - UIControl properties -> GTK
 	CopyUIControlToNative(); 

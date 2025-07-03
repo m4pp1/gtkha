@@ -110,9 +110,19 @@ protected:
 	// other
 	//
 
-	void CopyUIControlToNative();
-	virtual void CopyPropertiesToUIControls() const {}
+	// derived classes should implement this, instead of CreateControls() - which is marked 'final'.
+	// by implementing code here, we ensure the UIFactory's ControlCreatedHandler is set to 'this',
+	// meaning you can freely create UIControls from the UIFactory and they are automatically added to our mControls[]
 	virtual void InternalCreateControls(UIFactory* uiFactory) {}
+
+	// not all members of UIControls (eg. image: binary data, or listbox & select: structs and arrays),
+	// are Properties, so that data can't be copied using bindings.
+	// this means that classes using those controls need a local representation of that data to then
+	// copy to the UIControl
+	// in these cases, derived classes can copy that state to the UIControl here
+	virtual void ManuallyCopyNonPropertyDataToUIControls() const {}
+
+	void CopyUIControlToNative();
 
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill
 

@@ -25,7 +25,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void CopyPropertiesToUIControls() const override;
+	virtual void ManuallyCopyNonPropertyDataToUIControls() const override;
 
 private:
 	// properties

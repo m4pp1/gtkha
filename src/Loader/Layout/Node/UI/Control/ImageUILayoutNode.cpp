@@ -42,7 +42,7 @@ void ImageUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
 }
 
-void ImageUILayoutNode::CopyPropertiesToUIControls() const
+void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
 	UIImage& uiImage = *mImage;
 	uiImage.mPixBuf = mPixBuf;

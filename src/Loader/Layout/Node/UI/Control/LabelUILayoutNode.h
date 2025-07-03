@@ -24,11 +24,11 @@ protected:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void CopyPropertiesToUIControls() const override
+	virtual void ManuallyCopyNonPropertyDataToUIControls() const override
 	{
 		mLabel->mLabel.Set(mText.Get());
 
-		UINode::CopyPropertiesToUIControls();
+		UINode::ManuallyCopyNonPropertyDataToUIControls();
 	}
 	#endif
 

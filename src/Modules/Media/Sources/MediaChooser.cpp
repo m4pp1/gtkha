@@ -85,7 +85,7 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 // #media-deviation: this is an unusual implementation as it copies from this->mRows[] to this->mListbox.
 // a more consistent implementation would be to store mRows (actually: all state) in the Device.
-void MediaChooserUILayoutNode::CopyPropertiesToUIControls() const
+void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
 	if (mDirty)
 	{
@@ -183,7 +183,7 @@ void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMes
 	// having the call here avoids us having to set mIsDynamic in ctor
 	// - which is what ImageUILayoutNode does (tbh: hackily, it doesn't need to be Refreshable)
 	// - however this is 1/ cleaner 2/ less laggy
-	CopyPropertiesToUIControls();
+	ManuallyCopyNonPropertyDataToUIControls();
 
 	// don't call Worker_HandleMessage()
     outMessage.mChangedControl = nullptr;

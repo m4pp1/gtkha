@@ -20,11 +20,11 @@ public:
 
 	#ifdef USE_BINDING
 	#else
-	virtual void CopyPropertiesToUIControls() const override
+	virtual void ManuallyCopyNonPropertyDataToUIControls() const override
 	{
 		mButton->mLabel.Set(mText.Get());
 
-		UINode::CopyPropertiesToUIControls();
+		UINode::ManuallyCopyNonPropertyDataToUIControls();
 	}
 	#endif
 

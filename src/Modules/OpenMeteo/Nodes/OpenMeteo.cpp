@@ -135,7 +135,7 @@ void OpenMeteoSimpleUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mLabel->mSizeX.Set(80);
 }
 
-void OpenMeteoSimpleUILayoutNode::CopyPropertiesToUIControls() const
+void OpenMeteoSimpleUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
 	if (mWeatherArray.HasData())
 	{
@@ -192,7 +192,7 @@ void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 }
 
-void OpenMeteoLargeUILayoutNode::CopyPropertiesToUIControls() const
+void OpenMeteoLargeUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
 	for(int i = 0; i < MaxBand; ++i)
 	{
