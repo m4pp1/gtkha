@@ -302,7 +302,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	if (mIsDynamic)
 		SetControlsEnabled(false);
 
-	// - UINode properties -> UIControl properties
+	// - Set any UIControl state which can't be done through bindings
 	ManuallyCopyNonPropertyDataToUIControls();
 
 	// - UIControl properties -> GTK
