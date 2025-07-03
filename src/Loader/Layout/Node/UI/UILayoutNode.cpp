@@ -260,10 +260,9 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 		uiFactory->SetControlCreatedHandler(nullptr);
 	}
 
-	if (mIsDynamic)
-		SetControlsEnabled(false);
-
-	// remaining code was moved from UINodeLayoutNode::CreateControls():
+	//
+	// layout
+	//
 
 	UIBoxContainer::Setup setup;
 	// container quirk: our parent may already be set to fill, but we also have a container which needs setting
@@ -281,15 +280,30 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 			setup.AddChild(control, fill, fill);
 		}
 
-	// hacky update call, should be <somewhere else>
-	// - UINode properties -> UIControl properties
-	CopyPropertiesToUIControls();
-	// - ?
+	// currently this just results in gtk calls to set widget size requests.
+	// - previously we were able to run container logic here too, because controls held their 'setup' state in a member.
+	//   since that state is now managed externally (much cleaner scoping, but has to deal with
+	//   containers having different setup struct types), we'll run that immedately after
 	uiMain->ApplyLayout(mControls);
 
-	// new-style layout apply
+	// remaining container logic, taking container-specific struct type
+	// - note that nodes which use their own containers (eg. MediaChooser) 
+	//   are able to create the 'setup' themselves, as they know all their children during construction
+	// - this means they are able to pass the 'setup' directly to the control construction methods
+	//   (eg. UIFactory::CreateBoxContainer(orientation, setup))
+	//   that constructor calls [the same] ContainerApply() method directly
 	UIBoxContainer* root = (UIBoxContainer*)mControls[0];
 	uiFactory->ContainerApply(*root, setup);
+
+	//
+	// state
+	//
+
+	if (mIsDynamic)
+		SetControlsEnabled(false);
+
+	// - UINode properties -> UIControl properties
+	CopyPropertiesToUIControls();
 
 	// - UIControl properties -> GTK
 	CopyUIControlToNative(); 
