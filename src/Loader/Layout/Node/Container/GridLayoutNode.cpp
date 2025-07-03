@@ -44,7 +44,7 @@ void GridLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setu
 	containerSetup->AddChild(childRoot, colIdx);
 }
 
-void GridLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void GridLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
 	UIGridContainer* container = (UIGridContainer*)rootControl;

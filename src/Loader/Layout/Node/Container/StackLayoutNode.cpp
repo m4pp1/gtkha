@@ -70,7 +70,7 @@ void StackLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* set
 	assert(false); // failed to find childNode
 }
 
-void StackLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 	UIStackContainer* container = (UIStackContainer*)rootControl;

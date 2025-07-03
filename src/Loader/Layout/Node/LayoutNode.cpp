@@ -66,7 +66,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 			Container_AddChild(uiMain, setup, childNode, childRoot);
 		}
 
-		Container_AttachChildNodes(uiMain, (UIContainer*)rootControl, setup);
+		Container_Apply(uiMain, (UIContainer*)rootControl, setup);
 		delete setup;
 
 		// all the container fill logic has moved to GtkUI*Container::ContainerApply()

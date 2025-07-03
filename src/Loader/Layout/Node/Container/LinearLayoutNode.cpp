@@ -61,7 +61,7 @@ void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* se
 	boxSetup->AddChild(childRoot, packExpand, packFill, packPadding);
 }
 
-void LinearLayoutNode::Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void LinearLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
 	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;

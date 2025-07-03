@@ -17,7 +17,7 @@ protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
-	virtual void Container_AttachChildNodes(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
+	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
 	EOrientation mOrientation = EOrientation::Vertical;
