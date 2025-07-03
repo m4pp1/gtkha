@@ -288,11 +288,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 
 	// hacky update call, should be <somewhere else>
 	// - UINode properties -> UIControl properties
-#if 0	
-	CopyUIControlToNative();
-#else // afaics this is what LiveDevice did and this confusion would explain why we appeared to call the function twice
 	CopyPropertiesToUIControls();
-#endif
 	// - ?
 	uiMain->ApplyLayout(mControls);
 
@@ -301,7 +297,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	uiFactory->ContainerApply(*root, setup);
 
 	// - UIControl properties -> GTK
-	CopyUIControlToNative(); // (yes, it's odd this is called twice, but we do need some copy here)
+	CopyUIControlToNative(); 
 
 	uiFactory->PopCallbackData();
 
