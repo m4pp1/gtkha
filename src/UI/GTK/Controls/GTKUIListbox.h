@@ -83,7 +83,7 @@ public:
 
 private:
 	void* mCallbackData = nullptr;
-	static void StaticRowSelected(GtkListBox* widget, GtkListBoxRow* row, gpointer userData)
+	static void Static_RowSelected(GtkListBox* widget, GtkListBoxRow* row, gpointer userData)
 	{
 		// ideally: ((Chooser*)userData)->RowSelected(self, row, userData);
 		// however, my message mechanic doesn't support getting any other data through, so we'll just have to get it again in Read()
@@ -134,7 +134,7 @@ private:
 		if (mListbox = gtk_list_box_new())
 		{
 			// row-selected will go to gtkha messaging, so userdata should be gtkhas
-			g_signal_connect(mListbox, "row-selected", G_CALLBACK(StaticRowSelected), mCallbackData);
+			g_signal_connect(mListbox, "row-selected", G_CALLBACK(Static_RowSelected), mCallbackData);
 
 			// draw will only go here, so just use a local pointer
 			mScrollTo.SetupHandler(mListbox);

@@ -33,7 +33,7 @@ public:
 
 	virtual void ConnectSignals(void* callbackData) override
 	{
-		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceToggle), callbackData);
+		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceClicked), callbackData);
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override
@@ -59,7 +59,7 @@ public:
 	}
 
 private:
-	static void Static_DeviceToggle(GtkWidget *widget, gpointer data)
+	static void Static_DeviceClicked(GtkWidget *widget, gpointer data)
 	{
 		Static_SendMessage(widget, data);
 	}
