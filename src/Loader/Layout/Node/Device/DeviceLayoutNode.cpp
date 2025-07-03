@@ -36,8 +36,8 @@ DeviceLayoutNode::~DeviceLayoutNode()
 	RefreshHandler::Static_RemoveDevice(mDevice);
 
 	std::vector<DeviceLayoutNode*>::iterator iter = std::find(gAll.begin(), gAll.end(), this);
-	assert(iter != gAll.end());
-	gAll.erase(iter);
+	if (iter != gAll.end())
+		gAll.erase(iter);
 
 	delete mDeviceUI;
 	delete mDevice;
