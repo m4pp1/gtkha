@@ -265,10 +265,6 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 
 	// remaining code was moved from UINodeLayoutNode::CreateControls():
 
-#if 0	
-	for(UIControl* control : mControls)
-		outControls.push_back(control);
-#else
 	UIBoxContainer::Setup setup;
 	// container quirk: our parent may already be set to fill, but we also have a container which needs setting
 	int numControlsToAdd = 0;
@@ -284,7 +280,6 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 			outControls.push_back(control);
 			setup.AddChild(control, fill, fill);
 		}
-#endif
 
 	// hacky update call, should be <somewhere else>
 	// - UINode properties -> UIControl properties
