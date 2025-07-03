@@ -109,11 +109,12 @@ void UILayoutNode::PostAttach()
 
 void UILayoutNode::Static_PostRefresh(UILayoutNode* uiNode)
 {
-	uiNode->ManuallyCopyNonPropertyDataToUIControls();
-
 	// CopyUIControlToNative() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
 	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+
+	uiNode->ManuallyCopyNonPropertyDataToUIControls();
+
 	uiNode->CopyUIControlToNative();
 }
 
@@ -180,13 +181,16 @@ class UINodeMessageHandler : public MessageHandler
 void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
 	UILayoutNode* uiNode = (UILayoutNode*)param;
+
+	// mutex lock for the scope of this method
+	// - the queueing doesn't need it
+	// - but everything else does
+	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+
 	UINodeMessage* message = new UINodeMessage(&gUINodeMessageHandler);
 
 	// read Gtk state into abstract UIState
-	{
-		std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
-		gUIMain->CopyNativeToUIControl(uiNode->mControls);
-	}
+	gUIMain->CopyNativeToUIControl(uiNode->mControls);
 
 	// set a default and check it wasn't null
 	message->mNode = uiNode;
@@ -294,6 +298,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	ManuallyCopyNonPropertyDataToUIControls();
 
 	// - UIControl properties -> GTK
+	//   we don't use a mutex lock for this occurrence as it's during startup
 	CopyUIControlToNative(); 
 
 	uiFactory->PopCallbackData();

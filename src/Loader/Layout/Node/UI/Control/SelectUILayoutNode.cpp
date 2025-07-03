@@ -91,6 +91,7 @@ void SelectUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMessage)
 {
 	// bulk of our update is done in Worker_Message()
 	// we'll read UIControl here as that's what most classes tend to do
+	// (though afaics we could move this code into the first mutex lock there)
 	mSelected = mSelect->mSelected;
 }
 
