@@ -6,7 +6,7 @@
 class SelectUILayoutNode : public UILayoutNode
 {
 public:
-	const bool SelectsNoisy = false;
+	const bool SelectsNoisy = true;
 
 	// static
 	static const char* Static_GetNodeName() { return "select"; }
@@ -29,8 +29,8 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void CopyPropertiesToUIControls() const override;
-	virtual void CopyUIControlsToProperties() override;
 	virtual void Worker_Refresh() override;
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 	virtual void Worker_Message(const UINodeMessage& message) override;
 
 private:

@@ -112,7 +112,6 @@ protected:
 
 	void CopyUIControlToNative();
 	virtual void CopyPropertiesToUIControls() const {}
-	virtual void CopyUIControlsToProperties() { }
 	virtual void InternalCreateControls(UIFactory* uiFactory) {}
 
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill

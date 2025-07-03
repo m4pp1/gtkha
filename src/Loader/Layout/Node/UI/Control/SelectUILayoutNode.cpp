@@ -27,12 +27,6 @@ void SelectUILayoutNode::CopyPropertiesToUIControls() const
 	mSelect->mSelected = mSelected.Get();
 }
 
-void SelectUILayoutNode::CopyUIControlsToProperties()
-{
-	int selected = mSelect->mSelected;
-	mSelected = selected;
-}
-
 void SelectUILayoutNode::Worker_Refresh()
 {
 	UILayoutNode::Worker_Refresh();
@@ -91,6 +85,13 @@ void SelectUILayoutNode::Worker_Refresh()
 		mSelected = selected;
 		mOptions = options;
 	}
+}
+
+void SelectUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMessage)
+{
+	// bulk of our update is done in Worker_Message()
+	// we'll read UIControl here as that's what most classes tend to do
+	mSelected = mSelect->mSelected;
 }
 
 void SelectUILayoutNode::Worker_Message(const UINodeMessage& message)
