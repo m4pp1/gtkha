@@ -122,6 +122,9 @@ protected:
 	// in these cases, derived classes can copy that state to the UIControl here
 	virtual void ManuallyCopyNonPropertyDataToUIControls() const {}
 
+	// proxy to UIMain::CopyUIControlToNative()
+	// - since this is called from static methods, it makes those calls less clunky
+	// - it requires access to gUIMain, which derived classes don't have (fixable, if we made it static)
 	void CopyUIControlToNative();
 
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill
