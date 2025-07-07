@@ -105,7 +105,7 @@ void MediaChooserUILayoutNode::Worker_Refresh()
 	}
 	else
 	{
-		printf("MediaChooserUILayoutNode::Worker_Refresh()\n");
+		//printf("MediaChooserUILayoutNode::Worker_Refresh()\n");
 	}
 
 	{
