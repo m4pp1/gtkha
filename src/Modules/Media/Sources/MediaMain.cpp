@@ -69,7 +69,7 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
     }
 }
 
-void MediaMainUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
+void MediaMainUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
 	const MediaPlayerModule::State& state = mMedia.GetPlayer().GetState();
 

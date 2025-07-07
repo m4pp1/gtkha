@@ -21,7 +21,7 @@ void SelectUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	#endif
 }
 
-void SelectUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
+void SelectUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
 	mSelect->mOptions = mOptions;
 	mSelect->mSelected = mSelected.Get();

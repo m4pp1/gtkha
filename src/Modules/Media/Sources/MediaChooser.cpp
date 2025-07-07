@@ -111,12 +111,15 @@ void MediaChooserUILayoutNode::Worker_Refresh()
 	{
 		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 
+		if (mScanRequestState == EScanRequestState::Busy && !scanBusy)
+			mScanRequestState = EScanRequestState::WaitingToPresent;
+
 		mScanBusy = scanBusy;
 		mHadRefresh = true;
 	}
 }
 
-void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
+void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
 	if (mScanBusy)
 	{
@@ -125,11 +128,14 @@ void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 	}
 	else
 	{
-		// ideally if we'd identified a scan was started and has now completed, we should refresh the ui, ie.
-		// - set mScanRequested when we scan
-		// - if set: clear it here, and call [issue:non-const] PopulateListbox()
 		mScanDatabaseButton->mLabel.Set(ScanRequestText);
 		mScanDatabaseButton->mEnabled = mHadRefresh;
+
+		if (mScanRequestState == EScanRequestState::WaitingToPresent)
+		{
+			mScanRequestState = EScanRequestState::Idle;
+			PopulateListbox();
+		}
 	}
 
 	if (mDirty)
@@ -200,6 +206,7 @@ void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMes
 	}
 	else if (control == mScanDatabaseButton)
 	{
+		mScanRequestState = EScanRequestState::Busy;
 		mMedia.GetDatabase().Rescan(mCurrPath);
 	}
 	else if (control == mRefreshButton)

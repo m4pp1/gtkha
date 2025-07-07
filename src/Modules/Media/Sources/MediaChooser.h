@@ -17,7 +17,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void ManuallyCopyNonPropertyDataToUIControls() const override;
+	virtual void ManuallyCopyNonPropertyDataToUIControls() override;
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 	virtual void Worker_Refresh() override;
 
@@ -34,6 +34,14 @@ private:
 	int mRowScrollIndex = -1;
 	mutable bool mDirty = true;
 
+	enum class EScanRequestState
+	{
+		Idle,
+		Busy,
+		WaitingToPresent,
+	};
+
+	EScanRequestState mScanRequestState = EScanRequestState::Idle;
 	bool mScanBusy = false;
 	bool mHadRefresh = false;
 

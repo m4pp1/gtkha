@@ -13,7 +13,7 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void Worker_Refresh() override;
-	virtual void ManuallyCopyNonPropertyDataToUIControls() const override;
+	virtual void ManuallyCopyNonPropertyDataToUIControls() override;
 
 private:
 	static const size_t MaxDays = 7;

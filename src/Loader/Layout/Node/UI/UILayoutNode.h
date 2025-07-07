@@ -119,7 +119,7 @@ protected:
 	// this means that classes using those controls need a local representation of that data to then
 	// copy to the UIControl
 	// in these cases, derived classes can copy that state to the UIControl here
-	virtual void ManuallyCopyNonPropertyDataToUIControls() const {}
+	virtual void ManuallyCopyNonPropertyDataToUIControls() {}
 
 	// proxy to UIMain::CopyUIControlToNative()
 	// - since this is called from static methods, it makes those calls less clunky

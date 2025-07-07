@@ -75,7 +75,7 @@ void CalendarUILayoutNode::Worker_Refresh()
 	UILayoutNode::Worker_Refresh();
 }
 
-void CalendarUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
+void CalendarUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
 	int lastEventIDInRow[MaxRows];
 	for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
