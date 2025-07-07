@@ -11,7 +11,7 @@ ScreenSaverModule::ScreenSaverModule(const ModuleSection& moduleConfig, Transien
 	}
 }
 
-void ScreenSaverModule::InitMainWindow(GtkWindow* window)
+void ScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
 	printf("sanity check on screensaver...\n"); // did you remember to run gwsl (or forward DISPLAY env in some way)
 	IsBlanked();

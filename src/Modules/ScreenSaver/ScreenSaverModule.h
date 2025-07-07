@@ -8,7 +8,7 @@ public:
 	ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~ScreenSaverModule() {}
 
-	virtual void InitMainWindow(GtkWindow* window) override;
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void Tick() override;
 
 	void SetTickServerInHighFrequencyTick(bool tickServerInHighFrequencyTick) { mTickServerInHighFrequencyTick = tickServerInHighFrequencyTick; }

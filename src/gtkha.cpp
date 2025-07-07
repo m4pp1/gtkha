@@ -277,7 +277,10 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 #endif
 
 	//
-	ModuleRegistry::Static_InitMainWindow(gApplicatonState.mWindow);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
+	InitMainWindowState initMainWindowState;
+	initMainWindowState.mWindow = gApplicatonState.mWindow;
+
+	ModuleRegistry::Static_InitMainWindow(initMainWindowState);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
 
 	// pass vbox, rather than window ('window' causes slow animation)
 	InputEater::Init(vbox, width, height, fullscreen);

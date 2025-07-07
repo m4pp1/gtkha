@@ -115,9 +115,9 @@ X11ScreenSaverModule::X11ScreenSaverModule(const ModuleSection& moduleConfig, Tr
 {
 }
 
-void X11ScreenSaverModule::InitMainWindow(GtkWindow* window)
+void X11ScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
-	ScreenSaverModule::InitMainWindow(window);
+	ScreenSaverModule::InitMainWindow(initMainWindowState);
 
 	GdkDisplay* gdk_display = gdk_display_get_default();
 

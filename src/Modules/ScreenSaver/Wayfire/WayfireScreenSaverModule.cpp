@@ -448,9 +448,9 @@ WayfireScreenSaverModule::WayfireScreenSaverModule(const ModuleSection& moduleCo
 	//assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
 }
 
-void WayfireScreenSaverModule::InitMainWindow(GtkWindow* window)
+void WayfireScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
-	ScreenSaverModule::InitMainWindow(window);
+	ScreenSaverModule::InitMainWindow(initMainWindowState);
 
 	using namespace Wayland; // TODO: move these properties
 
@@ -483,7 +483,7 @@ void WayfireScreenSaverModule::InitMainWindow(GtkWindow* window)
 		wl_display_roundtrip(display);
 
 		// waybar::Bar::onMap()
-		GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+		GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(initMainWindowState.mWindow));
 		assert(gdk_window);
 
 		surface = gdk_wayland_window_get_wl_surface(gdk_window);

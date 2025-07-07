@@ -14,6 +14,15 @@ struct LayoutNodeInitData;
 struct HNode;
 
 typedef struct _GtkWindow GtkWindow;
+typedef struct _GtkWidget GtkWidget;
+
+struct InitMainWindowState
+{
+	GtkWindow* mWindow;
+	GtkWidget* mVBox;
+	int mWidth, mHeight;
+	bool mFullScreen;
+};
 
 class Module
 {
@@ -22,7 +31,7 @@ public:
 	virtual ~Module() {}
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
-	virtual void InitMainWindow(GtkWindow* window) {}
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
 	virtual void Tick() {}
 	virtual void PauseToggled() {}
@@ -124,10 +133,10 @@ public:
 			pair.second->AddSources(secretsConfig, sources);
 	}
 
-	static void Static_InitMainWindow(GtkWindow* window)
+	static void Static_InitMainWindow(const InitMainWindowState& initMainWindowState)
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)
-			pair.second->InitMainWindow(window);
+			pair.second->InitMainWindow(initMainWindowState);
 	}
 
 	static bool Static_CreateFromNodeFactory(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
