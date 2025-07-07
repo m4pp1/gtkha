@@ -21,10 +21,14 @@
 //   - this is currently redundant, but if the state is moving out of the DeviceUI, then that's it makes more sense
 //
 
+const char* ScanRequestText = "Scan";
+const char* ScanBusyText = "(scanning)";
+
 MediaChooserUILayoutNode::MediaChooserUILayoutNode()
 	: UILayoutNode()
 	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
 {
+	mIsDynamic = true;
 }
 
 void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -58,7 +62,7 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		{
 			UIBoxContainer::Setup bot;
 
-			mScanDatabaseButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Scan");
+			mScanDatabaseButton = uiFactory->CreateButton(UIButton::EChildType::Text, ScanRequestText);
 			mScanDatabaseButton->mSizeY = UIControl::Auto;
 
 			mRefreshButton = uiFactory->CreateButton(UIButton::EChildType::Text, "Refresh");
@@ -83,8 +87,51 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	PopulateListbox();
 }
 
+void MediaChooserUILayoutNode::Worker_Refresh()
+{
+	UILayoutNode::Worker_Refresh();
+
+	std::string status;
+	bool scanBusy = false;
+
+	if (mMedia.GetDatabase().Worker_GetStatus(status))
+	{
+		printf("MediaChooserUILayoutNode::Worker_Refresh() - %s\n", status.c_str());
+
+		// we could set some status text here too
+		// but for an incremental scan, it just shows a constant number anyway
+		// and the text is really too big for a button
+		scanBusy = true;
+	}
+	else
+	{
+		printf("MediaChooserUILayoutNode::Worker_Refresh()\n");
+	}
+
+	{
+		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+		mScanBusy = scanBusy;
+		mHadRefresh = true;
+	}
+}
+
 void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls() const
 {
+	if (mScanBusy)
+	{
+		mScanDatabaseButton->mLabel.Set(ScanBusyText);
+		mScanDatabaseButton->mEnabled = false;
+	}
+	else
+	{
+		// ideally if we'd identified a scan was started and has now completed, we should refresh the ui, ie.
+		// - set mScanRequested when we scan
+		// - if set: clear it here, and call [issue:non-const] PopulateListbox()
+		mScanDatabaseButton->mLabel.Set(ScanRequestText);
+		mScanDatabaseButton->mEnabled = mHadRefresh;
+	}
+
 	if (mDirty)
 	{
 		mDirty = false;
@@ -181,6 +228,7 @@ void MediaChooserUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMes
 	// having the call here avoids us having to set mIsDynamic in ctor
 	// - which is what ImageUILayoutNode does (tbh: hackily, it doesn't need to be Refreshable)
 	// - however this is 1/ cleaner 2/ less laggy
+	// EDIT: we now do set mIsDynamic, but the instant repaint is still nice
 	ManuallyCopyNonPropertyDataToUIControls();
 
 	// don't call Worker_HandleMessage()

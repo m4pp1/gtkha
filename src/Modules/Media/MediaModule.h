@@ -42,6 +42,7 @@ public:
 	virtual void LoadSecrets(const SecretsReader& secretsConfig) {}
 	virtual void ReadDirectory(const char* dirname, std::vector<DirEntry>& outDirEntries) = 0;
 	virtual void Rescan(std::string& dirname) = 0;
+	virtual bool Worker_GetStatus(std::string& outStatus) { return false; } // note: providing an implementation implies this database allows multithreading
 };
 
 class MediaPlayerModule : public Module

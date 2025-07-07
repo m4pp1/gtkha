@@ -375,20 +375,36 @@ std::string SubsonicDatabaseModule::StreamingURIFromID(const char* id) const
 	return url;
 }
 
-void SubsonicDatabaseModule::Scan(const char* verb)
+bool SubsonicDatabaseModule::Scan(const char* verb, int* outCount)
 {
 	Helper helper;
 	if (const tinyxml2::XMLElement* response = Request(helper, verb))
 		if (const tinyxml2::XMLElement* scanStatus = response->FirstChildElement("scanStatus"))
 			if (scanStatus->BoolAttribute("scanning"))
-				printf("Subsonic: scanning %d\n", scanStatus->IntAttribute("count"));
+			{
+				int count = scanStatus->IntAttribute("count");
+				//printf("Subsonic: scanning %d\n", count);
+				if (outCount) *outCount = count;
+				return true;
+			}
+
+	return false;
 }
 
-void SubsonicDatabaseModule::Tick()
+// Scan() replies quickly (<50ms), but that's way too much to work to do on the main thread if we want a 20fps camera camera feed elsewhere
+bool SubsonicDatabaseModule::Worker_GetStatus(std::string& outStatus)
 {
-#if 0 // we can't do this on the main thread if we want 50ms updates: tbh it only logs to tty anyway
-	Scan("getScanStatus");
-#endif	
+	int numScanned;
+	if (Scan("getScanStatus", &numScanned))
+	{
+		char cstr[64];
+		snprintf(cstr, sizeof(cstr), "scan: %d", numScanned);
+		outStatus = cstr;
+
+		return true;
+	}
+
+	return false;
 }
 
 void SubsonicDatabaseModule::Rescan(std::string& dirname)
@@ -397,5 +413,5 @@ void SubsonicDatabaseModule::Rescan(std::string& dirname)
 
 	// pure subsonic interface doesn't support specifying a path
 	// but incremental scans are pretty fast, especially with something like gonic
-	Scan("startScan");
+	Scan("startScan", nullptr);
 }

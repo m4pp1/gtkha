@@ -19,6 +19,7 @@ protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void ManuallyCopyNonPropertyDataToUIControls() const override;
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
+	virtual void Worker_Refresh() override;
 
 private:
 	void PopulateListbox(const char* focus = nullptr);
@@ -32,6 +33,9 @@ private:
 	std::vector<Row> mRows;
 	int mRowScrollIndex = -1;
 	mutable bool mDirty = true;
+
+	bool mScanBusy = false;
+	bool mHadRefresh = false;
 
 	UIButton*       mHomeButton;
 	UILabel*        mPathLabel;
