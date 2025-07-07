@@ -17,21 +17,16 @@
 #include <gtk/gtk.h>
 #include <gdk/gdk.h> // for GTK_CHECK_CAST?
 #include <sys/resource.h>
-#include "Util/JsonBuf.h"
-#include "Util/Curl.h"
-#include "Util/Config/HNode.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/TransientData.h"
 #include "Util/MJPEG.h"
 #include "Util/atoi_safe.h"
-#include "Util/DirIter.h"
 #include "Loader/Main.h"
 #include "Device/Refresh.h"
-#include "Device/DeviceMessageWorkerData.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Property/PropertyBinding.h"
-#include "Modules/ScreenSaver/ScreenSaverModule.h"
+#include "Modules/Module.h"
 #include "Message/MessageDebug.h"
 #include "Message/MessageWorker.h"
 #include "UI/GTK/GTKUIMain.h"
@@ -64,14 +59,6 @@ guint gIntervalMS = 50; // 50 = 20x per second, 1000 = 1x per second
 TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data);
 
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
-
-//
-//
-//
-
-void HookModules()
-{
-}
 
 //
 //
@@ -337,6 +324,10 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 //
 //
 //
+
+void HookModules()
+{
+}
 
 int main(int argc,char** argv)
 {
