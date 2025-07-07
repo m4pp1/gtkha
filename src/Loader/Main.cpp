@@ -132,6 +132,7 @@ void FreeSources()
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
+	assertm(rootNode, "no root node. missing layout yaml?\n"); // see build.sh
 
 	LayoutNodeInitData init(refresh);
 

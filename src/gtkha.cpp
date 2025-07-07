@@ -1,5 +1,5 @@
 // gtkha (c) m4pp1@msn.com
-// - for build dependencies see grep command in build.sh
+// - see build.sh for initial setup, build dependencies etc
 // 
 // gtk
 // - https://docs.gtk.org/gtk3/getting_started.html
