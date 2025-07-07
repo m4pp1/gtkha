@@ -6,7 +6,9 @@
 #   sudo apt-get install cmake
 #   find apt-packages to 'sudo apt-get install': grep "#apt:" CMakeLists.txt
 #   cmake .
-#   copy config: scp homeassistant:/home/mappy/gtkha/gtkha.ini .
+#   setup a config, eg. using symlink.sh
+#   tweak modules.ini (eg. if under x11: favour that screen saver, probably you don't have 'sparkfun')
+#   somehow acquire data for secrets.ini (i'll try to improve this or give a sample)
 #   see header comment MPD.cpp for how to configure a local mpd server, database, share
 # vscode
 #   extensions: 
