@@ -336,15 +336,9 @@ gboolean GtkTimerUpdate(gpointer data)
 	return false;
 	#endif
 
-	#ifdef MESSAGE_DEBUG
-	const bool loggingEnabled = true;
-	#else
-	const bool loggingEnabled = false;
-	#endif
-
 	#ifdef DEBUG_MEMORY
 	#else
-	if (loggingEnabled)
+	if (MessageLoggingEnabled)
 		printf("Msg: Timer %d\n", gTimerHandle);
 	#endif
 
@@ -354,7 +348,7 @@ gboolean GtkTimerUpdate(gpointer data)
 
 	#ifdef DEBUG_NO_REFRESH
 	#else
-	if (bool applyRefresh = RefreshHandler::Static_Tick(loggingEnabled, gTimerSpam, deltaTimeS))
+	if (bool applyRefresh = RefreshHandler::Static_Tick(deltaTimeS))
 	{
 	}
 	#endif
@@ -479,6 +473,8 @@ int main(int argc,char** argv)
 			tests.Run();
 		}
 		#else
+		RefreshHandler::Debug_OnlyStateChangeLogging = MessageLoggingEnabled;
+		RefreshHandler::Debug_OnlyQueueLogging = gTimerSpam;
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 

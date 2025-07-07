@@ -28,6 +28,9 @@ class RefreshHandler
 {
 public:
 	static const float DefaultUpdateFrequency;
+	static bool Debug_PerFrameLogging;
+	static bool Debug_OnlyStateChangeLogging;
+	static bool Debug_OnlyQueueLogging;
 
 	RefreshHandler();
 
@@ -51,10 +54,10 @@ public:
 	MessageWorker* GetWorker(const float updateFrequency);
 
 	// called once per second
-	static bool Static_Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs);
+	static bool Static_Tick(float deltaSecs);
 
 private:
-	bool Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs);
+	bool Tick(float deltaSecs);
 	RefreshThread* FindOrCreateThreadForUpdateFrequency(float updateFrequency);
 
 	static RefreshHandler* gRefreshHandler;

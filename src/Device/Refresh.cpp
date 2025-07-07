@@ -12,8 +12,9 @@
 //
 
 const float RefreshHandler::DefaultUpdateFrequency = 1.0f;
-
-constexpr bool RefreshLogTick = false;
+bool RefreshHandler::Debug_PerFrameLogging = false;
+bool RefreshHandler::Debug_OnlyStateChangeLogging = false; // managed externally
+bool RefreshHandler::Debug_OnlyQueueLogging = false; // managed externally
 
 //
 //
@@ -58,13 +59,13 @@ public:
 		assert(mRefreshables.size() == 0);
 	}
 
-	bool Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
+	bool Tick(float deltaSecs)
 	{
 		bool applyRefresh = false;
 
 		std::lock_guard<std::mutex> lock(mDataMutex);
 
-		if (RefreshLogTick)
+		if (RefreshHandler::Debug_PerFrameLogging)
 			printf("Msg: Refresh Tick() frequency=%.02f state=%d\n", mFrequency, mData.mState);
 
 		if (mData.mState == State::ResultsWaiting)
@@ -77,7 +78,7 @@ public:
 			// for now, we'll go for the simple option and ignore the apply, another will be along soon enough
 			bool applyResults = mData.mValid;
 
-			if (loggingEnabled)
+			if (RefreshHandler::Debug_OnlyStateChangeLogging)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
 			// note: handle Refreshables before we run DeviceLayoutNode::Static_RefreshCompleted(), as that will delete Devices
@@ -99,7 +100,7 @@ public:
 			mSecondsSinceRefresh = 0;
 			#endif
 
-			if (loggingEnabled)
+			if (RefreshHandler::Debug_OnlyStateChangeLogging)
 				printf("Msg: Refresh applied\n");
 		}
 		/*else */if (mData.mState == State::Idle) // removed 'else' so it's possible to receive results and queue another refresh in the same tick. useful for 1 second refreshes
@@ -108,8 +109,8 @@ public:
 
 			if (mSecondsSinceRefresh >= mFrequency)
 			{
-				if (spamLite)
-					printf("queue %.02fs refresh\n", mFrequency);
+				if (RefreshHandler::Debug_OnlyQueueLogging)
+					printf("Msg: Queue %.02fs refresh\n", mFrequency);
 
 				mSecondsSinceRefresh = 0;
 				_Queue();
@@ -326,16 +327,16 @@ MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
 	return targetThread->mWorker;
 }
 
-bool RefreshHandler::Static_Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
+bool RefreshHandler::Static_Tick(float deltaSecs)
 {
 	assert(gRefreshHandler);
-	return gRefreshHandler->Tick(loggingEnabled, spamLite, deltaSecs);
+	return gRefreshHandler->Tick(deltaSecs);
 }
 
-bool RefreshHandler::Tick(const bool loggingEnabled, const bool spamLite, float deltaSecs)
+bool RefreshHandler::Tick(float deltaSecs)
 {
 	for(RefreshThread* thread : mThreads)
-		thread->Tick(loggingEnabled, spamLite, deltaSecs);
+		thread->Tick(deltaSecs);
 
 	return false; // TODO: remove return value, it is unused
 }
