@@ -42,7 +42,7 @@ namespace InputEater
 	int mTimerHandle;
 	gboolean Tick(gpointer data);
 
-	void Init(ScreenSaverModule* screenSaverModule, GtkWidget* hideWindow, int width, int height, bool fullscreen)
+	void Init(ScreenSaverModule* screenSaverModule, const InitMainWindowState& initMainWindowState)
 	{
 		gScreenSaverModule = screenSaverModule;
 
@@ -51,7 +51,7 @@ namespace InputEater
 		// - using THREADED_SERVER in SwayIdleScreenSaverModule makes it more responsive, 
 		//   but because our callback isn't triggered from the main thread, 
 		//   calling gtk functions can break g_aplication_run()
-		mWindow = hideWindow;
+		mWindow = initMainWindowState.mVBox;
 
 		bool useHighFrequency = false;
 		switch(TickMethod)
@@ -130,12 +130,7 @@ void ScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindow
 	IsBlanked();
 	printf("ok\n");
 
-	InputEater::Init(
-		this,
-		initMainWindowState.mVBox,
-		initMainWindowState.mWidth,
-		initMainWindowState.mHeight,
-		initMainWindowState.mFullScreen);
+	InputEater::Init(this, initMainWindowState);
 	SetOnScreenSaverBlankedState(InputEater::SetBlanked);
 }
 

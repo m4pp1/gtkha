@@ -205,7 +205,7 @@ namespace Horrible
 
 	void OnIdle(org_kde_kwin_idle_timeout* raisedTimeout)
 	{
-		//printf("OnIdle(%p)\n", raisedTimeout);
+		//printf("OnIdle(%p) relevant=%d\n", raisedTimeout, IsRelevantTimeout(raisedTimeout));
 
 		if (IsRelevantTimeout(raisedTimeout))
 		{
@@ -219,7 +219,7 @@ namespace Horrible
 
 	void OnUnblanked(org_kde_kwin_idle_timeout* raisedTimeout)
 	{
-		//printf("OnUnblanked(%p)\n", raisedTimeout);
+		//printf("OnUnblanked(%p) relevant=%d\n", raisedTimeout, IsRelevantTimeout(raisedTimeout));
 
 		if (IsRelevantTimeout(raisedTimeout))
 		{
@@ -228,12 +228,12 @@ namespace Horrible
 
 			if (gOnScreenSaverBlankedState)
 				(*gOnScreenSaverBlankedState)(false);
-		}
 
-		if (gRestoreTimeout)
-		{
-			gRestoreTimeout = false;
-			WriteWayfireDPMSFromGlobals();
+			if (gRestoreTimeout)
+			{
+				gRestoreTimeout = false;
+				WriteWayfireDPMSFromGlobals();
+			}
 		}
 	}
 }
