@@ -32,6 +32,7 @@ public:
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
+	virtual void DestroyMainWindow() {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
 	virtual void Tick() {}
 	virtual void PauseToggled() {}
@@ -137,6 +138,12 @@ public:
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)
 			pair.second->InitMainWindow(initMainWindowState);
+	}
+
+	static void Static_DestroyMainWindow()
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->DestroyMainWindow();
 	}
 
 	static bool Static_CreateFromNodeFactory(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)

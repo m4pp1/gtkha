@@ -9,6 +9,7 @@ public:
 	virtual ~ScreenSaverModule() {}
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+	virtual void DestroyMainWindow() override;
 	virtual void Tick() override;
 
 	void SetTickServerInHighFrequencyTick(bool tickServerInHighFrequencyTick) { mTickServerInHighFrequencyTick = tickServerInHighFrequencyTick; }

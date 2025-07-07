@@ -54,7 +54,6 @@ const char* DataPath = "data"; // note: at time of writing hue.py also needs thi
 
 TransientConfig gTransientConfig;
 int gTimerHandle;
-ScreenSaverModule* gScreenSaverModule = nullptr;
 
 #ifdef MANUAL_REQUEUE_TIMER
 guint gIntervalMS = 50; // 50 = 20x per second, 1000 = 1x per second
@@ -70,112 +69,8 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 //
 //
 
-namespace InputEater
-{
-	// options
-	// - idle approach uses g_idle_add() which runs when gtk is idle, but is called constantly 
-	//   so requires some kind of sleep mechanism
-	// - the alternative is to create a (second) timeout hook, which is called periodically
-	//   and doesn't require the manual sleep (imo, preferable, but unstable - see below)
-	// results
-	// - in both cases gtk manages the calls cooperatively on a single thread, i can see from
-	//   adding enter/leave logging that neither happen at the same time, but despite this
-	//   something about calling gtk_widget_show/hide from the second timeout handler
-	//   seems to often crash the window manager a few frames after
-	// - see note in Tick(), though logging also confirmed SetBlanked() is called within Tick()
-	// additional
-	// - the wm crashes seem confined to wayfire, while labwc seems ok.
-	//   note that wayfire was still doing some blanking, so it's possible that 
-	//   using SwayIdleScreenSaverModule under that (and associated wlopm calls) is a bad idea
-	// - for now, i'm going to enable Timeout by default (my favourite)
-	//   and accept that wayfire might be unstable
-	enum class ETickMethod
-	{
-		None,
-		Idle,
-		Timeout
-	};
-
-	constexpr ETickMethod TickMethod = ETickMethod::Timeout;
-	constexpr guint TimeoutMS = 100;
-
-	GtkWidget* mWindow;
-	int mTimerHandle;
-	gboolean Tick(gpointer data);
-
-	void Init(GtkWidget* hideWindow, int width, int height, bool fullscreen)
-	{
-		// - using GTK_WINDOW_TOPLEVEL gives reliable sizing, but we get window animation
-		//   GTK_WINDOW_POPUP doesn't have animation, but needs some quirky setup
-		// - using THREADED_SERVER in SwayIdleScreenSaverModule makes it more responsive, 
-		//   but because our callback isn't triggered from the main thread, 
-		//   calling gtk functions can break g_aplication_run()
-		mWindow = hideWindow;
-
-		bool useHighFrequency = false;
-		switch(TickMethod)
-		{
-			case ETickMethod::None:
-				// relies on ScreenSaverModule::Tick() calling Server::Tick()
-				// other methods rely on either of these hooks triggering HighFrequencyTick()
-				break;
-			case ETickMethod::Idle:
-				mTimerHandle = g_idle_add(Tick, nullptr);
-				useHighFrequency = true;
-				break;
-			case ETickMethod::Timeout:
-				mTimerHandle = g_timeout_add(TimeoutMS, Tick, nullptr);
-				useHighFrequency = true;
-				break;
-		}
-		if (gScreenSaverModule && useHighFrequency)
-			gScreenSaverModule->SetTickServerInHighFrequencyTick(true);
-	}
-
-	void Done()
-	{
-		mTimerHandle = 0;
-	}
-
-	gboolean Tick(gpointer data)
-	{
-		if (!mTimerHandle)
-			return false;
-	
-		// this can call trigger the callback registered by SetOnScreenSaverBlankedState(), which is our SetBlanked() method.
-		// since this Tick() is called by gtk, the gtk calls done there are threadsafe
-		// (admittedly, this is a fairly weird way of achieving this, we could just have HighFrequencyTick() return an event)
-		if (gScreenSaverModule)
-			gScreenSaverModule->HighFrequencyTick();
-
-		if (TickMethod == ETickMethod::Idle)
-			usleep(TimeoutMS * 1000);
-
-		return true;
-	}
-
-	void SetBlanked(bool blanked)
-	{
-		//printf("SetBlanked(%d)\n", blanked);
-		if (mWindow)
-		{
-			if (blanked)
-				gtk_widget_hide(mWindow);
-			else
-				gtk_widget_show_all(mWindow);
-		}
-	}
-};
-
-//
-//
-//
-
 void HookModules()
 {
-	gScreenSaverModule = ModuleRegistry::Static_Find<ScreenSaverModule>();
-	if (gScreenSaverModule)
-		gScreenSaverModule->SetOnScreenSaverBlankedState(InputEater::SetBlanked);
 }
 
 //
@@ -279,11 +174,12 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	//
 	InitMainWindowState initMainWindowState;
 	initMainWindowState.mWindow = gApplicatonState.mWindow;
+	initMainWindowState.mVBox = vbox; // pass vbox, rather than window ('window' causes slow 'animation' of show/hide)
+	initMainWindowState.mWidth = width;
+	initMainWindowState.mHeight = height;
+	initMainWindowState.mFullScreen = fullscreen;
 
 	ModuleRegistry::Static_InitMainWindow(initMainWindowState);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
-
-	// pass vbox, rather than window ('window' causes slow animation)
-	InputEater::Init(vbox, width, height, fullscreen);
 
 	printf("end of GtkActivate\n");
 }
@@ -296,7 +192,7 @@ void GtkShutdown()
 	g_object_unref(gApplicatonState.mProvider);
 #endif
 
-	InputEater::Done();
+	ModuleRegistry::Static_DestroyMainWindow();
 	gTimerHandle = 0;
 }
 
