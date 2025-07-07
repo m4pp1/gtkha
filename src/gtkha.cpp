@@ -58,10 +58,11 @@ ScreenSaverModule* gScreenSaverModule = nullptr;
 
 #ifdef MANUAL_REQUEUE_TIMER
 guint gIntervalMS = 50; // 50 = 20x per second, 1000 = 1x per second
-void GtkTimerUpdate(gpointer data);
+#define TIMER_FUNCTION_RETURN_TYPE void
 #else
-gboolean GtkTimerUpdate(gpointer data);
+#define TIMER_FUNCTION_RETURN_TYPE gboolean
 #endif
+TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data);
 
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
@@ -300,119 +301,119 @@ void GtkShutdown()
 //
 //
 
-#ifdef MANUAL_REQUEUE_TIMER
-void GtkTimerUpdate(gpointer data)
-#else
-gboolean GtkTimerUpdate(gpointer data)
-#endif
+TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 {
+	bool continueTimer = true;
+
 	if (!gTimerHandle)
 	{
 		// ideally, shutdown() would remove the timer established with g_timeout_add_seconds() instead
 		printf("timer event after shutdown\n");
+		continueTimer = false;
+	}
+	else
+	{
+		static gint64 lastTimeUS = g_get_monotonic_time();
+		gint64 startTimeUs = g_get_monotonic_time();
+
+		gint64 deltaTimeUs = startTimeUs - lastTimeUS;
+		lastTimeUS = startTimeUs;
+
+		#ifdef MANUAL_REQUEUE_TIMER
+		float deltaTimeMS = (float)deltaTimeUs / 1000.0f;
+		float deltaTimeS = deltaTimeMS / 1000.0f;
+		if (gTimerSpam)
+			printf("deltaTimeMS=%.02f\n", deltaTimeMS);
+		#else // above calc sometimes comes in very slightly under 1 second, so we don't update on those ticks
+		float deltaTimeS = 1.0f;
+		#endif
+
+		#ifdef DEBUG_QUIT_FROM_TIMER
+		g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+		return false;
+		#endif
+
+		#ifdef DEBUG_MEMORY
+		#else
+		if (MessageLoggingEnabled)
+			printf("Msg: Timer %d\n", gTimerHandle);
+		#endif
+
+		// tick modules before ui on the rationale that ui might want to read things acquired in the module tick
+		// which seems more useful than modules wanting to read from ui state
+		ModuleRegistry::Static_Tick();
+
+		#ifdef DEBUG_NO_REFRESH
+		#else
+		if (bool applyRefresh = RefreshHandler::Static_Tick(deltaTimeS))
+		{
+		}
+		#endif
+
+		Main_Tick();
+
+		#ifdef DEBUG_MEMORY
+		{
+			bool dump = true;
+			#ifdef MANUAL_REQUEUE_TIMER
+			static float timeSinceMemLog = 0;
+			timeSinceMemLog += deltaTimeS;
+			if (timeSinceMemLog >= 1.0f && !gTimerSpam)
+				timeSinceMemLog -= 1.0f;
+			else
+				dump = false;
+			#endif
+
+			if (dump)
+			{
+				rusage r_usage;
+				getrusage(RUSAGE_SELF,&r_usage);
+				printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
+			}
+		}
+		#endif
+
+		#if 0
+		gint wx, wy, ww, wh;
+		gtk_window_get_position(gApplicatonState.mWindow, &wx, &wy);
+		gtk_window_get_size(gApplicatonState.mWindow, &ww, &wh);
+		printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
+		#endif
+
+		gTransientConfig.Flush();
+
+		if (gTimerDebugExceedTimer)
+			sleep(1); // simulate slow updates and also reproduces the ui hang issue
+
+		#ifdef QUIT_AFTER_N_TICKS
+		static int timer = 0;
+		if (++timer > 10)
+			g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+		#endif
+
 		#ifdef MANUAL_REQUEUE_TIMER
 		#else
-		return false;
+		// check for potential ui hangs
+		gint64 endTimeUs = g_get_monotonic_time();
+		gint64 durationUs = endTimeUs - startTimeUs;
+		gint64 durationMs = durationUs / 1000;
+		float durationS = (float)durationMs / 1000.0f;
+		if (gTimerSpam)
+			printf("durationS:%.04f gTimerInterval:%.02f\n", durationS, (float)gTimerIntervalS);
+		if (gTimerWarn && durationS >= gTimerIntervalS)
+		{
+			// gtk really doesn't like this!
+			// feels something like it gives the app priority over servicing it's input queues and the ui stops responding, but we keep getting ticks
+			printf("GtkTimerUpdate() duration (%.02f seconds) exceeded gTimerInterval (%.02f) - expect ui issues\n", durationS, (float)gTimerIntervalS);
+		}
 		#endif
 	}
 
-	static gint64 lastTimeUS = g_get_monotonic_time();
-	gint64 startTimeUs = g_get_monotonic_time();
-
-	gint64 deltaTimeUs = startTimeUs - lastTimeUS;
-	lastTimeUS = startTimeUs;
-
 	#ifdef MANUAL_REQUEUE_TIMER
-	float deltaTimeMS = (float)deltaTimeUs / 1000.0f;
-	float deltaTimeS = deltaTimeMS / 1000.0f;
-	if (gTimerSpam)
-		printf("deltaTimeMS=%.02f\n", deltaTimeMS);
-	#else // above calc sometimes comes in very slightly under 1 second, so we don't update on those ticks
-	float deltaTimeS = 1.0f;
-	#endif
-
-	#ifdef DEBUG_QUIT_FROM_TIMER
-    g_application_quit(G_APPLICATION(gApplicatonState.mApp));
-	return false;
-	#endif
-
-	#ifdef DEBUG_MEMORY
-	#else
-	if (MessageLoggingEnabled)
-		printf("Msg: Timer %d\n", gTimerHandle);
-	#endif
-
-	// tick modules before ui on the rationale that ui might want to read things acquired in the module tick
-	// which seems more useful than modules wanting to read from ui state
-	ModuleRegistry::Static_Tick();
-
-	#ifdef DEBUG_NO_REFRESH
-	#else
-	if (bool applyRefresh = RefreshHandler::Static_Tick(deltaTimeS))
-	{
-	}
-	#endif
-
-	Main_Tick();
-
-	#ifdef DEBUG_MEMORY
-
-	bool dump = true;
-	#ifdef MANUAL_REQUEUE_TIMER
-	static float timeSinceMemLog = 0;
-	timeSinceMemLog += deltaTimeS;
-	if (timeSinceMemLog >= 1.0f && !gTimerSpam)
-		timeSinceMemLog -= 1.0f;
-	else
-		dump = false;
-	#endif
-
-	if (dump)
-	{
-		rusage r_usage;
-		getrusage(RUSAGE_SELF,&r_usage);
-		printf("Memory usage: %ld kilobytes\n",r_usage.ru_maxrss); // valgrind will affect this
-	}
-	#endif
-
-	#if 0
-	gint wx, wy, ww, wh;
-	gtk_window_get_position(gApplicatonState.mWindow, &wx, &wy);
-	gtk_window_get_size(gApplicatonState.mWindow, &ww, &wh);
-	printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
-	#endif
-
-	gTransientConfig.Flush();
-
-	if (gTimerDebugExceedTimer)
-		sleep(1); // simulate slow updates and also reproduces the ui hang issue
-
-	#ifdef QUIT_AFTER_N_TICKS
-	static int timer = 0;
-	if (++timer > 10)
-		g_application_quit(G_APPLICATION(gApplicatonState.mApp));
-	#endif
-
-	// check for potential ui hangs
-	gint64 endTimeUs = g_get_monotonic_time();
-	gint64 durationUs = endTimeUs - startTimeUs;
-	gint64 durationMs = durationUs / 1000;
-	float durationS = (float)durationMs / 1000.0f;
-	if (gTimerSpam)
-		printf("durationS:%.04f gTimerInterval:%.02f\n", durationS, (float)gTimerIntervalS);
-	if (gTimerWarn && durationS >= gTimerIntervalS)
-	{
-		// gtk really doesn't like this!
-		// feels something like it gives the app priority over servicing it's input queues and the ui stops responding, but we keep getting ticks
-		printf("GtkTimerUpdate() duration (%.02f seconds) exceeded gTimerInterval (%.02f) - expect ui issues\n", durationS, (float)gTimerIntervalS);
-	}
-
-#ifdef MANUAL_REQUEUE_TIMER
 	gTimerHandle = g_timeout_add_once(gIntervalMS, GtkTimerUpdate, nullptr);
-#else
-	bool continueTimer = true;
+	#else
 	return continueTimer;
-#endif
+	#endif
 }
 
 //
