@@ -110,6 +110,12 @@ public:
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
 			GtkWidget* childWidget = childNative->GetWidget();
 
+			// https://stackoverflow.com/questions/19072217/python3-gtk3-gtkgrid-expanding
+			// we'd like children of the grid (the cells) to expand by default, otherwise 
+			// - the grid doesn't fill its parent
+			// - it's not possible to set things to expand deeper down
+			gtk_widget_set_hexpand(childWidget, TRUE);
+
 			UIGridContainer::Setup::CellPacking& packing = *((UIGridContainer::Setup::CellPacking*)child.mPacking);
 			int colIdx = packing.mColumn;
 			int rowIdx = row[colIdx];
@@ -157,8 +163,15 @@ public:
 GtkWidget* ret;		
 		if (GtkWidget* hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
 		{
+			// use 'spacing' rather than giving 'padding' values to pack functions
+			// - padding is adding to both eddges, so if you specify it on both items
+			//   we get double padding in the middle
+			// - technically the terminal item should be added with pack_end() instead
+			//   but since we get padding both sides regardless, that doesn't change anything
+			gtk_box_set_spacing(GTK_BOX(hbox), 5);
+
 			// add things to hbox
-			gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 5);
+			gtk_box_pack_start(GTK_BOX(hbox), mSidebar->mRoot, false, false, 0);
 			gtk_box_pack_start(GTK_BOX(hbox), rscroll, true, true, 0); // consume all remaining space
 
 			#if 0 // afaics we don't need this: providing mWidget is our root, the parent will add us (possibly the fill options are wrong, but that's a side issue)

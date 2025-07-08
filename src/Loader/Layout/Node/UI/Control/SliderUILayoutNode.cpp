@@ -13,6 +13,8 @@ void SliderUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mLabel  = uiFactory->CreateLabel();
 	mSlider = uiFactory->CreateSlider();
 
+	mLabel->mSizeX = ButtonWidth; // when we have a grid with BasicDeviceUI (button+slider) we'd like this node to look consistent
+	
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(this, &mText,  mLabel,  &mLabel->mLabel,  false);
 	PropertyBinding::Bind(this, &mValue, mSlider, &mSlider->mValue, USE_BINDING_BIDIRECTIONAL);

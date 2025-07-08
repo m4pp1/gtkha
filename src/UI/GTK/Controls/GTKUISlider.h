@@ -19,6 +19,8 @@ public:
 
 		if (drawValue == false)
 			gtk_scale_set_draw_value(GTK_SCALE(slider), false);
+		else
+			gtk_widget_set_margin_end(slider, 5); // looks odd if the text runs right up to the edge, add some gap
 
 		mWidget = slider;
 	}
