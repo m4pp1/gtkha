@@ -48,7 +48,7 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mHomeButton->mSizeY = mUpButton->mSizeY = UIControl::Auto;
 
 	{
-		UIBoxContainer::Setup vertical;
+		UIBoxContainer::Setup vertical(5);
 		{
 			UIBoxContainer::Setup top;
 			top.AddChild(mHomeButton, false, false, 0);
@@ -77,9 +77,9 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 			mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
 		}
 
-		vertical.AddChild(mTopRow,     false, false, 5);
-		vertical.AddChild(mListbox,    true,  true,  5);
-		vertical.AddChild(mBotRow,     false, false, 5);
+		vertical.AddChild(mTopRow,     false, false, 0);
+		vertical.AddChild(mListbox,    true,  true,  0);
+		vertical.AddChild(mBotRow,     false, false, 0);
 		mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
 		mVertical->mDebugName = "vertical";
 	}
