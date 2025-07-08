@@ -144,6 +144,7 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	HNode dummy;
 	dummy.mName = "root";
 	dummy.AddKeyValue("orient", "vertical");
+	dummy.AddKeyValue("spacing", "3");
 	//dummy.AddKeyValue("fill", "0");
 	LinearLayoutNode* lNode = new LinearLayoutNode();
 	bool ok = lNode->Load(&dummy, init);

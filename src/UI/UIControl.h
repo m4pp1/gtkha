@@ -221,6 +221,7 @@ struct UISelect : UIControl
 		: UIControl(EControlType::Select) 
 	{
 		mSizeX.Set(ButtonWidth);
+		mSizeY.Set(ButtonHeight);
 	}
 
 	virtual THash GetType() const override { return 'CSEL'; }

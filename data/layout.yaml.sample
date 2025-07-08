@@ -35,6 +35,7 @@ stack:
   linear:
     pageName: Audio
     pageIcon: audio-headphones
+    spacing: 3
 
     grid:
       col: # inputs
@@ -75,6 +76,7 @@ stack:
     linear:
       orient: horizontal
       fill: false
+      spacing: 3 # select has some extra padding/margin i can't explain
 
       toggle:
         label: Loopback
