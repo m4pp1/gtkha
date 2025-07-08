@@ -24,7 +24,7 @@ const char* HNode::GetValue(const char* key) const
 void HNode::GetBool(const char* key, bool& flag) const
 {
 	if (const char* value = GetValue(key))
-		flag = atoi(value);
+		flag = atoi(value) || !strcmp(value, "true");
 }
 
 std::string HNode::GetFullPath() const
