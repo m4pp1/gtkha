@@ -21,4 +21,5 @@ protected:
 
 private:
 	EOrientation mOrientation = EOrientation::Vertical;
+	int mSpacing = 0;
 };

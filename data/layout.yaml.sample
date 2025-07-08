@@ -171,6 +171,7 @@ linear:
   name: _gutter
   orient: horizontal
   fill: false
+  spacing: 5
 
   #uilabel:
   #  text: hello

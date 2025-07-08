@@ -34,6 +34,9 @@ bool LinearLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 		assert(ok);
 	}
 
+	if (const char* value = hNode->GetValue("spacing"))
+		mSpacing = atoi(value);
+
 	return true;
 }
 
@@ -44,7 +47,7 @@ UIControl* LinearLayoutNode::CreateRootControl(UIMain* uiMain)
 
 UIContainer::Setup* LinearLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
-	return new UIBoxContainer::Setup;
+	return new UIBoxContainer::Setup(mSpacing);
 }
 
 void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)

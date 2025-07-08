@@ -31,7 +31,7 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
     mLabelPost->mSizeX.Set(PrePostLabelWidth);
 
     const int ControlSize = 60;
-    const int ControlGap = 2;
+    const int ControlGap = 5;
     UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext };
     for(int i = 0; i < sizeof(control) / sizeof(control[0]); ++i)
     {
@@ -55,11 +55,11 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
         }
 
         {
-			UIBoxContainer::Setup bot;
+			UIBoxContainer::Setup bot(ControlGap);
             bot.AddChild(mSeekBar   , true,  true,  5);
-            bot.AddChild(mButtonPrev, false, false, ControlGap);
-            bot.AddChild(mButtonPlay, false, false, ControlGap);
-            bot.AddChild(mButtonNext, false, false, ControlGap);
+            bot.AddChild(mButtonPrev, false, false, 0);
+            bot.AddChild(mButtonPlay, false, false, 0);
+            bot.AddChild(mButtonNext, false, false, 0);
             mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
         }
 
