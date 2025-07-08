@@ -8,6 +8,7 @@ BasicDeviceUI::BasicDeviceUI(Device* device, UIFactory* uiFactory)
 
 	mButton = uiFactory->CreateToggleButton();
 	mSlider = uiFactory->CreateSlider();
+	mSlider->mParentFill = true;
 
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;

@@ -268,8 +268,12 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	for(UIControl* control : mControls)
 		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
 		{
+			bool controlFill = fill;
+			if (control->mParentFill)
+				controlFill = true;
+
 			outControls.push_back(control);
-			setup.AddChild(control, fill, fill);
+			setup.AddChild(control, controlFill, controlFill);
 		}
 
 	// currently this just results in gtk calls to set widget size requests.

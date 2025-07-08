@@ -135,7 +135,14 @@ bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& o
 	UIBoxContainer::Setup setup;
 	for(UIControl* control : outControls)
 		if (uiMain->ControlNeedsContainerAdd(control))
-			setup.AddChild(control, packExpand, packFill, packPadding);
+		{
+			bool controlPackExpand = packExpand;
+			bool controlPackFill = packFill;
+			if (control->mParentFill)
+				controlPackExpand = controlPackFill = true;
+
+			setup.AddChild(control, controlPackExpand, controlPackFill, packPadding);
+		}
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
 	assert(mControls.size() == 1); // since DeviceUI maintains its own controls array, this should just contain the root control

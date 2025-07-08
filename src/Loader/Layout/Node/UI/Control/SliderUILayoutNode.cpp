@@ -12,6 +12,7 @@ void SliderUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
 	mLabel  = uiFactory->CreateLabel();
 	mSlider = uiFactory->CreateSlider();
+	mSlider->mParentFill = true;
 
 	mLabel->mSizeX = ButtonWidth; // when we have a grid with BasicDeviceUI (button+slider) we'd like this node to look consistent
 	

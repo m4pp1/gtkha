@@ -78,6 +78,11 @@ struct UIControl : Reflectable
 	IntPropertyData mSizeX = IntPropertyData(Auto);
 	IntPropertyData mSizeY = IntPropertyData(Auto);
 
+	// more fill hell: this allows controls which have been added directly via UILayoutNode::CreateControls() to specify packing
+	// without having to wrap themselve in another layer of container (the root control already being a container).
+	// gtk's hexpand looked like it might be comparable, but doesn't give the same results.
+	bool mParentFill = false;
+
 	//virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
 	virtual void Reflect(Reflectable::Data& data) const override
 	{

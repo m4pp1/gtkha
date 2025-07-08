@@ -48,6 +48,7 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 	mSlider = uiFactory->CreateSlider();
 	mSlider->mEnabled = false;
+	mSlider->mParentFill = true;
 
 	DeviceFactory* factory = mDevice->mOwner;
 	float sliderMin, sliderMax, sliderStep;
