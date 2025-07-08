@@ -21,5 +21,4 @@ protected:
 
 private:
 	EOrientation mOrientation = EOrientation::Vertical;
-	bool mFill = true;
 };

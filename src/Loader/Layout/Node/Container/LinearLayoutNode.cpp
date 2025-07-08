@@ -34,8 +34,6 @@ bool LinearLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 		assert(ok);
 	}
 
-	hNode->GetBool("fill", mFill);
-
 	return true;
 }
 
