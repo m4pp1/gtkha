@@ -76,6 +76,8 @@ constexpr bool  gTimerDebugExceedTimer = false;
 constexpr bool  gTimerSpam = false;
 constexpr bool  gTimerWarn = true; // imo you'd be mad to turn this off
 
+static void GtkWindowDestroyed(GtkWidget* self, gpointer user_data);
+
 static void GtkActivate(GtkApplication* app, gpointer user_data)
 {
 	UIMain* uiMain = (UIMain*)user_data;
@@ -118,6 +120,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		gtk_window_maximize(GTK_WINDOW(window));
 	else
 		gtk_window_set_default_size(GTK_WINDOW(window), width, height);
+
+    g_signal_connect(G_OBJECT(window), "destroy", G_CALLBACK(GtkWindowDestroyed), NULL);
 
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 
@@ -171,13 +175,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	printf("end of GtkActivate\n");
 }
 
-void GtkShutdown()
+void GtkWindowDestroyed(GtkWidget* self, gpointer user_data)
 {
 	printf("shutdown\n");
-
-#if 1 // tried killining: we've reached GtkShutdown() before leaving g_application_run() and then crash inside my gtk code inside GtktimerUpdate(). i could see gTimerHandle then, so potentially this broke it
-	g_object_unref(gApplicatonState.mProvider);
-#endif
 
 	ModuleRegistry::Static_DestroyMainWindow();
 	gTimerHandle = 0;
@@ -293,10 +293,13 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 			printf("GtkTimerUpdate() duration (%.02f seconds) exceeded gTimerInterval (%.02f) - expect ui issues\n", durationS, (float)gTimerIntervalS);
 		}
 		#endif
+
+		assert(gTimerHandle);
 	}
 
 	#ifdef MANUAL_REQUEUE_TIMER
-	gTimerHandle = g_timeout_add_once(gIntervalMS, GtkTimerUpdate, nullptr);
+	if (continueTimer)
+		gTimerHandle = g_timeout_add_once(gIntervalMS, GtkTimerUpdate, nullptr);
 	#else
 	return continueTimer;
 	#endif
@@ -400,7 +403,6 @@ int main(int argc,char** argv)
 		GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
 		gApplicatonState.mApp = app;
 		g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
-		g_signal_connect(app, "shutdown", G_CALLBACK(GtkShutdown), NULL);
 
 		status = g_application_run(G_APPLICATION(app), argc, argv);
 		printf("g_application_run() returned %d\n", status);
@@ -409,6 +411,9 @@ int main(int argc,char** argv)
 	    //printf("ref = %d\n", G_OBJECT(gApplicatonState.mWindow)->ref_count);
 		//g_object_unref(gApplicatonState.mWindow);
 		//gApplicatonState.mWindow = nullptr;
+
+		g_object_unref(gApplicatonState.mProvider);
+		gApplicatonState.mProvider = nullptr;
 
 		g_object_unref(app);
 		gApplicatonState.mApp = nullptr;
