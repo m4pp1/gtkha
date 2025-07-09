@@ -86,6 +86,14 @@ void BasicDeviceUILayoutNode::Refreshed()
 	mButton->mEnabled = basicDevice->mValid;
 	mSlider->mEnabled = basicDevice->mValid;
 
+	// TODO: set slider visibility, both of these
+	// - HueDeviceUI::CopyDeviceStateToUIControls()
+	// - ScriptDeviceUI::CopyDeviceStateToUIControls()
+	// have custom functionality to set mSlider->mVisible
+	// however as this class entirely replaces DeviceUI classes, we lose that functionality
+	// this need reimplementing some other way
+	// eg. somehow move HueDevice::mHasBrightness and ScriptDevice::mHasValue up to BasicDevice
+
 	// note that the bulk of our already updated by our caller calling our mDevice->RefreshFrom()
 	// and then that triggering bindings to update our ui
 
