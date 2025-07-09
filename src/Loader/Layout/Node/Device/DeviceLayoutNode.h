@@ -19,7 +19,6 @@ public:
 	static void Static_CleanUp();
 
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
-	static void Static_PostCreate();
 
 	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
 	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);
@@ -39,7 +38,6 @@ private:
 	void ProcessEvent(UIControl* control);
 
 	void CreateUI(std::vector<UIControl*>& outControls, bool& outShouldFillParent);
-	void PostCreate();
 
 	void CopyNativeToUIControl();
 	void CopyUIControlToNative(bool isRefresh = false);

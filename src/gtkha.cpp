@@ -150,10 +150,14 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	}
 
 	// show
+	// - beware: this will set everything visible, so stomps on anything we've set UIControl::mVisible in CreateControls
+	// - probably it would make more sense to instead install some callback so created controls automatically default to visible
+	//   so this call is unnecessary
+	// - failing that we could run a Main_Tick() here which would be a tolerable approximation, 
+	//   ie. it would apply current UIControls state in both DeviceLayoutNode and UILayoutNodes
+	// - at the time of writing the only thing we'd potentially need to hide is the Hue/Script's slider visibility
+	//   for devices which don't have brightness - which don't know until a refresh anyway
 	gtk_widget_show_all(window);
-
-	// hide ;)
-	DeviceLayoutNode::Static_PostCreate();
 
 	// add tick
 #ifdef MANUAL_REQUEUE_TIMER

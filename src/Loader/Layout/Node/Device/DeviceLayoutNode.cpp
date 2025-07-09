@@ -145,18 +145,6 @@ bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& o
 	return true;
 }
 
-void DeviceLayoutNode::Static_PostCreate()
-{
-	for(DeviceLayoutNode* node : gAll)
-		node->PostCreate();
-}
-
-void DeviceLayoutNode::PostCreate()
-{
-	// no point updating the state, just re-apply it
-	CopyUIControlToNative();
-}
-
 // Admittedly is largely in this file because it has a UIMain
 void DeviceLayoutNode::PostAttach()
 {
