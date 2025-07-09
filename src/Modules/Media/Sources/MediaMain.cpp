@@ -14,8 +14,6 @@ MediaMainUILayoutNode::MediaMainUILayoutNode()
 
 void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	mPackingForParent.mFill = true;
-
 	mLabelPre  = uiFactory->CreateLabel();
 	mLabelMain = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
 	mLabelPost = uiFactory->CreateLabel();
@@ -67,6 +65,9 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
         vertical.AddChild(mBotRow);
         mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
     }
+
+	mPackingForParent.mFill = true;
+	mVertical->mParentFill = true;
 }
 
 void MediaMainUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()

@@ -33,8 +33,6 @@ MediaChooserUILayoutNode::MediaChooserUILayoutNode()
 
 void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	mPackingForParent.mFill = true;
-
 	MediaModule& media(mMedia); // cruft to reduce change
 	mCurrPath = media.GetLastFolder();
 	if (!mCurrPath.length())
@@ -83,6 +81,9 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
 		mVertical->mDebugName = "vertical";
 	}
+
+	mPackingForParent.mFill = true;
+	mVertical->mParentFill = true;
 
 	PopulateListbox();
 }

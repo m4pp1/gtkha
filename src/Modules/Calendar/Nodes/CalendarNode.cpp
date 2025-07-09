@@ -13,8 +13,6 @@ CalendarUILayoutNode::CalendarUILayoutNode()
 
 void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	mRootPackingFill = true;
-
 	const bool frame = true;
 	const bool homogeneous = true;
 	const int w = 80;
@@ -59,6 +57,9 @@ void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	}
 
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
+
+	mPackingForParent.mFill = true;
+	mHorizontal->mParentFill = true;
 }
 
 void CalendarUILayoutNode::Worker_Refresh()

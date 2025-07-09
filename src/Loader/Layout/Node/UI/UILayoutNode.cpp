@@ -256,24 +256,16 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	// layout
 	//
 
+	// add the controls we just created (ie. not the root, or any already contained) to outControls
+	// we'll also AddChild() them, so they're ready to be parented to the Box in our ContainerApply() call
 	UIBoxContainer::Setup setup;
-	// container quirk: our parent may already be set to fill, but we also have a container which needs setting
-	int numControlsToAdd = 0;
-	for(UIControl* control : mControls)
-		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
-			numControlsToAdd++;
-	const bool fill = (mPackingForParent.mFill && numControlsToAdd == 1) || mRootPackingFill;
-	// add the controls we just created (ie. not the root) to outControls
-	// we'll also AddChild() them, so they're ready to be parented to the UIFrame in the ApplyLayout() call
 	for(UIControl* control : mControls)
 		if (control != mControls[0] && gUIMain->ControlNeedsContainerAdd(control))
 		{
-			bool controlFill = fill;
-			if (control->mParentFill)
-				controlFill = true;
-
 			outControls.push_back(control);
-			setup.AddChild(control, controlFill, controlFill);
+
+			const bool fill = control->mParentFill;
+			setup.AddChild(control, fill, fill);
 		}
 
 	// currently this just results in gtk calls to set widget size requests.
