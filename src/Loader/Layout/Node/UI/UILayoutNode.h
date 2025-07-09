@@ -125,6 +125,9 @@ protected:
 	// - since this is called from static methods, it makes those calls less clunky
 	void CopyUIControlToNative();
 
+	// if set, all non-root controls will be added to the root with 'fill' packing.
+	// alternatively, you can set mParentFill on the specific controls which should use 'fill' packing
+	// #fill
 	bool mRootPackingFill = false; // see also mPackingForParent.mFill
 
 private:

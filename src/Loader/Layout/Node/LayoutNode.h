@@ -66,7 +66,7 @@ public:
 protected:
 	// create the main control
 	// - all layout nodes need a root control
-	// - containers only care about root controls (ie. replaces some of the UIControl::GetNeedsAdd() logic)
+	//   each node's parent just has to deal with packing this single control (using our mPackingForParent)
 	virtual UIControl* CreateRootControl(UIMain* uiMain) = 0;
 	// UILayoutNode/UIDeviceNodes are slightly different: 
 	// - their contents is not created from LayoutNodes
@@ -88,7 +88,10 @@ protected:
 
 	std::string mName;
 	std::string mID;
-	struct PackingForParent
+
+	// see CreateRootControl() comment
+	// #fill
+	struct PackingForParentNode
 	{
 		bool mFill = false;
 	} mPackingForParent;
