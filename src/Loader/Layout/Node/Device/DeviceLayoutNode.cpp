@@ -120,15 +120,8 @@ bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& o
 	CreateUI(outControls, shouldFillParent);
 	mPackingForParent.mFill = shouldFillParent;
 
-	// clunky dupe of code in LinearLayoutNode::Container_AddChild()
-	bool packExpand = false;
-	bool packFill = false;
-	int packPadding = 0;//5; // previously we used grid, which assumed spacing 0
-	if (shouldFillParent)
-		packExpand = packFill = true;
-
 	// since we're not a container type (we don't implement Container_CreateSetup()), 
-	// it actually doesn't matter what we return here anyway
+	// it actually doesn't matter what we return (via outControls[]) here anyway
 
 	// but we do still need to make sure that
 	// - outControls[] are all added as children of the root
@@ -136,12 +129,8 @@ bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& o
 	for(UIControl* control : outControls)
 		if (uiMain->ControlNeedsContainerAdd(control))
 		{
-			bool controlPackExpand = packExpand;
-			bool controlPackFill = packFill;
-			if (control->mParentFill)
-				controlPackExpand = controlPackFill = true;
-
-			setup.AddChild(control, controlPackExpand, controlPackFill, packPadding);
+			const bool fill = control->mParentFill;
+			setup.AddChild(control, fill, fill);
 		}
 	// - we call ApplyLayout() on the root
 	std::vector<UIControl*> rootControls;
