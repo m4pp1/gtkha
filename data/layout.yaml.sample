@@ -75,7 +75,7 @@ stack:
 
     linear:
       orient: horizontal
-      fill: false
+      fillparent: false
       spacing: 3 # select has some extra padding/margin i can't explain
 
       toggle:
@@ -172,7 +172,7 @@ separator:
 linear:
   name: _gutter
   orient: horizontal
-  fill: false
+  fillparent: false
   spacing: 5
 
   #uilabel:
