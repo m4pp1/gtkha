@@ -19,7 +19,7 @@ struct Weather
 struct WeatherArray
 {
 	bool HasData() const { return mWeather.size(); }
-	void Worker_Refresh();
+	void Worker_Refresh(std::recursive_mutex& mutex);
 
 	std::vector<Weather> mWeather;
 };

@@ -83,7 +83,7 @@ protected:
 	virtual void RefreshStarted() override { }
 
 	// - called from worker thread (via Refreshable), update local properties
-	virtual void Worker_Refresh() override { SetControlsEnabled(true); }
+	virtual void Worker_Refresh() override;
 
 	// - called on main thread from tick: copy any updated property data to mControls[].
 	//   derived classes should call base update *after* they've updated

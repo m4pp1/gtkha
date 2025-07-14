@@ -67,11 +67,18 @@ void CalendarUILayoutNode::Worker_Refresh()
 	CalendarModule& mod = ModuleRegistry::Static_FindRef<CalendarModule>();
 	const CalendarModule::Details& details = mod.GetDetails();
 
+	std::vector<Day> days;
 	ReadEvents(
 		details.mClientID.c_str(), 
 		details.mClientSecret.c_str(), 
 		details.mRefreshToken.c_str(), 
-		mDays);
+		days);
+
+	{
+		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+		mDays = days;
+	}
 
 	UILayoutNode::Worker_Refresh();
 }

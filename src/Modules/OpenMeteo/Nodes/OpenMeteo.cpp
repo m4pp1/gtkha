@@ -78,15 +78,16 @@ namespace OpenMeteoIcons
 // WeatherArray
 //
 
-void WeatherArray::Worker_Refresh()
+void WeatherArray::Worker_Refresh(std::recursive_mutex& mutex)
 {
-	mWeather.clear();
-
 	OpenMeteoModule& mod = ModuleRegistry::Static_FindRef<OpenMeteoModule>();
 	const OpenMeteoModule::Details& details = mod.GetDetails();
 
 	std::vector<WeatherState> datas;
 	GetWeatherData(details.mLat, details.mLon, datas);
+
+	std::lock_guard<std::recursive_mutex> lock(mutex);
+	mWeather.clear();
 	if (datas.size())
 	{
 		for(const WeatherState& weatherIn : datas)
@@ -120,7 +121,7 @@ OpenMeteoBaseUILayoutNode::OpenMeteoBaseUILayoutNode()
 
 void OpenMeteoBaseUILayoutNode::Worker_Refresh()
 {
-	mWeatherArray.Worker_Refresh();
+	mWeatherArray.Worker_Refresh(mDataMutex);
 
 	UILayoutNode::Worker_Refresh();
 }

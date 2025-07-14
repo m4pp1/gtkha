@@ -36,6 +36,10 @@ void LabelUILayoutNode::Worker_Refresh()
 		int ret = Exec::Run(cmd, false, &lines);
 		if (ret == 0)
 			if (lines.size())
+			{
+				std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
 				mText.Set(ParseText(lines[0]).c_str());
+			}
 	}
 }

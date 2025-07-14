@@ -107,6 +107,13 @@ void UILayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
 }
 
+void UILayoutNode::Worker_Refresh()
+{
+	std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+	SetControlsEnabled(true);
+}
+
 void UILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
 	// CopyUIControlToNative() calls CopyUIControlToNative(), which definitely needs guarding.
