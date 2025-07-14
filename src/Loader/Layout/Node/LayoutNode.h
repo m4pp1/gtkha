@@ -13,6 +13,7 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "UI/UIFactory.h"
+#include "Device/Refreshable.h"
 
 class  RefreshHandler;
 class  UIMain;
@@ -27,7 +28,7 @@ struct LayoutNodeInitData
 	RefreshHandler& mRefresh;
 };
 
-class LayoutNode
+class LayoutNode : public Refreshable
 {
 public:
 	static void Static_SetUIMain(UIMain* uiMain);

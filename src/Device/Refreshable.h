@@ -8,6 +8,12 @@ struct Device;
 class Refreshable
 {
 public:
-	virtual void RefreshStarted() = 0;
-	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) = 0;
+	// main thread: being queued for refresh on worker thread
+	virtual void RefreshStarted() { assert(false); }
+
+	// worker thread: any work to do
+	virtual void Worker_Refresh() {}
+
+	// main thread: refresh process has completed, results if applicable/available
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) { assert(false); }
 };

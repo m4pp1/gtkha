@@ -34,12 +34,10 @@ public:
 	~RefreshHandler();
 
 	// Device registration
-	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
 	void AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency);
 	void AddDeviceRefreshable(Refreshable* refreshable, const float updateFrequency, Source* source, Device* device);
 
 	// Unregistration
-	static void Static_RemoveUINode(UILayoutNode* item) { gRefreshHandler->RemoveUINode(item); }
 	static void Static_RemoveRefreshable(Refreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
 	void RemoveUINode(UILayoutNode* uiNode);
 	void RemoveDeviceRefreshable(Refreshable* refreshable);

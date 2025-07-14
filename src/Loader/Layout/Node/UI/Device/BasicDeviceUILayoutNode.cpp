@@ -81,6 +81,8 @@ void BasicDeviceUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyRe
 		mDevice->RefreshFrom(*sourceDevice);
 		Refreshed();
 	}
+
+	UILayoutNode::RefreshComplete(sourceDevice, applyResults);
 }
 
 void BasicDeviceUILayoutNode::Refreshed()
@@ -106,11 +108,13 @@ void BasicDeviceUILayoutNode::Refreshed()
 	// note that the bulk of our already updated by our caller calling our mDevice->RefreshFrom()
 	// and then that triggering bindings to update our ui
 
+#if 0 // when our caller calls its baseclass function it will do this anyway
 	// since we don't set mIsDynamic, which would get us a Worker_Refresh() call [that we don't need]
 	// it also means we didn't call RefreshHandler::AddUINode(this) so we won't get a call to Static_PostRefresh(this)
 	// which would call our UINode::CopyUIControlToNative()
 	// so we need to trigger a ui -> gtk update ourselves, which we can do here, as we're on the main thread
 	CopyUIControlToNative(); // TODO: should use Static_PostRefresh() instead?
+#endif	
 }
 
 // we have options

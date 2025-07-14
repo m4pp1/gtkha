@@ -5,11 +5,10 @@
 
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
-#include "Device/Refreshable.h"
 
 struct DeviceMessage;
 
-class BasicDeviceUILayoutNode : public UILayoutNode, public Refreshable
+class BasicDeviceUILayoutNode : public UILayoutNode
 {
 public:
 	// static

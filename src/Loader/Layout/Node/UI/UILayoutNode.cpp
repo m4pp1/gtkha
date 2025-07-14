@@ -90,7 +90,7 @@ void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 {
 	// dynamic nodes will get a Static_PostRefresh() callback from Refresh system
 	if (mIsDynamic)
-		refresh.AddUINode(this, mUpdateFrequency);
+		refresh.AddSimpleRefreshable(this, mUpdateFrequency);
 
 	if (mIsTickable)
 	{
@@ -107,15 +107,15 @@ void UILayoutNode::PostAttach()
 	gUIMain->PostAttach(mControls);
 }
 
-void UILayoutNode::Static_PostRefresh(UILayoutNode* uiNode)
+void UILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
 	// CopyUIControlToNative() calls CopyUIControlToNative(), which definitely needs guarding.
 	// i've chosen to guard the whole update, which is possibly excessive - callers could do this themselves
-	std::lock_guard<std::recursive_mutex> lock(uiNode->mDataMutex);
+	std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 
-	uiNode->ManuallyCopyNonPropertyDataToUIControls();
+	ManuallyCopyNonPropertyDataToUIControls();
 
-	uiNode->CopyUIControlToNative();
+	CopyUIControlToNative();
 }
 
 void UILayoutNode::CopyUIControlToNative()
@@ -126,7 +126,7 @@ void UILayoutNode::CopyUIControlToNative()
 UILayoutNode::~UILayoutNode()
 {
 	if (mIsDynamic)
-		RefreshHandler::Static_RemoveUINode(this);
+		RefreshHandler::Static_RemoveRefreshable(this);
 
 	if (mIsTickable)
 	{
@@ -148,7 +148,7 @@ void UILayoutNode::Static_Tick()
 // ie. same functionality as refresh, but without the cost
 void UILayoutNode::Tick()
 {
-	Static_PostRefresh(this);
+	RefreshComplete(nullptr, false);
 }
 
 //
@@ -390,8 +390,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
 		;
-	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);
+	/*else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<BasicDeviceUILayoutNode>(hNode, *init);*/
 	else
 		bRecognised = false;
 

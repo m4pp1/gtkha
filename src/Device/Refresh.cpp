@@ -54,7 +54,6 @@ public:
 
 	~RefreshThread()
 	{
-		assert(mUINodes.size() == 0);
 		assert(mRefreshables.size() == 0);
 	}
 
@@ -97,9 +96,6 @@ public:
 
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
 			}
-
-			for (UILayoutNode* node : mUINodes)
-				UILayoutNode::Static_PostRefresh(node);
 
 			for(Device* device : mData.mNewDevices)
 				delete device;
@@ -147,9 +143,8 @@ public:
 		DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 		for(Source* source : mSources) // TODO: read is outside a mutex lock
 			source->Worker_Populate(*deviceWorkerData, newDevices);
-		for (UILayoutNode* node : mUINodes)
-			if (node->mLockCount == 0)
-				node->Worker_Refresh();
+		for(RegisteredRefreshable& reg : mRefreshables)
+			reg.mRefreshable->Worker_Refresh();
 
 		{
 			std::lock_guard<std::mutex> lock(mDataMutex);
@@ -167,6 +162,14 @@ public:
 		Refreshable* mRefreshable;
 		Device* mOptionalFilter = nullptr;
 	};
+
+	void AddRefreshable(const RegisteredRefreshable& newReg)
+	{
+		for(const RegisteredRefreshable& oldReg : mRefreshables)
+			assertm(newReg.mRefreshable != oldReg.mRefreshable, "refreshable already registered"); // be aware both Device and mIsDynamic can register
+
+		mRefreshables.push_back(newReg);
+	}
 
 protected:
 	void _Queue()
@@ -203,7 +206,6 @@ protected:
 	float mSecondsSinceRefresh;
 
 	std::vector<Source*> mSources;
-	std::vector<UILayoutNode*> mUINodes;
 	std::vector<RegisteredRefreshable> mRefreshables;
 	
 	MessageWorker* mWorker;
@@ -251,20 +253,13 @@ RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float update
 	return targetThread;
 }
 
-void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
-{
-	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	uiNode->mWorker = targetThread->mWorker;
-	targetThread->mUINodes.push_back(uiNode);
-}
-
 void RefreshHandler::AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 
 	RefreshThread::RegisteredRefreshable reg;
 	reg.mRefreshable = refreshable;
-	targetThread->mRefreshables.push_back(reg);
+	targetThread->AddRefreshable(reg);
 }
 
 // it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
@@ -297,26 +292,7 @@ void RefreshHandler::AddDeviceRefreshable(Refreshable* refreshable, const float 
 	RefreshThread::RegisteredRefreshable reg;
 	reg.mRefreshable = refreshable;
 	reg.mOptionalFilter = device;
-	targetThread->mRefreshables.push_back(reg);
-}
-
-template<typename T>
-bool VectorErase(std::vector<T*>& vec, T* item)
-{
-	typename std::vector<T*>::iterator iter = std::find(vec.begin(), vec.end(), item);
-	if (iter != vec.end())
-	{
-		vec.erase(iter);
-		return true;
-	}
-	return false;
-}
-
-void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
-{
-	for(RefreshThread* iterThread : mThreads)
-		if (VectorErase<UILayoutNode>(iterThread->mUINodes, uiNode))
-			return;
+	targetThread->AddRefreshable(reg);
 }
 
 void RefreshHandler::RemoveDeviceRefreshable(Refreshable* refreshable)

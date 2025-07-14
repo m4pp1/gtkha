@@ -79,12 +79,15 @@ protected:
 	// - once registered, Refresh will set this
 	MessageWorker* mWorker = nullptr;
 
-	// - called from worker thread, update local properties (TODO: refreshable?)
-	virtual void Worker_Refresh() { SetControlsEnabled(true); }
+	// - Refreshable causes this to be called, but we can ignore it
+	virtual void RefreshStarted() override { }
+
+	// - called from worker thread (via Refreshable), update local properties
+	virtual void Worker_Refresh() override { SetControlsEnabled(true); }
 
 	// - called on main thread from tick: copy any updated property data to mControls[].
 	//   derived classes should call base update *after* they've updated
-	static void Static_PostRefresh(UILayoutNode* uiNode); // external callers should use this, CopyUIControlToNative() is internal
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 
 	// mutex for properties of this class and UIControl[]: try to lock minimally
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end

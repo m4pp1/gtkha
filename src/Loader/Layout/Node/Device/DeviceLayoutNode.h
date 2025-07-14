@@ -7,12 +7,11 @@
 #pragma once
 #include "common.h"
 #include "Loader/Layout/Node/LayoutNode.h"
-#include "Device/Refreshable.h"
 
 class  Device;
 class  DeviceUI;
 
-class DeviceLayoutNode : public LayoutNode, public Refreshable
+class DeviceLayoutNode : public LayoutNode
 {
 public:
 	DeviceLayoutNode() : LayoutNode() {}
