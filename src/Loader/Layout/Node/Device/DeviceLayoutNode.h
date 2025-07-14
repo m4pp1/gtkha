@@ -12,7 +12,7 @@
 class  Device;
 class  DeviceUI;
 
-class DeviceLayoutNode : public LayoutNode, public DeviceRefreshable
+class DeviceLayoutNode : public LayoutNode, public Refreshable
 {
 public:
 	DeviceLayoutNode() : LayoutNode() {}
@@ -22,7 +22,7 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
 	virtual void RefreshStarted() override;
-	virtual void RefreshComplete(const std::vector<Device*>& results, bool applyResults) override;
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 	
 	static void Static_SyncUpdate();
 
@@ -52,5 +52,6 @@ private:
 	static std::vector<DeviceLayoutNode*> gAll;
 	static int gBadID;
 
+	Device* mDevice = nullptr;
 	DeviceUI* mDeviceUI = nullptr;
 };

@@ -80,8 +80,24 @@ public:
 			if (RefreshHandler::Debug_OnlyStateChangeLogging)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-			for (DeviceRefreshable* refreshable : mRefreshables)
-				refreshable->RefreshComplete(mData.mNewDevices, applyResults);
+			for (const RegisteredRefreshable& reg : mRefreshables)
+			{
+				Device* sourceDevice = nullptr;
+				bool pass = false;
+
+				if (reg.mOptionalFilter == nullptr)
+					pass = true;
+				else
+					for(Device* testDevice : mData.mNewDevices)
+						if (testDevice->mIniID == reg.mOptionalFilter->mIniID)
+						{
+							sourceDevice = testDevice;
+							pass = true;
+						}
+
+				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
+			}
+
 			for (UILayoutNode* node : mUINodes)
 				UILayoutNode::Static_PostRefresh(node);
 
@@ -146,6 +162,12 @@ public:
 	}
 	virtual std::string Worker_Describe() const override { return std::string("Refresh_") + std::to_string(mFrequency); }
 
+	struct RegisteredRefreshable
+	{
+		Refreshable* mRefreshable;
+		Device* mOptionalFilter = nullptr;
+	};
+
 protected:
 	void _Queue()
 	{
@@ -155,8 +177,8 @@ protected:
 		Message* message = new RefreshMessage(this);
 		mWorker->QueueMessage(message);
 
-		for (DeviceRefreshable* refreshable : mRefreshables)
-			refreshable->RefreshStarted();
+		for (const RegisteredRefreshable& reg : mRefreshables)
+			reg.mRefreshable->RefreshStarted();
 	}
 
 	friend class RefreshHandler; // clumsy, but simpler
@@ -182,7 +204,7 @@ protected:
 
 	std::vector<Source*> mSources;
 	std::vector<UILayoutNode*> mUINodes;
-	std::vector<DeviceRefreshable*> mRefreshables;
+	std::vector<RegisteredRefreshable> mRefreshables;
 	
 	MessageWorker* mWorker;
 };
@@ -236,12 +258,21 @@ void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency
 	targetThread->mUINodes.push_back(uiNode);
 }
 
+void RefreshHandler::AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency)
+{
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+
+	RefreshThread::RegisteredRefreshable reg;
+	reg.mRefreshable = refreshable;
+	targetThread->mRefreshables.push_back(reg);
+}
+
 // it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
-void RefreshHandler::AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency)
+void RefreshHandler::AddDeviceRefreshable(Refreshable* refreshable, const float updateFrequency, Source* source, Device* device)
 {
 	// cloned from AddSourceDevice() above
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	MessageWorker* deviceWorker = refreshable->mDevice->mOwner->GetWorker();
+	MessageWorker* deviceWorker = device->mOwner->GetWorker();
 
 	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
 	if (!sourceAlreadyAdded)
@@ -263,7 +294,10 @@ void RefreshHandler::AddDeviceRefreshable(DeviceRefreshable* refreshable, Source
 		source->SetWorker(targetThread->mWorker);
 	}
 
-	targetThread->mRefreshables.push_back(refreshable);
+	RefreshThread::RegisteredRefreshable reg;
+	reg.mRefreshable = refreshable;
+	reg.mOptionalFilter = device;
+	targetThread->mRefreshables.push_back(reg);
 }
 
 template<typename T>
@@ -285,11 +319,17 @@ void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
 			return;
 }
 
-void RefreshHandler::RemoveDeviceRefreshable(DeviceRefreshable* refreshable)
+void RefreshHandler::RemoveDeviceRefreshable(Refreshable* refreshable)
 {
 	for(RefreshThread* iterThread : mThreads)
-		if (VectorErase<DeviceRefreshable>(iterThread->mRefreshables, refreshable))
-			return;
+	{
+		for(std::vector<RefreshThread::RegisteredRefreshable>::iterator regIter = iterThread->mRefreshables.begin(); regIter != iterThread->mRefreshables.end(); ++regIter)
+			if (regIter->mRefreshable == refreshable)
+			{
+				iterThread->mRefreshables.erase(regIter);
+				return;
+			}
+	}
 }
 
 MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)

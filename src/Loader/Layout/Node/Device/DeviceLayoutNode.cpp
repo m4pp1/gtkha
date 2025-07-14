@@ -15,15 +15,17 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 		return false;
 
 	const std::string& factoryName = hNode->mName;
-	bool ok = CreateRefreshableDevice(this, factoryName, hNode, init.mRefresh); // sets mDevice
-	if (!ok)
+	Device* device = CreateRefreshableDevice(this, factoryName, hNode, init.mRefresh);
+	if (!device)
 		return false;
 
-	std::string path = hNode->GetFullPath() + "=" + mDevice->mIniID;
+	mDevice = device;
+
+	std::string path = hNode->GetFullPath() + "=" + device->mIniID;
 
 	int badID = gBadID++;
-	printf("adding device with id %s (%d)\n", mDevice->mIniID.c_str(), badID);
-	mDevice->mIDInt = badID;
+	printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
+	device->mIDInt = badID;
 
 	gAll.push_back(this);
 
@@ -256,18 +258,16 @@ bool DeviceLayoutNode::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
 }
 
 // note: since we're called from the main thread, we won't conflict with SyncUpdate
-void DeviceLayoutNode::RefreshComplete(const std::vector<Device*>& results, bool applyResults)
+void DeviceLayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
 	if (applyResults)
-		for(Device* result : results)
-			if (mDevice->mIniID == result->mIniID)
-			{
-				// update the devices state from the new state
-				mDevice->RefreshFrom(*result);
+	{
+		// update the devices state from the new state
+		mDevice->RefreshFrom(*sourceDevice);
 
-				// update the ui from the updated device
-				RefreshUIFromDevice();
-			}
+		// update the ui from the updated device
+		RefreshUIFromDevice();
+	}
 
 	mRefreshing = false;
 }

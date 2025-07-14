@@ -12,7 +12,7 @@ BasicDeviceUILayoutNode::~BasicDeviceUILayoutNode()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
 
-	// delete DeviceRefreshable::mDevice, set in CreateRefreshableDevice()
+	// delete Refreshable::mDevice, set in CreateRefreshableDevice()
 	delete mDevice;
 }
 
@@ -36,8 +36,8 @@ bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData&
 		sourceName = hNode->GetValue("source"); // we were created via name "uidevice"
 	else
 		sourceName = hNode->mName.c_str(); // we were created via IsSourceName()
-	bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) DeviceRefreshable.mDevice
-	return ok;
+	mDevice = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh);
+	return (mDevice != nullptr);
 }
 
 void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -58,7 +58,7 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		mSlider->mStep.Set(sliderStep);
 	}
 
-	// we bind our properties to the control data, but tbh possibly we could bind directly from the DeviceRefreshable::mDevice
+	// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 	PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
@@ -70,18 +70,16 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 }
 
 // afaics we don't need a Worker_Refresh() or to set mIsDynamic
-// we'll instead rely on getting our DeviceRefreshable callback called
+// we'll instead rely on getting our Refreshable callback called
 
-// DeviceRefreshable
-void BasicDeviceUILayoutNode::RefreshComplete(const std::vector<Device*>& results, bool applyResults)
+// Refreshable
+void BasicDeviceUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
 	if (applyResults)
-		for(Device* result : results)
-			if (mDevice->mIniID == result->mIniID)
-			{
-				mDevice->RefreshFrom(*result);
-				Refreshed();
-			}
+	{
+		mDevice->RefreshFrom(*sourceDevice);
+		Refreshed();
+	}
 }
 
 void BasicDeviceUILayoutNode::Refreshed()

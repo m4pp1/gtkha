@@ -9,7 +9,7 @@
 
 struct DeviceMessage;
 
-class BasicDeviceUILayoutNode : public UILayoutNode, public DeviceRefreshable
+class BasicDeviceUILayoutNode : public UILayoutNode, public Refreshable
 {
 public:
 	// static
@@ -29,7 +29,7 @@ public:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 
 	virtual void RefreshStarted() override {}
-	virtual void RefreshComplete(const std::vector<Device*>& results, bool applyResults) override;
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 
@@ -42,4 +42,7 @@ private:
 	// controls
 	UIToggleButton* mButton;
 	UISlider*       mSlider;
+
+	// other
+	Device* mDevice = nullptr;
 };

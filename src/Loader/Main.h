@@ -5,7 +5,7 @@
 
 class  Device;
 struct RefreshHandler;
-struct DeviceRefreshable;
+struct Refreshable;
 struct HNode;
 class  SecretsReader;
 class  ModulesReader;
@@ -30,4 +30,4 @@ void Main_FreeLayout();
 
 // runtime resource creation of registered resources
 bool IsBasicSourceName(const char* sourceName);
-bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh);
+Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh);

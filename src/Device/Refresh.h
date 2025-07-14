@@ -18,17 +18,11 @@ struct RefreshMessage : Message
 	virtual std::string Describe() const override { return "refresh"; }
 };
 
-class DeviceRefreshable
+class Refreshable
 {
 public:
-	void SetDevice(Device* device) { mDevice = device; }
-
 	virtual void RefreshStarted() = 0;
-	virtual void RefreshComplete(const std::vector<Device*>& results, bool applyResults) = 0;
-
-protected:
-	friend class RefreshHandler;
-	Device* mDevice = nullptr;
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) = 0;
 };
 
 class RefreshHandler
@@ -47,13 +41,14 @@ public:
 
 	// Device registration
 	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
-	void AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency);
+	void AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency);
+	void AddDeviceRefreshable(Refreshable* refreshable, const float updateFrequency, Source* source, Device* device);
 
 	// Unregistration
 	static void Static_RemoveUINode(UILayoutNode* item) { gRefreshHandler->RemoveUINode(item); }
-	static void Static_RemoveRefreshable(DeviceRefreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
+	static void Static_RemoveRefreshable(Refreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
 	void RemoveUINode(UILayoutNode* uiNode);
-	void RemoveDeviceRefreshable(DeviceRefreshable* refreshable);
+	void RemoveDeviceRefreshable(Refreshable* refreshable);
 
 	MessageWorker* GetWorker(const float updateFrequency);
 
