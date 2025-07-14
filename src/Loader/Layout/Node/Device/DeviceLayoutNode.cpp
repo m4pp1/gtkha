@@ -14,32 +14,18 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (!LayoutNode::Load(hNode, init))
 		return false;
 
-#if 1
 	const std::string& factoryName = hNode->mName;
-	bool ok = CreateRefreshableDevice(this, factoryName, hNode, init.mRefresh);
+	bool ok = CreateRefreshableDevice(this, factoryName, hNode, init.mRefresh); // sets mDevice
 	if (!ok)
 		return false;
 
-	Device* device = mDevice;
-#else
-	float updateFrequency;
-	Device* device = CreateDevice(hNode, init.mRefresh, updateFrequency);
-	if (!device)
-		return false;
-#endif		
-
-	std::string path = hNode->GetFullPath() + "=" + device->mIniID;
-
-	mDevice = device;
+	std::string path = hNode->GetFullPath() + "=" + mDevice->mIniID;
 
 	int badID = gBadID++;
-	printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
-	device->mIDInt = badID;
+	printf("adding device with id %s (%d)\n", mDevice->mIniID.c_str(), badID);
+	mDevice->mIDInt = badID;
 
 	gAll.push_back(this);
-#if 0	
-	init.mRefresh.AddDeviceRefreshable(this, (Source*)mDevice->mOwner, updateFrequency);
-#endif
 
 	return true;
 }
@@ -47,9 +33,6 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 DeviceLayoutNode::~DeviceLayoutNode()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
-#if 0
-	RefreshHandler::Static_RemoveDevice(mDevice);
-#endif	
 
 	std::vector<DeviceLayoutNode*>::iterator iter = std::find(gAll.begin(), gAll.end(), this);
 	if (iter != gAll.end())
