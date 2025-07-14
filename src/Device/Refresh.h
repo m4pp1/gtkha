@@ -18,7 +18,7 @@ struct RefreshMessage : Message
 	virtual std::string Describe() const override { return "refresh"; }
 };
 
-struct Refreshable
+struct DeviceRefreshable
 {
 	Device* mDevice = nullptr;
 	virtual void Refreshed() = 0;
@@ -41,15 +41,15 @@ public:
 	// Device registration
 	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency);
 	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
-	void AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency);
+	void AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency);
 
 	// Unregistration
 	static void Static_RemoveDevice(Device* item) { gRefreshHandler->RemoveDevice(item); }
 	static void Static_RemoveUINode(UILayoutNode* item) { gRefreshHandler->RemoveUINode(item); }
-	static void Static_RemoveRefreshable(Refreshable* item) { gRefreshHandler->RemoveRefreshable(item); }
+	static void Static_RemoveRefreshable(DeviceRefreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
 	void RemoveDevice(Device* device);
 	void RemoveUINode(UILayoutNode* uiNode);
-	void RemoveRefreshable(Refreshable* refreshable);
+	void RemoveDeviceRefreshable(DeviceRefreshable* refreshable);
 
 	MessageWorker* GetWorker(const float updateFrequency);
 

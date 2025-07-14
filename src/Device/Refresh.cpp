@@ -82,7 +82,7 @@ public:
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
 			// note: handle Refreshables before we run DeviceLayoutNode::Static_RefreshCompleted(), as that will delete Devices
-			for (Refreshable* refreshable : mRefreshables)
+			for (DeviceRefreshable* refreshable : mRefreshables)
 				for(Device* device : mData.mNewDevices)
 					if (device->mIniID == refreshable->mDevice->mIniID)
 					{
@@ -187,7 +187,7 @@ protected:
 
 	std::vector<Source*> mSources;
 	std::vector<UILayoutNode*> mUINodes;
-	std::vector<Refreshable*> mRefreshables;
+	std::vector<DeviceRefreshable*> mRefreshables;
 	
 	std::vector<Device*> mAllDevices;
 
@@ -272,7 +272,7 @@ void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency
 	targetThread->mUINodes.push_back(uiNode);
 }
 
-void RefreshHandler::AddRefreshable(Refreshable* refreshable, Source* source, const float updateFrequency)
+void RefreshHandler::AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency)
 {
 	// cloned from AddSourceDevice() above
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
@@ -314,10 +314,10 @@ void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
 			return;
 }
 
-void RefreshHandler::RemoveRefreshable(Refreshable* refreshable)
+void RefreshHandler::RemoveDeviceRefreshable(DeviceRefreshable* refreshable)
 {
 	for(RefreshThread* iterThread : mThreads)
-		if (VectorErase<Refreshable>(iterThread->mRefreshables, refreshable))
+		if (VectorErase<DeviceRefreshable>(iterThread->mRefreshables, refreshable))
 			return;
 }
 

@@ -159,7 +159,7 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 }
 
 // probably replacement for CreateDevice() below, though tbh is a bit of a messy clone
-bool CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh)
+bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh)
 {
 	// unfortunate, but we need it for now: the Source doesn't start with a refresh rate, 
 	// it just gets one as a result of being assigned a Worker via SetWorker()
@@ -179,8 +179,8 @@ bool CreateRefreshableDevice(Refreshable* refreshable, const std::string& factor
 				refreshable->mDevice = device;
 
 				// we need to register with something very similar to Refresh.AddSourceDevice(),
-				// but we need to get our Refreshable pointer in, so it can call us back
-				refresh.AddRefreshable(refreshable, source, updateFrequency);
+				// but we need to get our DeviceRefreshable pointer in, so it can call us back
+				refresh.AddDeviceRefreshable(refreshable, source, updateFrequency);
 
 				return true;
 			}

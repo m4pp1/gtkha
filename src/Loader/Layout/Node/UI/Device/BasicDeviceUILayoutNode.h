@@ -9,7 +9,7 @@
 
 struct DeviceMessage;
 
-class BasicDeviceUILayoutNode : public UILayoutNode, Refreshable
+class BasicDeviceUILayoutNode : public UILayoutNode, DeviceRefreshable
 {
 public:
 	// static

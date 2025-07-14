@@ -13,7 +13,7 @@ BasicDeviceUILayoutNode::~BasicDeviceUILayoutNode()
 	if (mDevice) RefreshHandler::Static_RemoveDevice(mDevice);
 	RefreshHandler::Static_RemoveRefreshable(this);
 
-	// delete Refreshable::mDevice, set in CreateRefreshableDevice()
+	// delete DeviceRefreshable::mDevice, set in CreateRefreshableDevice()
 	delete mDevice;
 }
 
@@ -37,7 +37,7 @@ bool BasicDeviceUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData&
 		sourceName = hNode->GetValue("source"); // we were created via name "uidevice"
 	else
 		sourceName = hNode->mName.c_str(); // we were created via IsSourceName()
-	bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) Refreshable.mDevice
+	bool ok = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh); // set (our) DeviceRefreshable.mDevice
 	return ok;
 }
 
@@ -59,7 +59,7 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		mSlider->mStep.Set(sliderStep);
 	}
 
-	// we bind our properties to the control data, but tbh possibly we could bind directly from the Refreshable::mDevice
+	// we bind our properties to the control data, but tbh possibly we could bind directly from the DeviceRefreshable::mDevice
 	#ifdef USE_BINDING
 	BasicDevice* basicDevice = (BasicDevice*)mDevice;
 	PropertyBinding::Bind(basicDevice, &basicDevice->mName,    mButton, &mButton->mLabel,   false);
@@ -71,9 +71,9 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 }
 
 // afaics we don't need a Worker_Refresh() or to set mIsDynamic
-// we'll instead rely on getting our Refreshable callback called
+// we'll instead rely on getting our DeviceRefreshable callback called
 
-// Refreshable
+// DeviceRefreshable
 void BasicDeviceUILayoutNode::Refreshed()
 {
 	UILayoutNode::Worker_Refresh();
