@@ -76,7 +76,8 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 // Refreshable
 void BasicDeviceUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
-	if (applyResults)
+	// we call CanApplyResults() though it's pointless as we don't use the UILayoutNode queue to send messages (they are translated to DeviceMessage)
+	if (applyResults && CanApplyResults())
 	{
 		mDevice->RefreshFrom(*sourceDevice);
 		Refreshed();

@@ -85,6 +85,10 @@ protected:
 	// - called from worker thread (via Refreshable), update local properties
 	virtual void Worker_Refresh() override;
 
+	// - helper to be called from any RefreshComplete() implementations which use sourceDevice
+	//   (alternatively we could implement the check in RefreshComplete, mark it 'final' and call another virtual)
+	bool CanApplyResults() const { return mLockCount == 0; }
+
 	// - called on main thread from tick: copy any updated property data to mControls[].
 	//   derived classes should call base update *after* they've updated
 	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
@@ -92,10 +96,9 @@ protected:
 	// mutex for properties of this class and UIControl[]: try to lock minimally
 	// eg. in Worker_Refresh() slowly build your results, then lock around property writes at the end
 	std::recursive_mutex mDataMutex;
-	// unlike Source, we update our own state directly from Worker_Refresh()
-	// rather than creating a new Device during refresh and copying the result out at the end (guarding the copy with a 'mData.mValid' check).
-	// if a command is queued (which would modify state) we should skip refresh logic, as it's likely to corrupt the current state.
-	// i _think_ we still need mDataMutex.
+
+	// additional guard mechanism for between 'ui event is queued' and 'ui command has been processed on worker'
+	// when we don't want to update state from a RefreshComplete(), as we consider the locally changed state to be more accurate
 	int mLockCount = 0;
 
 	//
