@@ -176,7 +176,7 @@ bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& 
 		{
 			if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
 			{
-				refreshable->mDevice = device;
+				refreshable->SetDevice(device);
 
 				// we need to register with something very similar to Refresh.AddSourceDevice(),
 				// but we need to get our DeviceRefreshable pointer in, so it can call us back
@@ -192,7 +192,7 @@ bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& 
 }
 
 // legacy accessor
-Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
+Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh, float& outUpdateFrequency)
 {
 	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
 	if (const char* value = deviceNode->GetValue("frequency"))
@@ -200,6 +200,7 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh)
 		updateFrequency = atof(value);
 		assert(updateFrequency > 0.0f);
 	}
+	outUpdateFrequency = updateFrequency;
 
 	const std::string& sectionName = deviceNode->mName;
 	bool bHandled = false; // nothing sets this :P

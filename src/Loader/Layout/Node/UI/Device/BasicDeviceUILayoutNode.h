@@ -9,7 +9,7 @@
 
 struct DeviceMessage;
 
-class BasicDeviceUILayoutNode : public UILayoutNode, DeviceRefreshable
+class BasicDeviceUILayoutNode : public UILayoutNode, public DeviceRefreshable
 {
 public:
 	// static
@@ -28,11 +28,14 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 
-	virtual void Refreshed();
+	virtual void RefreshStarted() override {}
+	virtual void RefreshComplete(const std::vector<Device*>& results, bool applyResults) override;
+
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 
 private:
 	void ModifyDeviceMessage(DeviceMessage& message);
+	void Refreshed();
 
 	// properties (none: we use ones from Device)
 

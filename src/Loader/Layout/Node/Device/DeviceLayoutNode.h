@@ -7,11 +7,12 @@
 #pragma once
 #include "common.h"
 #include "Loader/Layout/Node/LayoutNode.h"
+#include "Device/Refresh.h" // TODO: ideally we'd move DeviceRefreshable into another header, also the Device* would ideally not be protected
 
 class  Device;
 class  DeviceUI;
 
-class DeviceLayoutNode : public LayoutNode
+class DeviceLayoutNode : public LayoutNode, public DeviceRefreshable
 {
 public:
 	DeviceLayoutNode() : LayoutNode() {}
@@ -20,8 +21,8 @@ public:
 
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
-	static void Static_RefreshStarted(std::vector<Device*>& refreshDevices);
-	static void Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid);
+	virtual void RefreshStarted() override;
+	virtual void RefreshComplete(const std::vector<Device*>& results, bool applyResults) override;
 	
 	static void Static_SyncUpdate();
 
@@ -42,7 +43,6 @@ private:
 	void CopyNativeToUIControl();
 	void CopyUIControlToNative(bool isRefresh = false);
 
-	bool NeedsRefresh(std::vector<Device*>& refreshDevices) const;
 	bool Refresh_SetChangedAndCheckCanApply(bool isRefresh);
 	void RefreshUIFromDevice();
 	bool mRefreshing = false;
@@ -52,6 +52,5 @@ private:
 	static std::vector<DeviceLayoutNode*> gAll;
 	static int gBadID;
 
-	Device* mDevice = nullptr;
 	DeviceUI* mDeviceUI = nullptr;
 };

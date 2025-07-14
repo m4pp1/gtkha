@@ -54,7 +54,6 @@ public:
 
 	~RefreshThread()
 	{
-		assert(mAllDevices.size() == 0);
 		assert(mUINodes.size() == 0);
 		assert(mRefreshables.size() == 0);
 	}
@@ -81,20 +80,15 @@ public:
 			if (RefreshHandler::Debug_OnlyStateChangeLogging)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
-			// note: handle Refreshables before we run DeviceLayoutNode::Static_RefreshCompleted(), as that will delete Devices
 			for (DeviceRefreshable* refreshable : mRefreshables)
-				for(Device* device : mData.mNewDevices)
-					if (device->mIniID == refreshable->mDevice->mIniID)
-					{
-						if (applyResults)
-							refreshable->mDevice->RefreshFrom(*device); // roughly per DeviceLayoutNode::Static_RefreshCompleted()
-						refreshable->Refreshed();
-					}
-			DeviceLayoutNode::Static_RefreshCompleted(mAllDevices, mData.mNewDevices, applyResults);
+				refreshable->RefreshComplete(mData.mNewDevices, applyResults);
 			for (UILayoutNode* node : mUINodes)
 				UILayoutNode::Static_PostRefresh(node);
 
+			for(Device* device : mData.mNewDevices)
+				delete device;
 			mData.mNewDevices.clear();
+
 			mData.mState = State::Idle;
 			#if 0 // there are good reasons why we might want this, but i'm going with the more correct option of removing it
 			mSecondsSinceRefresh = 0;
@@ -161,7 +155,8 @@ protected:
 		Message* message = new RefreshMessage(this);
 		mWorker->QueueMessage(message);
 
-		DeviceLayoutNode::Static_RefreshStarted(mAllDevices);
+		for (DeviceRefreshable* refreshable : mRefreshables)
+			refreshable->RefreshStarted();
 	}
 
 	friend class RefreshHandler; // clumsy, but simpler
@@ -189,8 +184,6 @@ protected:
 	std::vector<UILayoutNode*> mUINodes;
 	std::vector<DeviceRefreshable*> mRefreshables;
 	
-	std::vector<Device*> mAllDevices;
-
 	MessageWorker* mWorker;
 };
 
@@ -261,8 +254,6 @@ void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const
 			"all Devices of a DeviceFactory expected to share a Worker");
 		source->SetWorker(targetThread->mWorker);
 	}
-
-	targetThread->mAllDevices.push_back(sourceDevice);
 }
 
 void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
@@ -301,10 +292,6 @@ bool VectorErase(std::vector<T*>& vec, T* item)
 
 void RefreshHandler::RemoveDevice(Device* device)
 {
-	for(RefreshThread* iterThread : mThreads)
-	{
-		VectorErase<Device>(iterThread->mAllDevices, device);
-	}
 }
 
 void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)

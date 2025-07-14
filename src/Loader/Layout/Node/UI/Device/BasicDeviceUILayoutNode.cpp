@@ -74,6 +74,17 @@ void BasicDeviceUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 // we'll instead rely on getting our DeviceRefreshable callback called
 
 // DeviceRefreshable
+void BasicDeviceUILayoutNode::RefreshComplete(const std::vector<Device*>& results, bool applyResults)
+{
+	if (applyResults)
+		for(Device* result : results)
+			if (mDevice->mIniID == result->mIniID)
+			{
+				mDevice->RefreshFrom(*result);
+				Refreshed();
+			}
+}
+
 void BasicDeviceUILayoutNode::Refreshed()
 {
 	UILayoutNode::Worker_Refresh();

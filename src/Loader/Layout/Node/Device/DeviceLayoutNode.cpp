@@ -14,7 +14,8 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (!LayoutNode::Load(hNode, init))
 		return false;
 
-	Device* device = CreateDevice(hNode, init.mRefresh);
+	float updateFrequency;
+	Device* device = CreateDevice(hNode, init.mRefresh, updateFrequency);
 	if (!device)
 		return false;
 
@@ -27,12 +28,14 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	device->mIDInt = badID;
 
 	gAll.push_back(this);
+	init.mRefresh.AddDeviceRefreshable(this, (Source*)mDevice->mOwner, updateFrequency);
 
 	return true;
 }
 
 DeviceLayoutNode::~DeviceLayoutNode()
 {
+	RefreshHandler::Static_RemoveRefreshable(this);
 	RefreshHandler::Static_RemoveDevice(mDevice);
 
 	std::vector<DeviceLayoutNode*>::iterator iter = std::find(gAll.begin(), gAll.end(), this);
@@ -225,16 +228,12 @@ void DeviceLayoutNode::ProcessEvent(UIControl* control)
 // fiddly refresh logic
 //
 
-bool DeviceLayoutNode::NeedsRefresh(std::vector<Device*>& refreshDevices) const
+void DeviceLayoutNode::RefreshStarted()
 {
-	return std::find(refreshDevices.begin(), refreshDevices.end(), mDevice) != refreshDevices.end();
-}
+	// previously we had a NeedsRefresh() filter here, 
+	// but since we have are now called from a list which we were explicitly added to, that has become unnecessary
 
-void DeviceLayoutNode::Static_RefreshStarted(std::vector<Device*>& refreshDevices)
-{
-	for(DeviceLayoutNode* node : gAll)
-		if (node->NeedsRefresh(refreshDevices))
-			node->mRefreshing = true;
+	mRefreshing = true;
 }
 
 bool DeviceLayoutNode::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
@@ -260,44 +259,21 @@ bool DeviceLayoutNode::Refresh_SetChangedAndCheckCanApply(bool isRefresh)
 	return true;
 }
 
-void DeviceLayoutNode::Static_RefreshCompleted(std::vector<Device*>& refreshDevices, std::vector<Device*> newDevices, bool isValid)
+// note: since we're called from the main thread, we won't conflict with SyncUpdate
+void DeviceLayoutNode::RefreshComplete(const std::vector<Device*>& results, bool applyResults)
 {
-	for(Device* newDevice : newDevices)
-	{
-		if (isValid)
-		{
-			// if this is a known device
-			DeviceLayoutNode* nodeToUpdate = nullptr;
-			for(DeviceLayoutNode* node : gAll)
-				if (newDevice->mIniID == node->mDevice->mIniID)
-					nodeToUpdate = node;
-
-			if (nodeToUpdate)
+	if (applyResults)
+		for(Device* result : results)
+			if (mDevice->mIniID == result->mIniID)
 			{
-				/*printf("updating device!\n");*/
-
-				// note: since we're called from the main thread, we won't conflict with SyncUpdate
-
-				// sanity check that this device is in the list of devices we're trying to refresh
-				if (nodeToUpdate->NeedsRefresh(refreshDevices) == false)
-					continue;
-
-				// tell the source to update the devices state from the new state
-				Device* deviceToUpdate = nodeToUpdate->mDevice;
-				deviceToUpdate->RefreshFrom(*newDevice);
+				// update the devices state from the new state
+				mDevice->RefreshFrom(*result);
 
 				// update the ui from the updated device
-				nodeToUpdate->RefreshUIFromDevice();
+				RefreshUIFromDevice();
 			}
-		}
 
-		// delete the temp device
-		delete newDevice;
-	}
-
-	for(DeviceLayoutNode* node : gAll)
-		if (node->NeedsRefresh(refreshDevices))
-			node->mRefreshing = false;
+	mRefreshing = false;
 }
 
 void DeviceLayoutNode::RefreshUIFromDevice()
