@@ -229,11 +229,19 @@ RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float update
 	return targetThread;
 }
 
-/* it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
-void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency)
+void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	MessageWorker* deviceWorker = sourceDevice->mOwner->GetWorker();
+	uiNode->mWorker = targetThread->mWorker;
+	targetThread->mUINodes.push_back(uiNode);
+}
+
+// it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
+void RefreshHandler::AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency)
+{
+	// cloned from AddSourceDevice() above
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	MessageWorker* deviceWorker = refreshable->mDevice->mOwner->GetWorker();
 
 	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
 	if (!sourceAlreadyAdded)
@@ -254,26 +262,6 @@ void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const
 			"all Devices of a DeviceFactory expected to share a Worker");
 		source->SetWorker(targetThread->mWorker);
 	}
-}*/
-
-void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
-{
-	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	uiNode->mWorker = targetThread->mWorker;
-	targetThread->mUINodes.push_back(uiNode);
-}
-
-void RefreshHandler::AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency)
-{
-	// cloned from AddSourceDevice() above
-	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-
-	bool sourceAlreadyAdded = (std::find(targetThread->mSources.begin(), targetThread->mSources.end(), source) != targetThread->mSources.end());
-	if (!sourceAlreadyAdded)
-	{
-		targetThread->mSources.push_back(source);
-		source->SetWorker(targetThread->mWorker);
-	}
 
 	targetThread->mRefreshables.push_back(refreshable);
 }
@@ -289,10 +277,6 @@ bool VectorErase(std::vector<T*>& vec, T* item)
 	}
 	return false;
 }
-
-/*void RefreshHandler::RemoveDevice(Device* device)
-{
-}*/
 
 void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
 {

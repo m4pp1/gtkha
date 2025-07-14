@@ -186,40 +186,16 @@ bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& 
 			}
 		}
 
+	// leaving this logging here, from original CreateDevice().
+	// in current testing it fails creating the node (ie. before we even get here), but if we do fail here it could be significant
+	#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
+	assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", factoryName.c_str());
+	#else
+	printf("%s: failed to find a matching DeviceFactory\n", factoryName.c_str()); // we _might_ have found a matching source
+	#endif
+
 	return false;
 }
-
-/* legacy accessor
-Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh, float& outUpdateFrequency)
-{
-	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
-	if (const char* value = deviceNode->GetValue("frequency"))
-	{
-		updateFrequency = atof(value);
-		assert(updateFrequency > 0.0f);
-	}
-	outUpdateFrequency = updateFrequency;
-
-	const std::string& sectionName = deviceNode->mName;
-	bool bHandled = false; // nothing sets this :P
-	for(Source* source : gSources)
-		if (!bHandled && source->GetName() == sectionName)
-		{
-			if (Device* device = source->CreateDeviceFromHNode(*deviceNode))
-			{
-				refresh.AddSourceDevice(device, source, updateFrequency);
-				return device;
-			}
-		}
-
-	#ifdef DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
-	assertm(bHandled, "%s: failed to find a matching DeviceFactory\n", sectionName.c_str());
-	#else
-	if (!bHandled)
-		printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str()); // we _might_ have found a matching source
-	#endif
-	return nullptr;
-}*/
 
 void Main_UIInit(UIMain* uiMain)
 {
