@@ -45,15 +45,15 @@ public:
 	~RefreshHandler();
 
 	// Device registration
-	void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency); // TODO: remove me, currently needed for SetWorker() call
+	//void AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency); // TODO: remove me, currently needed for SetWorker() call
 	void AddUINode(UILayoutNode* uiNode, const float updateFrequency);
 	void AddDeviceRefreshable(DeviceRefreshable* refreshable, Source* source, const float updateFrequency);
 
 	// Unregistration
-	static void Static_RemoveDevice(Device* item) { gRefreshHandler->RemoveDevice(item); }
+	//static void Static_RemoveDevice(Device* item) { gRefreshHandler->RemoveDevice(item); }
 	static void Static_RemoveUINode(UILayoutNode* item) { gRefreshHandler->RemoveUINode(item); }
 	static void Static_RemoveRefreshable(DeviceRefreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
-	void RemoveDevice(Device* device);
+	//void RemoveDevice(Device* device);
 	void RemoveUINode(UILayoutNode* uiNode);
 	void RemoveDeviceRefreshable(DeviceRefreshable* refreshable);
 

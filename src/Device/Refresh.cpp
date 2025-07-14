@@ -229,7 +229,7 @@ RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float update
 	return targetThread;
 }
 
-// it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
+/* it's wasteful to add a Source to multiple Threads, but as they are stateless i don't think it's a bug
 void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
@@ -254,7 +254,7 @@ void RefreshHandler::AddSourceDevice(Device* sourceDevice, Source* source, const
 			"all Devices of a DeviceFactory expected to share a Worker");
 		source->SetWorker(targetThread->mWorker);
 	}
-}
+}*/
 
 void RefreshHandler::AddUINode(UILayoutNode* uiNode, const float updateFrequency)
 {
@@ -290,9 +290,9 @@ bool VectorErase(std::vector<T*>& vec, T* item)
 	return false;
 }
 
-void RefreshHandler::RemoveDevice(Device* device)
+/*void RefreshHandler::RemoveDevice(Device* device)
 {
-}
+}*/
 
 void RefreshHandler::RemoveUINode(UILayoutNode* uiNode)
 {

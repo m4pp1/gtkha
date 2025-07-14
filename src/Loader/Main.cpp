@@ -185,13 +185,11 @@ bool CreateRefreshableDevice(DeviceRefreshable* refreshable, const std::string& 
 				return true;
 			}
 		}
-	// note: we do not want to search Readers, as our caller is replacing their functionality
-	// possibly we need an error here
 
 	return false;
 }
 
-// legacy accessor
+/* legacy accessor
 Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh, float& outUpdateFrequency)
 {
 	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
@@ -221,7 +219,7 @@ Device* CreateDevice(const HNode* deviceNode, RefreshHandler& refresh, float& ou
 		printf("%s: failed to find a matching DeviceFactory\n", sectionName.c_str()); // we _might_ have found a matching source
 	#endif
 	return nullptr;
-}
+}*/
 
 void Main_UIInit(UIMain* uiMain)
 {

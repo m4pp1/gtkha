@@ -10,7 +10,6 @@ BasicDeviceUILayoutNode::BasicDeviceUILayoutNode()
 
 BasicDeviceUILayoutNode::~BasicDeviceUILayoutNode()
 {
-	if (mDevice) RefreshHandler::Static_RemoveDevice(mDevice);
 	RefreshHandler::Static_RemoveRefreshable(this);
 
 	// delete DeviceRefreshable::mDevice, set in CreateRefreshableDevice()
