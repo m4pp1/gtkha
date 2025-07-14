@@ -7,7 +7,7 @@
 #pragma once
 #include "common.h"
 #include "Loader/Layout/Node/LayoutNode.h"
-#include "Device/Refresh.h" // TODO: ideally we'd move DeviceRefreshable into another header, also the Device* would ideally not be protected
+#include "Device/Refreshable.h"
 
 class  Device;
 class  DeviceUI;

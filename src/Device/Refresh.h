@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "Device/Refreshable.h"
 #include "Message/Message.h"
 
 struct Device;
@@ -16,13 +17,6 @@ struct RefreshMessage : Message
 	virtual bool ContentsCompatible(const Message& other) const override { return true; }
 	virtual size_t GetSize() const override { return sizeof(*this); }
 	virtual std::string Describe() const override { return "refresh"; }
-};
-
-class Refreshable
-{
-public:
-	virtual void RefreshStarted() = 0;
-	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) = 0;
 };
 
 class RefreshHandler

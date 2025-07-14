@@ -5,7 +5,7 @@
 
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
-#include "Device/Refresh.h"
+#include "Device/Refreshable.h"
 
 struct DeviceMessage;
 

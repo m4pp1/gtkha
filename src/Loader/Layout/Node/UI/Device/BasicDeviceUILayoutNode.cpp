@@ -1,6 +1,7 @@
 #include "Loader/Layout/Node/UI/Device/BasicDeviceUILayoutNode.h"
 #include "Device/BaseClasses/DeviceFactory.h"
 #include "Device/Derived/Sources/BasicDeviceUI.h"
+#include "Device/Refresh.h"
 #include "Loader/Main.h"
 
 BasicDeviceUILayoutNode::BasicDeviceUILayoutNode()
