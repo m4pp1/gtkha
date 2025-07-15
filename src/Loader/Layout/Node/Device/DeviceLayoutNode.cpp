@@ -7,7 +7,6 @@
 #include "Device/Refresh.h"
 
 int DeviceLayoutNode::gBadID = 0;
-std::vector<DeviceLayoutNode*> DeviceLayoutNode::gAll;
 
 bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
@@ -30,8 +29,6 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (mDevice->mOwner->NeedsSyncUpdate())
 		mIsTickable = true;
 
-	gAll.push_back(this);
-
 	return true;
 }
 
@@ -39,17 +36,8 @@ DeviceLayoutNode::~DeviceLayoutNode()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
 
-	std::vector<DeviceLayoutNode*>::iterator iter = std::find(gAll.begin(), gAll.end(), this);
-	if (iter != gAll.end())
-		gAll.erase(iter);
-
 	delete mDeviceUI;
 	delete mDevice;
-}
-
-void DeviceLayoutNode::Static_CleanUp()
-{
-	assert(gAll.size() == 0);
 }
 
 // cloned from same UILayoutNode method. see there as we inherit all its issues

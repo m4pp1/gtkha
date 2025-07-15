@@ -16,7 +16,6 @@ class DeviceLayoutNode : public LayoutNode
 public:
 	DeviceLayoutNode() : LayoutNode() {}
 	~DeviceLayoutNode();
-	static void Static_CleanUp();
 
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
@@ -47,7 +46,6 @@ private:
 	bool mChangedSinceRefresh = false;
 
 private:
-	static std::vector<DeviceLayoutNode*> gAll;
 	static int gBadID;
 
 	Device* mDevice = nullptr;

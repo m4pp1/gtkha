@@ -431,7 +431,6 @@ int main(int argc,char** argv)
 
 		// run remaining cleanup
 		Main_FreeLayout();
-		DeviceLayoutNode::Static_CleanUp();
 
 		// refresh goes out of scope here
 		// and validates everything has been removed
