@@ -20,6 +20,10 @@ static const char* gChildArgs[] =
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
+// small display is 16x2
+// large display is 20x4
+#define LARGE_DISPLAY
+
 float SparkFunModule::gLum = 0.1f;
 bool  SparkFunModule::gLumDirty = false;
 
@@ -176,6 +180,7 @@ void SparkFunModule::Tick()
 	strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
 	char mpdText[256] = { 0 };
+	char mpdDetail[256] = { 0 };
 	if (mMedia)
 	{
 		const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
@@ -184,10 +189,19 @@ void SparkFunModule::Tick()
 		int curr_track = mpdState.mTrackCur;
 		int num_tracks = mpdState.mTrackMax;
 
+#ifdef LARGE_DISPLAY
+		sprintf(mpdText, "%02d/%02d   %s   %4dm%02ds", 
+			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+			curr / 60, curr % 60);
+#else
 		sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
 			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
 			curr / 60, curr % 60);
+#endif
+
+		strcpy(mpdDetail, mpdState.mDetail); // _s
 	}
 
 	//
@@ -204,6 +218,7 @@ void SparkFunModule::Tick()
 	SparkFunState state;
 	state.mTimeText = timeBuffer;
 	state.mMPDText = mpdText;
+	state.mDetail = mpdDetail;
 	gHelper->SetState(state);   
 }
 
@@ -230,10 +245,18 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 
 	// update text
 	char cmdBuffer[256];
+#ifdef LARGE_DISPLAY
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-40s\"", 
+		state.mTimeText.c_str(),
+		temp,
+		state.mMPDText.c_str(),
+		state.mDetail.c_str());
+#else		
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
 		state.mTimeText.c_str(),
 		temp,
 		state.mMPDText.c_str());
+#endif
 	system(cmdBuffer);
 }
 

@@ -11,6 +11,7 @@ struct SparkFunState
 {
 	std::string mTimeText;
 	std::string mMPDText;
+	std::string mDetail;
 };
 
 class SparkFunModule : public Module
