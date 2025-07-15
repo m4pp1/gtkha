@@ -1,10 +1,8 @@
 #include "Loader/Layout/Layout.h"
-#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Loader/Main.h"
 
 #include "UI/UIMain.h"
@@ -42,7 +40,6 @@ UIControl* Layout_Populate(UIMain* uiMain)
 
 void Layout_Tick()
 {
-	DeviceLayoutNode::Static_SyncUpdate();
 }
 
 void Layout_Free()

@@ -23,8 +23,6 @@ public:
 	virtual void RefreshStarted() override;
 	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 	
-	static void Static_SyncUpdate();
-
 	static constexpr int Layout_NodeType = 'DEVI';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
@@ -32,6 +30,7 @@ protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
+	virtual void Main_Tick() override;
 
 private:
 	static void Static_DeviceCommon(void* param, UIControl* control);

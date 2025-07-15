@@ -1,9 +1,7 @@
 #include "Device/Refresh.h"
 #include "Device/Derived/Sources/Source.h"
 #include "Device/BaseClasses/Device.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Device/DeviceMessageWorkerData.h"
-#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 

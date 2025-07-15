@@ -27,6 +27,9 @@ bool DeviceLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	printf("adding device with id %s (%d)\n", device->mIniID.c_str(), badID);
 	device->mIDInt = badID;
 
+	if (mDevice->mOwner->NeedsSyncUpdate())
+		mIsTickable = true;
+
 	gAll.push_back(this);
 
 	return true;
@@ -291,10 +294,8 @@ void DeviceLayoutNode::RefreshUIFromDevice()
 //
 //
 
-void DeviceLayoutNode::Static_SyncUpdate()
+void DeviceLayoutNode::Main_Tick()
 {
-	for(DeviceLayoutNode* node : gAll)
-		if (node->mDevice->mOwner->NeedsSyncUpdate())
-			if (node->mDevice->mValid) // don't update until controls have been created
-				node->RefreshUIFromDevice();
+	if (mDevice->mValid) // don't update until controls have been created
+		RefreshUIFromDevice();
 }
