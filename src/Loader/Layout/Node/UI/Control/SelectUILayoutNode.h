@@ -31,7 +31,7 @@ protected:
 	virtual void ManuallyCopyNonPropertyDataToUIControls() override;
 	virtual void Worker_Refresh() override;
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
-	virtual void Worker_Message(const UINodeMessage& message) override;
+	virtual bool Worker_Message(const UINodeMessage& message) override;
 
 private:
 	// properties

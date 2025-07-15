@@ -95,7 +95,7 @@ void SelectUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMessage)
 	mSelected = mSelect->mSelected;
 }
 
-void SelectUILayoutNode::Worker_Message(const UINodeMessage& message)
+bool SelectUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
 	int selected, numOptions;
 	std::string param;
@@ -133,4 +133,6 @@ void SelectUILayoutNode::Worker_Message(const UINodeMessage& message)
 	}
 	else
 		printf("Selects: invalid selection %d (num=%d)", selected, numOptions);
+
+	return true;
 }

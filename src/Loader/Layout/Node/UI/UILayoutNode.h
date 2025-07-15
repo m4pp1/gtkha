@@ -70,7 +70,7 @@ protected:
 	//   otherwise: just implement Worker_Message()
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) {}
 	// - processing to run on worker thread
-	virtual void Worker_Message(const UINodeMessage& message) {}
+	virtual bool Worker_Message(const UINodeMessage& message) { return true; }
 
 	//
 	// refresh (updating properties on worker thread)

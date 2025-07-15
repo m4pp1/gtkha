@@ -20,7 +20,7 @@ void ButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	#endif
 }
 
-void ButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
+bool ButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
 	const char* cmd = mClickCmd.Get();
 
@@ -28,6 +28,8 @@ void ButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 
 	if (ButtonsNoisy)
 		printf("Buttons: click: %s returned %d\n", cmd, ret);
+
+	return true;
 }
 
 //
@@ -87,7 +89,7 @@ void ToggleButtonUILayoutNode::Worker_Refresh()
 	}
 }
 
-void ToggleButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
+bool ToggleButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
 	bool pressed;
 	{
@@ -104,4 +106,6 @@ void ToggleButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 
 	// note: we'll leave the button state in the 'new' state and assume it worked
 	// rather than Refresh()ing now
+
+	return true;
 }

@@ -70,7 +70,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void Worker_Message(const UINodeMessage& message) override;
+	virtual bool Worker_Message(const UINodeMessage& message) override;
 
 private:
 	// properties
@@ -107,7 +107,7 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void Worker_Refresh() override;
-	virtual void Worker_Message(const UINodeMessage& message) override;
+	virtual bool Worker_Message(const UINodeMessage& message) override;
 
 private:
 	// properties

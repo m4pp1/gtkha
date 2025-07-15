@@ -152,12 +152,12 @@ class UINodeMessageHandler : public MessageHandler
 		assert(nodeMessage);
 	
 		UILayoutNode* node = nodeMessage->mNode;
-		node->Worker_Message(*nodeMessage);
+		bool ok = node->Worker_Message(*nodeMessage);
 		if (LockDebug) printf("lock dec\n");
 		assert(node->mLockCount);
 		node->mLockCount--;
 
-		return true; // TODO: see MessageHandler::Worker_HandleMessage() comment
+		return ok;
 	}
 	virtual std::string Worker_Describe() const
 	{

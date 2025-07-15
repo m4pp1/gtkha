@@ -50,7 +50,7 @@ void SliderUILayoutNode::Worker_Refresh()
 	}
 }
 
-void SliderUILayoutNode::Worker_Message(const UINodeMessage& message)
+bool SliderUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
 	float value;
 	{
@@ -65,4 +65,6 @@ void SliderUILayoutNode::Worker_Message(const UINodeMessage& message)
 
 	if (SlidersNoisy)
 		printf("Sliders: click: %s returned %d\n", cmd, ret);
+
+	return true;
 }
