@@ -43,7 +43,6 @@ UIControl* Layout_Populate(UIMain* uiMain)
 void Layout_Tick()
 {
 	DeviceLayoutNode::Static_SyncUpdate();
-	UILayoutNode::Static_Tick();
 }
 
 void Layout_Free()

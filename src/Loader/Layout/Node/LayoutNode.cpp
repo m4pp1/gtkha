@@ -2,6 +2,7 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h" // TODO: we can remove these
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Device/Refresh.h"
 
 UIMain* LayoutNode::gUIMain;
 
@@ -11,6 +12,7 @@ void LayoutNode::Static_SetUIMain(UIMain* uiMain)
 }
 
 LayoutNode::LayoutNode()
+	: mUpdateFrequency(RefreshHandler::DefaultUpdateFrequency)
 {
 }
 
@@ -30,6 +32,9 @@ bool LayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	//   because (at time of writing) the HNode is no longer available by the point we're applying packing
 	//   so for now just keep it very simple: a flag
 	hNode->GetBool("fillparent", mPackingForParent.mFill);
+
+	if (const char* value = hNode->GetValue("frequency"))
+		mUpdateFrequency = atof(value);
 
 	return true;
 }

@@ -44,8 +44,6 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	~UILayoutNode();
 
-	static void Static_Tick();
-
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override final;
@@ -102,14 +100,9 @@ protected:
 	int mLockCount = 0;
 
 	//
-	// tickable: cheaper version of 'refresh'
-	// - happens on main thread, so must be quick
-	// - only things which set mIsTickable early will be ticked
+	// Tickable
 	//
-
-	void Tick();
-	bool mIsTickable = false; 
-	static std::vector<UILayoutNode*> gTickables;
+	virtual void Main_Tick() override;
 
 	//
 	// other
@@ -145,7 +138,4 @@ private:
 
 	// handles 'greying' of controls which are still fetching their state
 	void SetControlsEnabled(bool enabled);
-
-private:
-	float mUpdateFrequency;
 };

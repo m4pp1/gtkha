@@ -19,21 +19,11 @@
 //
 //
 
-std::vector<UILayoutNode*> UILayoutNode::gTickables;
-
-//
-//
-//
-
 // load Properties specified in HNodes
 bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;
-
-	mUpdateFrequency = RefreshHandler::DefaultUpdateFrequency;
-	if (const char* value = hNode->GetValue("frequency"))
-		mUpdateFrequency = atof(value);
 
 	bool error = false;
 	const char* label = nullptr;
@@ -92,12 +82,6 @@ void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 	if (mIsDynamic)
 		refresh.AddSimpleRefreshable(this, mUpdateFrequency);
 
-	if (mIsTickable)
-	{
-		assertm(std::find(gTickables.begin(), gTickables.end(), this) == gTickables.end(), "Tickable registered multiple times");
-		gTickables.push_back(this);
-	}
-
 	// regardless we need a Worker, to dispatch our queued ui events
 	mWorker = refresh.GetWorker(mUpdateFrequency);
 }
@@ -134,26 +118,9 @@ UILayoutNode::~UILayoutNode()
 {
 	if (mIsDynamic)
 		RefreshHandler::Static_RemoveRefreshable(this);
-
-	if (mIsTickable)
-	{
-		// remove from mTickable
-		// note if we never got as far as RegisterForRefresh(), eg. if construction/load failed, it won't be in the list - this isn't fatal
-		std::vector<UILayoutNode*>::iterator iter = std::find(gTickables.begin(), gTickables.end(), this);
-		if (iter != gTickables.end())
-			gTickables.erase(iter);
-	}
 }
 
-void UILayoutNode::Static_Tick()
-{
-	for(UILayoutNode* node : gTickables)
-		node->Tick();
-}
-
-// this could be a virtual, but for now this call is all we need
-// ie. same functionality as refresh, but without the cost
-void UILayoutNode::Tick()
+void UILayoutNode::Main_Tick()
 {
 	RefreshComplete(nullptr, false);
 }

@@ -14,6 +14,7 @@
 #include "UI/UIMain.h"
 #include "UI/UIFactory.h"
 #include "Device/Refreshable.h"
+#include "Device/Tickable.h"
 
 class  RefreshHandler;
 class  UIMain;
@@ -28,7 +29,7 @@ struct LayoutNodeInitData
 	RefreshHandler& mRefresh;
 };
 
-class LayoutNode : public Refreshable
+class LayoutNode : public Refreshable, public Tickable
 {
 public:
 	static void Static_SetUIMain(UIMain* uiMain);
@@ -42,6 +43,9 @@ public:
 		T* lNodeChild = new T;
 		if (lNodeChild->Load(hNodeChild, init))
 		{
+			if (lNodeChild->mIsTickable)
+				lNodeChild->RegisterForTick(init.mRefresh, lNodeChild->GetUpdateFrequency());
+
 			mChildNodes.push_back(lNodeChild);
 			return lNodeChild;
 		}
@@ -64,6 +68,8 @@ public:
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
 
+	float GetUpdateFrequency() const { return mUpdateFrequency; }
+
 protected:
 	// create the main control
 	// - all layout nodes need a root control
@@ -82,6 +88,14 @@ protected:
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
 
 	virtual void PostAttach() {}
+
+	// frequency for Refreshable and Tick()
+	float mUpdateFrequency;
+
+	// tickable: cheaper version of 'refresh'
+	// - only things which set mIsTickable before RegisterForTick() is called are registered
+	// - tick frequency from mUpdateFrequency
+	bool mIsTickable = false;
 
 protected:
 	friend class UILayoutNode;

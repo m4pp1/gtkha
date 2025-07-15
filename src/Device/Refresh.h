@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Device/Refreshable.h"
+#include "Device/Tickable.h"
 #include "Message/Message.h"
 
 struct Device;
@@ -36,11 +37,13 @@ public:
 	// Device registration
 	void AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency);
 	void AddDeviceRefreshable(Refreshable* refreshable, const float updateFrequency, Source* source, Device* device);
+	void AddTickable(Tickable* tickable, const float updateFrequency);
 
 	// Unregistration
 	static void Static_RemoveRefreshable(Refreshable* item) { gRefreshHandler->RemoveDeviceRefreshable(item); }
-	void RemoveUINode(UILayoutNode* uiNode);
+	static void Static_RemoveTickable(Tickable* tickable) { gRefreshHandler->RemoveTickable(tickable); }
 	void RemoveDeviceRefreshable(Refreshable* refreshable);
+	void RemoveTickable(Tickable* tickable);
 
 	MessageWorker* GetWorker(const float updateFrequency);
 

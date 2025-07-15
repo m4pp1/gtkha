@@ -33,6 +33,7 @@ public:
 		: MessageHandler()
 		, mFrequency(updateFrequency)
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
+		, mSecondsSinceTick(mSecondsSinceRefresh)
 	{
 		char threadName[64];
 		sprintf(threadName, "refresh-%d_secs", (int)updateFrequency);
@@ -55,6 +56,7 @@ public:
 	~RefreshThread()
 	{
 		assert(mRefreshables.size() == 0);
+		assert(mTickables.size() == 0);
 	}
 
 	bool Tick(float deltaSecs)
@@ -123,6 +125,15 @@ public:
 
 				applyRefresh = true;
 			}
+		}
+
+		mSecondsSinceTick += deltaSecs;
+		if (mSecondsSinceTick >= mFrequency)
+		{
+			mSecondsSinceTick -= mFrequency;
+
+			for(Tickable* tickable : mTickables)
+				tickable->Main_Tick();
 		}
 
 		return applyRefresh;
@@ -204,9 +215,11 @@ protected:
 
 	float mFrequency;
 	float mSecondsSinceRefresh;
+	float mSecondsSinceTick;
 
 	std::vector<Source*> mSources;
 	std::vector<RegisteredRefreshable> mRefreshables;
+	std::vector<Tickable*> mTickables;
 	
 	MessageWorker* mWorker;
 };
@@ -239,6 +252,8 @@ RefreshHandler::~RefreshHandler()
 
 RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float updateFrequency)
 {
+	assert(updateFrequency > 0.0f);
+
 	RefreshThread* targetThread = nullptr;
 	for(RefreshThread* iterThread : mThreads)
 		if (iterThread->mFrequency == updateFrequency)
@@ -305,6 +320,25 @@ void RefreshHandler::RemoveDeviceRefreshable(Refreshable* refreshable)
 				iterThread->mRefreshables.erase(regIter);
 				return;
 			}
+	}
+}
+
+void RefreshHandler::AddTickable(Tickable* tickable, const float updateFrequency)
+{
+	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
+	targetThread->mTickables.push_back(tickable);
+}
+
+void RefreshHandler::RemoveTickable(Tickable* tickable)
+{
+	for(RefreshThread* iterThread : mThreads)
+	{
+		std::vector<Tickable*>::iterator iter = std::find(iterThread->mTickables.begin(), iterThread->mTickables.end(), tickable);
+		if (iter != iterThread->mTickables.end())
+		{
+			iterThread->mTickables.erase(iter);
+			return;
+		}
 	}
 }
 

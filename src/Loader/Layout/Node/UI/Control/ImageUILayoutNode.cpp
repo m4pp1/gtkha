@@ -7,6 +7,9 @@ ImageUILayoutNode::ImageUILayoutNode()
 {
 	// our caller checks mIsTickable, so we need to set it here
 	mIsTickable = true;
+
+	const float FPS = 20.0f;
+	mUpdateFrequency = 1.0f / FPS;
 }
 
 ImageUILayoutNode::~ImageUILayoutNode()
