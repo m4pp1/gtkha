@@ -25,9 +25,16 @@ struct UINodeMessage : Message
 {
 	UINodeMessage(MessageHandler* handler) : Message(handler) {}
 
-	virtual bool ContentsCompatible(const Message& other) const override { return false; }
+	virtual bool ContentsCompatible(const Message& other) const override
+	{
+		UINodeMessage& otherUINodeMessage = (UINodeMessage&)other;
+
+		return
+			mNode == otherUINodeMessage.mNode &&
+			mChangedControl == otherUINodeMessage.mChangedControl;
+	}
 	virtual size_t GetSize() const override { return sizeof(*this); }
-	virtual std::string Describe() const override { return "dummy"; }
+	virtual std::string Describe() const override;
 
 	UILayoutNode* mNode;
 	const UIControl* mChangedControl;

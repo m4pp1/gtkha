@@ -98,6 +98,7 @@ protected:
 	bool mIsTickable = false;
 
 protected:
+	friend class UINodeMessage;
 	friend class UILayoutNode;
 	friend class LinearLayoutNode;
 

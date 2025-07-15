@@ -21,11 +21,11 @@ public:
 	MessageWorker(MessageWorkerData* workerData, const char* threadName = nullptr);
 	~MessageWorker();
 
-	void QueueMessage(Message* newMessage, float delay = 0.0f);
+	bool QueueMessage(Message* newMessage, float delay = 0.0f);
 	bool HasPendingMessages();
 
 private:
-	void QueueMessage(std::shared_ptr<Message> newMessage, float delay);
+	bool QueueMessage(std::shared_ptr<Message> newMessage, float delay);
 	void ServiceQueue();
 
 	using TClock = std::chrono::system_clock;

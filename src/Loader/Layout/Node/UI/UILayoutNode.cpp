@@ -129,6 +129,19 @@ void UILayoutNode::Main_Tick()
 // UI Events
 //
 
+constexpr bool LockDebug = false;
+
+std::string UINodeMessage::Describe() const
+{
+	// simpler version of DeviceMessage::Describe()
+	std::string text = mNode->mName + std::string(":") + FourCC(mChangedControl->GetType());
+	const std::string& suffix = mChangedControl->mDebugName;
+	if (suffix.size())
+		text += "(" + suffix + ")";
+
+	return text;
+}
+
 // DeviceFactory implementations manage a custom owner, our needs are fairly simple so just use a single one
 class UINodeMessageHandler : public MessageHandler
 {
@@ -140,6 +153,7 @@ class UINodeMessageHandler : public MessageHandler
 	
 		UILayoutNode* node = nodeMessage->mNode;
 		node->Worker_Message(*nodeMessage);
+		if (LockDebug) printf("lock dec\n");
 		assert(node->mLockCount);
 		node->mLockCount--;
 
@@ -147,7 +161,7 @@ class UINodeMessageHandler : public MessageHandler
 	}
 	virtual std::string Worker_Describe() const
 	{
-		// TODO: probably something like DeviceMessage::Describe()
+		// analagous to DeviceFactory::Worker_Describe(), but we don't have an owner to take a name from
 		return "generic UINodeMessageHandler";
 	}
 } gUINodeMessageHandler;
@@ -180,9 +194,15 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 		MessageWorker* worker = uiNode->mWorker;
 		assert(worker);
 
-		worker->QueueMessage(message);
-
-		uiNode->mLockCount++;
+		if (worker->QueueMessage(message))
+		{
+			if (LockDebug) printf("lock inc %s\n", message->Describe().c_str());
+			uiNode->mLockCount++; // only increase the lock count if we actually queued a new message
+		}
+		else
+		{
+			if (LockDebug) printf("lock null: recycled\n");
+		}
 	}
 	else
 	{

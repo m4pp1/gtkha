@@ -34,12 +34,12 @@ MessageWorker::~MessageWorker()
 	}
 }
 
-void MessageWorker::QueueMessage(Message* newMessage, float delay)
+bool MessageWorker::QueueMessage(Message* newMessage, float delay)
 {
-	QueueMessage(std::shared_ptr<Message>(newMessage), delay);
+	return QueueMessage(std::shared_ptr<Message>(newMessage), delay);
 }
 
-void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
+bool MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float delay)
 {
 	std::lock_guard<std::mutex> lock(mMutex);
 
@@ -80,7 +80,7 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 			printf("Msg %p/%p: Queue complete (old message updated)\n", newMessage, this);
 			#endif
 
-			return;
+			return false; // a previous message was recycled and supplied message was destroyed
 		}
 	}
 
@@ -102,6 +102,8 @@ void MessageWorker::QueueMessage(std::shared_ptr<Message> newMessage, float dela
 	#ifdef MESSAGE_DEBUG
 	printf("Msg %p/%p: Queue complete (added)\n", newMessage.get(), this);
 	#endif
+
+	return true;
 }
 
 bool MessageWorker::HasPendingMessages()
