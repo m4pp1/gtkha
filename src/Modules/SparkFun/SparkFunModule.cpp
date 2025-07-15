@@ -190,7 +190,7 @@ void SparkFunModule::Tick()
 		int num_tracks = mpdState.mTrackMax;
 
 #ifdef LARGE_DISPLAY
-		sprintf(mpdText, "%02d/%02d   %s   %4dm%02ds", 
+		sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
 			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
 			curr / 60, curr % 60);
@@ -246,10 +246,12 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	// update text
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-40s\"", 
+	constexpr size_t detailWidth = 40;
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-.*s\"", 
 		state.mTimeText.c_str(),
 		temp,
 		state.mMPDText.c_str(),
+		detailWidth,
 		state.mDetail.c_str());
 #else		
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
