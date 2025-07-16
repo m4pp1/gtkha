@@ -198,40 +198,55 @@ void SparkFunModule::Worker_Tick()
 // see SparkFunHelper comment re: display noise when setting lum
 void SparkFunModule::Main_Tick()
 {
-	time_t timer = time(NULL);
-	struct tm* tm_info = localtime(&timer);
-	char timeBuffer[64];
-	strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
-
-	char tempText[256];
-	sprintf(tempText, "%.02fc", mTemp);
-
-	char mpdText[256] = { 0 };
-	char mpdDetail[256] = { 0 };
-	if (mMedia)
 	{
-		const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
+		SparkFunState state;
 
-		unsigned curr = mpdState.mTimeSecsCur;
-		int curr_track = mpdState.mTrackCur;
-		int num_tracks = mpdState.mTrackMax;
+		{
+			time_t timer = time(NULL);
+			struct tm* tm_info = localtime(&timer);
+			char timeBuffer[64];
+			strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
-#ifdef LARGE_DISPLAY
-		sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
-			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-			curr / 60, curr % 60);
-#else
-		sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
-			curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-			mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-			curr / 60, curr % 60);
-#endif
+			state.mTimeText = timeBuffer;
+		}
+		
+		{
+			char tempText[256];
+			sprintf(tempText, "%.02fc", mTemp);
 
-		strcpy(mpdDetail, mpdState.mDetail); // _s
+			state.mTempText = tempText;
+		}
+
+		{
+			char mpdText[256] = { 0 };
+			if (mMedia)
+			{
+				const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
+
+				unsigned curr = mpdState.mTimeSecsCur;
+				int curr_track = mpdState.mTrackCur;
+				int num_tracks = mpdState.mTrackMax;
+
+				#ifdef LARGE_DISPLAY
+				sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+					curr / 60, curr % 60);
+				#else
+				sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+					curr / 60, curr % 60);
+				#endif
+
+				state.mMPDText = mpdText;
+				state.mDetail = mpdState.mDetail;
+			}
+		}
+
+		gHelper->SetState(state);   
 	}
 
-	//
 	if (gLumDirty)
 	{
 		gLumDirty = false;
@@ -240,14 +255,6 @@ void SparkFunModule::Main_Tick()
 		sprintf(lumStr, "%.02f", gLum);
 		mTransientConfig.SetValue("sparkfun", "lum", lumStr);
 	}
-
-	// prepare some text to use in the callback (on the helper thread)
-	SparkFunState state;
-	state.mTimeText = timeBuffer;
-	state.mTempText = tempText;
-	state.mMPDText = mpdText;
-	state.mDetail = mpdDetail;
-	gHelper->SetState(state);   
 }
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
