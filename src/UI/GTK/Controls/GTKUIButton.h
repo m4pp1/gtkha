@@ -4,6 +4,8 @@
 // don't new this, use one of the concrete types below instead
 class GtkUIButtonAbstractBase : public GtkUIControl
 {
+	static constexpr bool DebugPressRelease = 0;
+
 public:
 	GtkUIButtonAbstractBase(const GtkUIFactoryState& globals, UIButton& uiState, GtkWidget* button, UIButton::EChildType childType, const char* initial)
 		: GtkUIControl(globals, uiState)
@@ -34,6 +36,31 @@ public:
 	virtual void ConnectSignals(void* callbackData) override
 	{
 		g_signal_connect(mWidget, "clicked", G_CALLBACK(Static_DeviceClicked), callbackData);
+
+		if (DebugPressRelease)
+		{
+			// notes
+			// - i'm hooking in the baseclass, as i have more toggles than buttons.
+			//   probably this would be more useful to implement in the GtkUIButton.
+			// - docs say we should enable flags on the window for these to work (at time or writing, i don't)
+			// - message links below
+			// - we get all the kinds of things you'd expect from a ui layer
+			//   - 'press' is sent immediately
+			//   - 'release' is sent regardless of whether your mouse (or touch) was over the button
+			//   - 'clicked' isn't sent until we get the release, and only if you 'release' over the button
+			// - this is sensible from a ui pov, but might prove frustrating for hooking.
+			//   this is where an abstraction beyond state-tracking (ie. events) is more useful.
+			//   we can see in the code below we can tell if the release was valid.
+			// - possibly it would be cleaner to fake it and send pressed then released in GtkUIButton
+			//   with two sets calls in GtkUIButton, in the same way we have one in GtkUIToggleButton.
+			//   however, something has to be monitoring the state, 
+			//   and all we currently have is bindings which update data, not bindings which cause payload
+
+			// https://docs.gtk.org/gtk3/signal.Widget.button-press-event.html
+			g_signal_connect(mWidget, "button-press-event",   G_CALLBACK(Static_ButtonPressed), callbackData);
+			// https://docs.gtk.org/gtk3/signal.Widget.button-release-event.html
+			g_signal_connect(mWidget, "button-release-event", G_CALLBACK(Static_ButtonReleased), callbackData);
+		}
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override
@@ -62,6 +89,36 @@ private:
 	static void Static_DeviceClicked(GtkWidget *widget, gpointer data)
 	{
 		Static_SendMessage(widget, data);
+	}
+
+	static gboolean Static_ButtonPressed(GtkWidget *widget, GdkEventButton event, gpointer data)
+	{
+		Static_Debug(true, widget, event, data);
+		return FALSE;
+	}
+
+	static gboolean Static_ButtonReleased(GtkWidget *widget, GdkEventButton event, gpointer data)
+	{
+		Static_Debug(false, widget, event, data);
+		return FALSE;
+	}
+
+	static void Static_Debug(bool isPressed, GtkWidget *widget, GdkEventButton event, gpointer data)
+	{
+		GtkAllocation* alloc = g_new(GtkAllocation, 1);
+		gtk_widget_get_allocation(widget, alloc);
+		int w = alloc->width;
+		int h = alloc->height;
+		g_free(alloc);
+		
+		#if 0
+		printf("%s. type=%d x=%d (w=%d) y=%d (h=%d)\n", isPressed ? "pressed" : "released", event.type, (int)event.x, w, (int)event.y, h);
+		#else
+		int x = (int)event.x;
+		int y = (int)event.y;
+		int inside = (x >= 0 && x < w) && (y >= 0 && y < h);
+		printf("%s. inside=%d\n", isPressed ? "pressed" : "released", inside);
+		#endif
 	}
 
 	GtkWidget* mChild;
