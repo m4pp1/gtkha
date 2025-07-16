@@ -34,6 +34,9 @@ public:
 	void StopWorkers();
 	~RefreshHandler();
 
+	// fixme: callers would ideally already have this
+	static RefreshHandler& Static_Get() { assert(gRefreshHandler); return *gRefreshHandler; }
+
 	// Device registration
 	void AddSimpleRefreshable(Refreshable* refreshable, const float updateFrequency);
 	void AddDeviceRefreshable(Refreshable* refreshable, const float updateFrequency, Source* source, Device* device);

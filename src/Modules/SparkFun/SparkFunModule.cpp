@@ -3,6 +3,7 @@
 
 #include "Modules/SparkFun/SparkFunModule.h"
 #include "Modules/Media/MediaModule.h"
+#include "Device/Refresh.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -129,6 +130,8 @@ SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfi
 	, mServer(gChildArgs, gKillCmd)
 	, mTransientConfig(transientConfig)
 {
+	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
 	printf("SparkFun: waiting for server\n");
@@ -172,7 +175,7 @@ SparkFunModule::~SparkFunModule()
 }
 
 // see SparkFunHelper comment re: display noise when setting lum
-void SparkFunModule::Tick()
+void SparkFunModule::Main_Tick()
 {
 	time_t timer = time(NULL);
 	struct tm* tm_info = localtime(&timer);

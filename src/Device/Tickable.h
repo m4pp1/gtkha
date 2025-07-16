@@ -13,7 +13,8 @@ public:
 protected:
 	friend class RefreshThread;
 
-	void RegisterForTick(RefreshHandler& refreshHandler, float updateFrequency);
+	static constexpr float Const_UseDefaultUpdateFrequency = 0; // means use RefreshHandler::DefaultUpdateFrequency
+	void RegisterForTick(RefreshHandler& refreshHandler, float updateFrequency = Const_UseDefaultUpdateFrequency);
 	
 	// worker thread: anything slow goes here
 	virtual void Worker_Tick() {}

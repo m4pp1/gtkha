@@ -9,7 +9,7 @@ public:
 	MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~MPVPlayerModule();
 
-	virtual void Tick() override;
+	virtual void Main_Tick() override;
 
 	virtual bool IsConnected() override;
 	virtual void UpdateState() override;

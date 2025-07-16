@@ -10,7 +10,7 @@ public:
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void DestroyMainWindow() override;
-	virtual void Tick() override;
+	virtual void Main_Tick() override;
 
 	void SetTickServerInHighFrequencyTick(bool tickServerInHighFrequencyTick) { mTickServerInHighFrequencyTick = tickServerInHighFrequencyTick; }
 	virtual void HighFrequencyTick() {}

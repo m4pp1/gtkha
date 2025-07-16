@@ -3,6 +3,9 @@
 
 void Tickable::RegisterForTick(RefreshHandler& refreshHandler, float updateFrequency)
 {
+	if (updateFrequency == Const_UseDefaultUpdateFrequency)
+		updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+
 	refreshHandler.AddTickable(this, updateFrequency);
 }
 

@@ -1,4 +1,5 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
+#include "Device/Refresh.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
@@ -6,6 +7,8 @@ MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientCon
 	: MediaPlayerModule(moduleConfig, transientConfig, secretsConfig)
 	, mTransientConfig(transientConfig)
 {
+	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+
 	unsigned long version = mpv_client_api_version();
 	int major = (version << 16);
 	int minor = (version & 0xffff);
@@ -189,7 +192,7 @@ bool MPVPlayerModule::IsConnected()
 	return (mContext != nullptr); // TODO: and initialised
 }
 
-void MPVPlayerModule::Tick()
+void MPVPlayerModule::Main_Tick()
 {
 	while(true)
 	{

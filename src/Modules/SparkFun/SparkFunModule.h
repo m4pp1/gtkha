@@ -20,7 +20,7 @@ public:
 	SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	virtual ~SparkFunModule();
 
-	virtual void Tick() override;
+	virtual void Main_Tick() override;
 
 protected:
 	friend class SparkFunHelper;

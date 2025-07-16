@@ -211,9 +211,9 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& module
 	SetEnabled(enabled);
 }
 
-void SwayIdleScreenSaverModule::Tick()
+void SwayIdleScreenSaverModule::Main_Tick()
 {
-	ScreenSaverModule::Tick();
+	ScreenSaverModule::Main_Tick();
 
 	#ifndef THREADED_SERVER
 	if (!mTickServerInHighFrequencyTick)

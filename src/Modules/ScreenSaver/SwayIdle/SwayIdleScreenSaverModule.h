@@ -9,7 +9,7 @@ public:
 	SwayIdleScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
 	~SwayIdleScreenSaverModule();
 
-	virtual void Tick() override;
+	virtual void Main_Tick() override;
 	virtual void HighFrequencyTick() override;
 
 	virtual bool IsBlanked() override;

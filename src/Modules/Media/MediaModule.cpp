@@ -4,6 +4,7 @@
 #include "Modules/Media/Sources/MediaChooser.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
+#include "Device/Refresh.h"
 
 #include <sys/stat.h>
 #include <dirent.h>
@@ -14,6 +15,8 @@ MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& tra
 	: Module(moduleConfig, transientConfig, secretsConfig)
 	, mTransientConfig(transientConfig)
 {
+	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+
 	const char* rootFolder = moduleConfig.GetValue("root");
 	assert(rootFolder);
 	assert(strlen(rootFolder));
@@ -65,7 +68,7 @@ bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
-void MediaModule::Tick()
+void MediaModule::Main_Tick()
 {
 	GetPlayer().UpdateState();
 }

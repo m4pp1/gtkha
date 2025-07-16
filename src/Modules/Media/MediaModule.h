@@ -99,7 +99,7 @@ public:
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
-    virtual void Tick() override;
+    virtual void Main_Tick() override;
     virtual void PauseToggled() override { GetPlayer().TogglePause(); }
 
 	MediaPlayerModule& GetPlayer() { assert(mPlayer); return *mPlayer; }

@@ -4,6 +4,7 @@
 #include "Util/Config/SecretsReader.h"
 #include "Util/Config/ModulesReader.h" // for ModuleSection
 #include "Util/Config/TransientData.h"
+#include "Device/Tickable.h"
 
 class ConfigFile;
 class Source;
@@ -24,7 +25,7 @@ struct InitMainWindowState
 	bool mFullScreen;
 };
 
-class Module
+class Module : public Tickable
 {
 public:
 	Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig, const SecretsReader& secretsConfig) {}
@@ -34,7 +35,7 @@ public:
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
 	virtual void DestroyMainWindow() {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
-	virtual void Tick() {}
+	//virtual void Tick() {}
 	virtual void PauseToggled() {}
 };
 
@@ -122,11 +123,11 @@ public:
 		return *ret;
 	}
 
-	static void Static_Tick()
+	/*static void Static_Tick()
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)
 			pair.second->Tick();
-	}
+	}*/
 
 	static void Static_AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 	{
