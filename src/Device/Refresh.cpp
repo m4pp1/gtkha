@@ -96,6 +96,8 @@ public:
 
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
 			}
+			for(Tickable* tickable : mTickables)
+				tickable->Worker_Tick();			
 
 			for(Device* device : mData.mNewDevices)
 				delete device;
