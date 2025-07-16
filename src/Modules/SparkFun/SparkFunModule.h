@@ -10,6 +10,7 @@ class MediaModule;
 struct SparkFunState
 {
 	std::string mTimeText;
+	std::string mTempText;
 	std::string mMPDText;
 	std::string mDetail;
 };
@@ -20,6 +21,7 @@ public:
 	SparkFunModule(const InitParams& initParams);
 	virtual ~SparkFunModule();
 
+	virtual void Worker_Tick() override;
 	virtual void Main_Tick() override;
 
 protected:
@@ -34,6 +36,8 @@ private:
 	ChildProcess mServer;
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;
+
+	float mTemp = 0;
 
 	static float gLum;
 	static bool  gLumDirty;

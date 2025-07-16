@@ -173,6 +173,28 @@ SparkFunModule::~SparkFunModule()
 	gHelper = nullptr;
 }
 
+void SparkFunModule::Worker_Tick()
+{
+	float fTemp = 0;
+
+	// read the temperature (since this command requires a read at the end, it's relatively slow)
+	char temp[64] = {0};
+	if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
+	{
+		char buf[256];
+		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
+		{
+			buf[strlen(buf)-1] = 0; // remove \n
+
+			// read temp
+			sscanf(buf, "%f", &fTemp);
+		}
+		pclose(pipe);
+	}
+
+	mTemp = fTemp;
+}
+
 // see SparkFunHelper comment re: display noise when setting lum
 void SparkFunModule::Main_Tick()
 {
@@ -180,6 +202,9 @@ void SparkFunModule::Main_Tick()
 	struct tm* tm_info = localtime(&timer);
 	char timeBuffer[64];
 	strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
+
+	char tempText[256];
+	sprintf(tempText, "%.02fc", mTemp);
 
 	char mpdText[256] = { 0 };
 	char mpdDetail[256] = { 0 };
@@ -219,6 +244,7 @@ void SparkFunModule::Main_Tick()
 	// prepare some text to use in the callback (on the helper thread)
 	SparkFunState state;
 	state.mTimeText = timeBuffer;
+	state.mTempText = tempText;
 	state.mMPDText = mpdText;
 	state.mDetail = mpdDetail;
 	gHelper->SetState(state);   
@@ -226,32 +252,13 @@ void SparkFunModule::Main_Tick()
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
-	// read the temperature (since this command requires a read at the end, it's relatively slow)
-	char temp[64] = {0};
-	if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
-	{
-		char buf[256];
-		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-		{
-			buf[strlen(buf)-1] = 0; // remove \n
-
-			// read temp
-			float ftemp = 0;
-			sscanf(buf, "%f", &ftemp);
-
-			// format output
-			sprintf(temp, "%.02fc", ftemp);
-		}
-		pclose(pipe);
-	}
-
 	// update text
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
 	constexpr size_t detailWidth = 40;
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-.*s\"", 
 		state.mTimeText.c_str(),
-		temp,
+		state.mTempText.c_str(),
 		state.mMPDText.c_str(),
 		detailWidth,
 		state.mDetail.c_str());
