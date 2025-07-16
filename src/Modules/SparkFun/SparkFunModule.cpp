@@ -3,7 +3,6 @@
 
 #include "Modules/SparkFun/SparkFunModule.h"
 #include "Modules/Media/MediaModule.h"
-#include "Device/Refresh.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -130,7 +129,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	, mServer(gChildArgs, gKillCmd)
 	, mTransientConfig(initParams.mTransientConfig)
 {
-	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+	RegisterForTick(initParams.mRefreshHandler);
 
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 

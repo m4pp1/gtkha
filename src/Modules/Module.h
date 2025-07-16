@@ -6,13 +6,14 @@
 #include "Util/Config/TransientData.h"
 #include "Device/Tickable.h"
 
-class ConfigFile;
-class Source;
+class  ConfigFile;
+class  Source;
 
-class LayoutNode;
-class UILayoutNode;
+class  LayoutNode;
+class  UILayoutNode;
 struct LayoutNodeInitData;
 struct HNode;
+class  RefreshHandler;
 
 typedef struct _GtkWindow GtkWindow;
 typedef struct _GtkWidget GtkWidget;
@@ -30,16 +31,18 @@ class Module : public Tickable
 public:
 	struct InitParams
 	{
-		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler)
 			: mModuleConfig(moduleConfig)
 			, mTransientConfig(transientConfig)
 			, mSecretsConfig(secretsConfig)
+			, mRefreshHandler(refreshHandler)
 		{
 		}
 
 		const ModuleSection& mModuleConfig;
 		TransientConfig& mTransientConfig;
 		const SecretsReader& mSecretsConfig;
+		RefreshHandler& mRefreshHandler;
 	};
 
 	Module(const InitParams& initParams) {}

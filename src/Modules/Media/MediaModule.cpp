@@ -4,7 +4,6 @@
 #include "Modules/Media/Sources/MediaChooser.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
-#include "Device/Refresh.h"
 
 #include <sys/stat.h>
 #include <dirent.h>
@@ -15,7 +14,7 @@ MediaModule::MediaModule(const InitParams& initParams)
 	: Module(initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
-	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+	RegisterForTick(initParams.mRefreshHandler);
 
 	const char* rootFolder = initParams.mModuleConfig.GetValue("root");
 	assert(rootFolder);

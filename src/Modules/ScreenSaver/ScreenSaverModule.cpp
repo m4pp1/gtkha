@@ -1,6 +1,5 @@
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include <gtk/gtk.h> // bad, but InputEater was gunking up main cpp with ScreenSaver specific code
-#include "Device/Refresh.h"
 
 // - on my pi, when clicking the touchscreen to wake, that touch is not 'swallowed'
 //   so gets sent to gtk as a button click, meaning you can easily accidentally click things.
@@ -117,7 +116,7 @@ namespace InputEater
 ScreenSaverModule::ScreenSaverModule(const InitParams& initParams)
 	: Module(initParams)
 {
-	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
+	RegisterForTick(initParams.mRefreshHandler);
 
 	// this is reliant on all ScreenSaver modules explicitly registering as the baseclass, eg. Static_Add<ScreenSaverModule>(new T)
 	if (ModuleRegistry::Static_Find<ScreenSaverModule>() != nullptr)

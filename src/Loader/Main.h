@@ -14,7 +14,7 @@ struct UIControl;
 class  UIMain;
 
 // registration: modules
-void AddModules(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+void AddModules(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler);
 
 // registration: sources
 void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modulesConfig);

@@ -372,7 +372,7 @@ int main(int argc,char** argv)
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
-		AddModules(modulesConfig, gTransientConfig, secretsConfig);
+		AddModules(modulesConfig, gTransientConfig, secretsConfig, refresh);
 		HookModules();
 		Main_UIInit(uiMain);
 		AddSources(secretsConfig, modulesConfig);
