@@ -5,7 +5,7 @@
 class OpenMeteoModule : public Module
 {
 public:
-	OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	OpenMeteoModule(const InitParams& initParams);
 	~OpenMeteoModule();
 
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;

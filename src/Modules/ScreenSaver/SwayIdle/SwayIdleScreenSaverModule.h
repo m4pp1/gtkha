@@ -6,7 +6,7 @@
 class SwayIdleScreenSaverModule : public ScreenSaverModule
 {
 public:
-	SwayIdleScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	SwayIdleScreenSaverModule(const InitParams& initParams);
 	~SwayIdleScreenSaverModule();
 
 	virtual void Main_Tick() override;

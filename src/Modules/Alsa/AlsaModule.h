@@ -5,7 +5,7 @@
 class AlsaModule : public Module
 {
 public:
-	AlsaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig) : Module(moduleConfig, transientConfig, secretsConfig) {}
+	AlsaModule(const InitParams& initParams) : Module(initParams) {}
 
     virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 };

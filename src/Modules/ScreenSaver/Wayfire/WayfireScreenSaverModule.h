@@ -5,7 +5,7 @@
 class WayfireScreenSaverModule : public ScreenSaverModule
 {
 public:
-	WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	WayfireScreenSaverModule(const InitParams& initParams);
 	~WayfireScreenSaverModule();
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;

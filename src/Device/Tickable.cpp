@@ -7,9 +7,20 @@ void Tickable::RegisterForTick(RefreshHandler& refreshHandler, float updateFrequ
 		updateFrequency = RefreshHandler::DefaultUpdateFrequency;
 
 	refreshHandler.AddTickable(this, updateFrequency);
+
+	mRegisteredForTick = true;
 }
 
 Tickable::~Tickable()
 {
-	RefreshHandler::Static_RemoveTickable(this);
+	UnregisterForTick();
+}
+
+void Tickable::UnregisterForTick()
+{
+	if (mRegisteredForTick)
+	{
+		mRegisteredForTick = false;
+		RefreshHandler::Static_RemoveTickable(this);
+	}
 }

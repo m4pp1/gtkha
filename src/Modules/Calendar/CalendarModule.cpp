@@ -20,10 +20,10 @@ void CalendarModule::Details::Read(const SecretsReader& secretsConfig)
 }
 
 
-CalendarModule::CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: Module(moduleConfig, transientConfig, secretsConfig)
+CalendarModule::CalendarModule(const InitParams& initParams)
+	: Module(initParams)
 {
-	mDetails.Read(secretsConfig);
+	mDetails.Read(initParams.mSecretsConfig);
 }
 
 bool CalendarModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)

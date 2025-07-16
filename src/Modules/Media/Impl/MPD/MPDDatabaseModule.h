@@ -4,7 +4,7 @@
 class MPDDatabaseModule : public MediaDatabaseModule
 {
 public:
-	MPDDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	MPDDatabaseModule(const InitParams& initParams);
 
 	virtual void ReadDirectory(const char* dirname, std::vector<DirEntry>& outDirEntries) override;
 	virtual void Rescan(std::string& dirname) override;

@@ -33,7 +33,8 @@ void AddModules(const ModulesReader& config, TransientConfig& transientConfig, c
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
 
-		Module* module = ModuleRegistry::Static_Create(moduleName, *moduleSection, transientConfig, secretsConfig);
+		Module::InitParams initParams(*moduleSection, transientConfig, secretsConfig);
+		Module* module = ModuleRegistry::Static_Create(moduleName, initParams);
 		if (!module)
 		{
 			printf("%s: failed to create module\n", moduleName);

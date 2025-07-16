@@ -114,8 +114,8 @@ namespace InputEater
 //
 //
 
-ScreenSaverModule::ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: Module(moduleConfig, transientConfig, secretsConfig)
+ScreenSaverModule::ScreenSaverModule(const InitParams& initParams)
+	: Module(initParams)
 {
 	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
 

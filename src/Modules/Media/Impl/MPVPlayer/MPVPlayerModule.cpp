@@ -3,9 +3,9 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
-MPVPlayerModule::MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: MediaPlayerModule(moduleConfig, transientConfig, secretsConfig)
-	, mTransientConfig(transientConfig)
+MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
+	: MediaPlayerModule(initParams)
+	, mTransientConfig(initParams.mTransientConfig)
 {
 	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
 

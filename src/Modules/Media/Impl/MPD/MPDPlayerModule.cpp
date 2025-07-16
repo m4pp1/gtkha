@@ -74,8 +74,8 @@ REGISTER_MODULE_FACTORY(MPDPlayer, MediaPlayerModule, MPDPlayerModule);
 
 constexpr float MaxVolume = 100.0f;
 
-MPDPlayerModule::MPDPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: MediaPlayerModule(moduleConfig, transientConfig, secretsConfig)
+MPDPlayerModule::MPDPlayerModule(const InitParams& initParams)
+	: MediaPlayerModule(initParams)
 {
 }
 

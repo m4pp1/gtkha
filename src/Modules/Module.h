@@ -28,14 +28,27 @@ struct InitMainWindowState
 class Module : public Tickable
 {
 public:
-	Module(const ModuleSection& moduleConfig, const TransientConfig& transientConfig, const SecretsReader& secretsConfig) {}
+	struct InitParams
+	{
+		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+			: mModuleConfig(moduleConfig)
+			, mTransientConfig(transientConfig)
+			, mSecretsConfig(secretsConfig)
+		{
+		}
+
+		const ModuleSection& mModuleConfig;
+		TransientConfig& mTransientConfig;
+		const SecretsReader& mSecretsConfig;
+	};
+
+	Module(const InitParams& initParams) {}
 	virtual ~Module() {}
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
 	virtual void DestroyMainWindow() {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
-	//virtual void Tick() {}
 	virtual void PauseToggled() {}
 };
 
@@ -44,7 +57,7 @@ public:
 struct ModuleFactory
 {
 	ModuleFactory(const char* name);
-	virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig) = 0;
+	virtual Module* Create(const Module::InitParams& initParams) = 0;
 };
 #define REGISTER_MODULE_FACTORY(NAME, REGISTER_AS_CLASS, ACTUAL_CLASS) \
 	struct NAME##ModuleFactory : public ModuleFactory \
@@ -53,9 +66,9 @@ struct ModuleFactory
 			: ModuleFactory(#NAME) \
 		{ \
 		} \
-		virtual Module* Create(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig) \
+		virtual Module* Create(const Module::InitParams& initParams) \
 		{ \
-			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(moduleConfig, transientConfig, secretsConfig)); \
+			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(initParams)); \
 		} \
 	} g##NAME##Factory;
 
@@ -75,7 +88,7 @@ public:
 
 	// called by AddModules(), executes the ModuleFactory's create function
 	// which will call our Static_Add<T>()
-	static Module* Static_Create(const char* name, const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
+	static Module* Static_Create(const char* name, const Module::InitParams& initParams)
 	{
 		TFactoryMap::iterator iter = gThis->mFactory.find(name);
 
@@ -83,7 +96,7 @@ public:
 		{
 			ModuleFactory* factory = iter->second;
 
-			return factory->Create(moduleConfig, transientConfig, secretsConfig);
+			return factory->Create(initParams);
 		}
 
 		return nullptr;
@@ -153,6 +166,12 @@ public:
 			if (pair.second->CreateUINode(hNode, parentLayoutNode, init, bTest, outNode))
 				return true;
 		return false;
+	}
+
+	static void Static_UnregisterForTick()
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			pair.second->UnregisterForTick();
 	}
 
 	static void Static_PauseToggled()

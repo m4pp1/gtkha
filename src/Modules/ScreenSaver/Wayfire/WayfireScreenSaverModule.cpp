@@ -441,8 +441,8 @@ namespace Wayland
 // note: needs to be registered as ScreenSaverModule (not WayfireScreenSaverModule), as that's the API we'll query
 REGISTER_MODULE_FACTORY(WayfireScreenSaver, ScreenSaverModule, WayfireScreenSaverModule);
 
-WayfireScreenSaverModule::WayfireScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: ScreenSaverModule(moduleConfig, transientConfig, secretsConfig)
+WayfireScreenSaverModule::WayfireScreenSaverModule(const InitParams& initParams)
+	: ScreenSaverModule(initParams)
 {
 	//GdkDisplay* gdk_display = gdk_display_get_default();
 	//assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));

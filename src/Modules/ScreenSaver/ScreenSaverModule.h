@@ -5,7 +5,7 @@
 class ScreenSaverModule : public Module
 {
 public:
-	ScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	ScreenSaverModule(const InitParams& initParams);
 	virtual ~ScreenSaverModule() {}
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;

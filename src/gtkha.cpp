@@ -428,6 +428,9 @@ int main(int argc,char** argv)
 		// run remaining cleanup
 		Main_FreeLayout();
 
+		// RefreshHandler is leaving scope: unregister from it (Modules will be destructed later)
+		ModuleRegistry::Static_UnregisterForTick();
+
 		// refresh goes out of scope here
 		// and validates everything has been removed
 	}

@@ -5,8 +5,8 @@
 class MediaDatabaseModule : public Module
 {
 public:
-	MediaDatabaseModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-		: Module(moduleConfig, transientConfig, secretsConfig)
+	MediaDatabaseModule(const InitParams& initParams)
+		: Module(initParams)
 	{
 	}
 
@@ -48,8 +48,8 @@ public:
 class MediaPlayerModule : public Module
 {
 public:
-	MediaPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-		: Module(moduleConfig, transientConfig, secretsConfig)
+	MediaPlayerModule(const InitParams& initParams)
+		: Module(initParams)
 	{
 	}
 
@@ -94,7 +94,7 @@ protected:
 class MediaModule : public Module
 {
 public:
-	MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	MediaModule(const InitParams& initParams);
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;

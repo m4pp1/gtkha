@@ -188,9 +188,9 @@ private:
 
 SwayIdleScreenSaverModule* SwayIdleScreenSaverModule::mThis;
 
-SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: ScreenSaverModule(moduleConfig, transientConfig, secretsConfig)
-	, mTransientConfig(transientConfig)
+SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const InitParams& initParams)
+	: ScreenSaverModule(initParams)
+	, mTransientConfig(initParams.mTransientConfig)
 {
 	mThis = this;
 

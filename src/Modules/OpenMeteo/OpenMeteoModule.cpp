@@ -36,12 +36,12 @@ void OpenMeteoModule::Details::Read(const SecretsReader& secretsConfig)
 }
 
 
-OpenMeteoModule::OpenMeteoModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: Module(moduleConfig, transientConfig, secretsConfig)
+OpenMeteoModule::OpenMeteoModule(const InitParams& initParams)
+	: Module(initParams)
 {
 	OpenMeteoIcons::Init();
 
-	mDetails.Read(secretsConfig);
+	mDetails.Read(initParams.mSecretsConfig);
 }
 
 OpenMeteoModule::~OpenMeteoModule()

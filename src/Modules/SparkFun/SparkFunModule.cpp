@@ -125,10 +125,10 @@ private:
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
-SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: Module(moduleConfig, transientConfig, secretsConfig)
+SparkFunModule::SparkFunModule(const InitParams& initParams)
+	: Module(initParams)
 	, mServer(gChildArgs, gKillCmd)
-	, mTransientConfig(transientConfig)
+	, mTransientConfig(initParams.mTransientConfig)
 {
 	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
 
@@ -157,7 +157,7 @@ SparkFunModule::SparkFunModule(const ModuleSection& moduleConfig, TransientConfi
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
 
 	// design violating call to do the initial set, before we start getting threads involved
-	const char* configLum = transientConfig.ReadValue("sparkfun", "lum");
+	const char* configLum = mTransientConfig.ReadValue("sparkfun", "lum");
 	if (configLum)
 	{
 		sscanf(configLum, "%f", &gLum);

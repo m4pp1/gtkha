@@ -5,7 +5,7 @@
 class CalendarModule : public Module
 {
 public:
-	CalendarModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	CalendarModule(const InitParams& initParams);
 
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 

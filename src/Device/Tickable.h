@@ -12,13 +12,19 @@ public:
 
 protected:
 	friend class RefreshThread;
+	friend class ModuleRegistry;
 
 	static constexpr float Const_UseDefaultUpdateFrequency = 0; // means use RefreshHandler::DefaultUpdateFrequency
 	void RegisterForTick(RefreshHandler& refreshHandler, float updateFrequency = Const_UseDefaultUpdateFrequency);
 	
+	void UnregisterForTick();
+
 	// worker thread: anything slow goes here
 	virtual void Worker_Tick() {}
 
 	// main thread: anything quick, or post-tick work (eg. ui update), goes here
 	virtual void Main_Tick() {}
+
+private:
+	bool mRegisteredForTick = false;
 };

@@ -6,7 +6,7 @@
 class MPVPlayerModule : public MediaPlayerModule
 {
 public:
-	MPVPlayerModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig);
+	MPVPlayerModule(const InitParams& initParams);
 	virtual ~MPVPlayerModule();
 
 	virtual void Main_Tick() override;

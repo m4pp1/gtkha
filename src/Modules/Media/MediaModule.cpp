@@ -11,13 +11,13 @@
 
 REGISTER_MODULE_FACTORY(Media, MediaModule, MediaModule);
 
-MediaModule::MediaModule(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig)
-	: Module(moduleConfig, transientConfig, secretsConfig)
-	, mTransientConfig(transientConfig)
+MediaModule::MediaModule(const InitParams& initParams)
+	: Module(initParams)
+	, mTransientConfig(initParams.mTransientConfig)
 {
 	RegisterForTick(RefreshHandler::Static_Get()); // fixme: should be passed RefreshHandler, then we don't need the include Refresh.h either
 
-	const char* rootFolder = moduleConfig.GetValue("root");
+	const char* rootFolder = initParams.mModuleConfig.GetValue("root");
 	assert(rootFolder);
 	assert(strlen(rootFolder));
 	mRoot = rootFolder;
