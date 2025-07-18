@@ -132,7 +132,7 @@ bool DeviceLayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& o
 
 	// apply container packing
 	UIBoxContainer* boxContainer = (UIBoxContainer*)mControls[0];
-	uiMain->GetFactory()->ContainerApply(*boxContainer, setup);
+	uiMain->ContainerApply(*boxContainer, setup);
 
 	return true;
 }

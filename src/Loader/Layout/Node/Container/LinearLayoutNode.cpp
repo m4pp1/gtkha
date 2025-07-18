@@ -67,5 +67,5 @@ void LinearLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl,
 	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
 	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;
 
-	uiMain->GetFactory()->ContainerApply(*boxContainer, *boxSetup);
+	uiMain->ContainerApply(*boxContainer, *boxSetup);
 }

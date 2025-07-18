@@ -49,5 +49,5 @@ void GridLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, U
 	UIGridContainer::Setup* containerSetup = (UIGridContainer::Setup*)setup;
 	UIGridContainer* container = (UIGridContainer*)rootControl;
 
-	uiMain->GetFactory()->ContainerApply(*container, *containerSetup);
+	uiMain->ContainerApply(*container, *containerSetup);
 }

@@ -276,7 +276,7 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	//   (eg. UIFactory::CreateBoxContainer(orientation, setup))
 	//   that constructor calls [the same] ContainerApply() method directly
 	UIBoxContainer* root = (UIBoxContainer*)mControls[0];
-	uiFactory->ContainerApply(*root, setup);
+	uiMain->ContainerApply(*root, setup);
 
 	//
 	// state

@@ -120,22 +120,6 @@ public:
 	}
 	#endif
 
-	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup)
-	{
-		GtkUIBoxContainer* native = (GtkUIBoxContainer*)container.mImpl;
-		native->ContainerApply(container, setup);
-	}
-	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup)
-	{
-		GtkUIGridContainer* native = (GtkUIGridContainer*)container.mImpl;
-		native->ContainerApply(container, setup);
-	}
-	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup)
-	{
-		GtkUIStackContainer* native = (GtkUIStackContainer*)container.mImpl;
-		native->ContainerApply(container, setup);
-	}
-
 private:
 	void SetupControl(UIControl* control, GtkUIControl* native)    
 	{

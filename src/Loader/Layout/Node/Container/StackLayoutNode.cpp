@@ -75,5 +75,5 @@ void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, 
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 	UIStackContainer* container = (UIStackContainer*)rootControl;
 
-	uiMain->GetFactory()->ContainerApply(*container, *containerSetup);
+	uiMain->ContainerApply(*container, *containerSetup);
 }

@@ -1,6 +1,7 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/GTKUIContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 
 class GtkUIMain : public UIMain
@@ -58,6 +59,24 @@ public:
 			GtkUIControl* native = (GtkUIControl*)Controls[i]->mImpl;
 			native->ApplyLayout(*Controls[i]);
 		}
+	}
+
+	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup) override
+	{
+		GtkUIBoxContainer* native = (GtkUIBoxContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
+	}
+
+	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup) override
+	{
+		GtkUIGridContainer* native = (GtkUIGridContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
+	}
+
+	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) override
+	{
+		GtkUIStackContainer* native = (GtkUIStackContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
 	}
 
 	virtual void PostAttach(TControlArray& Controls) override

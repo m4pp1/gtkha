@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
+#include "UI/UIControl.h"
 
-struct UIControl;
 struct UIImage;
 class  UIFactory;
 
@@ -20,6 +20,9 @@ public:
 	virtual void CopyNativeToUIControl(TControlArray& Controls) = 0;
 	virtual void CopyUIControlToNative(const TControlArray& Controls) = 0;
 	virtual void ApplyLayout(TControlArray& Controls) = 0;
+	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup) = 0;
+	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup) = 0;
+	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) = 0;
 	virtual void PostAttach(TControlArray& Controls) = 0;
 
 	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) = 0;

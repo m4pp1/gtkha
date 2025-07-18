@@ -45,10 +45,6 @@ public:
 	virtual UIWebView* CreateWebView() = 0;
 	#endif
 
-	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup) = 0;
-	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup) = 0;
-	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) = 0;
-
 protected:
 	// derived implementation are responsible for calling this after each control is created
 	ControlCreatedHandler* mControlCreatedHandler = nullptr;
