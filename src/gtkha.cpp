@@ -22,6 +22,7 @@
 #include "Util/Config/TransientData.h"
 #include "Util/MJPEG.h"
 #include "Util/atoi_safe.h"
+#include "Util/Profile.h"
 #include "Loader/Main.h"
 #include "Device/Refresh.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
@@ -34,7 +35,7 @@
 #include "UnitTests.h"
 
 
-#define DEBUG_MEMORY
+//#define DEBUG_MEMORY
 //#define DEBUG_QUIT_FROM_TIMER
 //#define DEBUG_NO_REFRESH
 //#define DEBUG_NARROW_WINDOW
@@ -193,6 +194,7 @@ void GtkWindowDestroyed(GtkWidget* self, gpointer user_data)
 
 TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 {
+	ProfileBlock profile("=> GtkTimerUpdate");
 	bool continueTimer = true;
 
 	if (!gTimerHandle)

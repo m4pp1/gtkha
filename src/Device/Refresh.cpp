@@ -4,6 +4,7 @@
 #include "Device/DeviceMessageWorkerData.h"
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
+#include "Util/Profile.h"
 
 //
 //
@@ -33,10 +34,9 @@ public:
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
 		, mSecondsSinceTick(mSecondsSinceRefresh)
 	{
-		char threadName[64];
-		sprintf(threadName, "refresh-%d_secs", (int)updateFrequency);
-		printf("starting new refresh thread: %s\n", threadName);
-		mWorker = new MessageWorker(new DeviceMessageWorkerData, threadName);
+		sprintf(mThreadName, "refresh-%d_secs", (int)updateFrequency);
+		printf("starting new refresh thread: %s\n", mThreadName);
+		mWorker = new MessageWorker(new DeviceMessageWorkerData, mThreadName);
 	}
 
 	void StopWorker()
@@ -59,6 +59,7 @@ public:
 
 	bool Tick(float deltaSecs)
 	{
+		ProfileBlock profile(mThreadName, false);
 		bool applyRefresh = false;
 
 		std::lock_guard<std::mutex> lock(mDataMutex);
@@ -96,8 +97,6 @@ public:
 
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
 			}
-			for(Tickable* tickable : mTickables)
-				tickable->Worker_Tick();			
 
 			for(Device* device : mData.mNewDevices)
 				delete device;
@@ -156,6 +155,8 @@ public:
 			source->Worker_Populate(*deviceWorkerData, newDevices);
 		for(RegisteredRefreshable& reg : mRefreshables)
 			reg.mRefreshable->Worker_Refresh();
+		for(Tickable* tickable : mTickables)
+			tickable->Worker_Tick();			
 
 		{
 			std::lock_guard<std::mutex> lock(mDataMutex);
@@ -221,6 +222,7 @@ protected:
 	std::vector<RegisteredRefreshable> mRefreshables;
 	std::vector<Tickable*> mTickables;
 	
+	char mThreadName[64];
 	MessageWorker* mWorker;
 };
 
