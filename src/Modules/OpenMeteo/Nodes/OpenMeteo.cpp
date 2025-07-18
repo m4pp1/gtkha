@@ -219,12 +219,12 @@ void OpenMeteoLargeUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 			#endif
 			band.mState->mLabel.Set(text);
 
-			band.mImage->mPixBuf = OpenMeteoIcons::gPixBuf[weather.mWMOCode][weather.mIsDay];
+			gUIMain->CopyToImage(*band.mImage, OpenMeteoIcons::gPixBuf[weather.mWMOCode][weather.mIsDay]);
 		}
 		else
 		{
 			band.mTime->mLabel.Set("no data");
-			band.mImage->mPixBuf = nullptr;
+			//band.mImage->mPixBuf = nullptr;
 			band.mState->mLabel.Set("");
 		}
 	}

@@ -1,6 +1,7 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/GTKUIImage.h"
 
 class GtkUIMain : public UIMain
 {
@@ -67,6 +68,12 @@ public:
 
 			native->PostAttach();
 		}
+	}
+
+	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) override
+	{
+		GtkUIImage* native = (GtkUIImage*)image.mImpl;
+		native->CopyToImage(pixBuf);
 	}
 
 	virtual UIFactory* GetFactory() override

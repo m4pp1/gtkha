@@ -8,6 +8,7 @@ ImageUILayoutNode::ImageUILayoutNode()
 {
 	// our caller checks mIsTickable, so we need to set it here
 	mIsTickable = true;
+	mIsDynamic = true;
 
 	const float FPS = 20.0f;
 	mUpdateFrequency = 1.0f / FPS;
@@ -46,19 +47,13 @@ void ImageUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
 }
 
-void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
+void ImageUILayoutNode::Worker_Refresh()
 {
+	std::lock_guard<std::mutex> lock(mPixBufMutex);
+
 	const bool enableLogging = false;
 	const int muteFlag = enableLogging ? 0 : ProfileBlock::Flag_Mute;
 	ProfileBlock streamer("ImageUILayoutNode", muteFlag);
-
-	UIImage& uiImage = *mImage;
-	uiImage.mPixBuf = mPixBuf;
-
-	#if 0 // we don't have this concept currently
-	if (!mDevice->mValid)
-		return; // early out to avoid synchronous connection process blocking startup (it can block the first update instead ;P)
-	#endif
 
 	const bool processAllPendingFrames = true; // else we'll start lagging
 	{
@@ -116,5 +111,18 @@ void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 			}
 			g_object_unref(loader);
 		}
+	}
+
+	UILayoutNode::Worker_Refresh();
+}
+
+void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
+{
+	if (mPixBufMutex.try_lock())
+	{
+		// if the mutex is available, nothing is writing to it: so we can copy
+		gUIMain->CopyToImage(*mImage, mPixBuf);
+
+		mPixBufMutex.unlock();
 	}
 }

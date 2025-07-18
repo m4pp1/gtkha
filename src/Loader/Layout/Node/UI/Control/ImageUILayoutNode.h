@@ -25,6 +25,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+	virtual void Worker_Refresh() override;
 	virtual void ManuallyCopyNonPropertyDataToUIControls() override;
 
 private:
@@ -42,5 +43,6 @@ private:
 	// other
 	BufferMJPEG* mStreamer = nullptr;
 	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
+	std::mutex mPixBufMutex;
 	mutable bool mReportedDimensions = false;
 };

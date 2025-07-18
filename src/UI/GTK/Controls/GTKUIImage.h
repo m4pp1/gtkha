@@ -1,6 +1,7 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
 #include <gtk/gtk.h>
+#include "Util/Profile.h"
 
 class GtkUIImage : public GtkUIControl
 {
@@ -25,7 +26,11 @@ public:
 
 		GtkUIControl::CopyUIControlToNative(image);
 
-		if (image.mPixBuf)
-			gtk_image_set_from_pixbuf(GTK_IMAGE(mWidget), image.mPixBuf);
+	}
+
+	void CopyToImage(GdkPixbuf* pixBuf)
+	{
+		//ProfileBlock profile("gtk_image_set_from_pixbuf");
+		gtk_image_set_from_pixbuf(GTK_IMAGE(mWidget), pixBuf);
 	}
 };

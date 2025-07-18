@@ -251,8 +251,6 @@ struct UIImage : UIControl
 	{
 		UIControl::Reflect(data);
 	}
-
-	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
 };
 
 struct UIContainer : UIControl
