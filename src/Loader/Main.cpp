@@ -60,13 +60,16 @@ void AddSource(Source* newSource)
 	// - as my clunky rtti only has GetType() and can't detect inheritance,
 	//   the simplest route to that is just checking it contains
 	//   the reflection data BasicDevice requires
+#if 0 // MediaVolumeSource should mean we don't need this hack	
 	if (!strcmp(newSource->GetName(), "mpdvolume"))
 	{
 		// MediaVolumeDeviceUI has custom code
 		// BasicDeviceUILayoutNode *replaces* DeviceUIs (on the grounds they are all the same)
 		// so we can't use it
 	}
-	else if (Device* dummy = newSource->CreateDevice())
+	else
+#endif	
+	if (Device* dummy = newSource->CreateDevice())
 	{
 		const Reflectable::Data& reflectionData = dummy->GetReflectionData();
 		if (reflectionData.Find("enabled", false) && 

@@ -5,28 +5,13 @@
 
 class MediaModule;
 
-class MediaVolumeDeviceUI : public BasicDeviceUI
-{
-public:
-	MediaVolumeDeviceUI(Device* device, UIFactory* uiFactory, MediaModule& media)
-		: BasicDeviceUI(device, uiFactory)
-		, mMedia(media)
-	{
-	}
-
-	MediaModule& mMedia;
-
-	virtual void CopyDeviceStateToUIControls() const override;
-	virtual void UIControlStateChangedUpdateDevice(UIControl* control, DeviceMessage& message) override;
-};
-
 class MediaVolumeSource : public Source
 {
 public:
 	MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media);
 
 	virtual Device* CreateDevice() override { return new BasicDevice(this); }
-	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new MediaVolumeDeviceUI(device, uiFactory, mMedia); }
+	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new BasicDeviceUI(device, uiFactory); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
