@@ -66,10 +66,8 @@ void ToggleButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 // - I toyed with the idea of 'lazy bindings', which are similar to bindings,
 //   but copied at a later date (eg. end of refresh). I don't think that helps us here,
 //   though maybe it's more useful when we can read from Sources
-void ToggleButtonUILayoutNode::Worker_Refresh()
+void ToggleButtonUILayoutNode::Worker_InternalRefresh()
 {
-	BaseButtonUILayoutNode::Worker_Refresh();
-
 	std::string cmd = mCheckCmd.Get();
 
 	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);

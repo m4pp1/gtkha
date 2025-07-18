@@ -119,11 +119,9 @@ OpenMeteoBaseUILayoutNode::OpenMeteoBaseUILayoutNode()
 	mIsDynamic = true;
 }
 
-void OpenMeteoBaseUILayoutNode::Worker_Refresh()
+void OpenMeteoBaseUILayoutNode::Worker_InternalRefresh()
 {
 	mWeatherArray.Worker_Refresh(mDataMutex);
-
-	UILayoutNode::Worker_Refresh();
 }
 
 //

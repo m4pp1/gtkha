@@ -20,7 +20,7 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	virtual void Worker_Refresh() override;
+	virtual void Worker_InternalRefresh() override;
 
 	#ifdef USE_BINDING
 	#else

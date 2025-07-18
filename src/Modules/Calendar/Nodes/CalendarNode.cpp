@@ -62,7 +62,7 @@ void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mHorizontal->mParentFill = true;
 }
 
-void CalendarUILayoutNode::Worker_Refresh()
+void CalendarUILayoutNode::Worker_InternalRefresh()
 {
 	CalendarModule& mod = ModuleRegistry::Static_FindRef<CalendarModule>();
 	const CalendarModule::Details& details = mod.GetDetails();
@@ -79,8 +79,6 @@ void CalendarUILayoutNode::Worker_Refresh()
 
 		mDays = days;
 	}
-
-	UILayoutNode::Worker_Refresh();
 }
 
 void CalendarUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()

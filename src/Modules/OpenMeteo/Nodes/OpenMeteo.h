@@ -30,7 +30,7 @@ public:
 	OpenMeteoBaseUILayoutNode();
 
 protected:
-	virtual void Worker_Refresh() override;
+	virtual void Worker_InternalRefresh() override;
 
 	WeatherArray mWeatherArray;
 };

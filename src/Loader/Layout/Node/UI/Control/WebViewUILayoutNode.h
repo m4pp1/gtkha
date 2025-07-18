@@ -17,7 +17,7 @@ public:
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
-	//virtual void Worker_Refresh() override;
+	//virtual void Worker_InternalRefresh() override;
 	//virtual bool Worker_Message(const UINodeMessage& message) override;
 
 private:

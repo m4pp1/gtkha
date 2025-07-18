@@ -22,10 +22,8 @@ void SliderUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	#endif
 }
 
-void SliderUILayoutNode::Worker_Refresh()
+void SliderUILayoutNode::Worker_InternalRefresh()
 {
-	UILayoutNode::Worker_Refresh();
-
 	const char* cmd = mGetCmd.Get();
 	Exec::TStringArray results;
 	int errorlevel = Exec::Run(cmd, false, &results);

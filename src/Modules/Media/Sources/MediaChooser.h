@@ -19,7 +19,7 @@ protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual void ManuallyCopyNonPropertyDataToUIControls() override;
 	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
-	virtual void Worker_Refresh() override;
+	virtual void Worker_InternalRefresh() override;
 
 private:
 	void PopulateListbox(const char* focus = nullptr);

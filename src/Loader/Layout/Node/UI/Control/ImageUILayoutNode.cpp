@@ -47,7 +47,7 @@ void ImageUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mStreamer = new BufferMJPEG(MJPEG::HostInfo(host, port));
 }
 
-void ImageUILayoutNode::Worker_Refresh()
+void ImageUILayoutNode::Worker_InternalRefresh()
 {
 	std::lock_guard<std::mutex> lock(mPixBufMutex);
 
@@ -112,8 +112,6 @@ void ImageUILayoutNode::Worker_Refresh()
 			g_object_unref(loader);
 		}
 	}
-
-	UILayoutNode::Worker_Refresh();
 }
 
 void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()

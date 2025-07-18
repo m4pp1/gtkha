@@ -88,7 +88,11 @@ protected:
 	virtual void RefreshStarted() override { }
 
 	// - called from worker thread (via Refreshable), update local properties
-	virtual void Worker_Refresh() override;
+	virtual void Worker_Refresh() override final;
+	// - derived classes should implement this instead.
+	//   the lock count guard prevents a refresh stomping on values set from the ui (and on their way to Worker_Message())
+	//   note that the event queue and refresh are on the same thread, so refresh and events themselves cannot fight.
+	virtual void Worker_InternalRefresh() {}
 
 	// - helper to be called from any RefreshComplete() implementations which use sourceDevice
 	//   (alternatively we could implement the check in RefreshComplete, mark it 'final' and call another virtual)

@@ -27,10 +27,8 @@ void SelectUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 	mSelect->mSelected = mSelected.Get();
 }
 
-void SelectUILayoutNode::Worker_Refresh()
+void SelectUILayoutNode::Worker_InternalRefresh()
 {
-	UILayoutNode::Worker_Refresh();
-
 	const char* cmd = mEnumCmd.Get();
 
 	int selected = -1;

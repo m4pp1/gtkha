@@ -88,16 +88,14 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	PopulateListbox();
 }
 
-void MediaChooserUILayoutNode::Worker_Refresh()
+void MediaChooserUILayoutNode::Worker_InternalRefresh()
 {
-	UILayoutNode::Worker_Refresh();
-
 	std::string status;
 	bool scanBusy = false;
 
 	if (mMedia.GetDatabase().Worker_GetStatus(status))
 	{
-		printf("MediaChooserUILayoutNode::Worker_Refresh() - %s\n", status.c_str());
+		printf("MediaChooserUILayoutNode::Worker_InternalRefresh() - %s\n", status.c_str());
 
 		// we could set some status text here too
 		// but for an incremental scan, it just shows a constant number anyway
@@ -106,7 +104,7 @@ void MediaChooserUILayoutNode::Worker_Refresh()
 	}
 	else
 	{
-		//printf("MediaChooserUILayoutNode::Worker_Refresh()\n");
+		//printf("MediaChooserUILayoutNode::Worker_InternalRefresh()\n");
 	}
 
 	{

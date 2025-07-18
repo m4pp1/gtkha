@@ -97,6 +97,11 @@ void UILayoutNode::Worker_Refresh()
 	std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 
 	SetControlsEnabled(true);
+
+	if (mLockCount == 0)
+	{
+		Worker_InternalRefresh();
+	}
 }
 
 void UILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
