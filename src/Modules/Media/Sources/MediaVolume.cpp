@@ -1,5 +1,6 @@
 #include "Modules/Media/Sources/MediaVolume.h"
 #include "Modules/Media/MediaModule.h"
+#include "Util/Profile.h"
 
 MediaVolumeSource::MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media)
 	: Source("mpdvolume", secretsConfig) // section name in yaml should match this
@@ -21,6 +22,8 @@ void MediaVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std
 
 void MediaVolumeSource::UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const
 {
+	//ProfileBlock profile("MediaVolumeSource::UI_ChangedDeviceProperty");
+
 	BasicDevice& basicDevice = (BasicDevice&)device;
 	if (message.mChangedProperty == &basicDevice.mEnabled)
 	{
