@@ -265,6 +265,13 @@ RefreshThread* RefreshHandler::FindOrCreateThreadForUpdateFrequency(float update
 	{
 		targetThread = new RefreshThread(updateFrequency);
 		mThreads.push_back(targetThread);
+
+		// cleans up the debug output by keeping these in frequency order
+		std::sort(mThreads.begin(), mThreads.end(), 
+			[](const RefreshThread* lhs, RefreshThread* rhs)
+			{
+				return lhs->mFrequency < rhs->mFrequency;
+			});
 	}
 
 	return targetThread;
