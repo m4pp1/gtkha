@@ -1,5 +1,6 @@
 #include "Loader/Layout/Node/UI/Control/ImageUILayoutNode.h"
 #include "Util/MJPEG.h"
+#include "Util/Profile.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 
 ImageUILayoutNode::ImageUILayoutNode()
@@ -47,6 +48,10 @@ void ImageUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
+	const bool enableLogging = false;
+	const int muteFlag = enableLogging ? 0 : ProfileBlock::Flag_Mute;
+	ProfileBlock streamer("ImageUILayoutNode", muteFlag);
+
 	UIImage& uiImage = *mImage;
 	uiImage.mPixBuf = mPixBuf;
 
@@ -56,17 +61,28 @@ void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 	#endif
 
 	const bool processAllPendingFrames = true; // else we'll start lagging
-	mStreamer->Update(processAllPendingFrames);
+	{
+		ProfileBlock streamer("mStreamer->Update", ProfileBlock::Flag_NoLineBreak | muteFlag);
+		mStreamer->Update(processAllPendingFrames);
+	}
 	size_t numBytes = 0;
 	if (const char* jpeg = mStreamer->GetFrame(numBytes))
 	{
 		if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
 		{
-			gboolean ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL);
-			gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
+			gboolean ok;
+			
+			{
+				ProfileBlock streamer("load", ProfileBlock::Flag_NoLineBreak | muteFlag);
+
+				ok = gdk_pixbuf_loader_write(loader, (guint8*)jpeg, numBytes, NULL);
+				gdk_pixbuf_loader_close(loader, NULL); // documentation says close before get_pixbuf
+			}
 
 			if (ok)
 			{
+				ProfileBlock streamer("pixbuf", ProfileBlock::Flag_NoLineBreak | muteFlag);
+
 				if (GdkPixbuf* pixbuf = gdk_pixbuf_loader_get_pixbuf(loader))
 				{
 					int srcw = gdk_pixbuf_get_width (GDK_PIXBUF(pixbuf));
