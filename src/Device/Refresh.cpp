@@ -11,7 +11,7 @@
 //
 
 const float RefreshHandler::DefaultUpdateFrequency = 1.0f;
-bool RefreshHandler::Debug_PerFrameLogging = false;
+bool RefreshHandler::Debug_PerFrameLogging = false; // managed externally
 bool RefreshHandler::Debug_OnlyStateChangeLogging = false; // managed externally
 bool RefreshHandler::Debug_OnlyQueueLogging = false; // managed externally
 
@@ -59,13 +59,12 @@ public:
 
 	bool Tick(float deltaSecs)
 	{
-		ProfileBlock profile(mThreadName, false);
+		uint profileFlags = ((RefreshHandler::Debug_PerFrameLogging) ? 0 : ProfileBlock::Flag_Mute) | ProfileBlock::Flag_NoLineBreak;
+		ProfileBlock profile(mThreadName, profileFlags);
+
 		bool applyRefresh = false;
 
 		std::lock_guard<std::mutex> lock(mDataMutex);
-
-		if (RefreshHandler::Debug_PerFrameLogging)
-			printf("Msg: Refresh Tick() frequency=%.02f state=%d\n", mFrequency, mData.mState);
 
 		if (mData.mState == State::ResultsWaiting)
 		{

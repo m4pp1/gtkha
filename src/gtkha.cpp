@@ -74,7 +74,8 @@ struct GtkState
 
 constexpr guint gTimerIntervalS = 1;
 constexpr bool  gTimerDebugExceedTimer = false;
-constexpr bool  gTimerSpam = false;
+constexpr bool  gProfileSpam = false; // our own profiling
+constexpr bool  gTimerSpam = false; // show how frequently we are updated (to debug how stable 'everything else' is)
 constexpr bool  gTimerWarn = true; // imo you'd be mad to turn this off
 
 static void GtkWindowDestroyed(GtkWidget* self, gpointer user_data);
@@ -194,7 +195,7 @@ void GtkWindowDestroyed(GtkWidget* self, gpointer user_data)
 
 TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 {
-	ProfileBlock profile("=> GtkTimerUpdate");
+	ProfileBlock profile("=> GtkTimerUpdate", gProfileSpam ? 0 : ProfileBlock::Flag_Mute);
 	bool continueTimer = true;
 
 	if (!gTimerHandle)
@@ -369,6 +370,7 @@ int main(int argc,char** argv)
 			tests.Run();
 		}
 		#else
+		RefreshHandler::Debug_PerFrameLogging = gProfileSpam;
 		RefreshHandler::Debug_OnlyStateChangeLogging = MessageLoggingEnabled;
 		RefreshHandler::Debug_OnlyQueueLogging = gTimerSpam;
 		RefreshHandler refresh;
