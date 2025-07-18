@@ -151,8 +151,9 @@ void BasicDeviceUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMess
 	else
 		assert(false);
 	ModifyDeviceMessage(*deviceMessage);
-	assert(deviceMessage->mChangedProperty); // possibly we later support ModifyDeviceMessage() nulling this and skipping?
-	source->QueueWorkerMessage(deviceMessage);
+	assert(deviceMessage->mChangedProperty);
+	if (deviceMessage->mChangedProperty != DeviceMessage::PropNone)
+		source->QueueWorkerMessage(deviceMessage);
 
 	// clear mChangedProperty, so caller won't attempt to relay message to our own handler
 	outMessage.mChangedControl = nullptr;

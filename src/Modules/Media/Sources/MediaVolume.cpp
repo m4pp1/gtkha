@@ -19,18 +19,23 @@ void MediaVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std
 	devices.push_back(device);
 }
 
-bool MediaVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
+void MediaVolumeSource::UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const
 {
-	// stub implementation: move to UI_ChangedDeviceProperty() to avoid lag
-	BasicDevice* device = (BasicDevice*)deviceMessage.mDevice;
-	if (deviceMessage.mChangedProperty == &device->mEnabled)
+	BasicDevice& basicDevice = (BasicDevice&)device;
+	if (message.mChangedProperty == &basicDevice.mEnabled)
 	{
-		mMedia.GetPlayer().SetPlaying(device->mEnabled.Get());
+		mMedia.GetPlayer().SetPlaying(basicDevice.mEnabled.Get());
 	}
-	else if (deviceMessage.mChangedProperty == &device->mValue)
+	else if (message.mChangedProperty == &basicDevice.mValue)
 	{
-		mMedia.GetPlayer().SetVolume(device->mValue.Get());
+		mMedia.GetPlayer().SetVolume(basicDevice.mValue.Get());
 	}
 
-	return true;
+	message.mChangedProperty = DeviceMessage::PropNone; // don't queue a message to call Worker_HandleDeviceMessage() later
+}
+
+bool MediaVolumeSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)
+{
+	assert(false);
+	return true; // while this shouldn't get called in the first place, returning false will just lead to more problems
 }
