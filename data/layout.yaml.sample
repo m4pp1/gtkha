@@ -112,6 +112,11 @@ stack:
 
     chooser:
       id: chooser
+    #webview:
+      #url: http://www.google.com/
+      #url: https://mynoise.net/NoiseMachines/xenobiotaGenerativeNoise.php
+      #url: https://www.youtube.com
+      #url: https://www.twitch.tv
 
   grid:
     pageName: Camera

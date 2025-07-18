@@ -9,6 +9,7 @@ set(USE_MPD TRUE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
 set(USE_MPV TRUE)
+set(USE_WEBKIT FALSE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -98,6 +99,12 @@ set(MPV_PACKAGES
 	mpv              #apt: libmpv-dev
 )
 DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/Media/Impl/MPVPlayer" MPV_PACKAGES)
+
+#apt: USE_WEBKIT requirements
+set(WEBKIT_PACKAGES
+	webkit2gtk-4.1   #apt: libwebkit2gtk-4.1-dev
+)
+DEFINE_MODULE(USE_WEBKIT WEBKIT "" WEBKIT_PACKAGES)
 
 #message("src:${src}")
 add_executable(gtkha ${src})

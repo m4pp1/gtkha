@@ -8,6 +8,9 @@
 #include "UI/GTK/Controls/GTKUIContainer.h"
 #include "UI/GTK/Controls/GTKUIFrame.h"
 #include "UI/GTK/Controls/GTKUISeparator.h"
+#ifdef USE_WEBKIT
+#include "UI/GTK/Controls/GTKUIWebView.h"
+#endif
 
 class GtkUIFactory : public UIFactory
 {
@@ -107,6 +110,15 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
+	#ifdef USE_WEBKIT
+	virtual UIWebView* CreateWebView() override
+	{
+		UIWebView* control = new UIWebView;
+		GtkUIWebView* native = new GtkUIWebView(mGlobals, *control);
+		SetupControl(control, native);
+		return control;
+	}
+	#endif
 
 	virtual void ContainerApply(UIBoxContainer& container, const UIBoxContainer::Setup& setup)
 	{

@@ -63,7 +63,11 @@
                 {
                     "name": "GTK_THEME",
                     "value": "Dracula"
-                }
+                },
+				/*{
+                    "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+                    "value": "1"
+                },*/
             ],
             "cwd": "${workspaceFolder}",
             // be able to see stl types in debugger
