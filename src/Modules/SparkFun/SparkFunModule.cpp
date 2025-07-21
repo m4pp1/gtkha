@@ -2,7 +2,9 @@
 // rather than having to hardcode paths into the shebang of the .py files
 
 #include "Modules/SparkFun/SparkFunModule.h"
+#include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/Media/MediaModule.h"
+#include "Util/Config/ConfigFile.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -171,6 +173,41 @@ SparkFunModule::~SparkFunModule()
 	assert(gHelper);
 	delete gHelper;
 	gHelper = nullptr;
+}
+
+void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
+{
+	// ideally this wouldn't be hardcoded, but it's very convenient for us to be able to specify a Device format for it to read into.
+	// - alternatively we ditch ScriptSource and just have something blindly load script data, make no attempt to remap it, 
+	//   then we look up properties within it by name to interpret the event stream and handle payload
+	// - below is a reasonable start though
+	ConfigFileKeyValue scriptKeyValue;
+	scriptKeyValue.m_key = "script";
+	scriptKeyValue.m_value = "./scripts/sparkfun/buttons.py";
+
+	// i don't think we need to set this
+	ConfigFileKeyValue aliasKeyValue;
+	aliasKeyValue.m_key = "alias";
+	aliasKeyValue.m_value = "sparkFunButtons";
+
+	ConfigFileSection section;
+	section.m_keys.push_back(scriptKeyValue);
+	section.m_keys.push_back(aliasKeyValue);
+
+	ScriptSource* scriptSource = new ButtonScriptSource(secretsConfig);
+	scriptSource->Load(section);
+	sources.push_back(scriptSource);
+}
+
+bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
+{
+	if (hNode->mName == "sfButton")
+	{
+		if (!bTest) *outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, init);
+		return true;
+	}
+
+	return false;
 }
 
 void SparkFunModule::Worker_Tick()

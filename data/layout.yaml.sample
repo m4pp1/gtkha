@@ -232,3 +232,9 @@ linear:
     label: Blank\nnow
     sizex: 64
     clickCmd: !ss_blanknow
+
+linear:
+  # what we check for in SparkFunModule::CreateUINode()
+  sfButton:
+    id: 111
+    clickCmd: echo hi

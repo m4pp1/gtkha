@@ -32,8 +32,12 @@ void ScriptDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 //
 //
 
-ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig)
+ScriptSource::ScriptSource(const SecretsReader& secretsConfig)
 	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
+{
+}
+
+void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 {
 	// it's probably sane to know the available properties at this point, so we need to run the script
 	// in practice we only need the first line; the comment line
@@ -134,13 +138,13 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 				if (mDeviceToScriptIndex[deviceIndex] == -1 &&
 					def.mFlags & PropertyDef::Flag_ScriptMandatory)
 				{
-					printf("%s: script did not provide data", def.mName);
+					printf("%s: script did not provide data\n", def.mName);
 					ok = false;
 				}
 			}
 			if (mIDScriptIndex == -1)
 			{
-				printf("id: script did not provide data");
+				printf("id: script did not provide data\n");
 				ok = false;
 			}
 
@@ -162,14 +166,22 @@ ScriptSource::ScriptSource(const SecretsReader& secretsConfig, const ConfigFileS
 void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::string list = mScript + " list"; // TODO: -list or list?
+	//printf("running %s\n", list.c_str());
 	if (FILE* pipe = popen(list.c_str(), "r"))
 	{
+		int numMandatoryValues = 1; // index is mandatory
+		for(const PropertyDef& def : mDeviceReflectData.mDefs)
+			if (def.mFlags & PropertyDef::Flag_ScriptMandatory)
+				numMandatoryValues++;
+
 		char buf[256];
 		while (fgets(buf, sizeof(buf), pipe))
 		{
 			if (strlen(buf) <= 1)
 				continue;
 			buf[strlen(buf)-1] = 0; // remove \n
+
+			//printf("- got %s\n", buf);
 
 			if (buf[0] == '#')
 				continue;
@@ -181,14 +193,16 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			bool enabled = false;
 			float value = 0;
 			bool hasValue = true;
+			int mandatoryValuesFound = 0;
 
-			ScriptDevice* device = (ScriptDevice*)CreateDevice();
+			Device* device = CreateDevice();
 			int scriptIndex = 0;
 			for(char* token = strtok(buf, delimit); token; token = strtok(nullptr, delimit), scriptIndex++)
 			{
 				if (scriptIndex == mIDScriptIndex)
 				{
 					device->mSourceID = token;
+					mandatoryValuesFound++;
 				}
 				else
 				{
@@ -228,10 +242,12 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 						}
 						break;
 					}
+
+					mandatoryValuesFound++;
 				}
 			}
 
-			if (scriptIndex == mScriptToDeviceIndex.size())
+			if (mandatoryValuesFound >= numMandatoryValues)
 			{
 				device->mIniID = device->mName.Get();
 

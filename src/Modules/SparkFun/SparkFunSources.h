@@ -1,0 +1,88 @@
+#pragma once
+#include "common.h"
+#include "Device/Derived/Sources/Script/Script.h"
+#include "Loader/Layout/Node/UI/UILayoutNode.h"
+
+// Reflectable format for ScriptSource to populate
+// - properties here are for not for the instance (eg. no 'clicked')
+//   but what we want to match against the script output
+// - any reflected properties with PropertyDef::Flag_Script 
+//   will be remapped by ScriptSource
+struct ButtonScriptDevice : public Device
+{
+	ButtonScriptDevice(DeviceFactory* owner) : Device(owner) {}
+
+	BoolPropertyData mLED;
+	FixedStringPropertyData mEvents;
+
+	virtual THash GetType() const override { return 'Dsfb'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		Device::Reflect(data); //<< afaik at one point i used to mask out the flags of label, let's just not call the baseclass << nope, we need name unfortunately
+		_Add(data, "led",    &mLED,    PropertyDef::Flag_Script); 
+		_Add(data, "events", &mEvents, PropertyDef::Flag_Script);
+	}
+};
+
+// ScriptSource will do everything we need, we just need to customize its CreateDevice()
+class ButtonScriptSource : public ScriptSource
+{
+public:
+	// nothing happens here, but ScriptSource::Load() will use scriptConfig
+	ButtonScriptSource(const SecretsReader& secretsConfig)
+		: ScriptSource(secretsConfig)
+	{
+	}
+
+	virtual Device* CreateDevice() override { return new ButtonScriptDevice(this); }
+	/*virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override
+	{
+		printf("i live!\n");
+		ScriptSource::Worker_Populate(workerData, devices);
+	}*/
+
+protected:
+	// this part of ScriptSource is currently tied to BasicDevice
+	// - it is instigated by a UILayoutNode sending a DeviceMessage
+	// - when called, it will call: <script> <set> <data from DeviceMessage>
+	//   probably instead it should have just looked up reflection data for deviceMessage.mChangedProperty,
+	//   converted it to a string and catenated it to the end (ie. basically what it does now, but the condition changes
+	//   from a property comparison to a property type check)
+	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override
+	{
+		// since we don't have ui, this won't be called
+		// but tbh we probably should reuse the code - to call the script - once it's less BasicDevice specific
+		assert(false);
+		return true;
+	}
+};
+
+// - UILayoutNode will automatically be created when we see its node name in a yaml file
+//   which we catch via SparkFunModule::CreateUINode()
+// - we define all the per-instance payload here
+class SparkFunUILayoutNode : public UILayoutNode
+{
+public:
+	virtual THash GetType() const override { return 'Lsfb'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		_Add(data, "clickCmd", &mClickCmd);
+	}
+
+	SparkFunUILayoutNode();
+	~SparkFunUILayoutNode();
+
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
+
+protected:
+	// InternalCreateControls() should create nothing: we don't have any controls
+	// ManuallyCopyNonPropertyDataToUIControls(): nothing
+	// UIEvent(): since we have no controls, we can't be called back
+
+	// process ButtonScriptDevice::mEvents here, and send out mClickCmd
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
+
+private:
+	FixedStringPropertyData mClickCmd;
+	Device* mDevice;
+};

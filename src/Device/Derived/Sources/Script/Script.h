@@ -29,7 +29,8 @@ struct ScriptDevice : BasicDevice
 class ScriptSource : public Source
 {
 public:
-	ScriptSource(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig);
+	ScriptSource(const SecretsReader& secretsConfig);
+	void Load(const ConfigFileSection& scriptConfig); // calls CreateDevice() which ideally we can override in derived classes
 
 	virtual Device* CreateDevice() override { return new ScriptDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ScriptDeviceUI(device, uiFactory); }

@@ -21,6 +21,9 @@ public:
 	SparkFunModule(const InitParams& initParams);
 	virtual ~SparkFunModule();
 
+	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
+	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
+
 	virtual void Worker_Tick() override;
 	virtual void Main_Tick() override;
 
