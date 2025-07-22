@@ -1,5 +1,6 @@
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Loader/Main.h"
+#include "Device/Refresh.h"
 
 SparkFunUILayoutNode::SparkFunUILayoutNode()
 	: UILayoutNode()
@@ -8,6 +9,7 @@ SparkFunUILayoutNode::SparkFunUILayoutNode()
 
 SparkFunUILayoutNode::~SparkFunUILayoutNode()
 {
+	RefreshHandler::Static_RemoveRefreshable(this);
 	delete mDevice;
 }
 
