@@ -6,7 +6,6 @@
 #include "Util/Exec.h" // Exec::TStringArray
 #include "Util/Config/ConfigFile.h"
 
-class  SparkFunHelper;
 class  MediaModule;
 struct Device;
 
@@ -37,10 +36,6 @@ public:
 	// Refreshable
 	virtual void RefreshStarted() override;
 	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
-
-protected:
-	friend class SparkFunHelper;
-	static void Helper_ThreadCallback(const SparkFunState& state);
 
 private:
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);

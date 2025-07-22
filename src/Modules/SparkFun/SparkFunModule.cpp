@@ -162,12 +162,6 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	}
 }
 
-void SparkFunModule::Worker_Tick()
-{
-	Helper_ThreadCallback(mState);
-}
-
-// see SparkFunHelper comment re: display noise when setting lum
 void SparkFunModule::Main_Tick()
 {
 	{
@@ -217,7 +211,7 @@ void SparkFunModule::Main_Tick()
 	}
 }
 
-void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
+void SparkFunModule::Worker_Tick()
 {
 	// update text
 	char cmdBuffer[256];
@@ -225,17 +219,17 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	constexpr size_t detailWidth = 40;
 	sprintf(cmdBuffer, "./scripts/sparkfun/lcds.py set %d text \"%s     %7s%s%-.*s\"", 
 		LCDDevice_ID,
-		state.mTimeText.c_str(),
-		state.mTempText.c_str(),
-		state.mMPDText.c_str(),
+		mState.mTimeText.c_str(),
+		mState.mTempText.c_str(),
+		mState.mMPDText.c_str(),
 		detailWidth,
-		state.mDetail.c_str());
+		mState.mDetail.c_str());
 #else		
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set %d text \"%s %7s%s\"", 
 		LCDDevice_ID,
-		state.mTimeText.c_str(),
+		mState.mTimeText.c_str(),
 		temp,
-		state.mMPDText.c_str());
+		mState.mMPDText.c_str());
 #endif
 	system(cmdBuffer);
 }
