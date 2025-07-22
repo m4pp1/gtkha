@@ -101,9 +101,7 @@ void AddSources(const SecretsReader& secretsConfig, const ModulesReader& modules
 
 		if (sectionName == "script")
 		{
-			ScriptSource* script = new ScriptSource(secretsConfig);
-			script->Load(moduleSection);
-			AddSource(script);
+			AddSource(ScriptSource::Create(secretsConfig, moduleSection));
 		}
 	}
 	#endif

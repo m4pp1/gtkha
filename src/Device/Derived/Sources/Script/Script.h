@@ -29,8 +29,16 @@ struct ScriptDevice : BasicDevice
 class ScriptSource : public Source
 {
 public:
+	// helper to handle wrap construction and Load() call, which needs to call virtuals
+	template<typename T = ScriptSource>
+	static T* Create(const SecretsReader& secretsConfig, const ConfigFileSection& scriptConfig)
+	{
+		T* scriptSource = new T(secretsConfig);
+		scriptSource->Load(scriptConfig);
+		return scriptSource;
+	}
+
 	ScriptSource(const SecretsReader& secretsConfig);
-	void Load(const ConfigFileSection& scriptConfig); // calls CreateDevice() which ideally we can override in derived classes
 
 	virtual Device* CreateDevice() override { return new ScriptDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new ScriptDeviceUI(device, uiFactory); }
@@ -39,6 +47,8 @@ public:
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
+	void Load(const ConfigFileSection& scriptConfig);
+
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }
 

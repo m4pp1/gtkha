@@ -194,9 +194,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	section.m_keys.push_back(scriptKeyValue);
 	section.m_keys.push_back(aliasKeyValue);
 
-	ScriptSource* scriptSource = new ButtonScriptSource(secretsConfig);
-	scriptSource->Load(section);
-	sources.push_back(scriptSource);
+	sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, section));
 }
 
 bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
