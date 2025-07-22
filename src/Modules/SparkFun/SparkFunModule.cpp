@@ -195,13 +195,31 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	section.m_keys.push_back(aliasKeyValue);
 
 	sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, section));
+
+	// next
+	section.m_keys[0].m_value = "./scripts/sparkfun/twists.py";
+	section.m_keys[1].m_value = "sparkFunTwists";
+	sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, section));
 }
 
 bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
 	if (hNode->mName == "sfButton")
 	{
-		if (!bTest) *outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, init);
+		if (!bTest)
+		{
+			SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, "sparkFunButtons");
+			*outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
+		}
+		return true;
+	}
+	else if (hNode->mName == "sfTwist")
+	{
+		if (!bTest)
+		{
+			SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, "sparkFunTwists");
+			*outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
+		}
 		return true;
 	}
 

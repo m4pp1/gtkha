@@ -18,9 +18,9 @@ bool SparkFunUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& in
 	if (!UILayoutNode::Load(hNode, init))
 		return false;
 
-	// we need some kind of Device, so we can be id matched
-	std::string sourceName("sparkFunButtons"); // has to match what we set in SparkFunModule::AddSources()
-	mDevice = CreateRefreshableDevice(this, sourceName, hNode, init.mRefresh);
+	SparkFunLayoutNodeInitData& sparkFunInit = (SparkFunLayoutNodeInitData&)init;
+
+	mDevice = CreateRefreshableDevice(this, sparkFunInit.mSourceName, hNode, init.mRefresh);
 	assert(mDevice); // we couldn't find our own factory, or no 'id' was specified
 	return (mDevice != nullptr);
 }
@@ -33,7 +33,7 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 	ButtonScriptDevice* buttonScriptDevice = (ButtonScriptDevice*)sourceDevice;
 
 	const char* events = buttonScriptDevice->mEvents.Get();
-	if (strcmp(events, "none"))
+	if (strcmp(events, "none")) // should really be checking for "clicked", other things can also happen
 	{
 		printf("%s\n", mClickCmd.Get());
 	}

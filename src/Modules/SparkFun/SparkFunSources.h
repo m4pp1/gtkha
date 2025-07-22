@@ -69,6 +69,17 @@ public:
 		_Add(data, "clickCmd", &mClickCmd);
 	}
 
+	struct SparkFunLayoutNodeInitData : LayoutNodeInitData
+	{
+		SparkFunLayoutNodeInitData(const LayoutNodeInitData& baseInit, const std::string& sourceName)
+			: LayoutNodeInitData(baseInit)
+			, mSourceName(sourceName)
+		{
+		}
+
+		std::string mSourceName;
+	};
+
 	SparkFunUILayoutNode();
 	~SparkFunUILayoutNode();
 

@@ -238,3 +238,9 @@ linear:
   sfButton:
     id: 111
     clickCmd: echo hi
+  sfButton:
+    id: 112
+    clickCmd: echo woo
+  sfTwist:
+    id: any
+    clickCmd: echo yay

@@ -1,4 +1,5 @@
 #!/home/mappy/sparkenv/bin/python3
+# see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 import qwiic_button
 import sys
 
