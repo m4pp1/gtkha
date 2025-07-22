@@ -44,9 +44,11 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 			printf("%s\n", mClickCmd.Get());
 		}
 	}
+	#if 0
 	else
 	{
 		// is some other kind of source
 		printf("flag:%d value:%.02f text:%s\n", buttonScriptDevice->mFlag.Get(), buttonScriptDevice->mValue.Get(), buttonScriptDevice->mText.Get());
 	}
+	#endif
 }

@@ -74,5 +74,5 @@ elif args[0] == "set":
 	id = args[1]
 	key = args[2]
 	value = args[3]
-	print("set " + id + " " + key + " to " + value)
+	#print("set " + id + " " + key + " to " + value)
 	set(id, key, value)

@@ -177,7 +177,13 @@ public:
 	void AddRefreshable(const RegisteredRefreshable& newReg)
 	{
 		for(const RegisteredRefreshable& oldReg : mRefreshables)
-			assertm(newReg.mRefreshable != oldReg.mRefreshable, "refreshable already registered"); // be aware both Device and mIsDynamic can register
+		{
+			bool alreadyExists = 
+				newReg.mRefreshable == oldReg.mRefreshable &&
+				newReg.mOptionalFilter == oldReg.mOptionalFilter;
+
+			assertm(!alreadyExists, "refreshable already registered"); // be aware both Device and mIsDynamic can register
+		}
 
 		mRefreshables.push_back(newReg);
 	}
@@ -322,12 +328,11 @@ void RefreshHandler::RemoveDeviceRefreshable(Refreshable* refreshable)
 {
 	for(RefreshThread* iterThread : mThreads)
 	{
-		for(std::vector<RefreshThread::RegisteredRefreshable>::iterator regIter = iterThread->mRefreshables.begin(); regIter != iterThread->mRefreshables.end(); ++regIter)
+		for(std::vector<RefreshThread::RegisteredRefreshable>::iterator regIter = iterThread->mRefreshables.begin(); regIter != iterThread->mRefreshables.end();)
 			if (regIter->mRefreshable == refreshable)
-			{
-				iterThread->mRefreshables.erase(regIter);
-				return;
-			}
+				regIter = iterThread->mRefreshables.erase(regIter);
+			else
+				++regIter;
 	}
 }
 

@@ -4,20 +4,11 @@
 #include "Modules/SparkFun/SparkFunModule.h"
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/Media/MediaModule.h"
+#include "Device/Refresh.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
 #include <mutex>
-
-// TODO: some way of indicating the child task should be killed with the parent task
-// atexit() wasn't triggered when we are killed from the debugger
-static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
-
-static const char* gChildArgs[] = 
-{
-	"./scripts/sparkfun/server.py",
-	nullptr,
-};
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
@@ -28,150 +19,24 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 float SparkFunModule::gLum = 0.1f;
 bool  SparkFunModule::gLumDirty = false;
 
-// - prior to the helper, the worker thread fired Bangs which ran Exec()
-//   while the main thread fought it by sending other commands.
-//   i observed garbage on the lcd and assumed this was the cause
-// - however with this code, we use mutexes to make sure we 
-//   - don't run two 'client' commands at the same time
-//   - also don't run anything blocking on the main thread
-// - however, we still get the display noise
-//   it turns out that changing the lcd lum
-//   trashes existing text on the display (confirmed in python)
-// - i explored doing the lum set and the text set together
-//   (from the thread's callback) but this just reduces the lcd lum
-//   update rate to a second and tbh doesn't solve the corruption anyway
-// - it's at least now right, even if it didn't help :P
-class SparkFunHelper
-{
-public:
-	SparkFunHelper()
-		: mThread(&SparkFunHelper::ThreadFunc, this)
-	{
-	}
-
-	~SparkFunHelper()
-	{
-		printf("SparkFunHelper: waiting for thread to finish\n");
-		{
-			std::lock_guard<std::mutex> lock(mStateMutex);
-			mQuit = true;
-		}
-		mThread.join();
-		printf("SparkFunHelper: thread finished\n");
-	}
-
-	// State
-	void SetState(const SparkFunState& State)
-	{
-		std::lock_guard<std::mutex> lock(mStateMutex);
-		mState = State;
-	}
-
-	// Callback: we'd like to register a callback function.
-	// that callback will be fired on *our* mThread
-	// (placement of that code is largely historical)
-	typedef void (*Callback)(const SparkFunState& state);
-	void SetCallback(Callback callback) { mCallback = callback; }
-
-	// ClientExec(): allows other things to call 'client',
-	// but the mutex ensures nothing else is calling it
-	int ClientExec(const char* cmd, bool mute, Exec::TStringArray* outStrings)
-	{
-		std::lock_guard<std::mutex> lock(mClientMutex);
-
-		return Exec::Run(cmd, mute, outStrings);
-	}
-
-private:
-	// only exists for parity with SetState()
-	void GetState(SparkFunState& outState)
-	{
-		std::lock_guard<std::mutex> lock(mStateMutex);
-		outState = mState;
-	}
-
-	void ThreadFunc()
-	{
-		pthread_setname_np(pthread_self(), "SparkFunHelper");
-
-		while(!mQuit)
-		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // MessageWorker.h seemed to work out better with sleep at start
-
-			// copy state to local, with minimal lock
-			SparkFunState newState;
-			GetState(newState);
-
-			// now run the callback
-			{
-				std::lock_guard<std::mutex> lock(mClientMutex);
-				(mCallback)(newState);
-			}
-		}
-	}
-
-	// thread
-	std::thread mThread;
-	bool mQuit = false;
-
-	// any state access is guarded by mStateMutex
-	std::mutex mStateMutex;
-	SparkFunState mState;
-
-	Callback mCallback;
-
-	// anything external which needs to interact with the client, should lock this mutex first
-	// ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
-	std::mutex mClientMutex;
-} *gHelper = nullptr;
+constexpr int TempDevice_ID = 119;
+constexpr int LCDDevice_ID = 114;
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
-	, mServer(gChildArgs, gKillCmd)
 	, mTransientConfig(initParams.mTransientConfig)
 {
 	RegisterForTick(initParams.mRefreshHandler);
 
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
-	printf("SparkFun: waiting for server\n");
-	sleep(1);
-	if (!mServer.IsRunning())
-	{
-		printf("SparkFun: failed to start server\n");
-		exit(1);
-	}
-	else
-	{
-		printf("SparkFun: server launched successfully\n");
-	}
-
-	// helper
-	// re globals: since Bangs are static methods, either 'this' or the SparkFunThread need to be static
-	assert(!gHelper);
-	gHelper = new SparkFunHelper;
-	gHelper->SetCallback(&SparkFunModule::Helper_ThreadCallback);
-
 	// register bangs
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
-
-	// design violating call to do the initial set, before we start getting threads involved
-	const char* configLum = mTransientConfig.ReadValue("sparkfun", "lum");
-	if (configLum)
-	{
-		sscanf(configLum, "%f", &gLum);
-
-		Bang_SetLum(configLum, nullptr);
-		gLumDirty = false;
-	}
 }
 
 SparkFunModule::~SparkFunModule()
 {
-	assert(gHelper);
-	delete gHelper;
-	gHelper = nullptr;
 }
 
 UILayoutNode* SparkFunModule::Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
@@ -213,7 +78,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -223,7 +88,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mLCDSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 }
 
@@ -243,49 +108,85 @@ bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNo
 	return false;
 }
 
+void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	RefreshHandler& refresh = RefreshHandler::Static_Get();
+
+	mTempDevice = mTempSource->CreateDevice();
+	mTempDevice->mIniID = std::to_string(TempDevice_ID);
+	refresh.AddDeviceRefreshable(this, 1.0f, mTempSource, mTempDevice);
+
+	mLCDDevice = mLCDSource->CreateDevice();
+	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
+	refresh.AddDeviceRefreshable(this, 1.0f, mLCDSource, mLCDDevice);
+}
+
+void SparkFunModule::DestroyMainWindow()
+{
+	RefreshHandler::Static_RemoveRefreshable(this);
+
+	delete mTempDevice;
+	delete mLCDDevice;
+}
+
+void SparkFunModule::RefreshStarted()
+{
+	if (gLumDirty)
+	{
+		printf("writing gLum=%.02f\n", gLum);
+
+		char cmdBuffer[256];
+		sprintf(cmdBuffer, "./scripts/sparkfun/lcds.py set %d value %.02f", LCDDevice_ID, gLum);
+		system(cmdBuffer);
+
+		gLumDirty = false;
+	}
+}
+
+void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
+{
+	if (sourceDevice->mIniID == mTempDevice->mIniID)
+	{
+		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
+
+		char tempText[256];
+		sprintf(tempText, "%.02fc", buttonDevice->mValue.Get());
+
+		mState.mTempText = tempText;
+	}
+	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
+	{
+		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
+
+		gLum = buttonDevice->mValue.Get();
+	}
+}
+
 void SparkFunModule::Worker_Tick()
 {
-	float fTemp = 0;
-
-	// read the temperature (since this command requires a read at the end, it's relatively slow)
-	char temp[64] = {0};
-	if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
-	{
-		char buf[256];
-		if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-		{
-			buf[strlen(buf)-1] = 0; // remove \n
-
-			// read temp
-			sscanf(buf, "%f", &fTemp);
-		}
-		pclose(pipe);
-	}
-
-	mTemp = fTemp;
+	Helper_ThreadCallback(mState);
 }
 
 // see SparkFunHelper comment re: display noise when setting lum
 void SparkFunModule::Main_Tick()
 {
 	{
-		SparkFunState state;
-
 		{
 			time_t timer = time(NULL);
 			struct tm* tm_info = localtime(&timer);
 			char timeBuffer[64];
 			strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
-			state.mTimeText = timeBuffer;
+			mState.mTimeText = timeBuffer;
 		}
-		
+
+		/* set elsewhere
 		{
 			char tempText[256];
 			sprintf(tempText, "%.02fc", mTemp);
 
-			state.mTempText = tempText;
-		}
+			mState.mTempText = tempText;
+		}*/
 
 		{
 			char mpdText[256] = { 0 };
@@ -309,21 +210,10 @@ void SparkFunModule::Main_Tick()
 					curr / 60, curr % 60);
 				#endif
 
-				state.mMPDText = mpdText;
-				state.mDetail = mpdState.mDetail;
+				mState.mMPDText = mpdText;
+				mState.mDetail = mpdState.mDetail;
 			}
 		}
-
-		gHelper->SetState(state);   
-	}
-
-	if (gLumDirty)
-	{
-		gLumDirty = false;
-
-		char lumStr[64];
-		sprintf(lumStr, "%.02f", gLum);
-		mTransientConfig.SetValue("sparkfun", "lum", lumStr);
 	}
 }
 
@@ -333,14 +223,16 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
 	constexpr size_t detailWidth = 40;
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-.*s\"", 
+	sprintf(cmdBuffer, "./scripts/sparkfun/lcds.py set %d text \"%s     %7s%s%-.*s\"", 
+		LCDDevice_ID,
 		state.mTimeText.c_str(),
 		state.mTempText.c_str(),
 		state.mMPDText.c_str(),
 		detailWidth,
 		state.mDetail.c_str());
 #else		
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set %d text \"%s %7s%s\"", 
+		LCDDevice_ID,
 		state.mTimeText.c_str(),
 		temp,
 		state.mMPDText.c_str());
@@ -351,18 +243,19 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
-	return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
+	char lumStr[64];
+	sprintf(lumStr, "%.02f", gLum);
+	outStrings->push_back(lumStr);
+
+	return 0;
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
-	char cmd[512];
-	sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
-	
 	gLum = atof(args);
 	gLumDirty = true;
 
-	return gHelper->ClientExec(cmd, true, outStrings);
+	return 0;
 }

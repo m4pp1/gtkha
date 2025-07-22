@@ -244,8 +244,7 @@ linear:
   sfTwist:
     id: 63
     clickCmd: echo yay
-  sfTemp:
-    id: 119
-  sfLCD:
-    id: 114
-    
+  #sfTemp:
+  #  id: 119
+  #sfLCD:
+  #  id: 114

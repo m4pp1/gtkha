@@ -1,12 +1,14 @@
 #pragma once
 #include "common.h"
 #include "Modules/Module.h"
+#include "Device/Refreshable.h"
 #include "Util/ChildProcess.h"
 #include "Util/Exec.h" // Exec::TStringArray
 #include "Util/Config/ConfigFile.h"
 
-class SparkFunHelper;
-class MediaModule;
+class  SparkFunHelper;
+class  MediaModule;
+struct Device;
 
 struct SparkFunState
 {
@@ -16,17 +18,25 @@ struct SparkFunState
 	std::string mDetail;
 };
 
-class SparkFunModule : public Module
+class SparkFunModule : public Module, public Refreshable
 {
 public:
 	SparkFunModule(const InitParams& initParams);
 	virtual ~SparkFunModule();
 
+	// Module
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+	virtual void DestroyMainWindow() override;
+
 	virtual void Worker_Tick() override;
 	virtual void Main_Tick() override;
+
+	// Refreshable
+	virtual void RefreshStarted() override;
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 
 protected:
 	friend class SparkFunHelper;
@@ -37,14 +47,13 @@ private:
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 private:
-	ChildProcess mServer;
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;
 
-	float mTemp = 0;
-
 	static float gLum;
 	static bool  gLumDirty;
+
+	SparkFunState mState;
 
 	struct ScriptDef
 	{
@@ -73,4 +82,10 @@ private:
 	std::vector<ScriptDef> mDefs;
 
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
+
+	Source* mTempSource;
+	Device* mTempDevice;
+
+	Source* mLCDSource;
+	Device* mLCDDevice;
 };
