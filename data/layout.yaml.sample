@@ -242,5 +242,5 @@ linear:
     id: 112
     clickCmd: echo woo
   sfTwist:
-    id: any
+    id: 63
     clickCmd: echo yay

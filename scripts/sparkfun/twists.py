@@ -2,6 +2,7 @@
 # see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 import qwiic_twist
 import sys
+from collections import OrderedDict
 
 def log(text):
 	sys.stderr.write(text + "\n")
@@ -11,35 +12,38 @@ def list():
 	# note also that it will match by name (and not id, confusingly)
 	print("#id:string,name:string,led:bool,events:string")
 
+	# get ids
+	duped_ids = qwiic_twist.QwiicTwist.available_addresses
+	ids = OrderedDict((x, True) for x in duped_ids).keys()
+
 	# output devices and states
-	device = qwiic_twist.QwiicTwist()
-	if device.begin():
-		# we don't support multiple devices yet
-		id="any"
-		# led
-		led_on = device.get_red() > 0
-		# build events
-		events = ""
-		# click
-		if device.was_clicked():
-			events += "clicked"
-			# clear event
-			device.since_last_press(0)
-		# twist
-		if device.has_moved():
-			delta = device.get_diff(True)
-			if delta > 32767:
-				delta = -(65536 - delta)
-			if events != "":
-				events += "|"
-			events += "scroll:"+str(delta)
-		# strtok() doesn't like getting empty data
-		if events == "":
-			events = "none"
-		print(str(id) + "," + str(id) + "," + str(led_on) + "," + events)
+	for id in ids:
+		device = qwiic_twist.QwiicTwist(id)
+		if device.begin():
+			# led
+			led_on = device.get_red() > 0
+			# build events
+			events = ""
+			# click
+			if device.was_clicked():
+				events += "clicked"
+				# clear event
+				device.since_last_press(0)
+			# twist
+			if device.has_moved():
+				delta = device.get_diff(True)
+				if delta > 32767:
+					delta = -(65536 - delta)
+				if events != "":
+					events += "|"
+				events += "scroll:"+str(delta)
+			# strtok() doesn't like getting empty data
+			if events == "":
+				events = "none"
+			print(str(id) + "," + str(id) + "," + str(led_on) + "," + events)
 
 def setLed(id, value):
-	device = qwiic_twist.QwiicTwist() # ignore id
+	device = qwiic_twist.QwiicTwist(int(id))
 	if device.begin():
 		lum = 0
 		if value == "1":
@@ -48,8 +52,6 @@ def setLed(id, value):
 		device.set_red(lum)
 		device.set_green(lum)
 		device.set_blue(lum)
-	else:
-		print("fail")
 
 def set(id, key, value):
 	if key == "led":
