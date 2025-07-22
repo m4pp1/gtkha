@@ -2,17 +2,19 @@
 # see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 import qwiic_button
 import sys
+from collections import OrderedDict
 
 def log(text):
 	sys.stderr.write(text + "\n")
 
 def list():
-	# find a way to avoid hardcoding this!
-	ids = [ 111, 112 ]
-
 	# output format (annoyingly we MUST specify an id and a name or Script breaks)
 	# note also that it will match by name (and not id, confusingly)
 	print("#id:string,name:string,led:bool,events:string")
+
+	# get ids (note: a lot of these will fail)
+	duped_ids = qwiic_button.QwiicButton.available_addresses
+	ids = OrderedDict((x, True) for x in duped_ids).keys()
 
 	# output devices and states
 	for id in ids:
