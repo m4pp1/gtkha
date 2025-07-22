@@ -47,12 +47,12 @@ def list():
 			print(str(id) + "," + str(id) + "," + str(led_on) + "," + events)
 
 def setLed(id, value):
-	button = qwiic_button.QwiicButton(id)
+	button = qwiic_button.QwiicButton(int(id))
 	if button.begin():
 		if value == "1":
 			button.LED_on(100)
 		else:
-			button.LED_off(100)
+			button.LED_off()
 
 def set(id, key, value):
 	if key == "led":
