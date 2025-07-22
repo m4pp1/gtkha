@@ -3,6 +3,7 @@
 #include "Modules/Module.h"
 #include "Util/ChildProcess.h"
 #include "Util/Exec.h" // Exec::TStringArray
+#include "Util/Config/ConfigFile.h"
 
 class SparkFunHelper;
 class MediaModule;
@@ -44,4 +45,32 @@ private:
 
 	static float gLum;
 	static bool  gLumDirty;
+
+	struct ScriptDef
+	{
+		std::string mScriptPath; // path to script to run
+		std::string mName;       // 'alias' value for Source and type name for UILayoutNode
+		UILayoutNode* (*mNodeFactoryFunc)(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
+
+		ConfigFileSection CreateSection()
+		{
+			ConfigFileKeyValue scriptKeyValue;
+			scriptKeyValue.m_key = "script";
+			scriptKeyValue.m_value = mScriptPath;
+
+			// i don't think we need to set this
+			ConfigFileKeyValue aliasKeyValue;
+			aliasKeyValue.m_key = "alias";
+			aliasKeyValue.m_value = mName;
+
+			ConfigFileSection section;
+			section.m_keys.push_back(scriptKeyValue);
+			section.m_keys.push_back(aliasKeyValue);
+
+			return section;
+		}
+	};
+	std::vector<ScriptDef> mDefs;
+
+	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 };

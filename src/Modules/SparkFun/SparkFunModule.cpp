@@ -4,7 +4,6 @@
 #include "Modules/SparkFun/SparkFunModule.h"
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/Media/MediaModule.h"
-#include "Util/Config/ConfigFile.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -175,52 +174,50 @@ SparkFunModule::~SparkFunModule()
 	gHelper = nullptr;
 }
 
+UILayoutNode* SparkFunModule::Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
+{
+	SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, def.mName);
+	return parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
+}
+
 void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	// ideally this wouldn't be hardcoded, but it's very convenient for us to be able to specify a Device format for it to read into.
-	// - alternatively we ditch ScriptSource and just have something blindly load script data, make no attempt to remap it, 
-	//   then we look up properties within it by name to interpret the event stream and handle payload
-	// - below is a reasonable start though
-	ConfigFileKeyValue scriptKeyValue;
-	scriptKeyValue.m_key = "script";
-	scriptKeyValue.m_value = "./scripts/sparkfun/buttons.py";
+	// possibly we could load this from modules.ini files, but we lose the ability to specify node factory and derived ScriptSource.
+	// it's also possible we could replace ScriptSource with another loader which creates the reflected struct dynamically (still deriving Device).
+	// below is a reasonable start though
 
-	// i don't think we need to set this
-	ConfigFileKeyValue aliasKeyValue;
-	aliasKeyValue.m_key = "alias";
-	aliasKeyValue.m_value = "sparkFunButtons";
+	{
+		ScriptDef def;
+		def.mScriptPath = "./scripts/sparkfun/buttons.py";
+		def.mName = "sfButton";
+		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
+		mDefs.push_back(def);
 
-	ConfigFileSection section;
-	section.m_keys.push_back(scriptKeyValue);
-	section.m_keys.push_back(aliasKeyValue);
+		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+	}
 
-	sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, section));
+	{
+		ScriptDef def;
+		def.mScriptPath = "./scripts/sparkfun/twists.py";
+		def.mName = "sfTwist";
+		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
+		mDefs.push_back(def);		
 
-	// next
-	section.m_keys[0].m_value = "./scripts/sparkfun/twists.py";
-	section.m_keys[1].m_value = "sparkFunTwists";
-	sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, section));
+		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+	}
 }
 
 bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
-	if (hNode->mName == "sfButton")
+	for(const ScriptDef& def : mDefs)
 	{
-		if (!bTest)
+		if (hNode->mName == def.mName)
 		{
-			SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, "sparkFunButtons");
-			*outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
+			if (!bTest)
+				*outNode = def.mNodeFactoryFunc(def, hNode, parentLayoutNode, init);
+
+			return true;
 		}
-		return true;
-	}
-	else if (hNode->mName == "sfTwist")
-	{
-		if (!bTest)
-		{
-			SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, "sparkFunTwists");
-			*outNode = parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
-		}
-		return true;
 	}
 
 	return false;
