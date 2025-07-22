@@ -205,6 +205,26 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
+
+	{
+		ScriptDef def;
+		def.mScriptPath = "./scripts/sparkfun/temps.py";
+		def.mName = "sfTemp";
+		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
+		mDefs.push_back(def);		
+
+		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+	}
+
+	{
+		ScriptDef def;
+		def.mScriptPath = "./scripts/sparkfun/lcds.py";
+		def.mName = "sfLCD";
+		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
+		mDefs.push_back(def);		
+
+		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+	}
 }
 
 bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)

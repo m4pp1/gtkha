@@ -4,6 +4,7 @@
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 // Reflectable format for ScriptSource to populate
+// - clumsy uber-struct containing super-set of properties needed for all types
 // - properties here are for not for the instance (eg. no 'clicked')
 //   but what we want to match against the script output
 // - any reflected properties with PropertyDef::Flag_Script 
@@ -12,14 +13,18 @@ struct ButtonScriptDevice : public Device
 {
 	ButtonScriptDevice(DeviceFactory* owner) : Device(owner) {}
 
-	BoolPropertyData mLED;
+	BoolPropertyData        mFlag;
+	FloatPropertyData       mValue;
+	FixedStringPropertyData mText;
 	FixedStringPropertyData mEvents;
 
 	virtual THash GetType() const override { return 'Dsfb'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
-		Device::Reflect(data); //<< afaik at one point i used to mask out the flags of label, let's just not call the baseclass << nope, we need name unfortunately
-		_Add(data, "led",    &mLED,    PropertyDef::Flag_Script); 
+		Device::Reflect(data);
+		_Add(data, "flag",   &mFlag,   PropertyDef::Flag_Script); 
+		_Add(data, "value",  &mValue,  PropertyDef::Flag_Script); 
+		_Add(data, "text",   &mText,   PropertyDef::Flag_Script); 
 		_Add(data, "events", &mEvents, PropertyDef::Flag_Script);
 	}
 };

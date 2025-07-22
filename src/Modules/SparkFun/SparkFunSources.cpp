@@ -33,8 +33,20 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 	ButtonScriptDevice* buttonScriptDevice = (ButtonScriptDevice*)sourceDevice;
 
 	const char* events = buttonScriptDevice->mEvents.Get();
-	if (strcmp(events, "none")) // should really be checking for "clicked", other things can also happen
+	if (strlen(events))
 	{
-		printf("%s\n", mClickCmd.Get());
+		// is an event source, eg. buttons,twists
+		if (!strcmp(events, "none"))
+		{
+		}
+		else // should really be checking for "clicked", other things can also happen
+		{
+			printf("%s\n", mClickCmd.Get());
+		}
+	}
+	else
+	{
+		// is some other kind of source
+		printf("flag:%d value:%.02f text:%s\n", buttonScriptDevice->mFlag.Get(), buttonScriptDevice->mValue.Get(), buttonScriptDevice->mText.Get());
 	}
 }

@@ -24,10 +24,9 @@ def log(text):
 def list():
 	# output format (annoyingly we MUST specify an id and a name or Script breaks)
 	# note also that it will match by name (and not id, confusingly)
-	print("#id:string,name:string,bri:float,text:string")
+	print("#id:string,name:string,value:float,text:string")
 
 	# get ids
-	print("reading ids")
 	duped_ids = qwiic_serlcd.QwiicSerlcd.available_addresses
 	ids = OrderedDict((x, True) for x in duped_ids).keys()
 
@@ -37,17 +36,17 @@ def list():
 		if device.connected:
 			if True:#device.begin(): # calling begin() is slow, and for some reason, unnecessary
 				# we can't read this, so have to get it from ini
-				bri = config.getfloat(CONFIG_SECTION, str(id), fallback=0.1)
+				value = config.getfloat(CONFIG_SECTION, str(id), fallback=0.1)
 				# we can't read this either, but meh
 				text = ""
-				print(str(id) + "," + str(id) + "," + str(bri) + "," + text)
+				print(str(id) + "," + str(id) + "," + str(value) + "," + text)
 
 def set(id, key, value):
 	device = qwiic_serlcd.QwiicSerlcd(int(id))
 	if device.connected:
 		if True:#device.begin():
 			device.disableSystemMessages()
-			if key == "bri":
+			if key == "value":
 				fval = float(value)
 				ilum = int( fval * 255.0 )
 				device.setBacklight(ilum, ilum, ilum)

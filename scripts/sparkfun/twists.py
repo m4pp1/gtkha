@@ -10,7 +10,7 @@ def log(text):
 def list():
 	# output format (annoyingly we MUST specify an id and a name or Script breaks)
 	# note also that it will match by name (and not id, confusingly)
-	print("#id:string,name:string,led:bool,events:string")
+	print("#id:string,name:string,flag:bool,events:string")
 
 	# get ids
 	duped_ids = qwiic_twist.QwiicTwist.available_addresses
@@ -54,7 +54,7 @@ def setLed(id, value):
 		device.set_blue(lum)
 
 def set(id, key, value):
-	if key == "led":
+	if key == "flag":
 		setLed(id, value)
 
 # generic code

@@ -9,7 +9,7 @@ def log(text):
 
 def list():
 	# output format
-	print("#id:string,name:string,temp:string")
+	print("#id:string,name:string,value:float")
 
 	# get ids
 	duped_ids = qwiic_bme280.QwiicBme280.available_addresses
