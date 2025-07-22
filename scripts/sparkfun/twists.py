@@ -1,5 +1,5 @@
 #!/home/mappy/sparkenv/bin/python3
-# see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
+# see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 import qwiic_twist
 import sys
 
