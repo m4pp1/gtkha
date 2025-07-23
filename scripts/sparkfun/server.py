@@ -22,7 +22,7 @@ def formatEvents(events):
             text += "|"
         text += event
     if len(text) == 0:
-        text = "None"
+        text = "none"
     return text
 
 class Buttons:
@@ -125,14 +125,13 @@ def run(lcd, sensor, command, params):
         case "get_temp":
             # boo hiss: mySensor.temperature_fahrenheit
             return str(sensor.temperature_celsius)
-        case "get_buttons":
+        case "list":
             events = ""
 
-            # button events
-            events += buttons.list()
-
-            # twist events
-            events += twists.list()
+            if params == "buttons":
+                events += buttons.list()
+            elif params == "twists":
+                events += twists.list()
 
             # returning zero length strings confuses the server
             if len(events) == 0:
@@ -140,6 +139,8 @@ def run(lcd, sensor, command, params):
             return events
         case _:
             print("unrecognised")
+            if command.startswith("get_"):
+                return "error"
             return
         
 

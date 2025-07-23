@@ -85,6 +85,16 @@ public:
 		return Exec::Run(cmd, mute, outStrings);
 	}
 
+	void ClientLock()
+	{
+		mClientMutex.lock();
+	}
+
+	void ClientUnlock()
+	{
+		mClientMutex.unlock();
+	}
+
 private:
 	// only exists for parity with SetState()
 	void GetState(SparkFunState& outState)
@@ -127,6 +137,16 @@ private:
 	// ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
+
+void MutexLock()
+{
+	gHelper->ClientLock();
+}
+
+void MutexUnlock()
+{
+	gHelper->ClientUnlock();
+}
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
@@ -179,11 +199,11 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	// it's also possible we could replace ScriptSource with another loader which creates the reflected struct dynamically (still deriving Device).
 	// below is a reasonable start though
 
-#if 0
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/buttons.py";
+		def.mScriptPath = "./scripts/sparkfun/client.py";
 		def.mName = "sfButton";
+		def.mSuffix = "buttons";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);
 
@@ -192,14 +212,16 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/twists.py";
+		def.mScriptPath = "./scripts/sparkfun/client.py";
 		def.mName = "sfTwist";
+		def.mSuffix = "twists";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
 		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
+#if 0
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/temps.py";
@@ -380,6 +402,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	char tempText[256];
 	sprintf(tempText, "%.02fc", fTemp);
 
+	#if 0
 	// fake get buttons
 	{
 		char temp[64] = {0};
@@ -395,6 +418,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 			pclose(pipe);
 		}	
 	}
+	#endif
 
 	// update text
 	char cmdBuffer[256];

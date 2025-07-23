@@ -40,7 +40,7 @@ public:
 
 	// our module tick is quite considerable (at time of writing the SerLCD output is slow),
 	// so we want run roughly once a second, but not blocking the main 1.0 refresh
-	static constexpr float SparkFun_UpdateFrequency = 0.1f;
+	static constexpr float SparkFun_UpdateFrequency = 1.0f;
 
 protected:
 	friend class SparkFunHelper;
@@ -63,6 +63,7 @@ private:
 	struct ScriptDef
 	{
 		std::string mScriptPath; // path to script to run
+		std::string mSuffix;     // suffix string to pass to script
 		std::string mName;       // 'alias' value for Source and type name for UILayoutNode
 		UILayoutNode* (*mNodeFactoryFunc)(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
@@ -77,9 +78,14 @@ private:
 			aliasKeyValue.m_key = "alias";
 			aliasKeyValue.m_value = mName;
 
+			ConfigFileKeyValue suffixKeyValue;
+			suffixKeyValue.m_key = "suffix";
+			suffixKeyValue.m_value = mSuffix;
+
 			ConfigFileSection section;
 			section.m_keys.push_back(scriptKeyValue);
 			section.m_keys.push_back(aliasKeyValue);
+			section.m_keys.push_back(suffixKeyValue);
 
 			return section;
 		}

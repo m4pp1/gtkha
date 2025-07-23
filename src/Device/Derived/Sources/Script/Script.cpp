@@ -68,7 +68,10 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 		// TODO: 
 		// we probably need some context as to whether we're being created in a grid or a gutter, ie. do we *need* two controls
 		
-		std::string list = mScript + " list"; // -list or list?
+		if (const char* suffix = scriptConfig.GetValue("suffix"))
+			mSuffix = std::string(" ") + suffix;
+
+		std::string list = mScript + " list" + mSuffix; // -list or list?
 		if (FILE* pipe = popen(list.c_str(), "r"))
 		{
 			char buf[256];
@@ -163,10 +166,17 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 		printf("section doesn't specify an alias\n");
 }
 
+void MutexLock();
+void MutexUnlock();
+
 void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
-	std::string list = mScript + " list"; // TODO: -list or list?
-	//printf("running %s\n", list.c_str());
+	MutexLock();
+
+	const int scriptDebug = 0;
+
+	std::string list = mScript + " list" + mSuffix; // TODO: -list or list?
+	if (scriptDebug) printf("running %s\n", list.c_str());
 	if (FILE* pipe = popen(list.c_str(), "r"))
 	{
 		int numMandatoryValues = 1; // index is mandatory
@@ -181,7 +191,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 				continue;
 			buf[strlen(buf)-1] = 0; // remove \n
 
-			//printf("- got %s\n", buf);
+			if (scriptDebug) printf("- got %s\n", buf);
 
 			if (buf[0] == '#')
 				continue;
@@ -262,6 +272,8 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 		pclose(pipe);
 	}
+
+	MutexUnlock();
 }
 
 bool ScriptSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)

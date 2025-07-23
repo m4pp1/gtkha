@@ -54,6 +54,7 @@ protected:
 
 private:
 	std::string mScript;
+	std::string mSuffix;
 	std::string mAlias;
 
 	// likely we could move a lot of this data and logic into a helper class
