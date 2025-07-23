@@ -15,6 +15,16 @@ def setLum(lcd, flum):
     ilum = int( flum * 255.0 )
     lcd.setBacklight(ilum, ilum, ilum)
 
+def formatEvents(events):
+    text = ""
+    for event in events:
+        if len(text):
+            text += "|"
+        text += event
+    if len(text) == 0:
+        text = "None"
+    return text
+
 class Buttons:
     def __init__(self):
         devices = []
@@ -30,23 +40,24 @@ class Buttons:
         self.devices = devices
     
     def getEvents(self, device):
-        events = ""
+        text = str(device.address) + "," + str(device.address) + "," + "False" + ","
+        events = []
 
         #print("checking pressed")
         while device.is_pressed_queue_empty() == False:
             device.pop_pressed_queue()
-            events += "pressed"
+            events.append("pressed")
 
         #print("checking clicked")
         while device.is_clicked_queue_empty() == False:
             device.pop_clicked_queue()
-            events += "clicked"
+            events.append("clicked")
 
         #print("returning [" + events + "]")
-        return events  
+        return text + formatEvents(events) + "\n"
 
     def list(self):
-        events = ""
+        events = "#id:string,name:string,flag:bool,events:string\n"
         for device in self.devices:
             events += self.getEvents(device)
         return events
@@ -66,22 +77,25 @@ class Twists:
         self.devices = devices
 
     def getEvents(self, device):
-        events = ""
+        ledOn = device.get_red() > 0
+        text = str(device.address) + "," + str(device.address) + "," + str(ledOn) + ","
+        events = []
+
         if device.was_clicked():
-            events += "clicked"
+            events.append("clicked")
             # clear event
             device.since_last_press(0)
+
         if device.has_moved():
             delta = device.get_diff(True)
             if delta > 32767:
                 delta = -(65536 - delta)
-            if events != "":
-                events += "|"
-            events += "scroll:"+str(delta)
-        return events
+            events.append("scroll:"+str(delta))
+
+        return text + formatEvents(events) + "\n"
 
     def list(self):
-        events = ""
+        events = "#id:string,name:string,flag:bool,events:string\n"
         for device in self.devices:
             events += self.getEvents(device)
         return events
