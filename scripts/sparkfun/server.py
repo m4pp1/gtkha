@@ -187,7 +187,7 @@ while True:
     if len(text) > 0:
         if noisy:
             print("received", text)
-        if True:#try:
+        try:
             all = text.split(' ', 1)
             if len(all) > 1:
                 (command,params) = all
@@ -197,5 +197,5 @@ while True:
             reply = run(myLCD, mySensor, command, params)
             if reply:
                 connection.send(reply.encode('utf8'))
-        #except Exception as error:
-        #    print("error: ", error)
+        except Exception as error:
+            print("error: ", error)
