@@ -15,31 +15,76 @@ def setLum(lcd, flum):
     ilum = int( flum * 255.0 )
     lcd.setBacklight(ilum, ilum, ilum)
 
-def createButtons():
-    devices = []
+class Buttons:
+    def __init__(self):
+        devices = []
+        
+        duped_ids = qwiic_button.QwiicButton.available_addresses
+        ids = OrderedDict((x, True) for x in duped_ids).keys()
+
+        for id in ids:
+            device = qwiic_button.QwiicButton(id)
+            if device.begin():
+                devices.append(device)
+
+        self.devices = devices
     
-    duped_ids = qwiic_button.QwiicButton.available_addresses
-    ids = OrderedDict((x, True) for x in duped_ids).keys()
+    def getEvents(self, device):
+        events = ""
 
-    for id in ids:
-        device = qwiic_button.QwiicButton(id)
-        if device.begin():
-            devices.append(device)
+        #print("checking pressed")
+        while device.is_pressed_queue_empty() == False:
+            device.pop_pressed_queue()
+            events += "pressed"
 
-    return devices
+        #print("checking clicked")
+        while device.is_clicked_queue_empty() == False:
+            device.pop_clicked_queue()
+            events += "clicked"
 
-def createTwists():
-    devices = []
-    
-    duped_ids = qwiic_twist.QwiicTwist.available_addresses
-    ids = OrderedDict((x, True) for x in duped_ids).keys()
+        #print("returning [" + events + "]")
+        return events  
 
-    for id in ids:
-        device = qwiic_twist.QwiicTwist(id)
-        if device.begin():
-            devices.append(device)
+    def list(self):
+        events = ""
+        for device in self.devices:
+            events += self.getEvents(device)
+        return events
 
-    return devices
+class Twists:
+    def __init__(self):
+        devices = []
+        
+        duped_ids = qwiic_twist.QwiicTwist.available_addresses
+        ids = OrderedDict((x, True) for x in duped_ids).keys()
+
+        for id in ids:
+            device = qwiic_twist.QwiicTwist(id)
+            if device.begin():
+                devices.append(device)
+
+        self.devices = devices
+
+    def getEvents(self, device):
+        events = ""
+        if device.was_clicked():
+            events += "clicked"
+            # clear event
+            device.since_last_press(0)
+        if device.has_moved():
+            delta = device.get_diff(True)
+            if delta > 32767:
+                delta = -(65536 - delta)
+            if events != "":
+                events += "|"
+            events += "scroll:"+str(delta)
+        return events
+
+    def list(self):
+        events = ""
+        for device in self.devices:
+            events += self.getEvents(device)
+        return events
 
 def run(lcd, sensor, command, params):
     global lum
@@ -70,30 +115,10 @@ def run(lcd, sensor, command, params):
             events = ""
 
             # button events
-            for button in buttons:
-                #print("checking pressed")
-                while button.is_pressed_queue_empty() == False:
-                    button.pop_pressed_queue()
-                    events += "pressed"
-                #print("checking clicked")
-                while button.is_clicked_queue_empty() == False:
-                    button.pop_clicked_queue()
-                    events += "clicked"
-                #print("returning [" + events + "]")
+            events += buttons.list()
 
             # twist events
-            for twist in twists:
-                if twist.was_clicked():
-                    events += "clicked"
-                    # clear event
-                    twist.since_last_press(0)
-                if twist.has_moved():
-                    delta = twist.get_diff(True)
-                    if delta > 32767:
-                        delta = -(65536 - delta)
-                    if events != "":
-                        events += "|"
-                    events += "scroll:"+str(delta)
+            events += twists.list()
 
             # returning zero length strings confuses the server
             if len(events) == 0:
@@ -127,12 +152,13 @@ if mySensor.connected == False:
 mySensor.begin()    
 
 # buttons
-buttons = createButtons()
-twists = createTwists()
+buttons = Buttons()
+twists = Twists()
         
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 try:
+    serversocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     serversocket.bind(('localhost', port))
     serversocket.listen(5) # become a server socket, maximum 5 connections
 except socket.error as msg:
@@ -146,7 +172,7 @@ while True:
     if len(text) > 0:
         if noisy:
             print("received", text)
-        try:
+        if True:#try:
             all = text.split(' ', 1)
             if len(all) > 1:
                 (command,params) = all
@@ -156,5 +182,5 @@ while True:
             reply = run(myLCD, mySensor, command, params)
             if reply:
                 connection.send(reply.encode('utf8'))
-        except Exception as error:
-            print("error: ", error)
+        #except Exception as error:
+        #    print("error: ", error)
