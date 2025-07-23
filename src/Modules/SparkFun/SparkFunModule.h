@@ -34,8 +34,13 @@ public:
 	virtual void Main_Tick() override;
 
 	// Refreshable
+	virtual std::string Worker_DescribeRefreshable() const override { return "SparkFunModule"; }
 	virtual void RefreshStarted() override;
 	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
+
+	// our module tick is quite considerable (at time of writing the SerLCD output is slow),
+	// so we want run roughly once a second, but not blocking the main 1.0 refresh
+	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
 private:
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);

@@ -1,4 +1,5 @@
 #include "Modules/SparkFun/SparkFunSources.h"
+#include "Modules/SparkFun/SparkFunModule.h"
 #include "Loader/Main.h"
 #include "Device/Refresh.h"
 
@@ -20,7 +21,8 @@ bool SparkFunUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& in
 
 	SparkFunLayoutNodeInitData& sparkFunInit = (SparkFunLayoutNodeInitData&)init;
 
-	mDevice = CreateRefreshableDevice(this, sparkFunInit.mSourceName, hNode, init.mRefresh);
+	// force anything which is going to do SparkFun things onto the SparkFun thread
+	mDevice = CreateRefreshableDevice(this, sparkFunInit.mSourceName, hNode, init.mRefresh, SparkFunModule::SparkFun_UpdateFrequency);
 	assert(mDevice); // we couldn't find our own factory, or no 'id' was specified
 	return (mDevice != nullptr);
 }

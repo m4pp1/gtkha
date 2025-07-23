@@ -70,6 +70,12 @@ public:
 
 	float GetUpdateFrequency() const { return mUpdateFrequency; }
 
+	// Refreshable
+	virtual std::string Worker_DescribeRefreshable() const override;
+
+	// Tickable
+	virtual std::string Worker_DescribeTickable() const override { return Worker_DescribeRefreshable(); }
+
 protected:
 	// create the main control
 	// - all layout nodes need a root control

@@ -14,7 +14,7 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 // small display is 16x2
 // large display is 20x4
-#define LARGE_DISPLAY
+//#define LARGE_DISPLAY
 
 float SparkFunModule::gLum = 0.1f;
 bool  SparkFunModule::gLumDirty = false;
@@ -26,7 +26,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
-	RegisterForTick(initParams.mRefreshHandler);
+	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
@@ -114,11 +114,11 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 
 	mTempDevice = mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
-	refresh.AddDeviceRefreshable(this, 1.0f, mTempSource, mTempDevice);
+	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
 
 	mLCDDevice = mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
-	refresh.AddDeviceRefreshable(this, 1.0f, mLCDSource, mLCDDevice);
+	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
 }
 
 void SparkFunModule::DestroyMainWindow()
@@ -225,10 +225,10 @@ void SparkFunModule::Worker_Tick()
 		detailWidth,
 		mState.mDetail.c_str());
 #else		
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set %d text \"%s %7s%s\"", 
+	sprintf(cmdBuffer, "./scripts/sparkfun/lcds.py set %d text \"%s %7s%s\"", 
 		LCDDevice_ID,
 		mState.mTimeText.c_str(),
-		temp,
+		mState.mTempText.c_str(),
 		mState.mMPDText.c_str());
 #endif
 	system(cmdBuffer);

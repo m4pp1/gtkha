@@ -111,6 +111,11 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 	return rootControl;
 }
 
+std::string LayoutNode::Worker_DescribeRefreshable() const
+{
+	return std::string("LN:") + FourCC(Layout_GetType());
+}
+
 //
 //
 //

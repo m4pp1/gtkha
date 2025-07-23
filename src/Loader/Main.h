@@ -30,4 +30,4 @@ void Main_FreeLayout();
 
 // runtime resource creation of registered resources
 bool IsBasicSourceName(const char* sourceName);
-Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh);
+Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh, const float forcedUpdateFrequency = 0.0f);

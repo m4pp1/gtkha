@@ -34,7 +34,7 @@ public:
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
 		, mSecondsSinceTick(mSecondsSinceRefresh)
 	{
-		sprintf(mThreadName, "refresh-%d_secs", (int)updateFrequency);
+		sprintf(mThreadName, "refresh-%.02f_secs", updateFrequency);
 		printf("starting new refresh thread: %s\n", mThreadName);
 		mWorker = new MessageWorker(new DeviceMessageWorkerData, mThreadName);
 	}
@@ -142,7 +142,13 @@ public:
 	{
 		const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 		
+		const bool profileEnabled = false;//(mFrequency == 0.9f);//true;
+		const int profileFlags = profileEnabled ? 0 : ProfileBlock::Flag_Mute;
+		ProfileBlock profile(mThreadName, profileFlags);
+		const int childProfileFlags = profileFlags | ProfileBlock::Flag_NoLineBreak;
+
 		{
+			//ProfileBlock inner("lock1", childProfileFlags, &profile);
 			std::lock_guard<std::mutex> lock(mDataMutex);
 			assert(mData.mState == State::WaitingForThread);
 			mData.mState = State::BuildingResults;
@@ -151,13 +157,23 @@ public:
 		std::vector<Device*> newDevices;
 		DeviceMessageWorkerData* deviceWorkerData = static_cast<DeviceMessageWorkerData*>(workerData);
 		for(Source* source : mSources) // TODO: read is outside a mutex lock
+		{
+			ProfileBlock inner(std::string("src:") + source->GetName(), childProfileFlags, &profile);
 			source->Worker_Populate(*deviceWorkerData, newDevices);
+		}
 		for(RegisteredRefreshable& reg : mRefreshables)
+		{
+			ProfileBlock inner(std::string("ref:") + reg.mRefreshable->Worker_DescribeRefreshable(), childProfileFlags, &profile);
 			reg.mRefreshable->Worker_Refresh();
+		}
 		for(Tickable* tickable : mTickables)
-			tickable->Worker_Tick();			
+		{
+			ProfileBlock inner(std::string("tic:") + tickable->Worker_DescribeTickable(), childProfileFlags, &profile);
+			tickable->Worker_Tick();
+		}
 
 		{
+			//ProfileBlock inner("lock2", childProfileFlags, &profile);
 			std::lock_guard<std::mutex> lock(mDataMutex);
 			mData.mNewDevices = newDevices;
 			mData.mState = State::ResultsWaiting;

@@ -19,6 +19,9 @@ protected:
 	
 	void UnregisterForTick();
 
+	// worker thread: describe, for profiler
+	virtual std::string Worker_DescribeTickable() const = 0;
+
 	// worker thread: anything slow goes here
 	virtual void Worker_Tick() {}
 

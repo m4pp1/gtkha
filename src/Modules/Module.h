@@ -31,11 +31,12 @@ class Module : public Tickable
 public:
 	struct InitParams
 	{
-		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler)
+		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler, const std::string& name)
 			: mModuleConfig(moduleConfig)
 			, mTransientConfig(transientConfig)
 			, mSecretsConfig(secretsConfig)
 			, mRefreshHandler(refreshHandler)
+			, mName(name)
 		{
 		}
 
@@ -43,9 +44,10 @@ public:
 		TransientConfig& mTransientConfig;
 		const SecretsReader& mSecretsConfig;
 		RefreshHandler& mRefreshHandler;
+		const std::string& mName;
 	};
 
-	Module(const InitParams& initParams) {}
+	Module(const InitParams& initParams) : mName(initParams.mName) {}
 	virtual ~Module() {}
 
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
@@ -53,6 +55,10 @@ public:
 	virtual void DestroyMainWindow() {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
 	virtual void PauseToggled() {}
+	virtual std::string Worker_DescribeTickable() const override { return mName; }
+
+private:
+	std::string mName;
 };
 
 // intention is you create a ModuleFactory derived global which implicitly auto-registers and implements Create

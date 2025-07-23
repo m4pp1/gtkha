@@ -8,6 +8,9 @@ struct Device;
 class Refreshable
 {
 public:
+	// worker thread: describe, for profiler
+	virtual std::string Worker_DescribeRefreshable() const = 0;
+
 	// main thread: being queued for refresh on worker thread
 	virtual void RefreshStarted() { assert(false); }
 

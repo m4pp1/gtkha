@@ -77,6 +77,12 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	return (error == false);
 }
 
+std::string UILayoutNode::Worker_DescribeRefreshable() const
+{
+	std::string reflectableType = FourCC(GetType());
+	return std::string("LN:") + reflectableType;
+}
+
 void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
 {
 	// dynamic nodes will get a Static_PostRefresh() callback from Refresh system

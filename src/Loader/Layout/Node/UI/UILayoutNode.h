@@ -51,6 +51,8 @@ public:
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 	~UILayoutNode();
 
+	virtual std::string Worker_DescribeRefreshable() const override;
+
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override final;

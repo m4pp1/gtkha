@@ -1,9 +1,10 @@
 #include "Util/Profile.h"
 #include <gtk/gtk.h> // bad, but at least it's contained to the cpp
 
-ProfileBlock::ProfileBlock(const char* name, const int flags)
+ProfileBlock::ProfileBlock(const std::string& name, const int flags, ProfileBlock* parent)
 	: mName(name)
 	, mFlags(flags)
+	, mParent(parent)
 	, mStartUS(g_get_monotonic_time())
 {
 }
@@ -18,6 +19,12 @@ ProfileBlock::~ProfileBlock()
 		float deltaMS = (float)deltaUS / 1000.0f;
 		float deltaS = deltaMS / 1000.0f;
 
-		printf("%s: %.02fms%s", mName, deltaMS, (mFlags & Flag_NoLineBreak) ? " | " : "\n");
+		char buf[256];
+		sprintf(buf, "%s: %.02fms%s", mName.c_str(), deltaMS, (mFlags & Flag_NoLineBreak) ? " | " : "\n");
+
+		if (mParent && (mFlags & Flag_NoLineBreak))
+			mParent->mChildText.append(buf);
+		else
+			printf("%s%s", mChildText.c_str(), buf);
 	}
 }

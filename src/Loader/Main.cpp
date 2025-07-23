@@ -33,7 +33,7 @@ void AddModules(const ModulesReader& config, TransientConfig& transientConfig, c
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
 
-		Module::InitParams initParams(*moduleSection, transientConfig, secretsConfig, refreshHandler);
+		Module::InitParams initParams(*moduleSection, transientConfig, secretsConfig, refreshHandler, stlModuleName);
 		Module* module = ModuleRegistry::Static_Create(moduleName, initParams);
 		if (!module)
 		{
@@ -163,11 +163,11 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 }
 
 // probably replacement for CreateDevice() below, though tbh is a bit of a messy clone
-Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh)
+Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh, const float forcedUpdateFrequency)
 {
 	// unfortunate, but we need it for now: the Source doesn't start with a refresh rate, 
 	// it just gets one as a result of being assigned a Worker via SetWorker()
-	float updateFrequency = RefreshHandler::DefaultUpdateFrequency;
+	float updateFrequency = forcedUpdateFrequency ? forcedUpdateFrequency : RefreshHandler::DefaultUpdateFrequency;
 	if (const char* value = deviceNode->GetValue("frequency"))
 	{
 		updateFrequency = atof(value);
