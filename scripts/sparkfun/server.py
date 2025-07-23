@@ -2,8 +2,10 @@
 import qwiic_serlcd # obviously these things should be optional
 import qwiic_bme280 # me too
 import qwiic_button
+import qwiic_twist
 import sys
 import socket
+from collections import OrderedDict
 
 noisy = False
 port = 60242
@@ -12,6 +14,32 @@ lum = 0.1 # there is no api for getitng the current luminance, so this will have
 def setLum(lcd, flum):
     ilum = int( flum * 255.0 )
     lcd.setBacklight(ilum, ilum, ilum)
+
+def createButtons():
+    devices = []
+    
+    duped_ids = qwiic_button.QwiicButton.available_addresses
+    ids = OrderedDict((x, True) for x in duped_ids).keys()
+
+    for id in ids:
+        device = qwiic_button.QwiicButton(id)
+        if device.begin():
+            devices.append(device)
+
+    return devices
+
+def createTwists():
+    devices = []
+    
+    duped_ids = qwiic_twist.QwiicTwist.available_addresses
+    ids = OrderedDict((x, True) for x in duped_ids).keys()
+
+    for id in ids:
+        device = qwiic_twist.QwiicTwist(id)
+        if device.begin():
+            devices.append(device)
+
+    return devices
 
 def run(lcd, sensor, command, params):
     global lum
@@ -40,20 +68,37 @@ def run(lcd, sensor, command, params):
             return str(sensor.temperature_celsius)
         case "get_buttons":
             events = ""
-            if redButton:
+
+            # button events
+            for button in buttons:
                 #print("checking pressed")
-                while redButton.is_pressed_queue_empty() == False:
-                    redButton.pop_pressed_queue()
+                while button.is_pressed_queue_empty() == False:
+                    button.pop_pressed_queue()
                     events += "pressed"
                 #print("checking clicked")
-                while redButton.is_clicked_queue_empty() == False:
-                    redButton.pop_clicked_queue()
+                while button.is_clicked_queue_empty() == False:
+                    button.pop_clicked_queue()
                     events += "clicked"
-                if len(events) == 0:
-                    events = "none"
                 #print("returning [" + events + "]")
-                return events
-            return str(False)
+
+            # twist events
+            for twist in twists:
+                if twist.was_clicked():
+                    events += "clicked"
+                    # clear event
+                    twist.since_last_press(0)
+                if twist.has_moved():
+                    delta = twist.get_diff(True)
+                    if delta > 32767:
+                        delta = -(65536 - delta)
+                    if events != "":
+                        events += "|"
+                    events += "scroll:"+str(delta)
+
+            # returning zero length strings confuses the server
+            if len(events) == 0:
+                events = "none"
+            return events
         case _:
             print("unrecognised")
             return
@@ -82,12 +127,8 @@ if mySensor.connected == False:
 mySensor.begin()    
 
 # buttons
-redButton = None
-
-button = qwiic_button.QwiicButton(111)
-if button.is_connected():
-    if button.begin():
-        redButton = button
+buttons = createButtons()
+twists = createTwists()
         
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
