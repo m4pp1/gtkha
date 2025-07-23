@@ -5,6 +5,7 @@
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/Media/MediaModule.h"
 #include "Device/Refresh.h"
+#include "Util/Profile.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -14,7 +15,7 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 // small display is 16x2
 // large display is 20x4
-//#define LARGE_DISPLAY
+#define LARGE_DISPLAY
 
 float SparkFunModule::gLum = 0.1f;
 bool  SparkFunModule::gLumDirty = false;
@@ -380,6 +381,7 @@ void SparkFunModule::Worker_Tick()
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
+	//ProfileBlock profile("SparkFunModule::Helper_ThreadCallback");
 	float fTemp = 0;
 
 	// read the temperature (since this command requires a read at the end, it's relatively slow)
