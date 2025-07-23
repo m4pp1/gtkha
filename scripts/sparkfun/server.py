@@ -1,6 +1,7 @@
 #!/home/mappy/sparkenv/bin/python
 import qwiic_serlcd # obviously these things should be optional
 import qwiic_bme280 # me too
+import qwiic_button
 import sys
 import socket
 
@@ -37,6 +38,22 @@ def run(lcd, sensor, command, params):
         case "get_temp":
             # boo hiss: mySensor.temperature_fahrenheit
             return str(sensor.temperature_celsius)
+        case "get_buttons":
+            events = ""
+            if redButton:
+                #print("checking pressed")
+                while redButton.is_pressed_queue_empty() == False:
+                    redButton.pop_pressed_queue()
+                    events += "pressed"
+                #print("checking clicked")
+                while redButton.is_clicked_queue_empty() == False:
+                    redButton.pop_clicked_queue()
+                    events += "clicked"
+                if len(events) == 0:
+                    events = "none"
+                #print("returning [" + events + "]")
+                return events
+            return str(False)
         case _:
             print("unrecognised")
             return
@@ -64,6 +81,14 @@ if mySensor.connected == False:
     exit(1)
 mySensor.begin()    
 
+# buttons
+redButton = None
+
+button = qwiic_button.QwiicButton(111)
+if button.is_connected():
+    if button.begin():
+        redButton = button
+        
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 try:

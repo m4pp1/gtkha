@@ -42,11 +42,16 @@ public:
 	// so we want run roughly once a second, but not blocking the main 1.0 refresh
 	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
+protected:
+	friend class SparkFunHelper;
+	static void Helper_ThreadCallback(const SparkFunState& state);
+	
 private:
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 private:
+	ChildProcess mServer;
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;
 

@@ -24,6 +24,6 @@ for i in range(1, len(sys.argv)):
 clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 clientsocket.connect(('localhost', port))
 clientsocket.send(text.encode('utf8'))
-if command == "get_lum" or command == "get_temp":
+if command.startswith("get_"):
     reply = clientsocket.recv(256)
     print(reply.decode('utf8'))

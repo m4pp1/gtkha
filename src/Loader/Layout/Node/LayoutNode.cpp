@@ -122,7 +122,7 @@ std::string LayoutNode::Worker_DescribeRefreshable() const
 
 void LayoutLoad_Fail(const HNode* hNode)
 {
-	#if 1
+	#if 0
 	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 	#else
 	printf("unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
