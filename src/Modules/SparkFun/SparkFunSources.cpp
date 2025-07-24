@@ -54,7 +54,20 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 		}
 		else // should really be checking for "clicked", other things can also happen
 		{
-			printf("%s\n", mClickCmd.Get());
+			printf("%s/%s: got %s\n", mName.c_str(), sourceDevice->mName.Get(), events);
+
+			// copy the buffer so we can corrupt it with strtok()
+			FixedStringPropertyData eventsCopy(buttonScriptDevice->mEvents);
+			char* nonConstEvents = const_cast<char*>(eventsCopy.Get());
+
+			const char delimit[] = "|";
+			for(char* token = strtok(nonConstEvents, delimit); token; token = strtok(nullptr, delimit))
+			{
+				if (!strcmp(token, "clicked"))
+				{
+					printf("%s\n", mClickCmd.Get());
+				}
+			}
 		}
 	}
 	#if 0

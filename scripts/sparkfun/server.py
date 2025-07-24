@@ -4,6 +4,7 @@ import qwiic_bme280 # me too
 import qwiic_button
 import qwiic_twist
 import sys
+import time
 import socket
 from collections import OrderedDict
 
@@ -25,6 +26,7 @@ def formatEvents(events):
         text = "none"
     return text
 
+# see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 class Buttons:
     def __init__(self):
         devices = []
@@ -36,6 +38,10 @@ class Buttons:
             device = qwiic_button.QwiicButton(id)
             if device.begin():
                 devices.append(device)
+                # default debounce is 10 (ms)
+                print("debounce: " + str(device.get_debounce_time()))
+                # hack
+                device.set_debounce_time(10)
 
         self.devices = devices
     
@@ -43,15 +49,35 @@ class Buttons:
         text = str(device.address) + "," + str(device.address) + "," + "False" + ","
         events = []
 
-        #print("checking pressed")
-        while device.is_pressed_queue_empty() == False:
-            device.pop_pressed_queue()
-            events.append("pressed")
+        if True:
+            # available() checks if bit 0 (0x01) is set
+            # pressed()   checks    bit 2 (0x04)        - indicating the event is a press, or a release
+            # clicked()   checks    bit 1 (0x02)
+            # clear_event_bits clears all 3 bits (0x07)
+            # although clicked() isn't true 100% of the time, !pressed() does reliably indicate a release
+            if device.available():
+                #print("available")
+                if device.is_button_pressed() == False:
+                    #print("release")
+                    events.append("clicked")
+                #else:
+                #    print("press")
+                device.clear_event_bits()
+            time.sleep(0.1)
+        else:
+            # seems less reliable
 
-        #print("checking clicked")
-        while device.is_clicked_queue_empty() == False:
-            device.pop_clicked_queue()
-            events.append("clicked")
+            #print("checking pressed")
+            while device.is_pressed_queue_empty() == False:
+                time.sleep(0.001)
+                device.pop_pressed_queue()
+                events.append("pressed")
+
+            #print("checking clicked")
+            while device.is_clicked_queue_empty() == False:
+                time.sleep(0.001)
+                device.pop_clicked_queue()
+                events.append("clicked")
 
         #print("returning [" + events + "]")
         return text + formatEvents(events) + "\n"
@@ -62,6 +88,7 @@ class Buttons:
             events += self.getEvents(device)
         return events
 
+# see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 class Twists:
     def __init__(self):
         devices = []

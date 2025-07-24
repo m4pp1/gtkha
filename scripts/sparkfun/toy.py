@@ -77,10 +77,62 @@ if True:
 
 	print("yay\n")
 
-	while True:
+	while False:
 		g = green.is_button_pressed()
 		r = red.is_button_pressed()
 		print(str(green.get_I2C_address()) + " " + str(g) + " / " + str(red.get_I2C_address()) + " " + str(r))
 		
 		red.LED_on(100 if r else 0)
 		green.LED_on(100 if g else 0)
+
+	while False:
+		if red.is_pressed_queue_empty() == False:
+			t = red.pop_pressed_queue()
+			print("pressed event " + str(t))
+		if red.is_clicked_queue_empty() == False:
+			t = red.pop_clicked_queue()
+			print("clicked event " + str(t))
+		time.sleep(0.1)
+
+	while False:
+		events = []
+
+		while red.is_pressed_queue_empty() == False:
+			time.sleep(0.01)
+			t = red.pop_pressed_queue()
+			time.sleep(0.01)
+			events.append("pressed " + str(t))
+
+		while red.is_clicked_queue_empty() == False:
+			time.sleep(0.01)
+			t = red.pop_clicked_queue()
+			time.sleep(0.01)
+			events.append("clicked " + str(t))
+
+		for event in events:
+			print(event)
+
+		time.sleep(0.1)
+
+	last = 0
+	while False:
+		t = red.pop_clicked_queue()
+		if True:#t > last:
+			print("click " + str(t))
+			last = t
+
+		time.sleep(0.1)
+
+	while True:
+		if red.available():
+			print("event")
+			if red.has_button_been_clicked():#red.has_been_clicked:
+				print(" clicked")
+			if red.is_button_pressed():
+				print(" pressed")
+			else:
+				print(" released")
+
+			red.clear_event_bits()
+			#red.pop_clicked_queue()
+		time.sleep(0.1)

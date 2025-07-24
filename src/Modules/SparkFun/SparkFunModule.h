@@ -41,7 +41,7 @@ public:
 
 	// our module tick is quite considerable (at time of writing the SerLCD output is slow),
 	// so we want run roughly once a second, but not blocking the main 1.0 refresh
-	static constexpr float SparkFun_UpdateFrequency = 1.01f;
+	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
 	static std::mutex& Static_GetClientMutex();
 
