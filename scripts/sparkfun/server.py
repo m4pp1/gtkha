@@ -29,6 +29,9 @@ def formatEvents(events):
         text = "none"
     return text
 
+# led (not too bright please!)
+LED_BRIGHT = 100
+
 # config
 CONFIG_FILENAME = str(Path.home()) + '/mappy-sparkfun.ini'
 BRI_CONFIG_SECTION = 'lcd-bri'
@@ -104,6 +107,20 @@ class Buttons:
         for device in self.devices:
             events += self.getEvents(device)
         return events
+    
+    def set(self, id, param, value):
+        for device in self.devices:
+            if str(device.address) == id:
+                if param == "value":
+                    if int(value):
+                        device.LED_on(LED_BRIGHT)
+                    else:
+                        device.LED_off()                        
+                else:
+                    print("invalid param: " + param)
+                return
+        print("unrecognised id: " + id)
+
 
 # see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 class Twists:
@@ -144,6 +161,21 @@ class Twists:
         for device in self.devices:
             events += self.getEvents(device)
         return events
+
+    def set(self, id, param, value):
+        for device in self.devices:
+            if str(device.address) == id:
+                if param == "value":
+                    lum = 0
+                    if value == "1":
+                        lum = LED_BRIGHT
+                    device.set_red(lum)
+                    device.set_green(lum)
+                    device.set_blue(lum)
+                else:
+                    print("invalid param: " + param)
+                return
+        print("unrecognised id: " + id)
 
 # see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
 class LCDs:
@@ -263,6 +295,8 @@ def run(lcd, sensor, command, params):
                 events += lcds.list()
             elif params == "temps":
                 events += temps.list()
+            else:
+                print("unrecognised param: " + params)
 
             # returning zero length strings confuses the server
             if len(events) == 0:
@@ -284,8 +318,14 @@ def run(lcd, sensor, command, params):
                 value = ' '.join(all[3:])
                 print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
 
-                if type == "lcds":
+                if type == "buttons":
+                    buttons.set(id, param, value)
+                elif type == "twists":
+                    twists.set(id, param, value)
+                elif type == "lcds":
                     lcds.set(id, param, value)
+                else:
+                    print("unrecognised type: " + type)
             else:
                 print("set: wrong number of params " + str(len(all)))
 
