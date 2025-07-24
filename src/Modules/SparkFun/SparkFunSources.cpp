@@ -3,6 +3,17 @@
 #include "Loader/Main.h"
 #include "Device/Refresh.h"
 
+void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
+{
+	std::lock_guard<std::mutex> lock(SparkFunModule::Static_GetClientMutex());
+
+	ScriptSource::Worker_Populate(workerData, devices);
+}
+
+//
+//
+//
+
 SparkFunUILayoutNode::SparkFunUILayoutNode()
 	: UILayoutNode()
 {

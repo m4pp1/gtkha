@@ -40,11 +40,7 @@ public:
 	}
 
 	virtual Device* CreateDevice() override { return new ButtonScriptDevice(this); }
-	/*virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override
-	{
-		printf("i live!\n");
-		ScriptSource::Worker_Populate(workerData, devices);
-	}*/
+	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
 	// this part of ScriptSource is currently tied to BasicDevice

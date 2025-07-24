@@ -166,13 +166,8 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 		printf("section doesn't specify an alias\n");
 }
 
-void MutexLock();
-void MutexUnlock();
-
 void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
-	MutexLock();
-
 	const int scriptDebug = 0;
 
 	std::string list = mScript + " list" + mSuffix; // TODO: -list or list?
@@ -272,8 +267,6 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 		pclose(pipe);
 	}
-
-	MutexUnlock();
 }
 
 bool ScriptSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay)

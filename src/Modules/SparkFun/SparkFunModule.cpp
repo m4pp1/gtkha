@@ -9,7 +9,6 @@
 #include <time.h>
 #include <unistd.h>
 #include <thread>
-#include <mutex>
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
@@ -22,6 +21,10 @@ bool  SparkFunModule::gLumDirty = false;
 
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
+
+//
+// SparkFunHelper
+//
 
 // TODO: some way of indicating the child task should be killed with the parent task
 // atexit() wasn't triggered when we are killed from the debugger
@@ -86,14 +89,9 @@ public:
 		return Exec::Run(cmd, mute, outStrings);
 	}
 
-	void ClientLock()
+	std::mutex& GetClientMutex()
 	{
-		mClientMutex.lock();
-	}
-
-	void ClientUnlock()
-	{
-		mClientMutex.unlock();
+		return mClientMutex;
 	}
 
 private:
@@ -139,15 +137,9 @@ private:
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
-void MutexLock()
-{
-	gHelper->ClientLock();
-}
-
-void MutexUnlock()
-{
-	gHelper->ClientUnlock();
-}
+//
+// SparkFunModule
+//
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
@@ -284,6 +276,11 @@ void SparkFunModule::DestroyMainWindow()
 	delete mTempDevice;
 	delete mLCDDevice;
 #endif	
+}
+
+std::mutex& SparkFunModule::Static_GetClientMutex()
+{
+	return gHelper->GetClientMutex();
 }
 
 void SparkFunModule::RefreshStarted()
