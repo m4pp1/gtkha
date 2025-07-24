@@ -7,6 +7,9 @@ import sys
 import time
 import socket
 from collections import OrderedDict
+import traceback
+from configparser import ConfigParser
+from pathlib import Path
 
 noisy = False
 port = 60242
@@ -26,9 +29,23 @@ def formatEvents(events):
         text = "none"
     return text
 
+# config
+CONFIG_FILENAME = str(Path.home()) + '/mappy-sparkfun.ini'
+BRI_CONFIG_SECTION = 'lcd-bri'
+config = ConfigParser()
+config.read(CONFIG_FILENAME)
+
+def configWrite(section, id, val):
+    if not config.has_section(section):
+        config.add_section(section)
+    config.set(section, id, str(val))
+    with open(CONFIG_FILENAME, 'w+') as configfile:
+        config.write(configfile)
+
 # see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 class Buttons:
     def __init__(self):
+        print("iterating Buttons devices")
         devices = []
         
         duped_ids = qwiic_button.QwiicButton.available_addresses
@@ -91,6 +108,7 @@ class Buttons:
 # see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 class Twists:
     def __init__(self):
+        print("iterating Twists devices")
         devices = []
         
         duped_ids = qwiic_twist.QwiicTwist.available_addresses
@@ -127,6 +145,88 @@ class Twists:
             events += self.getEvents(device)
         return events
 
+# see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
+class LCDs:
+    def __init__(self):
+        print("iterating LCDs devices")
+        devices = []
+
+        if True: # fudge for now
+            devices.append(myLCD)
+            print("id: " + str(myLCD.address))
+        else:
+            duped_ids = qwiic_serlcd.QwiicSerlcd.available_addresses
+            ids = OrderedDict((x, True) for x in duped_ids).keys()
+
+            for id in ids:
+                device = qwiic_serlcd.QwiicSerlcd(id)
+                if device.begin():
+                    devices.append(device)
+
+        self.devices = devices
+
+    def list(self):
+        events = "#id:string,name:string,value:float,text:string\n"
+        for device in self.devices:
+            events += self.getEvents(device)
+        return events
+
+    def getEvents(self, device):
+        # we can't read this, so have to get it from ini
+        value = config.getfloat(BRI_CONFIG_SECTION, str(device.address), fallback=0.1)
+        # we can't read this either, but meh
+        text = ""
+        return str(device.address) + "," + str(device.address) + "," + str(value) + "," + text + "\n"
+    
+    def set(self, id, param, value):
+        for device in self.devices:
+            if str(device.address) == id:
+                #print("setting id:" + id + " param:" + param + " value:" + value)
+                if param == "value":
+                    # setting brightness can corrupt text, idk why
+                    print("setting value to " + str(value))
+                    setLum(device, float(value))
+                    configWrite(BRI_CONFIG_SECTION, id, value)
+                elif param == "text":
+                    print("setting text to " + value)
+                    device.setCursor(0,0) #lcd.clearScreen()
+                    time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
+                    device.print(value)
+                else:
+                    print("invalid param: " + param)
+                return
+        print("unrecognised id: " + id)
+
+# see https://github.com/sparkfun/qwiic_bme280_py/tree/main/examples
+class Temps:
+    def __init__(self):
+        print("iterating Temps devices")
+        devices = []
+
+        if True: # fudge for now
+            devices.append(mySensor)
+        else:
+            duped_ids = qwiic_bme280.QwiicBme280.available_addresses
+            ids = OrderedDict((x, True) for x in duped_ids).keys()
+            
+            for id in ids:
+                device = qwiic_bme280.QwiicBme280(id)
+                if device.connected:
+                    if device.begin():
+                        devices.append(device)
+
+        self.devices = devices
+
+    def list(self):
+        events = "#id:string,name:string,value:float\n"
+        for device in self.devices:
+            events += self.getEvents(device)
+        return events
+
+    def getEvents(self, device):
+        temp = device.temperature_celsius
+        return str(device.address) + "," + str(device.address) + "," + str(temp) + "\n"
+
 def run(lcd, sensor, command, params):
     global lum
     if noisy:
@@ -159,11 +259,38 @@ def run(lcd, sensor, command, params):
                 events += buttons.list()
             elif params == "twists":
                 events += twists.list()
+            elif params == "lcds":
+                events += lcds.list()
+            elif params == "temps":
+                events += temps.list()
 
             # returning zero length strings confuses the server
             if len(events) == 0:
                 events = "none"
             return events
+        case "set":
+            # we split in the caller, but deliberately only once to keep 'text' simple
+            # so actually split by space here
+            all = text.split(' ')
+            all.pop(0)
+
+            #print(len(all))
+            #print(str(all))
+
+            if len(all) >= 4:
+                type = all[0]
+                id = all[1]
+                param = all[2]
+                value = ' '.join(all[3:])
+                print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
+
+                if type == "lcds":
+                    lcds.set(id, param, value)
+            else:
+                print("set: wrong number of params " + str(len(all)))
+
+            return
+
         case _:
             print("unrecognised")
             if command.startswith("get_"):
@@ -196,7 +323,10 @@ mySensor.begin()
 # buttons
 buttons = Buttons()
 twists = Twists()
-        
+lcds = LCDs()
+temps = Temps()
+print("finished creating devices")
+
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 try:
@@ -225,4 +355,4 @@ while True:
             if reply:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
-            print("error: ", error)
+            print(traceback.format_exc())
