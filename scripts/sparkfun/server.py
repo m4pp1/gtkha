@@ -179,6 +179,10 @@ class Twists:
 
 # see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
 class LCDs:
+    MAX_WIDTH = 20
+    MAX_LINES = 4
+    MAX_LEN = MAX_WIDTH * MAX_LINES
+
     def __init__(self):
         print("iterating LCDs devices")
         devices = []
@@ -196,6 +200,7 @@ class LCDs:
                     devices.append(device)
 
         self.devices = devices
+        self.curText  = "`" * self.MAX_LEN
 
     def list(self):
         events = "#id:string,name:string,value:float,text:string\n"
@@ -220,14 +225,49 @@ class LCDs:
                     setLum(device, float(value))
                     configWrite(BRI_CONFIG_SECTION, id, value)
                 elif param == "text":
-                    print("setting text to " + value)
-                    device.setCursor(0,0) #lcd.clearScreen()
-                    time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
-                    device.print(value)
+                    #print("setting text to " + value)
+                    if True: # fancy (faster)
+                        self.setText(device, value)
+                    else: # simple
+                        device.setCursor(0,0) #lcd.clearScreen()
+                        time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
+                        device.print(value)
                 else:
                     print("invalid param: " + param)
                 return
         print("unrecognised id: " + id)
+        
+    def setText(self, device, value):
+        oldText = self.curText
+        newText = value.ljust(self.MAX_LEN)
+        maxLen = self.MAX_LEN
+
+        index = 0
+        while index < maxLen:
+            # count characters to skip
+            while index < maxLen and newText[index] == oldText[index]:
+                index = index + 1
+
+            # count characters to write
+            start = index
+            while index < maxLen and newText[index] != oldText[index]:
+                index = index + 1
+            run = index - start
+
+            # output any characters
+            if run:
+                x = int(start % 20)
+                y = int(start / 20)
+                text = newText[start:start+run]
+                if False: # debugs
+                    print(str(x) + "," + str(y) + "[" + text + "]")
+                #time.sleep(0.5)
+                device.setCursor(x, y)
+                time.sleep(0.01) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
+                device.print(text)
+
+        self.curText = newText
+
 
 # see https://github.com/sparkfun/qwiic_bme280_py/tree/main/examples
 class Temps:
@@ -316,7 +356,7 @@ def run(lcd, sensor, command, params):
                 id = all[1]
                 param = all[2]
                 value = ' '.join(all[3:])
-                print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
+                #print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
 
                 if type == "buttons":
                     buttons.set(id, param, value)

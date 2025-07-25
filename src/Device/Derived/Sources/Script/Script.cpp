@@ -191,6 +191,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			if (buf[0] == '#')
 				continue;
 			
+			std::string originalString(buf);
 			const char delimit[] = ",";
 
 			const char* id = nullptr;
@@ -202,7 +203,8 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 			Device* device = CreateDevice();
 			int scriptIndex = 0;
-			for(char* token = strtok(buf, delimit); token; token = strtok(nullptr, delimit), scriptIndex++)
+			char* state;
+			for(char* token = strtok_r(buf, delimit, &state); token; token = strtok_r(nullptr, delimit, &state), scriptIndex++)
 			{
 				if (scriptIndex == mIDScriptIndex)
 				{
@@ -260,7 +262,12 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			}
 			else
 			{
+				#if 0 // some input is now coming from client responses where the server has throw()n, log while resolving this
+				printf("insufficient data: %s\n", originalString.c_str());
+				#else
 				assert(false); // not all fields from header were provided
+				#endif
+
 				delete device;
 			}
 		}

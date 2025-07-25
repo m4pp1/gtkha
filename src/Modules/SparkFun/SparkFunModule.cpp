@@ -423,7 +423,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
 	constexpr size_t detailWidth = 40;
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s     %7s%s%-.*s\"", 
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s\"", 
 		state.mTimeText.c_str(),
 		tempText,//state.mTempText.c_str(),
 		state.mMPDText.c_str(),

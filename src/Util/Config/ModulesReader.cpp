@@ -31,7 +31,8 @@ void ModulesReader::PopulateModules(std::vector<std::string>& outModules) const
 			std::string value = keyValue.m_value;
 			char* buffer = (char*)value.c_str();
 			const char* delimit = ",";
-			for(char* token = strtok(buffer, delimit); token; token = strtok(nullptr, delimit))
+			char* state;
+			for(char* token = strtok_r(buffer, delimit, &state); token; token = strtok_r(nullptr, delimit, &state))
 				UniqueAdd(token);
 
 			// now keys

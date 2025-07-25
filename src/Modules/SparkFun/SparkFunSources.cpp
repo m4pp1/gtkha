@@ -61,7 +61,8 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 			char* nonConstEvents = const_cast<char*>(eventsCopy.Get());
 
 			const char delimit[] = "|";
-			for(char* token = strtok(nonConstEvents, delimit); token; token = strtok(nullptr, delimit))
+			char* state;
+			for(char* token = strtok_r(nonConstEvents, delimit, &state); token; token = strtok_r(nullptr, delimit, &state))
 			{
 				if (!strcmp(token, "clicked"))
 				{

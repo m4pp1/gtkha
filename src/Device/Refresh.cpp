@@ -142,7 +142,7 @@ public:
 	{
 		const RefreshMessage* refreshMessage = (const RefreshMessage*)message.get();
 		
-		const bool profileEnabled = false;//(mFrequency == 1.01f);//true;
+		const bool profileEnabled = false;//(mFrequency == 0.1f);//true;
 		const int profileFlags = profileEnabled ? 0 : ProfileBlock::Flag_Mute;
 		ProfileBlock profile(mThreadName, profileFlags);
 		const int childProfileFlags = profileFlags | ProfileBlock::Flag_NoLineBreak;
