@@ -200,7 +200,9 @@ class LCDs:
                     devices.append(device)
 
         self.devices = devices
-        self.curText  = "`" * self.MAX_LEN
+
+        for device in self.devices:
+            self.resetText(device)
 
     def list(self):
         events = "#id:string,name:string,value:float,text:string\n"
@@ -224,6 +226,8 @@ class LCDs:
                     print("setting value to " + str(value))
                     setLum(device, float(value))
                     configWrite(BRI_CONFIG_SECTION, id, value)
+                    # fudge: setting the luminance corrupts the text for some reason
+                    self.resetText(device)
                 elif param == "text":
                     #print("setting text to " + value)
                     if True: # fancy (faster)
@@ -237,6 +241,9 @@ class LCDs:
                 return
         print("unrecognised id: " + id)
         
+    def resetText(self, device):
+        self.curText  = "`" * self.MAX_LEN
+
     def setText(self, device, value):
         oldText = self.curText
         newText = value.ljust(self.MAX_LEN)
