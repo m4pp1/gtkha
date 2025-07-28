@@ -214,7 +214,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
-#if 0
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/temps.py";
@@ -225,6 +224,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
+#if 0
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/lcds.py";
@@ -255,25 +255,25 @@ bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNo
 
 void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
-#if 0	
 	RefreshHandler& refresh = RefreshHandler::Static_Get();
 
 	mTempDevice = mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
 
+#if 0	
 	mLCDDevice = mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
-#endif	
+#endif
 }
 
 void SparkFunModule::DestroyMainWindow()
 {
-#if 0	
 	RefreshHandler::Static_RemoveRefreshable(this);
 
 	delete mTempDevice;
+#if 0
 	delete mLCDDevice;
 #endif	
 }
@@ -301,7 +301,6 @@ void SparkFunModule::RefreshStarted()
 
 void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
-#if 0	
 	if (sourceDevice->mIniID == mTempDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
@@ -311,6 +310,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 		mState.mTempText = tempText;
 	}
+#if 0
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
@@ -378,6 +378,7 @@ void SparkFunModule::Worker_Tick()
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
+	#if 0
 	//ProfileBlock profile("SparkFunModule::Helper_ThreadCallback");
 	float fTemp = 0;
 
@@ -400,6 +401,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 
 	char tempText[256];
 	sprintf(tempText, "%.02fc", fTemp);
+	#endif
 
 	#if 0
 	// fake get buttons
@@ -425,14 +427,14 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	constexpr size_t detailWidth = 40;
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s\"", 
 		state.mTimeText.c_str(),
-		tempText,//state.mTempText.c_str(),
+		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str(),
 		detailWidth,
 		state.mDetail.c_str());
 #else
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
 		state.mTimeText.c_str(),
-		tempText,//state.mTempText.c_str(),
+		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str());
 #endif
 	system(cmdBuffer);
