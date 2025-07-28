@@ -50,6 +50,8 @@ def configWrite(section, id, val):
 class Buttons:
     def __init__(self):
         print("iterating Buttons devices")
+        self.ledState = {}
+
         devices = []
         
         duped_ids = qwiic_button.QwiicButton.available_addresses
@@ -59,6 +61,8 @@ class Buttons:
             device = qwiic_button.QwiicButton(id)
             if device.begin():
                 devices.append(device)
+                # we can't read this, assume it's off
+                self.ledState[device] = False
                 # default debounce is 10 (ms)
                 print("debounce: " + str(device.get_debounce_time()))
                 # hack
@@ -67,7 +71,7 @@ class Buttons:
         self.devices = devices
     
     def getEvents(self, device):
-        text = str(device.address) + "," + str(device.address) + "," + "False" + ","
+        text = str(device.address) + "," + str(device.address) + "," + str(self.ledState[device]) + ","
         events = []
 
         if True:
@@ -113,10 +117,12 @@ class Buttons:
         for device in self.devices:
             if str(device.address) == id:
                 if param == "value":
-                    if int(value):
+                    enable = (value == "1")
+                    if enable:
                         device.LED_on(LED_BRIGHT)
                     else:
-                        device.LED_off()                        
+                        device.LED_off()
+                    self.ledState[device] = enable
                 else:
                     print("invalid param: " + param)
                 return
