@@ -202,15 +202,15 @@ class LCDs:
         self.devices = devices
 
         for device in self.devices:
-            self.resetText(device)
+            self.__resetText(device)
 
     def list(self):
         events = "#id:string,name:string,value:float,text:string\n"
         for device in self.devices:
-            events += self.getEvents(device)
+            events += self.__getEvents(device)
         return events
 
-    def getEvents(self, device):
+    def __getEvents(self, device):
         # we can't read this, so have to get it from ini
         value = config.getfloat(BRI_CONFIG_SECTION, str(device.address), fallback=0.1)
         # we can't read this either, but meh
@@ -227,11 +227,11 @@ class LCDs:
                     setLum(device, float(value))
                     configWrite(BRI_CONFIG_SECTION, id, value)
                     # fudge: setting the luminance corrupts the text for some reason
-                    self.resetText(device)
+                    self.__resetText(device)
                 elif param == "text":
                     #print("setting text to " + value)
                     if True: # fancy (faster)
-                        self.setText(device, value)
+                        self.__setText(device, value)
                     else: # simple
                         device.setCursor(0,0) #lcd.clearScreen()
                         time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
@@ -241,10 +241,10 @@ class LCDs:
                 return
         print("unrecognised id: " + id)
         
-    def resetText(self, device):
+    def __resetText(self, device):
         self.curText  = "`" * self.MAX_LEN
 
-    def setText(self, device, value):
+    def __setText(self, device, value):
         oldText = self.curText
         newText = value.ljust(self.MAX_LEN)
         maxLen = self.MAX_LEN
