@@ -10,6 +10,7 @@ from collections import OrderedDict
 import traceback
 from configparser import ConfigParser
 from pathlib import Path
+import getopt
 
 noisy = False
 port = 60242
@@ -184,7 +185,7 @@ class LCDs:
     MAX_LEN = MAX_WIDTH * MAX_LINES
 
     def __init__(self):
-        print("iterating LCDs devices")
+        print("iterating LCDs devices (MAX_LEN=" + str(self.MAX_LEN) + ")")
         devices = []
 
         if True: # fudge for now
@@ -246,7 +247,7 @@ class LCDs:
 
     def __setText(self, device, value):
         oldText = self.curText
-        newText = value.ljust(self.MAX_LEN)
+        newText = value[0:self.MAX_LEN].ljust(self.MAX_LEN)
         maxLen = self.MAX_LEN
 
         index = 0
@@ -384,7 +385,25 @@ def run(lcd, sensor, command, params):
                 return "error"
             return
         
+# read args
+try:
+    # https://docs.python.org/3/library/getopt.html
+    opts, args = getopt.getopt(sys.argv[1:], "w:h:")
+except getopt.GetoptError as err:
+    print(err)
+    sys.exit(1)
+for o, a in opts:
+    if o == "-w":
+        print("set lcd width to " + a)
+        LCDs.MAX_WIDTH = int(a)
+    elif o in "-h":
+        print("set lcd height to " + a)
+        LCDs.MAX_LINES = int(a)
+    else:
+        assert False, "unhandled option"
+LCDs.MAX_LEN = LCDs.MAX_WIDTH * LCDs.MAX_LINES
 
+# setup default devices (ideally deprecate this and move more of it into separate classes)
 myLCD = qwiic_serlcd.QwiicSerlcd()
 if myLCD.connected == False:
     print("The Qwiic SerLCD device isn't connected to the system. Please check your connection", file=sys.stderr)

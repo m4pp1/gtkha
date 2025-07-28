@@ -34,6 +34,12 @@ static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
 static const char* gChildArgs[] = 
 {
 	"./scripts/sparkfun/server.py",
+	#ifdef LARGE_DISPLAY
+	"-w", "20", "-h", "4",
+	#else
+	"-w", "16", "-h", "2",
+	#endif
+
 	nullptr,
 };
 // - prior to the helper, the worker thread fired Bangs which ran Exec()
