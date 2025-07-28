@@ -16,9 +16,8 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 // large display is 20x4
 #define LARGE_DISPLAY
 
-float SparkFunModule::gLum = 0.1f;
-bool  SparkFunModule::gLumDirty = false;
-bool  SparkFunModule::gWritingLum = false;
+SparkFunModule* SparkFunModule::gThis = nullptr;
+bool            SparkFunModule::gWritingLum = false;
 
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
@@ -155,6 +154,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 {
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
+	gThis = this;
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
 	printf("SparkFun: waiting for server\n");
@@ -185,6 +185,8 @@ SparkFunModule::~SparkFunModule()
 	assert(gHelper);
 	delete gHelper;
 	gHelper = nullptr;
+
+	gThis = nullptr;
 }
 
 UILayoutNode* SparkFunModule::Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
@@ -264,15 +266,13 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 {
 	RefreshHandler& refresh = RefreshHandler::Static_Get();
 
-	mTempDevice = mTempSource->CreateDevice();
+	mTempDevice = (ButtonScriptDevice*)mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
 
-#if 1
-	mLCDDevice = mLCDSource->CreateDevice();
+	mLCDDevice = (ButtonScriptDevice*)mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
-#endif
 }
 
 void SparkFunModule::DestroyMainWindow()
@@ -280,9 +280,7 @@ void SparkFunModule::DestroyMainWindow()
 	RefreshHandler::Static_RemoveRefreshable(this);
 
 	delete mTempDevice;
-#if 1
 	delete mLCDDevice;
-#endif	
 }
 
 std::mutex& SparkFunModule::Static_GetClientMutex()
@@ -292,18 +290,6 @@ std::mutex& SparkFunModule::Static_GetClientMutex()
 
 void SparkFunModule::RefreshStarted()
 {
-#if 0	
-	if (gLumDirty)
-	{
-		printf("writing gLum=%.02f\n", gLum);
-
-		char cmdBuffer[256];
-		sprintf(cmdBuffer, "./scripts/sparkfun/lcds.py set %d value %.02f", LCDDevice_ID, gLum);
-		system(cmdBuffer);
-
-		gLumDirty = false;
-	}
-#endif	
 }
 
 void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
@@ -317,17 +303,15 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 		mState.mTempText = tempText;
 	}
-#if 1
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
 		if (gWritingLum == false) // guard against 'refresh apply' during writes
 		{
 			ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
 
-			gLum = buttonDevice->mValue.Get();
+			mLCDDevice->RefreshFrom(*sourceDevice);
 		}
 	}
-#endif
 }
 
 void SparkFunModule::Main_Tick()
@@ -341,14 +325,6 @@ void SparkFunModule::Main_Tick()
 
 			mState.mTimeText = timeBuffer;
 		}
-
-		/* set elsewhere
-		{
-			char tempText[256];
-			sprintf(tempText, "%.02fc", mTemp);
-
-			mState.mTempText = tempText;
-		}*/
 
 		{
 			char mpdText[256] = { 0 };
@@ -388,49 +364,6 @@ void SparkFunModule::Worker_Tick()
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
-	#if 0
-	//ProfileBlock profile("SparkFunModule::Helper_ThreadCallback");
-	float fTemp = 0;
-
-	// read the temperature (since this command requires a read at the end, it's relatively slow)
-	{
-		char temp[64] = {0};
-		if (FILE* pipe = popen("./scripts/sparkfun/client.py get_temp", "r"))
-		{
-			char buf[256];
-			if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-			{
-				buf[strlen(buf)-1] = 0; // remove \n
-
-				// read temp
-				sscanf(buf, "%f", &fTemp);
-			}
-			pclose(pipe);
-		}
-	}
-
-	char tempText[256];
-	sprintf(tempText, "%.02fc", fTemp);
-	#endif
-
-	#if 0
-	// fake get buttons
-	{
-		char temp[64] = {0};
-		if (FILE* pipe = popen("./scripts/sparkfun/client.py get_buttons", "r"))
-		{
-			char buf[256];
-			if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1)
-			{
-				buf[strlen(buf)-1] = 0; // remove \n
-
-				printf("buttons: %s\n", buf);
-			}
-			pclose(pipe);
-		}	
-	}
-	#endif
-
 	// update text
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
@@ -453,14 +386,16 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
-	#if 0
-	return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
-	#else // just using the indirect 'gLum' for now, instead of reading the cached property directly (once it's copied?)
+	// read value cached in our 'Device*' (no attempt has been made to ensure it's "valid" yet, caller doesn't handle that anyway)
+	float lum = 0;
+	if (gThis && gThis->mLCDDevice)
+		lum = gThis->mLCDDevice->mValue.Get();
+
+	// write to output
 	char lumStr[64];
-	sprintf(lumStr, "%.02f", gLum);
+	sprintf(lumStr, "%.02f", lum);
 	outStrings->push_back(lumStr);
 	return 0;
-	#endif
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
@@ -469,16 +404,16 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 {
 	gWritingLum = true;
 
-	char cmd[512];
-#if 1
-	// should Script have something like 'send event'?
-	sprintf(cmd, "./scripts/sparkfun/client.py set lcds %d value %s", LCDDevice_ID, args);
-#else	
-	sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
+	// update cached value
+	if (gThis && gThis->mLCDDevice)
+	{
+		float value = atof(args);
+		gThis->mLCDDevice->mValue.Set(value);
+	}
 
-	gLum = atof(args);
-	gLumDirty = true;
-#endif
+	// should Script have something like 'send event'? or maybe we bind our property somehow?
+	char cmd[512];
+	sprintf(cmd, "./scripts/sparkfun/client.py set lcds %d value %s", LCDDevice_ID, args);
 	bool ret = gHelper->ClientExec(cmd, true, outStrings);
 
 	gWritingLum = false;

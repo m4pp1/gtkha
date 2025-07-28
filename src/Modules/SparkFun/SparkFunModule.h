@@ -9,6 +9,7 @@
 
 class  MediaModule;
 struct Device;
+struct ButtonScriptDevice;
 
 struct SparkFunState
 {
@@ -58,8 +59,7 @@ private:
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;
 
-	static float gLum;
-	static bool  gLumDirty;
+	static SparkFunModule* gThis;
 
 	SparkFunState mState;
 
@@ -98,9 +98,9 @@ private:
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
 	Source* mTempSource;
-	Device* mTempDevice;
+	ButtonScriptDevice* mTempDevice;
 
 	Source* mLCDSource;
-	Device* mLCDDevice;
+	ButtonScriptDevice* mLCDDevice;
 	static bool gWritingLum;
 };
