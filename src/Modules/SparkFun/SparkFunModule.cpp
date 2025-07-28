@@ -224,7 +224,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
-#if 0
+#if 1
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/lcds.py";
@@ -261,7 +261,7 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
 
-#if 0	
+#if 1
 	mLCDDevice = mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
@@ -273,7 +273,7 @@ void SparkFunModule::DestroyMainWindow()
 	RefreshHandler::Static_RemoveRefreshable(this);
 
 	delete mTempDevice;
-#if 0
+#if 1
 	delete mLCDDevice;
 #endif	
 }
@@ -310,11 +310,13 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 		mState.mTempText = tempText;
 	}
-#if 0
+#if 1
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
 
+		// there is no equivalent to UILayoutNode::CanApplyResults() to guard this with
+		// so when a set is in flight, this can stomp over the value we wrote
 		gLum = buttonDevice->mValue.Get();
 	}
 #endif
@@ -443,7 +445,14 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
 {
+	#if 0
 	return gHelper->ClientExec("./scripts/sparkfun/client.py get_lum", false, outStrings);
+	#else // just using the indirect 'gLum' for now, instead of reading the cached property directly (once it's copied?)
+	char lumStr[64];
+	sprintf(lumStr, "%.02f", gLum);
+	outStrings->push_back(lumStr);
+	return 0;
+	#endif
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
@@ -451,10 +460,14 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
 	char cmd[512];
+#if 1
+	// should Script have something like 'send event'?
+	sprintf(cmd, "./scripts/sparkfun/client.py set lcds %d value %s", LCDDevice_ID, args);
+#else	
 	sprintf(cmd, "./scripts/sparkfun/client.py set_lum %s", args);
 
 	gLum = atof(args);
 	gLumDirty = true;
-
+#endif
 	return gHelper->ClientExec(cmd, true, outStrings);
 }
