@@ -18,6 +18,7 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 float SparkFunModule::gLum = 0.1f;
 bool  SparkFunModule::gLumDirty = false;
+bool  SparkFunModule::gWritingLum = false;
 
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
@@ -313,11 +314,12 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 #if 1
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
-		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
+		if (gWritingLum == false) // guard against 'refresh apply' during writes
+		{
+			ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
 
-		// there is no equivalent to UILayoutNode::CanApplyResults() to guard this with
-		// so when a set is in flight, this can stomp over the value we wrote
-		gLum = buttonDevice->mValue.Get();
+			gLum = buttonDevice->mValue.Get();
+		}
 	}
 #endif
 }
@@ -459,6 +461,8 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
+	gWritingLum = true;
+
 	char cmd[512];
 #if 1
 	// should Script have something like 'send event'?
@@ -469,5 +473,9 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 	gLum = atof(args);
 	gLumDirty = true;
 #endif
-	return gHelper->ClientExec(cmd, true, outStrings);
+	bool ret = gHelper->ClientExec(cmd, true, outStrings);
+
+	gWritingLum = false;
+
+	return ret;
 }

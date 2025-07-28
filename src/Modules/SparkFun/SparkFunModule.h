@@ -102,4 +102,5 @@ private:
 
 	Source* mLCDSource;
 	Device* mLCDDevice;
+	static bool gWritingLum;
 };
