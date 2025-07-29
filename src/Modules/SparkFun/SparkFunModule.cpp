@@ -327,7 +327,11 @@ void SparkFunModule::RefreshStarted()
 
 void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
-	if (sourceDevice->mIniID == mTempDevice->mIniID)
+	if (sourceDevice == nullptr)
+	{
+		printf("this shouldn't happen\n");
+	}
+	else if (sourceDevice->mIniID == mTempDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
 

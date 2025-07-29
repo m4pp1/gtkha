@@ -40,7 +40,11 @@ bool SparkFunUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& in
 
 void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
-	assert(sourceDevice); // shouldn't be called from Main_Tick()
+	if (!sourceDevice)
+	{
+		printf("SparkFunUILayoutNode::RefreshComplete() shouldn't be called from Main_Tick()\n");
+		return;
+	}
 
 	// properties will have already been copied afaics
 	ButtonScriptDevice* buttonScriptDevice = (ButtonScriptDevice*)sourceDevice;
