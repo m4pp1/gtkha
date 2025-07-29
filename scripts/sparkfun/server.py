@@ -61,8 +61,9 @@ class Buttons:
             device = qwiic_button.QwiicButton(id)
             if device.begin():
                 devices.append(device)
-                # we can't read this, assume it's off
+                # we can't read this, to be unambiguous: just force it off
                 self.ledState[device] = False
+                device.LED_off()
                 # default debounce is 10 (ms)
                 print("debounce: " + str(device.get_debounce_time()))
                 # hack
@@ -116,7 +117,7 @@ class Buttons:
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
-                if param == "value":
+                if param == "flag":
                     enable = (value == "1")
                     if enable:
                         device.LED_on(LED_BRIGHT)
@@ -172,7 +173,7 @@ class Twists:
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
-                if param == "value":
+                if param == "flag":
                     lum = 0
                     if value == "1":
                         lum = LED_BRIGHT

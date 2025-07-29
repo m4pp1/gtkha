@@ -19,6 +19,9 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 SparkFunModule* SparkFunModule::gThis = nullptr;
 bool            SparkFunModule::gWritingLum = false;
 
+constexpr int Twist_ID       = 63;
+constexpr int RedButton_ID   = 111;
+constexpr int GreenButton_ID = 112;
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
 
@@ -209,7 +212,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);
 
-		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mButtonSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -220,7 +223,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mTwistSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -233,7 +236,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
-#if 1
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/lcds.py";
@@ -243,7 +245,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 		sources.push_back(mLCDSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
-#endif	
 }
 
 bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
@@ -265,6 +266,8 @@ bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNo
 void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
 	RefreshHandler& refresh = RefreshHandler::Static_Get();
+
+	RegisterButtons(refresh);
 
 	mTempDevice = (ButtonScriptDevice*)mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
@@ -307,15 +310,24 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		if (gWritingLum == false) // guard against 'refresh apply' during writes
 		{
-			ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
-
 			mLCDDevice->RefreshFrom(*sourceDevice);
 		}
+	}
+	else if (sourceDevice->mIniID == mRedButton->mIniID)
+	{
+		// TODO: something like gWritingLum, per button
+		mRedButton->RefreshFrom(*sourceDevice);
+	}
+	else if (sourceDevice->mIniID == mGreenButton->mIniID)
+	{
+		mGreenButton->RefreshFrom(*sourceDevice);
 	}
 }
 
 void SparkFunModule::Main_Tick()
 {
+	TickListener();
+
 	{
 		{
 			time_t timer = time(NULL);
@@ -398,6 +410,13 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 	return 0;
 }
 
+bool SetState(const char* type, const int ID, const char* param, const char* value)
+{
+	char cmd[512];
+	sprintf(cmd, "./scripts/sparkfun/client.py set %s %d %s %s", type, ID, param, value);
+	return gHelper->ClientExec(cmd, true, nullptr);
+}
+
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
@@ -412,11 +431,76 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 	}
 
 	// should Script have something like 'send event'? or maybe we bind our property somehow?
-	char cmd[512];
-	sprintf(cmd, "./scripts/sparkfun/client.py set lcds %d value %s", LCDDevice_ID, args);
-	bool ret = gHelper->ClientExec(cmd, true, outStrings);
+	bool ret = SetState("lcds", LCDDevice_ID, "value", args);
 
 	gWritingLum = false;
 
 	return ret;
+}
+
+void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
+{
+	mTwist = (ButtonScriptDevice*)mTwistSource->CreateDevice();
+	mTwist->mIniID = std::to_string(Twist_ID);
+	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
+	Exec::RegisterBang("twistClicked", Bang_TwistClicked);
+
+	mRedButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
+	mRedButton->mIniID = std::to_string(RedButton_ID);
+	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mRedButton);
+	Exec::RegisterBang("redClicked", Bang_RedClicked); // bit weird: tie to event generated from yaml node
+
+	mGreenButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
+	mGreenButton->mIniID = std::to_string(GreenButton_ID);
+	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mGreenButton);
+	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
+}
+
+void SparkFunModule::TickListener()
+{
+	static bool gEvent = false; // TODO: take from a listen server
+
+	if (gEvent)
+	{
+		gEvent = false;
+
+		CameraEvent();
+	}
+}
+
+int SparkFunModule::Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings)
+{
+	gThis->CameraEvent();
+
+	return 0;
+}
+
+void SparkFunModule::CameraEvent()
+{
+	if (mRedButton->mFlag.Get() == false)
+	{
+		// enable green (yeah these feel like they should go via our (derived) Source)
+		SetState("buttons", GreenButton_ID, "flag", "1");
+	}
+}
+
+int SparkFunModule::Bang_RedClicked(const char* args, Exec::TStringArray* outStrings)
+{
+	// toggle red
+	bool muteEvents = gThis->mRedButton->mFlag.Get();
+	muteEvents = !muteEvents;
+	SetState("buttons", RedButton_ID,   "flag", muteEvents ? "1" : "0");
+
+	// clear green
+	SetState("buttons", GreenButton_ID, "flag", "0");
+
+	return 0;
+}
+
+int SparkFunModule::Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings)
+{
+	// clear green
+	SetState("buttons", GreenButton_ID, "flag", "0");
+
+	return 0;
 }

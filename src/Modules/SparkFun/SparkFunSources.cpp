@@ -66,7 +66,12 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 			{
 				if (!strcmp(token, "clicked"))
 				{
-					printf("%s\n", mClickCmd.Get());
+					bool clickNoisy = true;
+
+					const char* cmd = mClickCmd.Get();
+					int ret = Exec::Run(cmd, !clickNoisy);
+					if (clickNoisy)
+						printf("SparkFunUILayoutNode: clicked: %s returned %d\n", cmd, ret);
 				}
 			}
 		}

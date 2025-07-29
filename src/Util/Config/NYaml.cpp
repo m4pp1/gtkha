@@ -36,6 +36,7 @@ public:
 						lineIndent++;
 						start++;
 					}
+					assertm(*start != '\t', "line %d: found tab, unsupported\n", lineNum); // for the sake of tab vs 'unknown number of spaces' indentation simplicity, we'll just ban tabs
 
 					// handle outdent
 					if (lineIndent < expectedIndent)
@@ -54,7 +55,7 @@ public:
 					// handle indent
 					if (lineIndent > expectedIndent)
 					{
-						assert(expectingIndent);
+						assertm(expectingIndent, "line %d: found unexpected indent (lineIndent was %d, expectedIntend was %d)\n", lineNum, lineIndent, expectedIndent);
 						expectedIndent = lineIndent;
 						expectingIndent = false;
 					}

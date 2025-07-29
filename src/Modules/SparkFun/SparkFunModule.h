@@ -97,10 +97,22 @@ private:
 
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
-	Source* mTempSource;
-	ButtonScriptDevice* mTempDevice;
+	Source* mButtonSource = nullptr;
+	ButtonScriptDevice* mRedButton = nullptr;
+	ButtonScriptDevice* mGreenButton = nullptr;
+	Source* mTwistSource = nullptr;
+	ButtonScriptDevice* mTwist = nullptr;
+	void RegisterButtons(RefreshHandler& refresh);
+	void TickListener();
+	void CameraEvent();
+	static int Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
 
-	Source* mLCDSource;
-	ButtonScriptDevice* mLCDDevice;
+	Source* mTempSource = nullptr;
+	ButtonScriptDevice* mTempDevice = nullptr;
+
+	Source* mLCDSource = nullptr;
+	ButtonScriptDevice* mLCDDevice = nullptr;
 	static bool gWritingLum;
 };

@@ -237,13 +237,16 @@ linear:
   # what we check for in SparkFunModule::CreateUINode()
   sfButton:
     id: 111
-    clickCmd: echo hi
+    #clickCmd: echo hi
+    clickCmd: !redClicked
   sfButton:
     id: 112
-    clickCmd: echo woo
+    #clickCmd: echo woo
+    clickCmd: !greenClicked
   sfTwist:
     id: 63
-    clickCmd: echo yay
+    #clickCmd: echo yay
+    clickCmd: !twistClicked
   #sfTemp:
   #  id: 119
   #sfLCD:
