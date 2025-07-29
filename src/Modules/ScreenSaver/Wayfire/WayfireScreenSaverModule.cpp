@@ -46,6 +46,11 @@
 #include "Modules/ScreenSaver/Wayfire/API/org_kde_kwin_idle_timeout.h"
 #endif
 
+namespace Wayland
+{
+	void SimulateUserActivity(bool instant);
+}
+
 #ifdef HORRIBLE
 namespace Horrible
 {
@@ -136,6 +141,7 @@ namespace Horrible
 	bool gScreenSaverEnabled = true;
 	bool gRestoreTimeout = false;
 	bool gBlanked = false;
+	bool gFromManualWake = false;
 
 	org_kde_kwin_idle_timeout* gDefaultTimer = nullptr;
 	org_kde_kwin_idle_timeout* gInstaTimer = nullptr;
@@ -174,6 +180,23 @@ namespace Horrible
 		return 0;
 	}
 
+	int Bang_UnblankNow(const char* args, Exec::TStringArray* outStrings)
+	{
+		if (gScreenSaverEnabled)
+		{
+			// give wayland a chance to generate on_resumed, to wake up InputEater
+			Wayland::SimulateUserActivity(gRestoreTimeout);
+
+			// forcing any kind of write causes screen to unblank
+			WriteWayfireDPMSFromGlobals();
+
+			// yay, more hacks
+			gFromManualWake = true;
+		}
+
+		return 0;
+	}
+
 	void Init(ScreenSaverModule::OnScreenSaverBlankedState onScreenSaverBlankedState)
 	{
 		// read current state
@@ -187,6 +210,7 @@ namespace Horrible
 		Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
 		Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
 		Exec::RegisterBang("ss_blanknow", Bang_BlankNow);
+		Exec::RegisterBang("ss_unblanknow", Bang_UnblankNow);
 
 		gOnScreenSaverBlankedState = onScreenSaverBlankedState;
 	}
@@ -214,6 +238,16 @@ namespace Horrible
 
 			if (gOnScreenSaverBlankedState)
 				(*gOnScreenSaverBlankedState)(true);
+
+			if (gFromManualWake)
+			{
+				printf("from manual wake\n");
+				gFromManualWake = false;
+
+				// if we use "wlr-randr --output DSI-1 --off" here: the screen never comes back on again.
+				// the below causes the screen to flash and is mad: but it does at least turn the display off in a recoverable way
+				Bang_BlankNow(nullptr, nullptr);
+			}
 		}
 	}
 
@@ -331,6 +365,15 @@ namespace Wayland
 		.idle = on_idle,
 		.resumed = on_resumed,
 	};
+
+	void SimulateUserActivity(bool instant)
+	{
+		if (!instant)
+			org_kde_kwin_idle_timeout_simulate_user_activity(Horrible::gDefaultTimer);
+		else
+			org_kde_kwin_idle_timeout_simulate_user_activity(Horrible::gInstaTimer);
+	}
+
 	#endif
 
 	// wl_registry
