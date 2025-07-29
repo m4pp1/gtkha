@@ -486,6 +486,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	mRedButton->mIniID = std::to_string(RedButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mRedButton);
 	Exec::RegisterBang("redClicked", Bang_RedClicked); // bit weird: tie to event generated from yaml node
+	SetState("buttons", RedButton_ID, "bri", "0.005"); // default was 100, aka 0.4
 
 	mGreenButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
 	mGreenButton->mIniID = std::to_string(GreenButton_ID);

@@ -15,6 +15,7 @@ struct ButtonScriptDevice : public Device
 
 	BoolPropertyData        mFlag;
 	FloatPropertyData       mValue;
+	FloatPropertyData       mBri;
 	FixedStringPropertyData mText;
 	FixedStringPropertyData mEvents;
 
@@ -24,6 +25,7 @@ struct ButtonScriptDevice : public Device
 		Device::Reflect(data);
 		_Add(data, "flag",   &mFlag,   PropertyDef::Flag_Script); 
 		_Add(data, "value",  &mValue,  PropertyDef::Flag_Script); 
+		_Add(data, "bri",    &mBri,    PropertyDef::Flag_Script); 
 		_Add(data, "text",   &mText,   PropertyDef::Flag_Script); 
 		_Add(data, "events", &mEvents, PropertyDef::Flag_Script);
 	}

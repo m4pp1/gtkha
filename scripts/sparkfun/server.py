@@ -51,6 +51,7 @@ class Buttons:
     def __init__(self):
         print("iterating Buttons devices")
         self.ledState = {}
+        self.lum = {}
 
         devices = []
         
@@ -63,16 +64,18 @@ class Buttons:
                 devices.append(device)
                 # we can't read this, to be unambiguous: just force it off
                 self.ledState[device] = False
+                self.lum[device] = LED_BRIGHT
                 device.LED_off()
-                # default debounce is 10 (ms)
-                print("debounce: " + str(device.get_debounce_time()))
-                # hack
-                device.set_debounce_time(10)
+                if False:
+                    # default debounce is 10 (ms)
+                    print("debounce: " + str(device.get_debounce_time()))
+                    # hack
+                    device.set_debounce_time(10)
 
         self.devices = devices
     
     def getEvents(self, device):
-        text = str(device.address) + "," + str(device.address) + "," + str(self.ledState[device]) + ","
+        text = str(device.address) + "," + str(device.address) + "," + str(self.ledState[device]) + "," + str(self.lum[device]) + ","
         events = []
 
         if True:
@@ -109,7 +112,7 @@ class Buttons:
         return text + formatEvents(events) + "\n"
 
     def list(self):
-        events = "#id:string,name:string,flag:bool,events:string\n"
+        events = "#id:string,name:string,flag:bool,bri:float,events:string\n"
         for device in self.devices:
             events += self.getEvents(device)
         return events
@@ -120,10 +123,16 @@ class Buttons:
                 if param == "flag":
                     enable = (value == "1")
                     if enable:
-                        device.LED_on(LED_BRIGHT)
+                        bri = self.lum[device]
+                        device.LED_on(bri)
                     else:
                         device.LED_off()
                     self.ledState[device] = enable
+                elif param == "bri":
+                    bri = int(float(value) * 255.0)
+                    self.lum[device] = bri
+                    if self.ledState[device]:
+                        device.LED_on(bri)
                 else:
                     print("invalid param: " + param)
                 return
