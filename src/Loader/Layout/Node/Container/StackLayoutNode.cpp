@@ -2,6 +2,8 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 
+StackLayoutNode* StackLayoutNode::gThis = nullptr;
+
 void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	lNode->mPageData.resize(hNode->mChildren.size());
@@ -30,6 +32,17 @@ StackLayoutNode::StackLayoutNode()
 	: LayoutNode()
 {
 	mPackingForParent.mFill = true;
+
+	// assume there is only one stack (specifically: the last one responds to bangs)
+	// if we actually need to handle more than one, we can use names
+	gThis = this;
+
+	Exec::RegisterBang("stack_setpage", Bang_SetPage);
+}
+
+StackLayoutNode::~StackLayoutNode()
+{
+	gThis = nullptr;
 }
 
 UIControl* StackLayoutNode::CreateRootControl(UIMain* uiMain)
@@ -76,4 +89,19 @@ void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, 
 	UIStackContainer* container = (UIStackContainer*)rootControl;
 
 	uiMain->ContainerApply(*container, *containerSetup);
+}
+
+void StackLayoutNode::SetPage(const char* args)
+{
+	UIStackContainer* stackControl = (UIStackContainer*)gThis->mControls[0];
+
+	int pageIndex = -1;
+	for(int i = 0; i < gThis->mPageData.size(); ++i)
+		if (mPageData[i].mPageName == args)
+			pageIndex = i;
+
+	if (pageIndex != -1)
+		gUIMain->StackSetPageIndex(*stackControl, pageIndex);
+	else
+		printf("StackLayoutNode::SetPage(%s): unknown page\n", args);
 }

@@ -95,6 +95,13 @@ public:
 		native->CopyToImage(pixBuf);
 	}
 
+	virtual void StackSetPageIndex(UIStackContainer& stack, int pageIndex) override
+	{
+		GtkUIStackContainer* native = (GtkUIStackContainer*)stack.mImpl;
+		native->SetPageIndex(pageIndex);
+	}
+
+
 	virtual UIFactory* GetFactory() override
 	{
 		return mFactory;

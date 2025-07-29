@@ -253,6 +253,12 @@ ret = hbox;
 		}
 	}
 
+	void SetPageIndex(int index)
+	{
+		GtkWidget* pageWidget = mPageBox[index];
+		mSidebar->SelectRowByWidget(pageWidget);
+	}
+
 	virtual void ConnectSignals(void* callbackData) override
 	{
 		// note: Sidebar::Static_Create() already contains a g_signal_connect() call

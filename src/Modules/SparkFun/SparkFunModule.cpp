@@ -521,6 +521,8 @@ void SparkFunModule::CameraEvent()
 {
 	if (mRedButton->mFlag.Get() == false)
 	{
+		Exec::Run("!stack_setpage Camera", false);
+
 		Exec::Run("!ss_unblanknow", false);
 
 		// enable green (yeah these feel like they should go via our (derived) Source)

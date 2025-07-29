@@ -79,7 +79,10 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 		const char* args = strchr(bang, ' ');
 		int bangLen = strlen(bang);
 		if (args)
+		{
 			bangLen = args - bang;
+			args++;
+		}
 
 		std::string stlBang = std::string(bang, bangLen);
 		std::string stlArgs = std::string(args ? args : "");

@@ -47,6 +47,17 @@ void Sidebar::AddRow(GtkWidget* stack, const char* pageName, const std::string& 
 	mMap.emplace(GTK_LIST_BOX_ROW(row), stack_child);
 }
 
+void Sidebar::SelectRowByWidget(GtkWidget* widget)
+{
+	for(const std::pair<GtkListBoxRow*, GtkWidget*>& pair : mMap)
+	{
+		if (pair.second == widget)
+		{
+			gtk_list_box_select_row(GTK_LIST_BOX(mListbox), pair.first);
+		}
+	}
+}
+
 void Sidebar::Static_RowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
 {
 	if (Sidebar* sidebar = (Sidebar*)userData)

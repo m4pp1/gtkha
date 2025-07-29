@@ -24,5 +24,7 @@ struct Sidebar
 	static Sidebar* Static_Create();
 	void AddRow(GtkWidget* stack, const char* pageName, const std::string& iconName);
 
+	void SelectRowByWidget(GtkWidget* widget);
+
 	static void Static_RowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData);
 };
