@@ -29,7 +29,7 @@ static constexpr int ScreenTimeout = 10;
 static constexpr bool DebugFakeBlanking = false;
 #endif
 
-class Server
+class Server // TODO: rework this to use Util/ListenServer.h - which can support both THREADED_SERVER variants
 {
 public:
 	static constexpr int ListenPort = 60001;

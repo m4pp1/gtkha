@@ -6,6 +6,7 @@
 #include "Modules/Media/MediaModule.h"
 #include "Device/Refresh.h"
 #include "Util/Profile.h"
+#include "Util/ListenServer.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -18,6 +19,8 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
 bool            SparkFunModule::gWritingLum = false;
+
+constexpr int CameraServer_ListenPort = 60069;
 
 constexpr int Twist_ID       = 63;
 constexpr int RedButton_ID   = 111;
@@ -147,12 +150,36 @@ private:
 } *gHelper = nullptr;
 
 //
+// SparkFunCameraListenServer
+//
+
+class SparkFunCameraListenServer : public ManualPollListenServer
+{
+public:
+	SparkFunCameraListenServer(SparkFunModule& module)
+		: ManualPollListenServer("CameraListenServer")
+		, mModule(module)
+	{
+	}
+
+protected:
+	virtual void HandleAccept(int socket) override
+	{
+		mModule.CameraEvent();
+	}
+
+private:
+	SparkFunModule& mModule;
+};
+
+//
 // SparkFunModule
 //
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
-	, mServer(gChildArgs, gKillCmd)
+	, mServer(gChildArgs, gKillCmd) // TODO: rename from mServer, eg. mDevicesServer
+	, mCameraListenServer(new SparkFunCameraListenServer(*this))
 	, mTransientConfig(initParams.mTransientConfig)
 {
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
@@ -185,6 +212,9 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 SparkFunModule::~SparkFunModule()
 {
+	delete mCameraListenServer;
+	mCameraListenServer = nullptr;
+
 	assert(gHelper);
 	delete gHelper;
 	gHelper = nullptr;
@@ -440,6 +470,9 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
+	bool ok = mCameraListenServer->Listen(CameraServer_ListenPort);
+	assert(ok);
+
 	mTwist = (ButtonScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
@@ -458,6 +491,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 
 void SparkFunModule::TickListener()
 {
+	#if 0
 	static bool gEvent = false; // TODO: take from a listen server
 
 	if (gEvent)
@@ -466,6 +500,9 @@ void SparkFunModule::TickListener()
 
 		CameraEvent();
 	}
+	#else
+	mCameraListenServer->ManualTick();
+	#endif
 }
 
 int SparkFunModule::Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings)

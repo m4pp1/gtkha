@@ -10,6 +10,7 @@
 class  MediaModule;
 struct Device;
 struct ButtonScriptDevice;
+class  SparkFunCameraListenServer;
 
 struct SparkFunState
 {
@@ -45,6 +46,9 @@ public:
 	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
 	static std::mutex& Static_GetClientMutex();
+
+	// exposed for SparkFunCameraListenServer
+	void CameraEvent();
 
 protected:
 	friend class SparkFunHelper;
@@ -97,6 +101,7 @@ private:
 
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
+	SparkFunCameraListenServer* mCameraListenServer = nullptr;
 	Source* mButtonSource = nullptr;
 	ButtonScriptDevice* mRedButton = nullptr;
 	ButtonScriptDevice* mGreenButton = nullptr;
@@ -104,7 +109,6 @@ private:
 	ButtonScriptDevice* mTwist = nullptr;
 	void RegisterButtons(RefreshHandler& refresh);
 	void TickListener();
-	void CameraEvent();
 	static int Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
