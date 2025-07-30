@@ -68,14 +68,35 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 			char* state;
 			for(char* token = strtok_r(nonConstEvents, delimit, &state); token; token = strtok_r(nullptr, delimit, &state))
 			{
+				const char* scrollPrefix = "scroll:";
+				bool noisy = true;
+
 				if (!strcmp(token, "clicked"))
 				{
-					bool clickNoisy = true;
 
 					const char* cmd = mClickCmd.Get();
-					int ret = Exec::Run(cmd, !clickNoisy);
-					if (clickNoisy)
-						printf("SparkFunUILayoutNode: clicked: %s returned %d\n", cmd, ret);
+					if (strlen(cmd))
+					{
+						int ret = Exec::Run(cmd, !noisy);
+						if (noisy)
+							printf("SparkFunUILayoutNode: clicked: %s returned %d\n", cmd, ret);
+					}
+				}
+				else if (!strncmp(token, scrollPrefix, strlen(scrollPrefix)))
+				{
+					const char* param = token + strlen(scrollPrefix);
+					printf("scroll:%s\n", param);
+
+					if (strlen(mTwistCmd.Get()))
+					{
+						std::string cmd = mTwistCmd.Get();
+						cmd.append(" ");
+						cmd.append(param);
+
+						int ret = Exec::Run(cmd.c_str(), !noisy);
+						if (noisy)
+							printf("SparkFunUILayoutNode: scroll: %s returned %d\n", cmd.c_str(), ret);
+					}
 				}
 			}
 		}

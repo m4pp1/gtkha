@@ -70,6 +70,7 @@ public:
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		_Add(data, "clickCmd", &mClickCmd);
+		_Add(data, "twistCmd", &mTwistCmd);
 	}
 
 	struct SparkFunLayoutNodeInitData : LayoutNodeInitData
@@ -98,5 +99,6 @@ protected:
 
 private:
 	FixedStringPropertyData mClickCmd;
+	FixedStringPropertyData mTwistCmd;
 	Device* mDevice;
 };

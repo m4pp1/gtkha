@@ -5,6 +5,8 @@
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/Media/MediaModule.h"
 #include "Device/Refresh.h"
+#include "Device/Derived/Sources/BasicDevice.h"
+#include "Loader/Main.h"
 #include "Util/Profile.h"
 #include "Util/ListenServer.h"
 #include <time.h>
@@ -208,6 +210,8 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	// register bangs
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
+
+	LoadMeterDefs();
 }
 
 SparkFunModule::~SparkFunModule()
@@ -306,11 +310,15 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 	mLCDDevice = (ButtonScriptDevice*)mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
+
+	AddMeterRefreshables();
 }
 
 void SparkFunModule::DestroyMainWindow()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
+
+	RemoveMeterSources();
 
 	delete mTempDevice;
 	delete mLCDDevice;
@@ -480,7 +488,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	mTwist = (ButtonScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
-	Exec::RegisterBang("twistClicked", Bang_TwistClicked);
+	Exec::RegisterBang("twistClicked", Bang_TwistClicked); // TODO: remove this code, the bang has changed. we are now using the click for something else
 
 	mRedButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
 	mRedButton->mIniID = std::to_string(RedButton_ID);
@@ -549,4 +557,150 @@ int SparkFunModule::Bang_GreenClicked(const char* args, Exec::TStringArray* outS
 	SetState("buttons", GreenButton_ID, "flag", "0");
 
 	return 0;
+}
+
+void SparkFunModule::LoadMeterDefs()
+{
+	{
+		MeterDef def;
+		def.mSourceName = "alsa";
+		def.mDeviceName = "Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture";
+		mMeters.push_back(def);
+	}
+
+	{
+		MeterDef def;
+		def.mSourceName = "mpdvolume";
+		def.mDeviceName = "MPD";
+		mMeters.push_back(def);
+	}
+
+	Exec::RegisterBang("sparkfun_twistScroll", Bang_TwistScroll);
+	Exec::RegisterBang("sparkfun_twistClick", Bang_TwistClick);
+}
+
+class MeterRefreshable : public Refreshable
+{
+public:
+	MeterRefreshable(SparkFunModule::MeterDef& def)
+		: mDef(def)
+	{
+	}
+
+	// Refreshable
+	virtual std::string Worker_DescribeRefreshable() const override { return "plap"; }
+	virtual void RefreshStarted() override
+	{
+		mValid = false;
+	}
+	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override
+	{
+		const bool debug = false;
+
+		// lazy assumption, ideally we'd use reflection to look up the property name instead
+		BasicDevice* srcBasicDevice = (BasicDevice*)sourceDevice;
+		BasicDevice* dstBasicDevice = (BasicDevice*)mDef.mTargetDevice;
+
+		if (sourceDevice && applyResults)
+		{
+			dstBasicDevice->RefreshFrom(*srcBasicDevice);
+			//mValue = basicDevice->mValue.Get();
+			mValid = true;
+
+			if (debug)
+				printf("%s: %.02f\n", dstBasicDevice->mIniID.c_str(), dstBasicDevice->mValue.Get());
+		}
+		else if (debug)
+			printf("%s: INVALID\n", dstBasicDevice->mIniID.c_str());
+	}
+
+private:
+	SparkFunModule::MeterDef& mDef;
+	//FloatPropertyData mValue;
+	bool mValid = false;
+};
+
+void SparkFunModule::AddMeterRefreshables()
+{
+	for(MeterDef& def : mMeters)
+	{
+		// create target refreshable
+		def.mRefreshable = new MeterRefreshable(def);
+
+		// create an HNode with sufficient data for Source::CreateDeviceFromHNode()
+		HNode hNode;
+		hNode.AddKeyValue("id", def.mDeviceName.c_str());
+		hNode.AddKeyValue("label", "dummy");
+
+		// look up the source by name, ask it to create us a compatible Device which will be our holder.
+		// during populate it will call the Refreshable's RefreshComplete, where we can populate data
+		def.mTargetDevice = CreateRefreshableDevice(def.mRefreshable, def.mSourceName, &hNode, RefreshHandler::Static_Get());
+	}
+}
+
+int SparkFunModule::Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings)
+{
+	if (gThis)
+		gThis->MeterScroll(args);
+
+	return 0;
+}
+
+void SparkFunModule::MeterScroll(const char* args)
+{
+	printf("args:%s\n", args);
+
+	if (gThis->mSelectedMeter >= 0 && mSelectedMeter < mMeters.size())
+	{
+		MeterDef& meter = mMeters[gThis->mSelectedMeter];
+		BasicDevice* basicDevice = (BasicDevice*)meter.mTargetDevice;
+
+		float f = basicDevice->mValue.Get();
+		float delta = atof(args);
+		// TODO: values from correct step/min/max (eg. DeviceFactory::UI_GetSliderRanges())
+		delta *= 0.1f;
+		f += delta;
+		f = std::min(f, 1.0f);
+		f = std::max(f, 0.0f);
+		basicDevice->mValue.Set(f);
+
+		// see DeviceLayoutNode::ProcessEvent(UIControl* control)
+		// better still: BasicDeviceUILayoutNode::UIEvent()
+		DeviceFactory* handler = basicDevice->mOwner;
+		DeviceMessage* message = new DeviceMessage(handler);
+		message->mDevice = basicDevice;
+		message->mChangedProperty = &basicDevice->mValue;
+		// give ui a chance to modify it
+		handler->UI_ChangedDeviceProperty(*message->mDevice, *message);
+		// if it's still valid
+		if (message->mChangedProperty != DeviceMessage::PropNone)
+			handler->QueueWorkerMessage(message);
+		else
+			delete message;
+
+		//
+		printf("setting %s to %.02f\n", basicDevice->mIniID.c_str(), f);
+	}
+}
+
+int SparkFunModule::Bang_TwistClick(const char* args, Exec::TStringArray* outStrings)
+{
+	if (gThis)
+		gThis->MeterClick();
+
+	return 0;
+}
+
+void SparkFunModule::MeterClick()
+{
+	if (++mSelectedMeter >= mMeters.size())
+		mSelectedMeter = 0;
+}
+
+void SparkFunModule::RemoveMeterSources()
+{
+	for(MeterDef& def : mMeters)
+	{
+		RefreshHandler::Static_Get().RemoveDeviceRefreshable(def.mRefreshable);
+	}
 }

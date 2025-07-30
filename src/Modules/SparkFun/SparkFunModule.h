@@ -101,6 +101,7 @@ private:
 
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
+	// buttons
 	SparkFunCameraListenServer* mCameraListenServer = nullptr;
 	Source* mButtonSource = nullptr;
 	ButtonScriptDevice* mRedButton = nullptr;
@@ -113,10 +114,34 @@ private:
 	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
 
+	// lcd
 	Source* mTempSource = nullptr;
 	ButtonScriptDevice* mTempDevice = nullptr;
 
 	Source* mLCDSource = nullptr;
 	ButtonScriptDevice* mLCDDevice = nullptr;
 	static bool gWritingLum;
+
+	// twist
+	void LoadMeterDefs();
+	void AddMeterRefreshables();
+	void RemoveMeterSources();
+	static int Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_TwistClick(const char* args, Exec::TStringArray* outStrings);
+	void MeterScroll(const char* args);
+	void MeterClick();
+	friend class MeterRefreshable;
+	struct MeterDef
+	{
+		// public
+		std::string mSourceName;
+		std::string mDeviceName;
+		std::string mPropertyName = "value"; // BasicDevice::mValue
+
+		// private
+		Refreshable* mRefreshable;
+		Device* mTargetDevice;
+	};
+	std::vector<MeterDef> mMeters;
+	int mSelectedMeter = 0;
 };

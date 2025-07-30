@@ -154,6 +154,8 @@ void BasicDeviceUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMess
 	assert(deviceMessage->mChangedProperty);
 	if (deviceMessage->mChangedProperty != DeviceMessage::PropNone)
 		source->QueueWorkerMessage(deviceMessage);
+	else
+		delete deviceMessage;
 
 	// clear mChangedProperty, so caller won't attempt to relay message to our own handler
 	outMessage.mChangedControl = nullptr;
