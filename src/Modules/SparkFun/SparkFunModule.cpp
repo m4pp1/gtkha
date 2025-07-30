@@ -407,6 +407,19 @@ void SparkFunModule::Main_Tick()
 			}
 		}
 
+		{
+			mState.mDetail.resize(20, ' ');
+
+			std::string twist;
+			if (mSelectedMeter >= 0 && mSelectedMeter < mMeters.size())
+			{
+				twist = mMeters[mSelectedMeter].Format();
+				//twist.resize(40);
+			}
+
+			mState.mTwistText = twist;
+		}
+
 		gHelper->SetState(mState);
 	}
 }
@@ -421,13 +434,14 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	// update text
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
-	constexpr size_t detailWidth = 40;
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s\"", 
+	constexpr size_t detailWidth = 20;
+	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s%s\"", 
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str(),
 		detailWidth,
-		state.mDetail.c_str());
+		state.mDetail.c_str(),
+		state.mTwistText.c_str());
 #else
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
 		state.mTimeText.c_str(),
@@ -436,6 +450,10 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 #endif
 	system(cmdBuffer);
 }
+
+//
+// lum
+//
 
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
 int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
@@ -479,6 +497,10 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 	return ret;
 }
+
+//
+// buttons
+//
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
@@ -559,10 +581,15 @@ int SparkFunModule::Bang_GreenClicked(const char* args, Exec::TStringArray* outS
 	return 0;
 }
 
+//
+// twist
+//
+
 void SparkFunModule::LoadMeterDefs()
 {
 	{
 		MeterDef def;
+		def.mLabel = "Play PC In";
 		def.mSourceName = "alsa";
 		def.mDeviceName = "Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture";
 		mMeters.push_back(def);
@@ -570,6 +597,7 @@ void SparkFunModule::LoadMeterDefs()
 
 	{
 		MeterDef def;
+		def.mLabel = "MP3";
 		def.mSourceName = "mpdvolume";
 		def.mDeviceName = "MPD";
 		mMeters.push_back(def);
@@ -599,7 +627,7 @@ public:
 
 		// lazy assumption, ideally we'd use reflection to look up the property name instead
 		BasicDevice* srcBasicDevice = (BasicDevice*)sourceDevice;
-		BasicDevice* dstBasicDevice = (BasicDevice*)mDef.mTargetDevice;
+		BasicDevice* dstBasicDevice = mDef.mTargetDevice;
 
 		if (sourceDevice && applyResults)
 		{
@@ -630,12 +658,26 @@ void SparkFunModule::AddMeterRefreshables()
 		// create an HNode with sufficient data for Source::CreateDeviceFromHNode()
 		HNode hNode;
 		hNode.AddKeyValue("id", def.mDeviceName.c_str());
-		hNode.AddKeyValue("label", "dummy");
+		hNode.AddKeyValue("label", def.mLabel.c_str());
+		#if 0 // fails because it isn't at the frequency of the source
+		char freq[64];
+		sprintf(freq, "%.02f", SparkFun_UpdateFrequency);
+		hNode.AddKeyValue("frequency", freq);
+		#endif
 
 		// look up the source by name, ask it to create us a compatible Device which will be our holder.
 		// during populate it will call the Refreshable's RefreshComplete, where we can populate data
-		def.mTargetDevice = CreateRefreshableDevice(def.mRefreshable, def.mSourceName, &hNode, RefreshHandler::Static_Get());
+		def.mTargetDevice = (BasicDevice*)CreateRefreshableDevice(def.mRefreshable, def.mSourceName, &hNode, RefreshHandler::Static_Get());
 	}
+}
+
+std::string SparkFunModule::MeterDef::Format() const
+{
+	char str[256];
+	sprintf(str, "%s: %.02f", 
+		mTargetDevice->mName.Get(), 
+		mTargetDevice->mValue.Get());
+	return std::string(str);
 }
 
 int SparkFunModule::Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings)
@@ -648,7 +690,7 @@ int SparkFunModule::Bang_TwistScroll(const char* args, Exec::TStringArray* outSt
 
 void SparkFunModule::MeterScroll(const char* args)
 {
-	printf("args:%s\n", args);
+	//printf("args:%s\n", args);
 
 	if (gThis->mSelectedMeter >= 0 && mSelectedMeter < mMeters.size())
 	{
@@ -678,8 +720,7 @@ void SparkFunModule::MeterScroll(const char* args)
 		else
 			delete message;
 
-		//
-		printf("setting %s to %.02f\n", basicDevice->mIniID.c_str(), f);
+		//printf("setting %s to %.02f\n", basicDevice->mIniID.c_str(), f);
 	}
 }
 

@@ -69,11 +69,10 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 			for(char* token = strtok_r(nonConstEvents, delimit, &state); token; token = strtok_r(nullptr, delimit, &state))
 			{
 				const char* scrollPrefix = "scroll:";
-				bool noisy = true;
+				bool noisy = false;
 
 				if (!strcmp(token, "clicked"))
 				{
-
 					const char* cmd = mClickCmd.Get();
 					if (strlen(cmd))
 					{
@@ -85,7 +84,7 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 				else if (!strncmp(token, scrollPrefix, strlen(scrollPrefix)))
 				{
 					const char* param = token + strlen(scrollPrefix);
-					printf("scroll:%s\n", param);
+					if (noisy) printf("scroll:%s\n", param);
 
 					if (strlen(mTwistCmd.Get()))
 					{

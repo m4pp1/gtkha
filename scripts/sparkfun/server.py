@@ -92,7 +92,7 @@ class Buttons:
                 #else:
                 #    print("press")
                 device.clear_event_bits()
-            time.sleep(0.1)
+            #time.sleep(0.1) # moved to the end of list()
         else:
             # seems less reliable
 
@@ -115,6 +115,7 @@ class Buttons:
         events = "#id:string,name:string,flag:bool,bri:float,events:string\n"
         for device in self.devices:
             events += self.getEvents(device)
+        time.sleep(0.01)
         return events
     
     def set(self, id, param, value):

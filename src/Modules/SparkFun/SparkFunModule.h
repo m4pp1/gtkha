@@ -8,6 +8,7 @@
 #include <mutex>
 
 class  MediaModule;
+struct BasicDevice;
 struct Device;
 struct ButtonScriptDevice;
 class  SparkFunCameraListenServer;
@@ -18,6 +19,7 @@ struct SparkFunState
 	std::string mTempText;
 	std::string mMPDText;
 	std::string mDetail;
+	std::string mTwistText;
 };
 
 class SparkFunModule : public Module, public Refreshable
@@ -134,13 +136,16 @@ private:
 	struct MeterDef
 	{
 		// public
+		std::string mLabel;
 		std::string mSourceName;
 		std::string mDeviceName;
 		std::string mPropertyName = "value"; // BasicDevice::mValue
 
+		std::string Format() const;
+
 		// private
 		Refreshable* mRefreshable;
-		Device* mTargetDevice;
+		BasicDevice* mTargetDevice;
 	};
 	std::vector<MeterDef> mMeters;
 	int mSelectedMeter = 0;
