@@ -9,7 +9,6 @@
 #include <unistd.h> // close()
 
 #define USE_SOCKET
-//#define USE_ASYNC
 
 void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
@@ -88,9 +87,6 @@ ScriptReader* ButtonScriptSource::CreateScriptReader(const char* cmd)
 
 	// MJPEG::Connect()
 	int flags = SOCK_STREAM;
-	#ifdef USE_ASYNC
-	flags |= SOCK_NONBLOCK;
-	#endif
 	int sock = socket(AF_INET, flags, 0);
 	if (sock != -1)
 	{
@@ -105,16 +101,7 @@ ScriptReader* ButtonScriptSource::CreateScriptReader(const char* cmd)
 		remote.sin_port = htons(Port);
 		remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
 
-retry:		
 		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
-		#ifdef USE_ASYNC
-		if (result == -1 && errno == EINPROGRESS) // EINPROGRESS=115
-		{
-			usleep(1000); // spin trying to connect, tbh really it's the recv() i don't want to be blocking
-			goto retry;
-		}
-		#endif
-
 		if (result != -1)
 		{
 			// send
@@ -124,22 +111,10 @@ retry:
 			while(true)
 			{
 				int numRead = recv(sock, write, end - write, 0);
-				if (numRead == -1)
-				{
-					#ifdef USE_ASYNC
-					if (errno == EAGAIN || errno == EWOULDBLOCK)
-						usleep(1000); // 1000us = 1ms
-					else
-					#endif
-						break;
-				}
-				else
-					write += numRead;
-				
-				#if !defined(USE_ASYNC)
-				if (!numRead)
+				if (numRead <= 0)
 					break;
-				#endif
+
+				write += numRead;
 			};
 		}
 

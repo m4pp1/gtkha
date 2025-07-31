@@ -30,9 +30,6 @@ constexpr int GreenButton_ID = 112;
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
 
-#define USE_BUTTONS
-#define USE_TEMPS
-#define REFRESH_DEVICE
 //#define DEBUG_LCDSPAM
 
 //
@@ -244,7 +241,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	// it's also possible we could replace ScriptSource with another loader which creates the reflected struct dynamically (still deriving Device).
 	// below is a reasonable start though
 
-	#ifdef USE_BUTTONS
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/client.py";
@@ -255,7 +251,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 		sources.push_back(mButtonSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
-	#endif
 
 	{
 		ScriptDef def;
@@ -268,7 +263,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(mTwistSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
-	#ifdef USE_TEMPS
 	{
 		ScriptDef def;
 		def.mScriptPath = "./scripts/sparkfun/client.py";
@@ -279,7 +273,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
 	}
-	#endif
 
 	{
 		ScriptDef def;
@@ -315,11 +308,9 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 
 	RegisterButtons(refresh);
 
-	#ifdef USE_TEMPS
 	mTempDevice = (ButtonScriptDevice*)mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
-	#endif
 
 	mLCDDevice = (ButtonScriptDevice*)mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
@@ -353,8 +344,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		printf("this shouldn't happen\n");
 	}
-	#ifdef USE_TEMPS
-	else if (sourceDevice->mIniID == mTempDevice->mIniID)
+	else if (mTempDevice && sourceDevice->mIniID == mTempDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
 
@@ -363,7 +353,6 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 		mState.mTempText = tempText;
 	}
-	#endif
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
 		if (gWritingLum == false) // guard against 'refresh apply' during writes
@@ -371,17 +360,15 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 			mLCDDevice->RefreshFrom(*sourceDevice);
 		}
 	}
-	#ifdef USE_BUTTONS
-	else if (sourceDevice->mIniID == mRedButton->mIniID)
+	else if (mRedButton && sourceDevice->mIniID == mRedButton->mIniID)
 	{
 		// TODO: something like gWritingLum, per button
 		mRedButton->RefreshFrom(*sourceDevice);
 	}
-	else if (sourceDevice->mIniID == mGreenButton->mIniID)
+	else if (mGreenButton && sourceDevice->mIniID == mGreenButton->mIniID)
 	{
 		mGreenButton->RefreshFrom(*sourceDevice);
 	}
-	#endif
 }
 
 void SparkFunModule::Main_Tick()
@@ -536,7 +523,6 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
 	Exec::RegisterBang("twistClicked", Bang_TwistClicked); // TODO: remove this code, the bang has changed. we are now using the click for something else
 
-	#ifdef USE_BUTTONS
 	mRedButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
 	mRedButton->mIniID = std::to_string(RedButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mRedButton);
@@ -547,7 +533,6 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	mGreenButton->mIniID = std::to_string(GreenButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mGreenButton);
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
-	#endif
 }
 
 void SparkFunModule::TickListener()
@@ -655,7 +640,6 @@ public:
 		BasicDevice* srcBasicDevice = (BasicDevice*)sourceDevice;
 		BasicDevice* dstBasicDevice = mDef.mTargetDevice;
 
-		#ifdef REFRESH_DEVICE
 		if (sourceDevice && applyResults)
 		{
 			dstBasicDevice->RefreshFrom(*srcBasicDevice);
@@ -667,7 +651,6 @@ public:
 		}
 		else if (debug)
 			printf("%s: INVALID\n", dstBasicDevice->mIniID.c_str());
-		#endif
 	}
 
 private:
@@ -739,7 +722,6 @@ void SparkFunModule::MeterScroll(const char* args)
 		f = std::max(f, 0.0f);
 		basicDevice->mValue.Set(f);
 
-		#ifdef REFRESH_DEVICE
 		// see DeviceLayoutNode::ProcessEvent(UIControl* control)
 		// better still: BasicDeviceUILayoutNode::UIEvent()
 		DeviceFactory* handler = basicDevice->mOwner;
@@ -753,7 +735,6 @@ void SparkFunModule::MeterScroll(const char* args)
 			handler->QueueWorkerMessage(message);
 		else
 			delete message;
-		#endif
 
 		//printf("setting %s to %.02f\n", basicDevice->mIniID.c_str(), f);
 	}
