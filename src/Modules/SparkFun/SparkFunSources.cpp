@@ -8,6 +8,9 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 
+#define USE_SOCKET
+//#define USE_ASYNC
+
 void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::lock_guard<std::mutex> lock(SparkFunModule::Static_GetClientMutex());
@@ -17,6 +20,7 @@ void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, st
 
 FILE* ButtonScriptSource::_popen(const char* cmd)
 {
+	#ifdef USE_SOCKET
 	constexpr int Port = 60242;
 	const char* Name = "127.0.0.1";//"localhost";
 
@@ -25,7 +29,11 @@ FILE* ButtonScriptSource::_popen(const char* cmd)
 	cmd += strlen(stripCmd);
 
 	// MJPEG::Connect()
-	int sock = socket(AF_INET, SOCK_STREAM/* | SOCK_NONBLOCK*/, 0);
+	int flags = SOCK_STREAM;
+	#ifdef USE_ASYNC
+	flags |= SOCK_NONBLOCK;
+	#endif
+	int sock = socket(AF_INET, flags, 0);
 	if (sock != -1)
 	{
 		// alloc
@@ -41,11 +49,13 @@ FILE* ButtonScriptSource::_popen(const char* cmd)
 
 retry:		
 		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
+		#ifdef USE_ASYNC
 		if (result == -1 && errno == EINPROGRESS) // EINPROGRESS=115
 		{
 			usleep(1000); // spin trying to connect, tbh really it's the recv() i don't want to be blocking
 			goto retry;
 		}
+		#endif
 
 		if (result != -1)
 		{
@@ -58,9 +68,11 @@ retry:
 				int numRead = recv(sock, write, end - write, 0);
 				if (numRead == -1)
 				{
+					#ifdef USE_ASYNC
 					if (errno == EAGAIN || errno == EWOULDBLOCK)
 						usleep(1000); // 1000us = 1ms
 					else
+					#endif
 						break;
 				}
 				else
@@ -73,9 +85,11 @@ retry:
 
 		close(sock);
 
-		strcpy(mTempFilename, "ButtonScriptXXXXXX");
+		strcpy(mTempFilename, "/tmp/ButtonScriptXXXXXX");
 		int ret = mkstemp(mTempFilename);
-		assert(ret != -1);
+		if (ret == -1)
+			return nullptr;
+		close(ret);
 		if (FILE* fout = fopen(mTempFilename, "w"))
 		{
 			fwrite(buf, write - buf, 1, fout);
@@ -86,15 +100,22 @@ retry:
 	}
 
 	return nullptr;
+	#else
+	return ScriptSource::_popen(cmd);
+	#endif
 }
 
 void ButtonScriptSource::_pclose(FILE* fin)
 {
+	#ifdef USE_SOCKET
 	if (fin)
 	{
 		fclose(fin);
 		remove(mTempFilename);
 	}
+	#else
+	ScriptSource::_pclose(fin);
+	#endif
 }
 
 //
