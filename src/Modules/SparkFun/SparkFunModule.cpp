@@ -455,8 +455,9 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
 	constexpr size_t detailWidth = LCDWidth;
-	sprintf(cmdBuffer, "%s set lcds 114 text \"%s     %7s%s%-.*s%s\"", 
+	sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
 		gPythonScriptPath,
+		LCDDevice_ID,
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str(),
@@ -464,8 +465,9 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 		state.mDetail.c_str(),
 		state.mTwistText.c_str());
 #else
-	sprintf(cmdBuffer, "%s set lcds 114 text \"%s %7s%s\"", 
+	sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
 		gPythonScriptPath,
+		LCDDevice_ID,
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str());
