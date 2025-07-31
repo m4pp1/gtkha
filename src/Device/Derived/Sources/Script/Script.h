@@ -3,6 +3,7 @@
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 
 struct ConfigFileSection;
+class  ScriptReader;
 
 class ScriptDeviceUI : public BasicDeviceUI
 {
@@ -48,8 +49,7 @@ public:
 
 protected:
 	void Load(const ConfigFileSection& scriptConfig);
-	virtual FILE* _popen(const char* cmd) { return popen(cmd, "r"); }
-	virtual void _pclose(FILE* fin) { pclose(fin); }
+	virtual ScriptReader* CreateScriptReader(const char* cmd);
 
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }
@@ -67,4 +67,13 @@ private:
 	std::vector<int> mDeviceToScriptIndex;
 	std::vector<int> mScriptToDeviceIndex;
 	int mIDScriptIndex;
+};
+
+class ScriptReader
+{
+public:	
+	ScriptReader() {}
+	virtual ~ScriptReader() {}
+
+	virtual bool ReadLine(std::string& output) = 0;
 };

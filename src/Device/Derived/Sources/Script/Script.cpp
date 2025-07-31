@@ -9,6 +9,44 @@
 //
 //
 
+class ProcessScriptReader : public ScriptReader
+{
+public:
+	ProcessScriptReader(const char* cmd)
+	{
+		mFile = popen(cmd, "r");
+	}
+
+	~ProcessScriptReader()
+	{
+		pclose(mFile);
+	}
+
+	virtual bool ReadLine(std::string& output) override
+	{
+		if (mFile)
+		{
+			char buf[256];
+			if (fgets(buf, sizeof(buf), mFile) && strlen(buf) > 1)
+			{
+				buf[strlen(buf)-1] = 0; // remove \n
+
+				output = buf;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+private:
+	FILE* mFile;
+};
+
+//
+//
+//
+
 void ScriptDeviceUI::CopyDeviceStateToUIControls() const
 {
 	ScriptDevice* device = (ScriptDevice*)mDevice;
@@ -35,6 +73,11 @@ void ScriptDeviceUI::UIControlStateChangedUpdateDevice(UIControl* control, Devic
 ScriptSource::ScriptSource(const SecretsReader& secretsConfig)
 	: Source("script", secretsConfig) // TODO: tbh we could probably set this correctly, rather than overriding GetName()
 {
+}
+
+ScriptReader* ScriptSource::CreateScriptReader(const char* cmd)
+{
+	return new ProcessScriptReader(cmd);
 }
 
 void ScriptSource::Load(const ConfigFileSection& scriptConfig)
@@ -72,14 +115,13 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 			mSuffix = std::string(" ") + suffix;
 
 		std::string list = mScript + " list" + mSuffix; // -list or list?
-		if (FILE* pipe = popen(list.c_str(), "r"))
+		if (ScriptReader* reader = CreateScriptReader(list.c_str()))
 		{
-			char buf[256];
-			if (fgets(buf, sizeof(buf), pipe) && strlen(buf) > 1) // TODO: copy this back to Selects::Worker_UpdateState()
+			std::string line;
+			if (reader->ReadLine(line))
 			{
 				const char delimit[] = ",";
-
-				buf[strlen(buf)-1] = 0; // remove \n
+				char* buf = const_cast<char*>(line.c_str());
 
 				assert(buf[0] == '#');
 				int scriptIndex = 0;
@@ -130,7 +172,7 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 				}
 			}
 
-			pclose(pipe);
+			delete reader;
 
 			// check ScriptMandatory properties were satisfied
 			bool ok = true;
@@ -172,19 +214,18 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 	std::string list = mScript + " list" + mSuffix; // TODO: -list or list?
 	if (scriptDebug) printf("running %s\n", list.c_str());
-	if (FILE* pipe = _popen(list.c_str()))
+
+	if (ScriptReader* reader = CreateScriptReader(list.c_str()))
 	{
 		int numMandatoryValues = 1; // index is mandatory
 		for(const PropertyDef& def : mDeviceReflectData.mDefs)
 			if (def.mFlags & PropertyDef::Flag_ScriptMandatory)
 				numMandatoryValues++;
 
-		char buf[256];
-		while (fgets(buf, sizeof(buf), pipe))
+		std::string line;
+		while (reader->ReadLine(line))
 		{
-			if (strlen(buf) <= 1)
-				continue;
-			buf[strlen(buf)-1] = 0; // remove \n
+			char* buf = const_cast<char*>(line.c_str());
 
 			if (scriptDebug) printf("- got %s\n", buf);
 
@@ -272,7 +313,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			}
 		}
 
-		_pclose(pipe);
+		delete reader;
 	}
 }
 

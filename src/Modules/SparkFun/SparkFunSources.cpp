@@ -18,7 +18,65 @@ void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, st
 	ScriptSource::Worker_Populate(workerData, devices);
 }
 
-FILE* ButtonScriptSource::_popen(const char* cmd)
+class TextReader : public ScriptReader
+{
+public:
+	TextReader()
+		: mBufStart(nullptr)
+		, mBufEnd(nullptr)
+		, mCurr(nullptr)
+	{
+	}
+
+	~TextReader()
+	{
+		delete[] mBufStart; // we own the buffer, so free it
+	}
+
+	TextReader(const char* bufStart, const char* bufEnd)
+	{
+		Init(bufStart, bufEnd);
+	}
+
+	void Init(const char* bufStart, const char* bufEnd)
+	{
+		mBufStart = mCurr = bufStart;
+		mBufEnd = bufEnd;
+	}
+
+	bool ReadLine(std::string& outString)
+	{
+		if (mCurr < mBufEnd)
+		{
+			const char* lineStart = mCurr;
+			while(mCurr < mBufEnd)
+			{
+				if (*mCurr == '\r' || *mCurr == '\n')
+					break;
+				mCurr++;
+			}
+
+			size_t len = mCurr - lineStart;
+			outString = std::string(lineStart, len);
+
+			if (mCurr < mBufEnd && *mCurr == '\r')
+				mCurr++;
+			if (mCurr < mBufEnd && *mCurr == '\n')
+				mCurr++;
+
+			return lineStart;
+		}
+		else
+			return false;
+	}
+
+private:
+	const char* mBufStart;
+	const char* mBufEnd;
+	const char* mCurr;
+};
+
+ScriptReader* ButtonScriptSource::CreateScriptReader(const char* cmd)
 {
 	#ifdef USE_SOCKET
 	constexpr int Port = 60242;
@@ -85,36 +143,12 @@ retry:
 
 		close(sock);
 
-		strcpy(mTempFilename, "/tmp/ButtonScriptXXXXXX");
-		int ret = mkstemp(mTempFilename);
-		if (ret == -1)
-			return nullptr;
-		close(ret);
-		if (FILE* fout = fopen(mTempFilename, "w"))
-		{
-			fwrite(buf, write - buf, 1, fout);
-			fclose(fout);
-
-			return fopen(mTempFilename, "r");
-		}
+		return new TextReader(buf, write);
 	}
 
 	return nullptr;
 	#else
-	return ScriptSource::_popen(cmd);
-	#endif
-}
-
-void ButtonScriptSource::_pclose(FILE* fin)
-{
-	#ifdef USE_SOCKET
-	if (fin)
-	{
-		fclose(fin);
-		remove(mTempFilename);
-	}
-	#else
-	ScriptSource::_pclose(fin);
+	return ScriptSource::CreateScriptReader(cmd);
 	#endif
 }
 

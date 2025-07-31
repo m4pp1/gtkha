@@ -59,9 +59,7 @@ protected:
 		return true;
 	}
 
-	virtual FILE* _popen(const char* cmd) override;
-	virtual void _pclose(FILE* fin) override;
-	char mTempFilename[64];
+	virtual ScriptReader* CreateScriptReader(const char* cmd) override;
 };
 
 // - UILayoutNode will automatically be created when we see its node name in a yaml file
