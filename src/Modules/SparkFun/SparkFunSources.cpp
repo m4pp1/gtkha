@@ -13,7 +13,7 @@
 // this reduces a ~150-200ms total down to a ~15-20ms total, which decreases ui lag
 #define USE_C_SOCKET
 
-void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
+void SparkFunScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::lock_guard<std::mutex> lock(SparkFunModule::Static_GetClientMutex());
 
@@ -78,7 +78,7 @@ private:
 	const char* mCurr;
 };
 
-ScriptReader* ButtonScriptSource::CreateScriptReader(const char* cmd)
+ScriptReader* SparkFunScriptSource::CreateScriptReader(const char* cmd)
 {
 	#ifdef USE_C_SOCKET
 	constexpr int Port = 60242;
@@ -183,7 +183,7 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 	#endif
 
 	// properties will have already been copied afaics
-	ButtonScriptDevice* buttonScriptDevice = (ButtonScriptDevice*)sourceDevice;
+	SparkFunScriptDevice* buttonScriptDevice = (SparkFunScriptDevice*)sourceDevice;
 
 	const char* events = buttonScriptDevice->mEvents.Get();
 	if (strlen(events))

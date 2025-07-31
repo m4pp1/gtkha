@@ -9,9 +9,9 @@
 //   but what we want to match against the script output
 // - any reflected properties with PropertyDef::Flag_Script 
 //   will be remapped by ScriptSource
-struct ButtonScriptDevice : public Device
+struct SparkFunScriptDevice : public Device
 {
-	ButtonScriptDevice(DeviceFactory* owner) : Device(owner) {}
+	SparkFunScriptDevice(DeviceFactory* owner) : Device(owner) {}
 
 	BoolPropertyData        mFlag;
 	FloatPropertyData       mValue;
@@ -32,16 +32,16 @@ struct ButtonScriptDevice : public Device
 };
 
 // ScriptSource will do everything we need, we just need to customize its CreateDevice()
-class ButtonScriptSource : public ScriptSource
+class SparkFunScriptSource : public ScriptSource
 {
 public:
 	// nothing happens here, but ScriptSource::Load() will use scriptConfig
-	ButtonScriptSource(const SecretsReader& secretsConfig)
+	SparkFunScriptSource(const SecretsReader& secretsConfig)
 		: ScriptSource(secretsConfig)
 	{
 	}
 
-	virtual Device* CreateDevice() override { return new ButtonScriptDevice(this); }
+	virtual Device* CreateDevice() override { return new SparkFunScriptDevice(this); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
@@ -96,7 +96,7 @@ protected:
 	// ManuallyCopyNonPropertyDataToUIControls(): nothing
 	// UIEvent(): since we have no controls, we can't be called back
 
-	// process ButtonScriptDevice::mEvents here, and send out mClickCmd
+	// process SparkFunScriptDevice::mEvents here, and send out mClickCmd
 	virtual void RefreshComplete(Device* sourceDevice, bool applyResults) override;
 
 private:

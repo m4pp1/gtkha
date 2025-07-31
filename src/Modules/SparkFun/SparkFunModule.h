@@ -10,7 +10,7 @@
 class  MediaModule;
 struct BasicDevice;
 struct Device;
-struct ButtonScriptDevice;
+struct SparkFunScriptDevice;
 class  SparkFunCameraListenServer;
 
 struct SparkFunState
@@ -107,10 +107,10 @@ private:
 	// buttons
 	SparkFunCameraListenServer* mCameraListenServer = nullptr;
 	Source* mButtonSource = nullptr;
-	ButtonScriptDevice* mRedButton = nullptr;
-	ButtonScriptDevice* mGreenButton = nullptr;
+	SparkFunScriptDevice* mRedButton = nullptr;
+	SparkFunScriptDevice* mGreenButton = nullptr;
 	Source* mTwistSource = nullptr;
-	ButtonScriptDevice* mTwist = nullptr;
+	SparkFunScriptDevice* mTwist = nullptr;
 	void RegisterButtons(RefreshHandler& refresh);
 	void TickListener();
 	static int Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings);
@@ -119,10 +119,10 @@ private:
 
 	// lcd
 	Source* mTempSource = nullptr;
-	ButtonScriptDevice* mTempDevice = nullptr;
+	SparkFunScriptDevice* mTempDevice = nullptr;
 
 	Source* mLCDSource = nullptr;
-	ButtonScriptDevice* mLCDDevice = nullptr;
+	SparkFunScriptDevice* mLCDDevice = nullptr;
 
 	// twist
 	void LoadMeterDefs();

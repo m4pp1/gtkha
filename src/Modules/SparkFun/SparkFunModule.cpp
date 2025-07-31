@@ -257,7 +257,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);
 
-		sources.push_back(mButtonSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mButtonSource = ScriptSource::Create<SparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -268,7 +268,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(mTwistSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mTwistSource = ScriptSource::Create<SparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -279,7 +279,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(mTempSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mTempSource = ScriptSource::Create<SparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -290,7 +290,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
 		mDefs.push_back(def);		
 
-		sources.push_back(mLCDSource = ScriptSource::Create<ButtonScriptSource>(secretsConfig, def.CreateSection()));
+		sources.push_back(mLCDSource = ScriptSource::Create<SparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 }
 
@@ -316,11 +316,11 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 
 	RegisterButtons(refresh);
 
-	mTempDevice = (ButtonScriptDevice*)mTempSource->CreateDevice();
+	mTempDevice = (SparkFunScriptDevice*)mTempSource->CreateDevice();
 	mTempDevice->mIniID = std::to_string(TempDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
 
-	mLCDDevice = (ButtonScriptDevice*)mLCDSource->CreateDevice();
+	mLCDDevice = (SparkFunScriptDevice*)mLCDSource->CreateDevice();
 	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
 
@@ -358,7 +358,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	}
 	else if (mTempDevice && sourceDevice->mIniID == mTempDevice->mIniID)
 	{
-		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
+		SparkFunScriptDevice* buttonDevice = (SparkFunScriptDevice*)sourceDevice;
 
 		char tempText[256];
 		sprintf(tempText, "%.02fc", buttonDevice->mValue.Get());
@@ -526,18 +526,18 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	bool ok = mCameraListenServer->Listen(CameraServer_ListenPort);
 	assert(ok);
 
-	mTwist = (ButtonScriptDevice*)mTwistSource->CreateDevice();
+	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
 	Exec::RegisterBang("twistClicked", Bang_TwistClicked); // TODO: remove this code, the bang has changed. we are now using the click for something else
 
-	mRedButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
+	mRedButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
 	mRedButton->mIniID = std::to_string(RedButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mRedButton);
 	Exec::RegisterBang("redClicked", Bang_RedClicked); // bit weird: tie to event generated from yaml node
 	SetState("buttons", RedButton_ID, "bri", "0.005"); // default was 100, aka 0.4
 
-	mGreenButton = (ButtonScriptDevice*)mButtonSource->CreateDevice();
+	mGreenButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
 	mGreenButton->mIniID = std::to_string(GreenButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mGreenButton);
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
