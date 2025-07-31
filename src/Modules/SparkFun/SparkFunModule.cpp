@@ -19,6 +19,12 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 // large display is 20x4
 #define LARGE_DISPLAY
 
+#ifdef LARGE_DISPLAY
+	constexpr int LCDWidth = 20;
+#else
+	constexpr int LCDWidth = 16;
+#endif
+
 SparkFunModule* SparkFunModule::gThis = nullptr;
 bool            SparkFunModule::gWritingLum = false;
 
@@ -419,7 +425,7 @@ void SparkFunModule::Main_Tick()
 		}
 
 		{
-			mState.mDetail.resize(20, ' ');
+			mState.mDetail.resize(LCDWidth, ' ');
 
 			std::string twist;
 			if (mSelectedMeter >= 0 && mSelectedMeter < mMeters.size())
@@ -445,7 +451,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	// update text
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
-	constexpr size_t detailWidth = 20;
+	constexpr size_t detailWidth = LCDWidth;
 	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s%s\"", 
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
@@ -690,7 +696,7 @@ std::string SparkFunModule::MeterDef::Format() const
 	char rhs[32];
 	sprintf(rhs, "%.02f", mTargetDevice->mValue.Get());
 
-	while(strlen(lhs) + strlen(rhs) < 20)
+	while(strlen(lhs) + strlen(rhs) < LCDWidth)
 		strcat(lhs, " ");
 	strcat(lhs, rhs);
 	return std::string(lhs);
