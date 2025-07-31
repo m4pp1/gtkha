@@ -36,6 +36,9 @@ constexpr int GreenButton_ID = 112;
 constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
 
+// by exposing this, we can detect it and shortcut it
+const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
+
 //#define DEBUG_LCDSPAM
 
 //
@@ -249,7 +252,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/client.py";
+		def.mScriptPath = gPythonScriptPath;
 		def.mName = "sfButton";
 		def.mSuffix = "buttons";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -260,7 +263,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/client.py";
+		def.mScriptPath = gPythonScriptPath;
 		def.mName = "sfTwist";
 		def.mSuffix = "twists";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -271,7 +274,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/client.py";
+		def.mScriptPath = gPythonScriptPath;
 		def.mName = "sfTemp";
 		def.mSuffix = "temps";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -282,7 +285,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 
 	{
 		ScriptDef def;
-		def.mScriptPath = "./scripts/sparkfun/client.py";
+		def.mScriptPath = gPythonScriptPath;
 		def.mName = "sfLCD";
 		def.mSuffix = "lcds";
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -452,7 +455,8 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	char cmdBuffer[256];
 #ifdef LARGE_DISPLAY
 	constexpr size_t detailWidth = LCDWidth;
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py set lcds 114 text \"%s     %7s%s%-.*s%s\"", 
+	sprintf(cmdBuffer, "%s set lcds 114 text \"%s     %7s%s%-.*s%s\"", 
+		gPythonScriptPath,
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str(),
@@ -460,7 +464,8 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 		state.mDetail.c_str(),
 		state.mTwistText.c_str());
 #else
-	sprintf(cmdBuffer, "./scripts/sparkfun/client.py text \"%s %7s%s\"", 
+	sprintf(cmdBuffer, "%s set lcds 114 text \"%s %7s%s\"", 
+		gPythonScriptPath,
 		state.mTimeText.c_str(),
 		/*tempText,*/state.mTempText.c_str(),
 		state.mMPDText.c_str());
@@ -490,7 +495,7 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 bool SetState(const char* type, const int ID, const char* param, const char* value)
 {
 	char cmd[512];
-	sprintf(cmd, "./scripts/sparkfun/client.py set %s %d %s %s", type, ID, param, value);
+	sprintf(cmd, "%s set %s %d %s %s", SparkFunModule::gPythonScriptPath, type, ID, param, value);
 	return gHelper->ClientExec(cmd, true, nullptr);
 }
 

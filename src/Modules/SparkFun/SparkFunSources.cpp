@@ -8,7 +8,10 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 
-#define USE_SOCKET
+// even without any code in it takes 20ms to start up a .py file,
+// so we'll replicate client.py here using the equivalent c code.
+// this reduces a ~150-200ms total down to a ~15-20ms total, which decreases ui lag
+#define USE_C_SOCKET
 
 void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
@@ -77,56 +80,57 @@ private:
 
 ScriptReader* ButtonScriptSource::CreateScriptReader(const char* cmd)
 {
-	#ifdef USE_SOCKET
+	#ifdef USE_C_SOCKET
 	constexpr int Port = 60242;
-	const char* Name = "127.0.0.1";//"localhost";
+	const char* Name = "127.0.0.1";//"localhost"; << note: we *can't* use "localhost" as even that required name resolution
 
-	const char* stripCmd = "./scripts/sparkfun/client.py ";
-	assert(!strncmp(cmd, stripCmd, strlen(stripCmd)));
-	cmd += strlen(stripCmd);
-
-	// MJPEG::Connect()
-	int flags = SOCK_STREAM;
-	int sock = socket(AF_INET, flags, 0);
-	if (sock != -1)
+	if (!strncmp(cmd, SparkFunModule::gPythonScriptPath, strlen(SparkFunModule::gPythonScriptPath)))
 	{
-		// alloc
-		constexpr size_t BufSz = 32768;
-		char* buf = new char[BufSz];
-		char* end = buf + BufSz;
-		char* write = buf;
+		cmd += strlen(SparkFunModule::gPythonScriptPath) + 1;
 
-		sockaddr_in remote;
-		remote.sin_family = AF_INET;
-		remote.sin_port = htons(Port);
-		remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
-
-		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
-		if (result != -1)
+		// MJPEG::Connect()
+		int flags = SOCK_STREAM;
+		int sock = socket(AF_INET, flags, 0);
+		if (sock != -1)
 		{
-			// send
-			send(sock, cmd, strlen(cmd), 0);
+			// alloc
+			constexpr size_t BufSz = 32768;
+			char* buf = new char[BufSz];
+			char* end = buf + BufSz;
+			char* write = buf;
 
-			// recv
-			while(true)
+			sockaddr_in remote;
+			remote.sin_family = AF_INET;
+			remote.sin_port = htons(Port);
+			remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
+
+			int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
+			if (result != -1)
 			{
-				int numRead = recv(sock, write, end - write, 0);
-				if (numRead <= 0)
-					break;
+				// send
+				send(sock, cmd, strlen(cmd), 0);
 
-				write += numRead;
-			};
+				// recv
+				while(true)
+				{
+					int numRead = recv(sock, write, end - write, 0);
+					if (numRead <= 0)
+						break;
+
+					write += numRead;
+				};
+			}
+
+			close(sock);
+
+			return new TextReader(buf, write);
 		}
 
-		close(sock);
-
-		return new TextReader(buf, write);
+		return nullptr;
 	}
-
-	return nullptr;
-	#else
-	return ScriptSource::CreateScriptReader(cmd);
 	#endif
+
+	return ScriptSource::CreateScriptReader(cmd);
 }
 
 //

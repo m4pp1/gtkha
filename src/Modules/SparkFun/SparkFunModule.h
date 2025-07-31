@@ -47,6 +47,7 @@ public:
 	// so we want run roughly once a second, but not blocking the main 1.0 refresh
 	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
+	static const char* gPythonScriptPath;
 	static std::mutex& Static_GetClientMutex();
 
 	// exposed for SparkFunCameraListenServer
