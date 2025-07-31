@@ -123,7 +123,6 @@ private:
 
 	Source* mLCDSource = nullptr;
 	ButtonScriptDevice* mLCDDevice = nullptr;
-	static bool gWritingLum;
 
 	// twist
 	void LoadMeterDefs();

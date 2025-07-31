@@ -26,7 +26,6 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 #endif
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
-bool            SparkFunModule::gWritingLum = false;
 
 constexpr int CameraServer_ListenPort = 60069;
 
@@ -353,6 +352,10 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		printf("this shouldn't happen\n");
 	}
+	else if (!applyResults)
+	{
+		// imperfect, but avoids some errors
+	}
 	else if (mTempDevice && sourceDevice->mIniID == mTempDevice->mIniID)
 	{
 		ButtonScriptDevice* buttonDevice = (ButtonScriptDevice*)sourceDevice;
@@ -364,14 +367,10 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	}
 	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
 	{
-		if (gWritingLum == false) // guard against 'refresh apply' during writes
-		{
-			mLCDDevice->RefreshFrom(*sourceDevice);
-		}
+		mLCDDevice->RefreshFrom(*sourceDevice);
 	}
 	else if (mRedButton && sourceDevice->mIniID == mRedButton->mIniID)
 	{
-		// TODO: something like gWritingLum, per button
 		mRedButton->RefreshFrom(*sourceDevice);
 	}
 	else if (mGreenButton && sourceDevice->mIniID == mGreenButton->mIniID)
@@ -505,8 +504,6 @@ bool SetState(const char* type, const int ID, const char* param, const char* val
 // there also a call on startup
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
-	gWritingLum = true;
-
 	// update cached value
 	if (gThis && gThis->mLCDDevice)
 	{
@@ -516,8 +513,6 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 	// should Script have something like 'send event'? or maybe we bind our property somehow?
 	bool ret = SetState("lcds", LCDDevice_ID, "value", args);
-
-	gWritingLum = false;
 
 	return ret;
 }
