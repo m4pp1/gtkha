@@ -479,3 +479,5 @@ while True:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
             print(traceback.format_exc())
+    connection.close()
+    

@@ -136,8 +136,10 @@ retry:
 				else
 					write += numRead;
 				
-				// if non-blocking, just break
-				break;
+				#if !defined(USE_ASYNC)
+				if (!numRead)
+					break;
+				#endif
 			};
 		}
 
