@@ -701,11 +701,16 @@ void SparkFunModule::AddMeterRefreshables()
 
 std::string SparkFunModule::MeterDef::Format() const
 {
-	char str[256];
-	sprintf(str, "%s: %.02f", 
-		mTargetDevice->mName.Get(), 
-		mTargetDevice->mValue.Get());
-	return std::string(str);
+	char lhs[256];
+	sprintf(lhs, "%s:", mTargetDevice->mName.Get());
+
+	char rhs[32];
+	sprintf(rhs, "%.02f", mTargetDevice->mValue.Get());
+
+	while(strlen(lhs) + strlen(rhs) < 20)
+		strcat(lhs, " ");
+	strcat(lhs, rhs);
+	return std::string(lhs);
 }
 
 int SparkFunModule::Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings)
