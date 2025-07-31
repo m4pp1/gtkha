@@ -172,7 +172,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 
 	std::string list = mScript + " list" + mSuffix; // TODO: -list or list?
 	if (scriptDebug) printf("running %s\n", list.c_str());
-	if (FILE* pipe = popen(list.c_str(), "r"))
+	if (FILE* pipe = _popen(list.c_str()))
 	{
 		int numMandatoryValues = 1; // index is mandatory
 		for(const PropertyDef& def : mDeviceReflectData.mDefs)
@@ -272,7 +272,7 @@ void ScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vec
 			}
 		}
 
-		pclose(pipe);
+		_pclose(pipe);
 	}
 }
 

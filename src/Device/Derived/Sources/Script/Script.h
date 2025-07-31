@@ -48,6 +48,8 @@ public:
 
 protected:
 	void Load(const ConfigFileSection& scriptConfig);
+	virtual FILE* _popen(const char* cmd) { return popen(cmd, "r"); }
+	virtual void _pclose(FILE* fin) { pclose(fin); }
 
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
 	virtual std::string Worker_Describe() const override { return Source::Worker_Describe() + std::string(":") + mScript; }

@@ -2,12 +2,99 @@
 #include "Modules/SparkFun/SparkFunModule.h"
 #include "Loader/Main.h"
 #include "Device/Refresh.h"
+#include "Util/Profile.h"
+
+#include <sys/socket.h>
+#include <arpa/inet.h> // sockaddr_in
+#include <unistd.h> // close()
 
 void ButtonScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::lock_guard<std::mutex> lock(SparkFunModule::Static_GetClientMutex());
 
 	ScriptSource::Worker_Populate(workerData, devices);
+}
+
+FILE* ButtonScriptSource::_popen(const char* cmd)
+{
+	constexpr int Port = 60242;
+	const char* Name = "127.0.0.1";//"localhost";
+
+	const char* stripCmd = "./scripts/sparkfun/client.py ";
+	assert(!strncmp(cmd, stripCmd, strlen(stripCmd)));
+	cmd += strlen(stripCmd);
+
+	// MJPEG::Connect()
+	int sock = socket(AF_INET, SOCK_STREAM/* | SOCK_NONBLOCK*/, 0);
+	if (sock != -1)
+	{
+		// alloc
+		constexpr size_t BufSz = 32768;
+		char* buf = new char[BufSz];
+		char* end = buf + BufSz;
+		char* write = buf;
+
+		sockaddr_in remote;
+		remote.sin_family = AF_INET;
+		remote.sin_port = htons(Port);
+		remote.sin_addr.s_addr = inet_addr(Name); // TODO: name resolution
+
+retry:		
+		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
+		if (result == -1 && errno == EINPROGRESS) // EINPROGRESS=115
+		{
+			usleep(1000); // spin trying to connect, tbh really it's the recv() i don't want to be blocking
+			goto retry;
+		}
+
+		if (result != -1)
+		{
+			// send
+			send(sock, cmd, strlen(cmd), 0);
+
+			// recv
+			while(true)
+			{
+				int numRead = recv(sock, write, end - write, 0);
+				if (numRead == -1)
+				{
+					if (errno == EAGAIN || errno == EWOULDBLOCK)
+						usleep(1000); // 1000us = 1ms
+					else
+						break;
+				}
+				else
+					write += numRead;
+				
+				// if non-blocking, just break
+				break;
+			};
+		}
+
+		close(sock);
+
+		strcpy(mTempFilename, "ButtonScriptXXXXXX");
+		int ret = mkstemp(mTempFilename);
+		assert(ret != -1);
+		if (FILE* fout = fopen(mTempFilename, "w"))
+		{
+			fwrite(buf, write - buf, 1, fout);
+			fclose(fout);
+
+			return fopen(mTempFilename, "r");
+		}
+	}
+
+	return nullptr;
+}
+
+void ButtonScriptSource::_pclose(FILE* fin)
+{
+	if (fin)
+	{
+		fclose(fin);
+		remove(mTempFilename);
+	}
 }
 
 //
@@ -45,6 +132,19 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 		printf("SparkFunUILayoutNode::RefreshComplete() shouldn't be called from Main_Tick()\n");
 		return;
 	}
+
+	#if 0 // debug: show time between calls
+	if (sourceDevice->mIniID == "63")
+	{
+		static long lastTimeMS = GetMS();
+		long startTimeMS = GetMS();
+
+		long deltaTimeMS = (startTimeMS - lastTimeMS);
+		printf("%dms since last tick\n", deltaTimeMS);
+
+		lastTimeMS = startTimeMS;
+	}
+	#endif
 
 	// properties will have already been copied afaics
 	ButtonScriptDevice* buttonScriptDevice = (ButtonScriptDevice*)sourceDevice;

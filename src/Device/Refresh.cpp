@@ -66,6 +66,10 @@ public:
 
 		std::lock_guard<std::mutex> lock(mDataMutex);
 
+		//if (mFrequency == 0.1f) printf("state = %d\n", mData.mState);
+
+		mSecondsSinceRefresh += deltaSecs;
+
 		if (mData.mState == State::ResultsWaiting)
 		{
 			// interacting with a widget while a refresh is active means that when the refresh completes
@@ -111,8 +115,6 @@ public:
 		}
 		/*else */if (mData.mState == State::Idle) // removed 'else' so it's possible to receive results and queue another refresh in the same tick. useful for 1 second refreshes
 		{
-			mSecondsSinceRefresh += deltaSecs;
-
 			if (mSecondsSinceRefresh >= mFrequency)
 			{
 				if (RefreshHandler::Debug_OnlyQueueLogging)

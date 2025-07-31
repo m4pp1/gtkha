@@ -28,3 +28,8 @@ ProfileBlock::~ProfileBlock()
 			printf("%s%s", mChildText.c_str(), buf);
 	}
 }
+
+long GetMS()
+{
+	return g_get_monotonic_time() / 1000;
+}

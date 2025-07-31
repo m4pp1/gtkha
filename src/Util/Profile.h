@@ -18,3 +18,5 @@ struct ProfileBlock
 
 	std::string mChildText;
 };
+
+long GetMS();
