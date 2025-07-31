@@ -2,6 +2,8 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
+constexpr bool NoisyMPV = false;
+
 MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	: MediaPlayerModule(initParams)
 	, mTransientConfig(initParams.mTransientConfig)
@@ -205,23 +207,23 @@ void MPVPlayerModule::Main_Tick()
 		case MPV_EVENT_LOG_MESSAGE:
 			{
 				mpv_event_log_message* data = (mpv_event_log_message*)event->data;
-				printf("mpv event: [%s][%s]%s\n", data->prefix, data->level, data->text);
+				if (NoisyMPV) printf("mpv event: [%s][%s]%s\n", data->prefix, data->level, data->text);
 			}
 			break;
 		case MPV_EVENT_IDLE:
-			printf("mpv event: idle\n");
+			if (NoisyMPV) printf("mpv event: idle\n");
 			break;
 		case MPV_EVENT_CLIENT_MESSAGE:
 			{
 				mpv_event_client_message* data = (mpv_event_client_message*)event->data;
-				printf("mpv event: client message\n");
+				if (NoisyMPV) printf("mpv event: client message\n");
 			}
 			break;
 		case MPV_EVENT_START_FILE:
 			{
 				// before file is loaded
 				mpv_event_start_file* data = (mpv_event_start_file*)event->data;
-				printf("mpv event: start file %d\n", data->playlist_entry_id);
+				if (NoisyMPV) printf("mpv event: start file %d\n", data->playlist_entry_id);
 
 				if (mPlayQueued)
 				{
@@ -238,26 +240,26 @@ void MPVPlayerModule::Main_Tick()
 		case MPV_EVENT_END_FILE:
 			{
 				mpv_event_end_file* data = (mpv_event_end_file*)event->data;
-				printf("mpv event: end file %d\n", data->playlist_entry_id);
+				if (NoisyMPV) printf("mpv event: end file %d\n", data->playlist_entry_id);
 			}
 			break;
 		case MPV_EVENT_SEEK:
-			printf("mpv event: seek\n");
+			if (NoisyMPV) printf("mpv event: seek\n");
 			break;
 		case MPV_EVENT_FILE_LOADED:
-			printf("mpv event: file loaded\n");
+			if (NoisyMPV) printf("mpv event: file loaded\n");
 			break;
 		case MPV_EVENT_PLAYBACK_RESTART:
-			printf("mpv event: playback restart\n");
+			if (NoisyMPV) printf("mpv event: playback restart\n");
 			break;
 		case MPV_EVENT_VIDEO_RECONFIG:
-			printf("mpv event: audio reconfig\n");
+			if (NoisyMPV) printf("mpv event: audio reconfig\n");
 			break;
 		case MPV_EVENT_AUDIO_RECONFIG:
-			printf("mpv event: audio reconfig\n");
+			if (NoisyMPV) printf("mpv event: audio reconfig\n");
 			break;
 		default:
-			printf("mpv event: event %d\n", event->event_id);
+			if (NoisyMPV) printf("mpv event: event %d\n", event->event_id);
 			break;
 		}
 	}
@@ -440,7 +442,7 @@ bool MPVPlayerModule::Ok(int status, const char* param, const bool noisy) const
 {
     if (status < 0)
 	{
-		if (noisy)
+		if (noisy && NoisyMPV)
 		{
 			printf("mpv error: %s", mpv_error_string(status));
 			if (param)
