@@ -313,17 +313,14 @@ class Temps(Module):
         print("iterating Temps devices")
         devices = []
 
-        if True: # fudge for now
-            devices.append(mySensor)
-        else:
-            duped_ids = qwiic_bme280.QwiicBme280.available_addresses
-            ids = OrderedDict((x, True) for x in duped_ids).keys()
-            
-            for id in ids:
-                device = qwiic_bme280.QwiicBme280(id)
-                if device.connected:
-                    if device.begin():
-                        devices.append(device)
+        duped_ids = qwiic_bme280.QwiicBme280.available_addresses
+        ids = OrderedDict((x, True) for x in duped_ids).keys()
+        
+        for id in ids:
+            device = qwiic_bme280.QwiicBme280(id)
+            if device.connected:
+                if device.begin():
+                    devices.append(device)
 
         self.devices = devices
 
@@ -423,14 +420,6 @@ myLCD.clearScreen()
 
 # apply the default
 setLum(myLCD, lum)
-
-# temp sensor
-mySensor = qwiic_bme280.QwiicBme280()
-if mySensor.connected == False:
-    print("The Qwiic BME280 device isn't connected to the system. Please check your connection", \
-        file=sys.stderr)
-    exit(1)
-mySensor.begin()    
 
 # instantiate
 modules = {}
