@@ -49,6 +49,7 @@ def configWrite(section, id, val):
     with open(CONFIG_FILENAME, 'w+') as configfile:
         config.write(configfile)
 
+
 # define our interface
 class Module(Protocol):
     @abstractmethod
@@ -58,6 +59,7 @@ class Module(Protocol):
     @abstractmethod
     def set(self, id, param, value):
         raise NotImplementedError
+
 
 # see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 class Buttons(Module):
@@ -208,6 +210,7 @@ class Twists(Module):
                 return
         print("unrecognised id: " + id)
 
+
 # see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
 class LCDs(Module):
     MAX_WIDTH = 20
@@ -218,17 +221,19 @@ class LCDs(Module):
         print("iterating LCDs devices (MAX_LEN=" + str(self.MAX_LEN) + ")")
         devices = []
 
-        if True: # fudge for now
-            devices.append(myLCD)
-            print("id: " + str(myLCD.address))
-        else:
-            duped_ids = qwiic_serlcd.QwiicSerlcd.available_addresses
-            ids = OrderedDict((x, True) for x in duped_ids).keys()
+        duped_ids = qwiic_serlcd.QwiicSerlcd.available_addresses
+        ids = OrderedDict((x, True) for x in duped_ids).keys()
 
-            for id in ids:
-                device = qwiic_serlcd.QwiicSerlcd(id)
-                if device.begin():
-                    devices.append(device)
+        for id in ids:
+            device = qwiic_serlcd.QwiicSerlcd(id)
+            if device.connected: # .begin() fails
+                devices.append(device)
+                # by default when we set the backlight it'll tediously display r,g,b it's setting, we don't want that
+                device.disableSystemMessages()
+                # hack for cursor issues elsewhere
+                device.clearScreen()
+                # apply the default
+                setLum(device, lum)
 
         self.devices = devices
 
@@ -406,21 +411,6 @@ for o, a in opts:
         assert False, "unhandled option"
 LCDs.MAX_LEN = LCDs.MAX_WIDTH * LCDs.MAX_LINES
 
-# setup default devices (ideally deprecate this and move more of it into separate classes)
-myLCD = qwiic_serlcd.QwiicSerlcd()
-if myLCD.connected == False:
-    print("The Qwiic SerLCD device isn't connected to the system. Please check your connection", file=sys.stderr)
-    exit(1)
-
-# by default when we set the backlight it'll tediously display r,g,b it's setting, we don't want that
-myLCD.disableSystemMessages()
-
-# hack for cursor issues elsewhere
-myLCD.clearScreen()
-
-# apply the default
-setLum(myLCD, lum)
-
 # instantiate
 modules = {}
 modules["buttons"] = Buttons()
@@ -459,4 +449,3 @@ while True:
         except Exception as error:
             print(traceback.format_exc())
     connection.close()
-    
