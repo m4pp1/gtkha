@@ -12,6 +12,9 @@ from configparser import ConfigParser
 from pathlib import Path
 import getopt
 
+from typing import Protocol
+from abc import abstractmethod
+
 noisy = False
 port = 60242
 lum = 0.1 # there is no api for getitng the current luminance, so this will have to do
@@ -46,8 +49,18 @@ def configWrite(section, id, val):
     with open(CONFIG_FILENAME, 'w+') as configfile:
         config.write(configfile)
 
+# define our interface
+class Module(Protocol):
+    @abstractmethod
+    def list(self) -> str:
+        raise NotImplementedError
+		
+    @abstractmethod
+    def set(self, id, param, value):
+        raise NotImplementedError
+
 # see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
-class Buttons:
+class Buttons(Module):
     def __init__(self):
         print("iterating Buttons devices")
         self.ledState = {}
@@ -74,7 +87,14 @@ class Buttons:
 
         self.devices = devices
     
-    def getEvents(self, device):
+    def list(self):
+        events = "#id:string,name:string,flag:bool,bri:float,events:string\n"
+        for device in self.devices:
+            events += self.__getEvents(device)
+        time.sleep(0.01)
+        return events
+    
+    def __getEvents(self, device):
         text = str(device.address) + "," + str(device.address) + "," + str(self.ledState[device]) + "," + str(self.lum[device]) + ","
         events = []
 
@@ -111,13 +131,6 @@ class Buttons:
         #print("returning [" + events + "]")
         return text + formatEvents(events) + "\n"
 
-    def list(self):
-        events = "#id:string,name:string,flag:bool,bri:float,events:string\n"
-        for device in self.devices:
-            events += self.getEvents(device)
-        time.sleep(0.01)
-        return events
-    
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
@@ -141,7 +154,7 @@ class Buttons:
 
 
 # see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
-class Twists:
+class Twists(Module):
     def __init__(self):
         print("iterating Twists devices")
         devices = []
@@ -155,6 +168,12 @@ class Twists:
                 devices.append(device)
 
         self.devices = devices
+
+    def list(self):
+        events = "#id:string,name:string,flag:bool,events:string\n"
+        for device in self.devices:
+            events += self.getEvents(device)
+        return events
 
     def getEvents(self, device):
         ledOn = device.get_red() > 0
@@ -174,12 +193,6 @@ class Twists:
 
         return text + formatEvents(events) + "\n"
 
-    def list(self):
-        events = "#id:string,name:string,flag:bool,events:string\n"
-        for device in self.devices:
-            events += self.getEvents(device)
-        return events
-
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
@@ -196,7 +209,7 @@ class Twists:
         print("unrecognised id: " + id)
 
 # see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
-class LCDs:
+class LCDs(Module):
     MAX_WIDTH = 20
     MAX_LINES = 4
     MAX_LEN = MAX_WIDTH * MAX_LINES
@@ -295,7 +308,7 @@ class LCDs:
 
 
 # see https://github.com/sparkfun/qwiic_bme280_py/tree/main/examples
-class Temps:
+class Temps(Module):
     def __init__(self):
         print("iterating Temps devices")
         devices = []
@@ -323,14 +336,18 @@ class Temps:
     def getEvents(self, device):
         temp = device.temperature_celsius
         return str(device.address) + "," + str(device.address) + "," + str(temp) + "\n"
+    
+    def set(self, id, param, value):
+        print("Temps: set not implemented")
 
-def run(lcd, sensor, command, params):
+def run(modules, lcd, sensor, command, params):
     global lum
     if noisy:
         print("command", command)
         print("params", params)
         print("executing command=", str(command), "params=", str(params))
     match command:
+        # >> kill
         case "set_lum":
             try:
                 lum = float(params)
@@ -349,24 +366,21 @@ def run(lcd, sensor, command, params):
         case "get_temp":
             # boo hiss: mySensor.temperature_fahrenheit
             return str(sensor.temperature_celsius)
+        # << kill
         case "list":
             events = ""
 
-            if params == "buttons":
-                events += buttons.list()
-            elif params == "twists":
-                events += twists.list()
-            elif params == "lcds":
-                events += lcds.list()
-            elif params == "temps":
-                events += temps.list()
+            module = params
+            if module in modules:
+                events = modules[module].list()
             else:
-                print("unrecognised param: " + params)
+                print("unrecognised module: " + module)
 
             # returning zero length strings confuses the server
             if len(events) == 0:
                 events = "none"
             return events
+
         case "set":
             # we split in the caller, but deliberately only once to keep 'text' simple
             # so actually split by space here
@@ -377,23 +391,18 @@ def run(lcd, sensor, command, params):
             #print(str(all))
 
             if len(all) >= 4:
-                type = all[0]
+                module = all[0]
                 id = all[1]
                 param = all[2]
                 value = ' '.join(all[3:])
                 #print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
 
-                if type == "buttons":
-                    buttons.set(id, param, value)
-                elif type == "twists":
-                    twists.set(id, param, value)
-                elif type == "lcds":
-                    lcds.set(id, param, value)
+                if module in modules:
+                    events = modules[module].set(id, param, value)
                 else:
-                    print("unrecognised type: " + type)
+                    print("unrecognised module: " + module)
             else:
                 print("set: wrong number of params " + str(len(all)))
-
             return
 
         case _:
@@ -443,11 +452,12 @@ if mySensor.connected == False:
     exit(1)
 mySensor.begin()    
 
-# buttons
-buttons = Buttons()
-twists = Twists()
-lcds = LCDs()
-temps = Temps()
+# instantiate
+modules = {}
+modules["buttons"] = Buttons()
+modules["twists"] = Twists()
+modules["lcds"] = LCDs()
+modules["temps"] = Temps()
 print("finished creating devices")
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
@@ -474,7 +484,7 @@ while True:
             else:
                 command = text
                 params = []
-            reply = run(myLCD, mySensor, command, params)
+            reply = run(modules, myLCD, mySensor, command, params)
             if reply:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
