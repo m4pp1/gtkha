@@ -340,33 +340,13 @@ class Temps(Module):
     def set(self, id, param, value):
         print("Temps: set not implemented")
 
-def run(modules, lcd, sensor, command, params):
+def run(modules, command, params):
     global lum
     if noisy:
         print("command", command)
         print("params", params)
         print("executing command=", str(command), "params=", str(params))
     match command:
-        # >> kill
-        case "set_lum":
-            try:
-                lum = float(params)
-                if noisy:
-                    print("lum now", lum)
-                setLum(lcd, lum)
-            except:
-                print(lum, ": not an int")
-            return
-        case "get_lum":
-            return str(lum)
-        case "text":
-            lcd.setCursor(0,0) #lcd.clearScreen()
-            lcd.print(params)
-            return
-        case "get_temp":
-            # boo hiss: mySensor.temperature_fahrenheit
-            return str(sensor.temperature_celsius)
-        # << kill
         case "list":
             events = ""
 
@@ -484,7 +464,7 @@ while True:
             else:
                 command = text
                 params = []
-            reply = run(modules, myLCD, mySensor, command, params)
+            reply = run(modules, command, params)
             if reply:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
