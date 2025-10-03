@@ -2,6 +2,9 @@
 import sys
 import subprocess
 import time
+import re
+
+USE_PIPEWIRE = True
 
 # helper
 
@@ -87,6 +90,11 @@ class sink:
         if self.bt_id:
             run_command_and_log(["bluetoothctl", "--timeout", "5", "connect", self.bt_id])
 
+        # pipewire selection seems unreliable even if we set both, using pactl still works so we'll stick with that
+        #if USE_PIPEWIRE:
+        #    run_command_and_log(["pw-metadata", "0", "default.configured.audio.sink", "'{ \"name\": \"" + self.id + "\" }'"])
+        #    run_command_and_log(["pw-metadata", "0", "default.audio.sink", "'{ \"name\": \"" + self.id + "\" }'"])
+        #else:
         run_command_and_log(["pactl", "set-default-sink", self.id])
 
 # pulse
@@ -138,6 +146,65 @@ def add_pulse_sinks(sinks):
                 s.is_selected = True
             sinks.append(s)
             
+    return sinks
+
+# pipewire
+# mad love: https://gitlab.freedesktop.org/pipewire/pipewire/-/wikis/Migrate-PulseAudio
+
+def add_pipewire_sinks(sinks):
+    # get the selected device first
+    selected_bt_name = None
+    lines = run_command(['pw-metadata'])
+    for line in lines:
+        # 1: id (0), 2:name (bluez_output.AC_80_0A_1F_54_85.1)
+        x = re.search('update: id:(.*) key:\'default.configured.audio.sink\' value:\'{ "name": "(.*)" }\' type:\'Spa:String:JSON\'', line)
+        if x != None:
+            selected_bt_name = x.group(2)
+        # idk why this happens
+        x = re.search('update: id:(.*) key:\'default.configured.audio.sink\' value:\'\'{ "name": "(.*)" }\'\' type:\'Spa:String:JSON\'', line)
+        if x != None:
+            selected_bt_name = x.group(2)
+
+    # now iterate devices
+    class pw_state:
+        pw_id = None # numeric identifier used by pipewire, useless for us for anything other than identifying we are in a section
+        id = None # identifiable name we can match against
+        name = None # all of the rest of the code uses the variable name 'name', it's really the (human readable) description
+        is_sink = False
+        is_selected = False
+
+    lines = run_command(['pw-cli', 'ls', 'Node'])
+
+    state = pw_state()
+
+    for line in lines:
+        #line = line.strip()
+
+        # x.group(1) will be the id, x.group(2) the type
+        x = re.search(r'^\tid ([0-9]+), type (.*)', line)
+        if x != None:
+            state = pw_state()
+            state.pw_id = x.group(1)
+
+        x = re.search(r'\t\tmedia.class = "(.*)"', line)
+        if x != None:
+            if x.group(1) == "Audio/Sink":
+                state.is_sink = True
+
+        x = re.search(r'\t\tnode.name = "(.*)"', line)
+        if x != None:
+            state.id = x.group(1)
+
+        x = re.search(r'\t\tnode.description = "(.*)"', line)
+        if x != None:
+            state.name = x.group(1)
+
+        if state.pw_id and state.is_sink and state.id and state.name:
+            s = sink(state.id, state.name)
+            if state.id == selected_bt_name:
+                s.is_selected = True
+            sinks.append(s)
+
     return sinks
 
 # bluetooth
@@ -195,7 +262,10 @@ def add_bluetooth_sinks(sinks):
 
 def read_sinks():
     sinks = []
-    sinks = add_pulse_sinks(sinks)
+    if USE_PIPEWIRE:
+        sinks = add_pipewire_sinks(sinks)
+    else:
+        sinks = add_pulse_sinks(sinks)
     sinks = add_bluetooth_sinks(sinks)
     return sinks
 
