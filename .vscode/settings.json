@@ -66,6 +66,7 @@
 		"set": "cpp",
 		"sstream": "cpp",
 		"cstring": "cpp",
-		"valarray": "cpp"
+		"valarray": "cpp",
+		"text_encoding": "cpp"
 	},
 }

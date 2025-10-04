@@ -7,14 +7,19 @@
 Media=MPVPlayer,SubsonicDatabase
 
 SparkFun=
-#SwayIdleScreenSaver=
-WayfireScreenSaver=
-#X11ScreenSaver=
 #Hue=
 Alsa=
 Nest=
 OpenMeteo=
 Calendar=
+
+# screensaver:
+# - swayidle best under wayland+labwc
+SwayIdleScreenSaver=
+# - wayfire under wayland+wayfire
+#WayfireScreenSaver=
+# - x11
+#X11ScreenSaver=
 
 # comment out this 'script' section if Hue is defined above
 [script]

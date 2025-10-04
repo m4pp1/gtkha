@@ -3,13 +3,13 @@ cmake_minimum_required(VERSION 3.12)
 project(gtkha C CXX)
 
 # options, set to TRUE or FALSE
-set(USE_X11 TRUE)
+set(USE_X11 FALSE)
 set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverModule does not
-set(USE_MPD TRUE)
+set(USE_MPD FALSE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
 set(USE_MPV TRUE)
-set(USE_WEBKIT FALSE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
+set(USE_WEBKIT TRUE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
@@ -100,9 +100,9 @@ set(MPV_PACKAGES
 )
 DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/Media/Impl/MPVPlayer" MPV_PACKAGES)
 
-#apt: USE_WEBKIT requirements
+#apt: USE_WEBKIT requirements (most web audio needs gstreamer1.0-fdkaac "The GStreamer FDK AAC plugin is missing")
 set(WEBKIT_PACKAGES
-	webkit2gtk-4.1   #apt: libwebkit2gtk-4.1-dev
+	webkit2gtk-4.1   #apt: libwebkit2gtk-4.1-dev (optional: gstreamer1.0-fdkaac)
 )
 DEFINE_MODULE(USE_WEBKIT WEBKIT "" WEBKIT_PACKAGES)
 
