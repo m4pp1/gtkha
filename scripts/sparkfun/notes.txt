@@ -1,9 +1,13 @@
 # ^ run sparkfun stuff with a custom env (annoyingly, doesn't accept ~)
+# - enable i2c in raspi-config -> interface options -> i2c -> enable
 # - virtual environments: http://rptl.io/venv
-#   - ie. python -m venv PATH # relative to cwd
-#   - <venv_path>/bin/activate
-#   - stuff # iic i still needed to path python when running it, so it's unclear what this accomplished
-#   - deactivate
+#   - python -m venv PATH # create a virtual environment. path is relative to cwd
+#   - either
+#     - <venv_path>/bin/activate
+#     - stuff # iic i still needed to path python when running it, so it's unclear what this accomplished
+#     - deactivate
+#   - or, just explicitly path the python exe to use each time, or via shebang
+#     - ~/sparkenv/bin/python examples/ex1_qwiic_serlcd_hello_world.py
 # - sparkfun
 #   - shim guide: https://learn.sparkfun.com/tutorials/qwiic-shim-for-raspberry-pi-hookup-guide
 #   - just use this: https://learn.sparkfun.com/tutorials/qwiic-shim-kit-for-raspberry-pi-hookup-guide

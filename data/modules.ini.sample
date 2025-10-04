@@ -6,12 +6,14 @@
 #Media=MPDPlayer,MPDDatabase
 Media=MPVPlayer,SubsonicDatabase
 
-SparkFun=
 #Hue=
 Alsa=
 Nest=
 OpenMeteo=
 Calendar=
+
+# see SparkFun/notes.txt
+SparkFun=
 
 # screensaver:
 # - swayidle best under wayland+labwc
