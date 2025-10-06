@@ -16,7 +16,7 @@ Calendar=
 SparkFun=
 
 # screensaver:
-# - swayidle best under wayland+labwc
+# - swayidle best under wayland+labwc (see also notes in SwayIdleScreenSaverModule.cpp)
 SwayIdleScreenSaver=
 # - wayfire under wayland+wayfire
 #WayfireScreenSaver=

@@ -1,6 +1,7 @@
 // note: at time of writing wlopm does not work when a [way]vnc session is active (eg. rpiconnect)
 // spl237's suggests late in the thread here https://github.com/labwc/labwc/issues/2279
 // that it's a wayvnc but, but that didn't fix it for me
+// to totally rule out that it is the cause of blanking problems, run directly from a shell on the device
 #include "Modules/ScreenSaver/SwayIdle/SwayIdleScreenSaverModule.h"
 #include <sys/socket.h>
 #include <arpa/inet.h> // sockaddr_in
