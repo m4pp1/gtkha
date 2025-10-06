@@ -4,7 +4,11 @@ import subprocess
 import time
 import re
 
-USE_PIPEWIRE = True
+# i think my code is dodgy, plus
+# - all my other mixer stuff is alsa
+# - pipewire is generally sounding glitchy for me
+# - so bin this and use raspi-config to switch back to pulse
+USE_PIPEWIRE = False
 
 # helper
 
