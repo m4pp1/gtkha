@@ -139,19 +139,47 @@ void PruneLayout(HNode* node)
 	while(childIter != node->mChildren.end())
 	{
 		HNode* child = *childIter;
+		bool removeChild = false;
 
 		if (const char* moduleName = child->GetValue(".ifModule"))
 		{
 			if (!ModuleRegistry::Static_IsModuleCreated(moduleName))
+				removeChild = true;
+		}
+		
+		if (const char* define = child->GetValue(".ifDef"))
+		{
+			// ifdefs we care about will have to be manually handled here.
+			// this logic mainly exists as webkit abstraction/registration is currently clumsy.
+			if (!strcmp(define, "USE_WEBKIT"))
 			{
-				childIter = node->mChildren.erase(childIter);
-				delete child;
-
-				continue;
+				#ifdef USE_WEBKIT
+				#else
+				removeChild = true;
+				#endif
 			}
+			else
+				assertm(false, "%s: not a recognised define\n", define);
+		}
+		
+		if (const char* flag = child->GetValue(".if"))
+		{
+			if (!strcasecmp(flag, "true"))
+				;
+			else
+				removeChild = true;
 		}
 
-		++childIter;
+		if (removeChild)
+		{
+			childIter = node->mChildren.erase(childIter);
+			delete child;
+		}
+		else
+		{
+			PruneLayout(child);
+			++childIter;
+		}
 	}
 }
 

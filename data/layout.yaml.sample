@@ -172,11 +172,14 @@ stack:
     #  clickCmd: bluetoothctl disconnect AC:80:0A:1F:54:85 && bluetoothctl disconnect 38:18:4C:F8:E7:36 && pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo
     #  sizey: 16
 
-  #linear:
-  #  pageName: Web
-  #  pageIcon: "help-faq"
-  #  webview:
-  #    url: https://www.google.com
+  linear:
+    .ifDef: USE_WEBKIT
+    .if: false
+
+    pageName: Web
+    pageIcon: "help-faq"
+    webview:
+      url: https://www.google.com
 
 separator:
   orient: vertical
