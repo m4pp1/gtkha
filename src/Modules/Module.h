@@ -50,6 +50,8 @@ public:
 	Module(const InitParams& initParams) : mName(initParams.mName) {}
 	virtual ~Module() {}
 
+	const std::string& GetName() const { return mName; }
+
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) {}
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
 	virtual void DestroyMainWindow() {}
@@ -143,6 +145,14 @@ public:
 		// - null derefs look clunky to me under gdb
 		assert(ret);
 		return *ret;
+	}
+
+	static bool Static_IsModuleCreated(const char* name)
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			if (pair.second->GetName() == name)
+				return true;
+		return false;
 	}
 
 	/*static void Static_Tick()

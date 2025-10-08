@@ -241,6 +241,8 @@ linear:
     clickCmd: !ss_blanknow
 
 linear:
+  .ifModule: SparkFun
+
   # what we check for in SparkFunModule::CreateUINode()
   sfButton:
     id: 111

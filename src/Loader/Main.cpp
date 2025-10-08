@@ -133,10 +133,34 @@ void FreeSources()
 	gSources.clear();
 }
 
+void PruneLayout(HNode* node)
+{
+	std::vector<HNode*>::iterator childIter = node->mChildren.begin();
+	while(childIter != node->mChildren.end())
+	{
+		HNode* child = *childIter;
+
+		if (const char* moduleName = child->GetValue(".ifModule"))
+		{
+			if (!ModuleRegistry::Static_IsModuleCreated(moduleName))
+			{
+				childIter = node->mChildren.erase(childIter);
+				delete child;
+
+				continue;
+			}
+		}
+
+		++childIter;
+	}
+}
+
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 {
 	const HNode* rootNode = LoadAllLayout(DataPath);
 	assertm(rootNode, "no root node. missing layout yaml?\n"); // see build.sh
+
+	PruneLayout((HNode*)rootNode);
 
 	LayoutNodeInitData init(refresh);
 
