@@ -381,49 +381,59 @@ int main(int argc,char** argv)
 		Main_UIInit(uiMain);
 		AddSources(secretsConfig, modulesConfig);
 
+		enum class Mode
+		{
+			Normal,
+			List
+		} mode = Mode::Normal;
+
 		for(int i = 1; i < argc; ++i)
 			if (!strcmp(argv[i], "-list"))
-			{
-				ListDevicesFromPopulate();
-				return 0;
-			}
+				mode = Mode::List;
 
-		CreateDevicesAndUI(DataPath, refresh);
+		if (mode == Mode::List)
+		{
+			ListDevicesFromPopulate();
+		}
+		else
+		{
+			CreateDevicesAndUI(DataPath, refresh);
 
-		const char* display = getenv("DISPLAY");
-		const char* waylandDisplay = getenv("WAYLAND_DISPLAY");
-		printf("starting gtk application DISPLAY=[%s] WAYLAND_DISPLAY=[%s]\n", display, waylandDisplay);
+			const char* display = getenv("DISPLAY");
+			const char* waylandDisplay = getenv("WAYLAND_DISPLAY");
+			printf("starting gtk application DISPLAY=[%s] WAYLAND_DISPLAY=[%s]\n", display, waylandDisplay);
 
-		#if 1 // can disable for basic valgrind use (optionally: run with -list)
-		GApplicationFlags flags;
-		#if GLIB_CHECK_VERSION(2, 74, 0)
-		flags = G_APPLICATION_DEFAULT_FLAGS;
-		#else
-		flags = G_APPLICATION_FLAGS_NONE;
-		#endif
+			#if 1 // can disable for basic valgrind use (optionally: run with -list)
+			GApplicationFlags flags;
+			#if GLIB_CHECK_VERSION(2, 74, 0)
+			flags = G_APPLICATION_DEFAULT_FLAGS;
+			#else
+			flags = G_APPLICATION_FLAGS_NONE;
+			#endif
 
-		//flags = GApplicationFlags(flags | G_APPLICATION_IS_SERVICE);
+			//flags = GApplicationFlags(flags | G_APPLICATION_IS_SERVICE);
 
-		GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
-		gApplicatonState.mApp = app;
-		g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
+			GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
+			gApplicatonState.mApp = app;
+			g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
 
-		status = g_application_run(G_APPLICATION(app), argc, argv);
-		printf("g_application_run() returned %d\n", status);
+			status = g_application_run(G_APPLICATION(app), argc, argv);
+			printf("g_application_run() returned %d\n", status);
 
-		// afaics this isn't leaking, despite a refcount of 1
-	    //printf("ref = %d\n", G_OBJECT(gApplicatonState.mWindow)->ref_count);
-		//g_object_unref(gApplicatonState.mWindow);
-		//gApplicatonState.mWindow = nullptr;
+			// afaics this isn't leaking, despite a refcount of 1
+			//printf("ref = %d\n", G_OBJECT(gApplicatonState.mWindow)->ref_count);
+			//g_object_unref(gApplicatonState.mWindow);
+			//gApplicatonState.mWindow = nullptr;
 
-		g_object_unref(gApplicatonState.mProvider);
-		gApplicatonState.mProvider = nullptr;
+			g_object_unref(gApplicatonState.mProvider);
+			gApplicatonState.mProvider = nullptr;
 
-		g_object_unref(app);
-		gApplicatonState.mApp = nullptr;
-		#endif
+			g_object_unref(app);
+			gApplicatonState.mApp = nullptr;
+			#endif
 
-		delete uiMain;
+			delete uiMain;
+		}
 		#endif
 
 		// stop worker threads
