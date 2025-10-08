@@ -37,6 +37,7 @@ stack:
     pageIcon: audio-headphones
     spacing: 3
 
+    # note (optional) use of '...' matching to cope with plugging devices into inconsistent ports
     grid:
       col: # inputs
         alsa:
@@ -44,15 +45,15 @@ stack:
           label: Master Input # master loopback (just leave this on, loudish without clipping)
 
         alsa: # USB1
-          id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-capture # pi5
+          id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
           label: Play PC In
 
         #alsa: # USB2
-        #  id: Mic-C-Media Electronics Inc. USB PnP Sound Device at usb-xhci-hcd.0-2, full speed-capture
+        #  id: Mic-C-Media Electronics Inc. USB PnP Sound Device at ...
         #  label: Amp In
 
         alsa: # Optical
-          id: Line-Cubilux SPDIF ReceiverSolid at usb-xhci-hcd.0-2, full speed-capture
+          id: Line-Cubilux SPDIF ReceiverSolid at ...
           label: Optical
 
       col: # outputs
@@ -61,7 +62,7 @@ stack:
           label: Master Output
 
         alsa: # USB1
-          id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at usb-xhci-hcd.1-1, full speed-playback # pi5
+          id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
           label: Speakers
 
         mpdvolume:

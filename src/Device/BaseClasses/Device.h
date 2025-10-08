@@ -60,10 +60,29 @@ struct Device : Reflectable
 	// refresh mechanism
 	//
 
+	const bool IDMatches(const Device* other) const
+	{
+		// handle: ends ...
+		const char* ellipsis = "...";
+		const char* myID = mIniID.c_str();
+		const char* myIDEllipsis = myID + strlen(myID) - strlen(ellipsis);
+		if (myIDEllipsis >= myID && !strcmp(myIDEllipsis, ellipsis))
+		{
+			const char* otherID = other->mIniID.c_str();
+			bool match = !strncmp(myID, otherID, myIDEllipsis - myID); // comparison terminates at '\0'
+			return match;
+		}
+		else
+		{
+			// handle: general case
+			return mIniID == other->mIniID;
+		}
+	}
+
 	virtual void RefreshFrom(const Device& srcDevice)
 	{
 		mIDInt = srcDevice.mIDInt;
-		mIniID = srcDevice.mIniID;
+		//mIniID = srcDevice.mIniID; << there's no need to copy this, and doing so would break IDMatches()
 		mSourceID = srcDevice.mSourceID;
 		mValid = true;
 

@@ -313,6 +313,14 @@ bool AlsaSource::Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, Device
 	const char* elemName        = alsaDevice->mElemName.mText;
 	const AlsaDevice::EType type= (AlsaDevice::EType)alsaDevice->mType.mValue;
 
+	if (!strlen(cardID) || !strlen(elemName))
+	{
+		// produce our own error, identifying the device, rather than having alsa produce a vague error
+		printf("AlsaSource::Worker_HandleDeviceMessage() %s: device was not found by populate\n", alsaDevice->mIniID.c_str());
+		return true;
+	}
+
+
 	MixerHelper help(cardID, elemName);
 	if (help.mElem)
 	{

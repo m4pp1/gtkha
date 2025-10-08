@@ -356,7 +356,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		// imperfect, but avoids some errors
 	}
-	else if (mTempDevice && sourceDevice->mIniID == mTempDevice->mIniID)
+	else if (mTempDevice && mTempDevice->IDMatches(sourceDevice))
 	{
 		SparkFunScriptDevice* buttonDevice = (SparkFunScriptDevice*)sourceDevice;
 
@@ -365,15 +365,15 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 		mState.mTempText = tempText;
 	}
-	else if (sourceDevice->mIniID == mLCDDevice->mIniID)
+	else if (mLCDDevice && mLCDDevice->IDMatches(sourceDevice))
 	{
 		mLCDDevice->RefreshFrom(*sourceDevice);
 	}
-	else if (mRedButton && sourceDevice->mIniID == mRedButton->mIniID)
+	else if (mRedButton && mRedButton->IDMatches(sourceDevice))
 	{
 		mRedButton->RefreshFrom(*sourceDevice);
 	}
-	else if (mGreenButton && sourceDevice->mIniID == mGreenButton->mIniID)
+	else if (mGreenButton && mGreenButton->IDMatches(sourceDevice))
 	{
 		mGreenButton->RefreshFrom(*sourceDevice);
 	}

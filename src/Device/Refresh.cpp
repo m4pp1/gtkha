@@ -92,7 +92,7 @@ public:
 					pass = true;
 				else
 					for(Device* testDevice : mData.mNewDevices)
-						if (testDevice->mIniID == reg.mOptionalFilter->mIniID)
+						if (reg.mOptionalFilter->IDMatches(testDevice))
 						{
 							sourceDevice = testDevice;
 							pass = true;
