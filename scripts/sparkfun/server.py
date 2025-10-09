@@ -19,6 +19,9 @@ noisy = False
 port = 60242
 lum = 0.1 # there is no api for getitng the current luminance, so this will have to do
 
+def sfPrint(str):
+	print("[sparkfun-server] " + str)
+
 def setLum(lcd, flum):
     ilum = int( flum * 255.0 )
     lcd.setBacklight(ilum, ilum, ilum)
@@ -64,7 +67,7 @@ class Module(Protocol):
 # see https://github.com/sparkfun/qwiic_button_py/tree/main/examples
 class Buttons(Module):
     def __init__(self):
-        print("iterating Buttons devices")
+        sfPrint("iterating Buttons devices")
         self.ledState = {}
         self.lum = {}
 
@@ -83,7 +86,7 @@ class Buttons(Module):
                 device.LED_off()
                 if False:
                     # default debounce is 10 (ms)
-                    print("debounce: " + str(device.get_debounce_time()))
+                    sfPrint("debounce: " + str(device.get_debounce_time()))
                     # hack
                     device.set_debounce_time(10)
 
@@ -107,30 +110,30 @@ class Buttons(Module):
             # clear_event_bits clears all 3 bits (0x07)
             # although clicked() isn't true 100% of the time, !pressed() does reliably indicate a release
             if device.available():
-                #print("available")
+                #sfPrint("available")
                 if device.is_button_pressed() == False:
-                    #print("release")
+                    #sfPrint("release")
                     events.append("clicked")
                 #else:
-                #    print("press")
+                #    sfPrint("press")
                 device.clear_event_bits()
             #time.sleep(0.1) # moved to the end of list()
         else:
             # seems less reliable
 
-            #print("checking pressed")
+            #sfPrint("checking pressed")
             while device.is_pressed_queue_empty() == False:
                 time.sleep(0.001)
                 device.pop_pressed_queue()
                 events.append("pressed")
 
-            #print("checking clicked")
+            #sfPrint("checking clicked")
             while device.is_clicked_queue_empty() == False:
                 time.sleep(0.001)
                 device.pop_clicked_queue()
                 events.append("clicked")
 
-        #print("returning [" + events + "]")
+        #sfPrint("returning [" + events + "]")
         return text + formatEvents(events) + "\n"
 
     def set(self, id, param, value):
@@ -150,15 +153,15 @@ class Buttons(Module):
                     if self.ledState[device]:
                         device.LED_on(bri)
                 else:
-                    print("invalid param: " + param)
+                    sfPrint("Buttons.set() invalid param: " + param)
                 return
-        print("unrecognised id: " + id)
+        sfPrint("Buttons.set() unrecognised id: " + id)
 
 
 # see https://github.com/sparkfun/qwiic_twist_py/tree/main/examples
 class Twists(Module):
     def __init__(self):
-        print("iterating Twists devices")
+        sfPrint("iterating Twists devices")
         devices = []
         
         duped_ids = qwiic_twist.QwiicTwist.available_addresses
@@ -206,9 +209,9 @@ class Twists(Module):
                     device.set_green(lum)
                     device.set_blue(lum)
                 else:
-                    print("invalid param: " + param)
+                    sfPrint("Twists.set() invalid param: " + param)
                 return
-        print("unrecognised id: " + id)
+        sfPrint("Twists.set() unrecognised id: " + id)
 
 
 # see https://github.com/sparkfun/qwiic_serlcd_py/tree/main/examples
@@ -218,7 +221,7 @@ class LCDs(Module):
     MAX_LEN = MAX_WIDTH * MAX_LINES
 
     def __init__(self):
-        print("iterating LCDs devices (MAX_LEN=" + str(self.MAX_LEN) + ")")
+        sfPrint("iterating LCDs devices (MAX_LEN=" + str(self.MAX_LEN) + ")")
         devices = []
 
         duped_ids = qwiic_serlcd.QwiicSerlcd.available_addresses
@@ -256,16 +259,16 @@ class LCDs(Module):
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
-                #print("setting id:" + id + " param:" + param + " value:" + value)
+                #sfPrint("setting id:" + id + " param:" + param + " value:" + value)
                 if param == "value":
                     # setting brightness can corrupt text, idk why
-                    print("setting value to " + str(value))
+                    sfPrint("setting value to " + str(value))
                     setLum(device, float(value))
                     configWrite(BRI_CONFIG_SECTION, id, value)
                     # fudge: setting the luminance corrupts the text for some reason
                     self.__resetText(device)
                 elif param == "text":
-                    #print("setting text to " + value)
+                    #sfPrint("setting text to " + value)
                     if True: # fancy (faster)
                         self.__setText(device, value)
                     else: # simple
@@ -273,9 +276,9 @@ class LCDs(Module):
                         time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
                         device.print(value)
                 else:
-                    print("invalid param: " + param)
+                    sfPrint("LCDs.set() invalid param: " + param)
                 return
-        print("unrecognised id: " + id)
+        sfPrint("LCDs.set() unrecognised id: " + id)
         
     def __resetText(self, device):
         self.curText  = "`" * self.MAX_LEN
@@ -303,7 +306,7 @@ class LCDs(Module):
                 y = int(start / 20)
                 text = newText[start:start+run]
                 if False: # debugs
-                    print(str(x) + "," + str(y) + "[" + text + "]")
+                    sfPrint(str(x) + "," + str(y) + "[" + text + "]")
                 #time.sleep(0.5)
                 device.setCursor(x, y)
                 time.sleep(0.01) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
@@ -315,7 +318,7 @@ class LCDs(Module):
 # see https://github.com/sparkfun/qwiic_bme280_py/tree/main/examples
 class Temps(Module):
     def __init__(self):
-        print("iterating Temps devices")
+        sfPrint("iterating Temps devices")
         devices = []
 
         duped_ids = qwiic_bme280.QwiicBme280.available_addresses
@@ -340,14 +343,14 @@ class Temps(Module):
         return str(device.address) + "," + str(device.address) + "," + str(temp) + "\n"
     
     def set(self, id, param, value):
-        print("Temps: set not implemented")
+        sfPrint("Temps: set not implemented")
 
 def run(modules, command, params):
     global lum
     if noisy:
-        print("command", command)
-        print("params", params)
-        print("executing command=", str(command), "params=", str(params))
+        sfPrint("command:" + command)
+        sfPrint("params:" + params)
+        sfPrint("executing command:" + str(command) + " params:" + str(params))
     match command:
         case "list":
             events = ""
@@ -356,7 +359,7 @@ def run(modules, command, params):
             if module in modules:
                 events = modules[module].list()
             else:
-                print("unrecognised module: " + module)
+                sfPrint("unrecognised module: " + module)
 
             # returning zero length strings confuses the server
             if len(events) == 0:
@@ -369,26 +372,26 @@ def run(modules, command, params):
             all = text.split(' ')
             all.pop(0)
 
-            #print(len(all))
-            #print(str(all))
+            #sfPrint(len(all))
+            #sfPrint(str(all))
 
             if len(all) >= 4:
                 module = all[0]
                 id = all[1]
                 param = all[2]
                 value = ' '.join(all[3:])
-                #print("type:" + type + " id:" + id + " param:" + param + " value:" + value)
+                #sfPrint("type:" + type + " id:" + id + " param:" + param + " value:" + value)
 
                 if module in modules:
                     events = modules[module].set(id, param, value)
                 else:
-                    print("unrecognised module: " + module)
+                    sfPrint("unrecognised module: " + module)
             else:
-                print("set: wrong number of params " + str(len(all)))
+                sfPrint("set: wrong number of params " + str(len(all)))
             return
 
         case _:
-            print("unrecognised")
+            sfPrint("unrecognised")
             if command.startswith("get_"):
                 return "error"
             return
@@ -398,14 +401,14 @@ try:
     # https://docs.python.org/3/library/getopt.html
     opts, args = getopt.getopt(sys.argv[1:], "w:h:")
 except getopt.GetoptError as err:
-    print(err)
+    sfPrint(err)
     sys.exit(1)
 for o, a in opts:
     if o == "-w":
-        print("set lcd width to " + a)
+        sfPrint("set lcd width to " + a)
         LCDs.MAX_WIDTH = int(a)
     elif o in "-h":
-        print("set lcd height to " + a)
+        sfPrint("set lcd height to " + a)
         LCDs.MAX_LINES = int(a)
     else:
         assert False, "unhandled option"
@@ -417,7 +420,7 @@ modules["buttons"] = Buttons()
 modules["twists"] = Twists()
 modules["lcds"] = LCDs()
 modules["temps"] = Temps()
-print("finished creating devices")
+sfPrint("finished creating devices")
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -426,7 +429,7 @@ try:
     serversocket.bind(('localhost', port))
     serversocket.listen(5) # become a server socket, maximum 5 connections
 except socket.error as msg:
-    print("Socket binding error: " + str(msg))
+    sfPrint("Socket binding error: " + str(msg))
     exit(1)
 
 while True:
@@ -435,7 +438,7 @@ while True:
     text = bytes.decode('utf8')
     if len(text) > 0:
         if noisy:
-            print("received", text)
+            sfPrint("received: " + text)
         try:
             all = text.split(' ', 1)
             if len(all) > 1:
@@ -447,5 +450,5 @@ while True:
             if reply:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
-            print(traceback.format_exc())
+            sfPrint(traceback.format_exc())
     connection.close()
