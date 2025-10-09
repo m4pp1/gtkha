@@ -62,7 +62,8 @@ stack:
           label: Master Output
 
         alsa: # USB1
-          id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
+          #id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at ... # creative
+          id: Speaker-C-Media Electronics Inc. USB PnP Sound Device at ... # cheapy (but isolated)
           label: Speakers
 
         mpdvolume:
