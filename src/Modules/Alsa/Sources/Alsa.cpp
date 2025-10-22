@@ -76,7 +76,7 @@ AlsaSource::~AlsaSource()
 
 void AlsaSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
-	int totalCards = 0;
+	std::vector<int> cards;
 	int card = -1;
 	while(true)
 	{
@@ -85,14 +85,14 @@ void AlsaSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 			break;
 		if (card < 0)
 			break;
-		++totalCards;
+		cards.push_back(card);
 	}
 
 	int uid = 4096; // TODO: this is not a good way to stop ids colliding between sources
 
 	Worker_PopulateCard("default", uid, devices);
 
-	for(int card = 0; card < totalCards; ++card)
+	for(int card : cards)
 	{
 		char cardID[64];
 		sprintf(cardID, "hw:%d", card);
