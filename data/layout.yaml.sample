@@ -45,7 +45,10 @@ stack:
           label: Master Input # master loopback (just leave this on, loudish without clipping)
 
         alsa: # USB1
-          id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
+          #id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
+          # ideally we wouldn't have the 1.1 in there, regex might be better
+          #id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture # capture requires loopback and incurs latency
+          id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-playback # playback (always wondered what that was) is a no-latency passthrough, which doesn't need loopback
           label: Play PC In
 
         #alsa: # USB2
@@ -63,7 +66,8 @@ stack:
 
         alsa: # USB1
           #id: Speaker-Creative Technology Ltd Sound Blaster Play! 3 at ... # creative
-          id: Speaker-C-Media Electronics Inc. USB PnP Sound Device at ... # cheapy (but isolated)
+          #id: Speaker-C-Media Electronics Inc. USB PnP Sound Device at ... # cheapy (but isolated)
+          id: Speaker-ICUSBAUDIO7D at ...
           label: Speakers
 
         mpdvolume:
@@ -80,11 +84,15 @@ stack:
       fillparent: false
       spacing: 3 # select has some extra padding/margin i can't explain
 
+      # cubilix does need loopback, as it only supports capture. startech can use playback, which we can mute
       toggle:
         label: Loopback
         checkCmd: pactl list | grep -c module-loopback
-        enableCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={}
+        enableCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={} && amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
         disableCmd: pactl unload-module module-loopback
+      #button:
+      #  label: fix output
+      #  clickCmd: amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
 
       select:
         label: Current output
@@ -107,6 +115,10 @@ stack:
         #                                                                bluetoothctl devices | pactl list                                pactl list, under 'name', ie. before 'description'
         clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
         sizey: 16
+
+    #label:
+    #  text: hello
+    #  getCmd: ./scripts/get_latency.py "Loopback from CM106 Like Sound Device Analog Stereo"
 
   linear:
     pageName: Play
