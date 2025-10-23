@@ -1,36 +1,51 @@
 stack:
-  grid:
+  linear:
     pageName: Lights
     pageIcon: "dialog-information"
+    grid:
+      col:
+        hue:
+          id: office main light
+          label: Main light
+        hue:
+          id: pc backlight
+          label: PC Backlight
+        hue:
+          id: tv backlight
+          label: TV Backlight
 
-    col:
-      hue:
-        id: office main light
-        label: Main light
-      hue:
-        id: pc backlight
-        label: PC Backlight
-      hue:
-        id: tv backlight
-        label: TV Backlight
-    col:
-      hue:
-        id: Fridge
-      nest:
-        id: Kitchen
-        label: Thermostat
-        frequency: 10.0
+      col:
+        hue:
+          id: Fridge
+        nest:
+          id: Kitchen
+          label: Thermostat
+          frequency: 10.0
 
-      #slider: # removing as this is just generating spam under wayland
-      #  # note: xrandr can't list devices when running over a remote shell (unless you set DISPLAY env)
-      #  label: Backlight
-      #  getCmd: ./scripts/backlight.py get DSI-1
-      #  setCmd: ./scripts/backlight.py set DSI-1
+        #slider: # removing as this is just generating spam under wayland
+        #  # note: xrandr can't list devices when running over a remote shell (unless you set DISPLAY env)
+        #  label: Backlight
+        #  getCmd: ./scripts/backlight.py get DSI-1
+        #  setCmd: ./scripts/backlight.py set DSI-1
 
-      slider:
-        label: LCD
-        getCmd: "!sparkfun_getlum"
-        setCmd: "!sparkfun_setlum"
+        slider:
+          label: LCD
+          getCmd: "!sparkfun_getlum"
+          setCmd: "!sparkfun_setlum"
+
+    linear:
+      orient: horizontal
+      label:
+        text: "Cupboard: "
+      label:
+        text: -
+        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.21/rpc | jq '.result."switch:0".apower'
+
+      label:
+        text: " | Work: "
+      label:
+        text: -
+        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.35/rpc | jq '.result."switch:0".apower'
 
   linear:
     pageName: Audio
