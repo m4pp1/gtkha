@@ -10,6 +10,9 @@ bool LabelUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (strlen(mGetCmd.Get()))
 		mIsDynamic = true;
 
+	if (mUseDefaultOnFail.Get())
+		mDefault = mText.Get();
+
 	return true;
 }
 
@@ -31,6 +34,7 @@ void LabelUILayoutNode::Worker_InternalRefresh()
 	if (const char* cmd = mGetCmd.Get(); strlen(cmd))
 	{
 		Exec::TStringArray lines;
+		bool success = false;
 		int ret = Exec::Run(cmd, false, &lines);
 		if (ret == 0)
 			if (lines.size())
@@ -38,6 +42,10 @@ void LabelUILayoutNode::Worker_InternalRefresh()
 				std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 
 				mText.Set(ParseText(lines[0]).c_str());
+				success = true;
 			}
+
+		if (!success && mUseDefaultOnFail.Get())
+			mText.Set(mDefault);
 	}
 }

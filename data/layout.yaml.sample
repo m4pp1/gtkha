@@ -131,9 +131,14 @@ stack:
         clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
         sizey: 16
 
-    #label:
-    #  text: hello
-    #  getCmd: ./scripts/get_latency.py "Loopback from CM106 Like Sound Device Analog Stereo"
+    linear:
+      orient: horizontal
+      label: 
+        text: "Loopback latency: "
+      label:
+        text: -
+        getCmd: ./scripts/get_latency.py "Loopback from CM106 Like Sound Device Analog Stereo"
+        useDefaultOnFail: true
 
   linear:
     pageName: Play
@@ -286,6 +291,7 @@ linear:
   sfTwist:
     id: 63
     #clickCmd: echo yay
+    #clickCmd: !twistClicked # legacy testing
     clickCmd: !sparkfun_twistClick
     twistCmd: !sparkfun_twistScroll
   #sfTemp:

@@ -14,6 +14,7 @@ public:
 		_Add(data, "text",   &mText,   PropertyDef::Flag_ConfigParseText);
 		_Add(data, "getCmd", &mGetCmd, 0); // Labels used PropertyDef::Flag_ConfigMandatory, seems unncecessary
 		_Add(data, "width",  &mWidth,  0);
+		_Add(data, "useDefaultOnFail", &mUseDefaultOnFail, 0);
 	}
 
 	// UILayoutNode
@@ -37,7 +38,11 @@ private:
 	FixedStringPropertyData mText;
 	FixedStringPropertyData mGetCmd;
 	IntPropertyData         mWidth  = IntPropertyData(UIControl::Auto);
+	BoolPropertyData        mUseDefaultOnFail = false;
 
 	// controls
 	UILabel* mLabel;
+	
+	//
+	std::string mDefault;
 };
