@@ -425,8 +425,11 @@ int main(int argc,char** argv)
 			//g_object_unref(gApplicatonState.mWindow);
 			//gApplicatonState.mWindow = nullptr;
 
-			g_object_unref(gApplicatonState.mProvider);
-			gApplicatonState.mProvider = nullptr;
+			if (gApplicatonState.mProvider) // if GtkActivate() ran
+			{
+				g_object_unref(gApplicatonState.mProvider);
+				gApplicatonState.mProvider = nullptr;
+			}
 
 			g_object_unref(app);
 			gApplicatonState.mApp = nullptr;
