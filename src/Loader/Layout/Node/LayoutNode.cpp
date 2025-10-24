@@ -21,6 +21,8 @@ bool LayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	assert(hNode);	
 	mName = hNode->mName;
 	mID = hNode->mID; // for debugging
+	if (const char* alias = hNode->GetValue("alias"))
+		mAlias = alias;
 
 	// initial crude packing information
 	// - existing yaml spec is that a node specifies packing for its parent

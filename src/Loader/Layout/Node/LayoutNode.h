@@ -76,6 +76,15 @@ public:
 	// Tickable
 	virtual std::string Worker_DescribeTickable() const override { return Worker_DescribeRefreshable(); }
 
+	// Utility
+	LayoutNode* FindChildByAlias(const std::string& alias)
+	{
+		for(LayoutNode* child : mChildNodes)
+			if (child->mAlias == alias)
+				return child;
+		return nullptr;
+	}
+
 protected:
 	// create the main control
 	// - all layout nodes need a root control
@@ -108,8 +117,9 @@ protected:
 	friend class UILayoutNode;
 	friend class LinearLayoutNode;
 
-	std::string mName;
+	std::string mName; // this is deceptive: since this comes from the node type we serialized, this is actually the node *type*
 	std::string mID;
+	std::string mAlias;
 
 	// see CreateRootControl() comment
 	// #fill
