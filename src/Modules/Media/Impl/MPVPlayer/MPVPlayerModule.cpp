@@ -2,7 +2,7 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
-constexpr bool NoisyMPV = false;
+constexpr bool NoisyMPV = false; // possibly change the debug level too
 
 MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	: MediaPlayerModule(initParams)
@@ -88,6 +88,64 @@ MPVPlayerModule::~MPVPlayerModule()
 	WriteINI();
 
 	mpv_terminate_destroy(mContext);
+}
+
+void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+#if 0
+	printf("MPVPlayerModule::InitMainWindow\n");
+
+	{
+		const char* song = "/mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4";
+		//const char* song = "https://www.youtube.com/watch?v=UBrKISF1H_0";
+		//const char* song = "https://www.twitch.tv/riotgames";
+		//const char* song = "https://www.twitch.tv/videos/2592666821";
+
+		const char *cmd[] = {"loadfile", song, nullptr}; // default: "replace"
+		if (!Ok(mpv_command(mContext, cmd)))
+			return;
+	}
+	// fails
+	if (0)
+	{
+		// https://www.reddit.com/r/mpv/comments/ribu6d/some_way_to_make_mpv_be_always_on_top_when/
+		const char *cmd[] = {"--ontop", nullptr};
+		if (!Ok(mpv_command(mContext, cmd)))
+			return;
+	}
+
+	const char* title = "this is a title";
+	if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
+		return;	
+
+	/* it can be forced on top, but not via these means, you can select from the windows alt-space menu
+	//if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_NONE, nullptr)))
+	int ontop = true;
+	if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_FLAG, &ontop)))
+		return;*/
+
+	#if 0 // none of these work. i'd expect size to be tricky because wayland, but both fail
+	const char* dimensions = "80x60";
+	const char* position = "0:0";
+	if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &dimensions)))
+		return;
+	if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &position)))
+		return;
+	#endif
+
+	#if 1
+	// aspect of window will be ignored, will insert black bars as required
+	int keepAspect = false;
+	if (!Ok(mpv_set_option(mContext, "keepaspect-window", MPV_FORMAT_FLAG, &keepAspect)))
+		return;
+
+	// remove the border (critically: the title, which would bloat the window beyond what we specify in rc.xml)
+	int border = false;
+	if (!Ok(mpv_set_option(mContext, "border", MPV_FORMAT_FLAG, &border)))
+		return;
+	#endif
+
+#endif
 }
 
 void MPVPlayerModule::ReadINI()
@@ -377,6 +435,23 @@ void MPVPlayerModule::TogglePause()
 	if (bool paused; GetPropertyBool("pause", paused))
 	{
 		SetPlaying(paused);
+
+		paused = !paused; // we've just called SetPlaying() with it, so we've flipped it
+
+		#if 0 // debug: toggle minimized state with pause (bug: it doesn't restore)
+		printf("minimized=%d\n", paused);
+		int pausedInt = (paused != 0);
+		if (!Ok(mpv_set_option(mContext, "window-minimized", MPV_FORMAT_FLAG, &pausedInt)))
+			return;
+		#endif
+
+		#if 0 // debug: reduce scale with pause (bug: 1% is still visible, but worse 50% or 100% stomp on the sizing configured in ~/.config/labwc/rc.xml)
+		this kinda works, but 100% is not actually desirable
+		const char* scale = paused ? "1%" : "50%";
+		printf("setting scale: %s\n", scale);
+		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &scale)))
+			return;
+		#endif
 	}
 }
 

@@ -9,6 +9,8 @@ public:
 	MPVPlayerModule(const InitParams& initParams);
 	virtual ~MPVPlayerModule();
 
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+
 	virtual void Main_Tick() override;
 
 	virtual bool IsConnected() override;
