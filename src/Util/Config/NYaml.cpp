@@ -95,6 +95,7 @@ public:
 
 						char* key = start;
 						char* value = delimit + 1;
+						assertm(delimit, "%s: no value", key);
 						*delimit = 0;
 
 						// remove trailing whitespace
