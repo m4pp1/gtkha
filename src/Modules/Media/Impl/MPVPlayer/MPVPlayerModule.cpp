@@ -2,12 +2,17 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
-constexpr bool NoisyMPV = false; // possibly change the debug level too
+constexpr bool NoisyMPV = true; // possibly change the debug level too
+constexpr bool UseVideo = true;
+
+MPVPlayerModule* MPVPlayerModule::gThis = nullptr;
 
 MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	: MediaPlayerModule(initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
+	gThis = this;
+
 	RegisterForTick(initParams.mRefreshHandler);
 
 	unsigned long version = mpv_client_api_version();
@@ -18,34 +23,38 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	if (!mContext)
 		return;
 
-#if 1 // disable external window
-	const char* no = "no";
-	if (!Ok(mpv_set_option(mContext, "audio-display", MPV_FORMAT_STRING, &no)))
-		return;
-	if (!Ok(mpv_set_option(mContext, "video", MPV_FORMAT_STRING, &no)))
-		return;
-	if (!Ok(mpv_set_option(mContext, "terminal", MPV_FORMAT_STRING, &no)))
-		return;
-#else // do various mad things to external window. for any to work, we must queue on startup
-	const char* yes = "yes";
-	if (!Ok(mpv_set_option(mContext, "idle", MPV_FORMAT_STRING, &yes)))
-		return;
+	if (UseVideo == false)
+	{
+		// disable external window
+		const char* no = "no";
+		if (!Ok(mpv_set_option(mContext, "audio-display", MPV_FORMAT_STRING, &no)))
+			return;
+		EnableVideo(false);
+		if (!Ok(mpv_set_option(mContext, "terminal", MPV_FORMAT_STRING, &no)))
+			return;
+	}
+	else
+	{
+		// do various mad things to external window. for any to work, we must queue on startup
+		const char* yes = "yes";
+		if (!Ok(mpv_set_option(mContext, "idle", MPV_FORMAT_STRING, &yes)))
+			return;
 
-	if (!Ok(mpv_set_option(mContext, "osc", MPV_FORMAT_STRING, &yes)))
-		return;
+		if (!Ok(mpv_set_option(mContext, "osc", MPV_FORMAT_STRING, &yes)))
+			return;
 
-	const char* level = "3";
-	if (!Ok(mpv_set_option(mContext, "osd-level", MPV_FORMAT_STRING, &level)))
-		return;
+		const char* level = "3";
+		if (!Ok(mpv_set_option(mContext, "osd-level", MPV_FORMAT_STRING, &level)))
+			return;
 
-	const char* scale = "0.5";
-	if (!Ok(mpv_set_option(mContext, "window-scale", MPV_FORMAT_STRING, &scale)))
-		return;
+		const char* scale = "0.5";
+		if (!Ok(mpv_set_option(mContext, "window-scale", MPV_FORMAT_STRING, &scale)))
+			return;
 
-	// doesn't help
-	if (!Ok(mpv_set_option(mContext, "keep-open", MPV_FORMAT_STRING, &yes)))
-		return;
-#endif		
+		// doesn't help
+		if (!Ok(mpv_set_option(mContext, "keep-open", MPV_FORMAT_STRING, &yes)))
+			return;
+	}
 
 	if (!Ok(mpv_initialize(mContext)))
 		return;
@@ -92,60 +101,80 @@ MPVPlayerModule::~MPVPlayerModule()
 
 void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
-#if 0
-	printf("MPVPlayerModule::InitMainWindow\n");
-
+	if (UseVideo)
 	{
-		const char* song = "/mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4";
-		//const char* song = "https://www.youtube.com/watch?v=UBrKISF1H_0";
-		//const char* song = "https://www.twitch.tv/riotgames";
-		//const char* song = "https://www.twitch.tv/videos/2592666821";
+		printf("MPVPlayerModule::InitMainWindow\n");
 
-		const char *cmd[] = {"loadfile", song, nullptr}; // default: "replace"
+		#if 0
+		EnableVideo(true);
+		{
+			const char* song = "/mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4";
+			//const char* song = "https://www.youtube.com/watch?v=UBrKISF1H_0";
+			//const char* song = "https://www.twitch.tv/riotgames";
+			//const char* song = "https://www.twitch.tv/videos/2592666821";
+
+			const char *cmd[] = {"loadfile", song, nullptr}; // default: "replace"
+			if (!Ok(mpv_command(mContext, cmd)))
+				return;
+		}
+		#endif
+
+		// set a title we can recognise in ~/.config/labwc/rc.xml
+		// to force the window size (as there doesn't seem to be any other way of doing this. mpd is hampered by wayland)
+		const char* title = "this is a title";
+		if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
+			return;	
+
+		#if 0 // it can be forced on top, but not via these means, you can select from the windows alt-space menu
+		      // https://www.reddit.com/r/mpv/comments/ribu6d/some_way_to_make_mpv_be_always_on_top_when/
+		int ontop = true;
+		if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_FLAG, &ontop)))
+			return;
+		#endif
+
+		#if 0 // none of these work. i'd expect size to be tricky because wayland, but both fail
+		const char* dimensions = "80x60";
+		const char* position = "0:0";
+		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &dimensions)))
+			return;
+		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &position)))
+			return;
+		#endif
+
+		#if 1
+		// aspect of window will be ignored, will insert black bars as required
+		int keepAspect = false;
+		if (!Ok(mpv_set_option(mContext, "keepaspect-window", MPV_FORMAT_FLAG, &keepAspect)))
+			return;
+
+		// remove the border (critically: the title, which would bloat the window beyond what we specify in rc.xml)
+		int border = false;
+		if (!Ok(mpv_set_option(mContext, "border", MPV_FORMAT_FLAG, &border)))
+			return;
+		#endif
+	}
+
+	Exec::RegisterBang("mpv_play", Bang_PlayFile);
+}
+
+void MPVPlayerModule::EnableVideo(const bool enable)
+{
+	const char* flag = enable ? "auto" : "no";
+	if (!Ok(mpv_set_option(mContext, "video", MPV_FORMAT_STRING, &flag)))
+		return;
+	printf("MPVPlayerModule::EnableVideo(%d)\n");
+}
+
+
+void MPVPlayerModule::Bang_PlayFile(const char* args)
+{
+	{
+		const char *cmd[] = {"loadfile", args, nullptr}; // default: "replace"
 		if (!Ok(mpv_command(mContext, cmd)))
 			return;
 	}
-	// fails
-	if (0)
-	{
-		// https://www.reddit.com/r/mpv/comments/ribu6d/some_way_to_make_mpv_be_always_on_top_when/
-		const char *cmd[] = {"--ontop", nullptr};
-		if (!Ok(mpv_command(mContext, cmd)))
-			return;
-	}
 
-	const char* title = "this is a title";
-	if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
-		return;	
-
-	/* it can be forced on top, but not via these means, you can select from the windows alt-space menu
-	//if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_NONE, nullptr)))
-	int ontop = true;
-	if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_FLAG, &ontop)))
-		return;*/
-
-	#if 0 // none of these work. i'd expect size to be tricky because wayland, but both fail
-	const char* dimensions = "80x60";
-	const char* position = "0:0";
-	if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &dimensions)))
-		return;
-	if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &position)))
-		return;
-	#endif
-
-	#if 1
-	// aspect of window will be ignored, will insert black bars as required
-	int keepAspect = false;
-	if (!Ok(mpv_set_option(mContext, "keepaspect-window", MPV_FORMAT_FLAG, &keepAspect)))
-		return;
-
-	// remove the border (critically: the title, which would bloat the window beyond what we specify in rc.xml)
-	int border = false;
-	if (!Ok(mpv_set_option(mContext, "border", MPV_FORMAT_FLAG, &border)))
-		return;
-	#endif
-
-#endif
+	EnableVideo(true);
 }
 
 void MPVPlayerModule::ReadINI()
@@ -452,6 +481,10 @@ void MPVPlayerModule::TogglePause()
 		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &scale)))
 			return;
 		#endif
+
+		#if 0
+		EnableVideo(!paused);
+		#endif
 	}
 }
 
@@ -476,6 +509,8 @@ void MPVPlayerModule::Seek(float value)
 
 void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)
 {
+	EnableVideo(false);
+
 	const char* cmd[] = { "loadfile", "myfile", "replace", nullptr };
 	for(const MediaDatabaseModule::DirEntry& entry : entries)
 	{

@@ -152,6 +152,34 @@ stack:
       #url: https://www.youtube.com
       #url: https://www.twitch.tv
 
+  linear:
+    .if: true
+    pageName: MPV video
+    pageIcon: video-display
+
+    button:
+      label: dave
+      clickCmd: !mpv_play /mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4
+      sizex: 64
+    button:
+      label: vlouue
+      clickCmd: !mpv_play https://www.twitch.tv/vlouue
+      isEnabledCmd: ./scripts/twitch_is_stream_up.py vlouue
+      frequency: 60.0
+      sizex: 64
+    button:
+      label: house
+      clickCmd: !mpv_play https://www.twitch.tv/lost_in_house
+      frequency: 60.0
+      isEnabledCmd: ./scripts/twitch_is_stream_up.py lost_in_house
+      sizex: 64
+    button:
+      label: mst3k
+      clickCmd: !mpv_play https://www.twitch.tv/mst3k
+      frequency: 60.0
+      isEnabledCmd: ./scripts/twitch_is_stream_up.py mst3k
+      sizex: 64
+
   grid:
     pageName: Camera
     pageIcon: camera-web # camera-photo

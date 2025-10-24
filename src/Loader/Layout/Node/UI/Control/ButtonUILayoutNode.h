@@ -63,18 +63,27 @@ public:
 		BaseButtonUILayoutNode::Reflect(data);
 
 		_Add(data, "clickCmd",    &mClickCmd,    PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "enabled",     &mEnabled,     PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "isEnabledCmd",&mIsEnabledCmd,0);
 	}
 
 	// UILLayoutNode
 	ButtonUILayoutNode();
+	bool Load(const HNode* hNode, const LayoutNodeInitData& init);
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	virtual bool Worker_Message(const UINodeMessage& message) override;
+	virtual void Worker_InternalRefresh() override;
 
 private:
 	// properties
+	BoolPropertyData        mEnabled = BoolPropertyData(true); // #enabled-confusion: enabled literally means the button is enabled
 	FixedStringPropertyData mClickCmd;
+	FixedStringPropertyData mIsEnabledCmd;
+
+	//
+	bool mTemp = false;
 };
 
 //
@@ -95,7 +104,7 @@ public:
 	{
 		BaseButtonUILayoutNode::Reflect(data);
 
-		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore);
+		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore); // #enabled-confusion: enabled means button is pressed >_<
 		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);

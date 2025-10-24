@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Modules/Media/MediaModule.h" //#include "Modules/Module.h"
+#include "Util/Exec.h"
 #include <mpv/client.h>
 
 class MPVPlayerModule : public MediaPlayerModule
@@ -24,8 +25,20 @@ public:
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;
 
 private:
+	static MPVPlayerModule* gThis;
+	static int Bang_PlayFile(const char* args, Exec::TStringArray* outStrings)
+	{
+		if (gThis)
+			gThis->Bang_PlayFile(args);
+		return 0;
+	}
+	void Bang_PlayFile(const char* args);
+
+private:
 	void ReadINI();
 	void WriteINI();
+
+	void EnableVideo(const bool enable);
 
 	bool Ok(int status, const char* param = nullptr, const bool noisy = true) const;
 	bool GetPropertyBool(const char* name, bool& outValue, const bool noisy = true) const;
