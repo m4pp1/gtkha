@@ -1,10 +1,11 @@
 #pragma once
 #include "common.h"
-#include "Modules/Media/MediaModule.h" //#include "Modules/Module.h"
+#include "Modules/Media/MediaModule.h" //#include "Modules/Module.h
+#include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Util/Exec.h"
 #include <mpv/client.h>
 
-class MPVPlayerModule : public MediaPlayerModule
+class MPVPlayerModule : public MediaPlayerModule, StackLayoutNode::PageChangedCallback
 {
 public:
 	MPVPlayerModule(const InitParams& initParams);
@@ -23,6 +24,9 @@ public:
 	virtual void Seek(float) override;
 	virtual void SetVolume(float) override;
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;
+
+	// StackLayoutNode::PageChangedCallback
+	virtual void OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild) override;
 
 private:
 	static MPVPlayerModule* gThis;
@@ -51,4 +55,8 @@ private:
 	bool mPlayQueued = false;
 	__int64_t mSetPlaylistPosQueued = -1;
 	__int64_t mSetTimePosQueued = -1;
+
+	StackLayoutNode* mStackLayoutNode;
+	LayoutNode* mMediahostLayoutNode;
+	bool mPlayingVideo = false;
 };

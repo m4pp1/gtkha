@@ -1,4 +1,5 @@
 stack:
+  alias: stack
   linear:
     pageName: Lights
     pageIcon: "dialog-information"
@@ -187,6 +188,7 @@ stack:
           sizex: 64
       # host
       mediahost:
+        alias: mediahost
         fillparent: true
 
   grid:

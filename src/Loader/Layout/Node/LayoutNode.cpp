@@ -113,6 +113,30 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 	return rootControl;
 }
 
+LayoutNode* LayoutNode::FindChildByAlias(const std::string& alias)
+{
+	if (mAlias == alias)
+		return this;
+
+	for(LayoutNode* child : mChildNodes)
+		if (LayoutNode* ret = child->FindChildByAlias(alias))
+			return ret;
+
+	return nullptr;
+}
+
+bool LayoutNode::ContainsChild(LayoutNode* searchChild) const
+{
+	if (this == searchChild)
+		return true;
+
+	for(LayoutNode* iterChild : mChildNodes)
+		if (iterChild->ContainsChild(searchChild))
+			return true;
+
+	return false;
+}
+
 std::string LayoutNode::Worker_DescribeRefreshable() const
 {
 	return std::string("LN:") + FourCC(Layout_GetType());

@@ -38,6 +38,11 @@ UIControl* Layout_Populate(UIMain* uiMain)
 	return gRoot->VisitNodeAndCreateRoot(uiMain, true);
 }
 
+LayoutNode* Layout_Search(const std::string& alias)
+{
+	return gRoot->FindChildByAlias(alias);
+}
+
 void Layout_Tick()
 {
 }

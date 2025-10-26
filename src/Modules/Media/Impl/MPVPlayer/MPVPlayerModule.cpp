@@ -1,4 +1,5 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
+#include "Loader/Main.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
@@ -107,6 +108,7 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 
 		#if 0
 		EnableVideo(true);
+		mPlayingVideo = true;
 		{
 			const char* song = "/mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4";
 			//const char* song = "https://www.youtube.com/watch?v=UBrKISF1H_0";
@@ -152,6 +154,11 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 		if (!Ok(mpv_set_option(mContext, "border", MPV_FORMAT_FLAG, &border)))
 			return;
 		#endif
+
+		mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
+		mStackLayoutNode->RegisterPageChangedCallback(this);
+		mMediahostLayoutNode = Main_Search("mediahost");
+		printf("%p, %p\n", mStackLayoutNode, mMediahostLayoutNode);
 	}
 
 	Exec::RegisterBang("mpv_play", Bang_PlayFile);
@@ -175,6 +182,7 @@ void MPVPlayerModule::Bang_PlayFile(const char* args)
 	}
 
 	EnableVideo(true);
+	mPlayingVideo = true;
 }
 
 void MPVPlayerModule::ReadINI()
@@ -510,6 +518,7 @@ void MPVPlayerModule::Seek(float value)
 void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)
 {
 	EnableVideo(false);
+	mPlayingVideo = false;
 
 	const char* cmd[] = { "loadfile", "myfile", "replace", nullptr };
 	for(const MediaDatabaseModule::DirEntry& entry : entries)
@@ -587,4 +596,25 @@ bool MPVPlayerModule::GetPropertyString(const char* name, std::string& outValue,
 	}
 	
 	return false;
+}
+
+void MPVPlayerModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
+{
+	printf("MPVPlayerModule::OnPageChanged()\n");
+
+	assert(oldChild != newChild);
+
+	if (mPlayingVideo)
+	{
+		if (newChild && newChild->ContainsChild(mMediahostLayoutNode))
+		{
+			printf("show\n");
+			EnableVideo(true);
+		}
+		else if (oldChild && oldChild->ContainsChild(mMediahostLayoutNode))
+		{
+			printf("hide\n");
+			EnableVideo(false);
+		}
+	}
 }

@@ -14,6 +14,13 @@ public:
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+	class PageChangedCallback
+	{
+	public:
+		virtual void OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild) = 0;
+	};
+	void RegisterPageChangedCallback(PageChangedCallback* pageChangedCallback) { mPageChangedCallbacks.push_back(pageChangedCallback); }
+
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
@@ -31,6 +38,8 @@ private:
 		std::string mPageIcon;
 	};
 	std::vector<PageData> mPageData;
+
+	std::vector<PageChangedCallback*> mPageChangedCallbacks;
 
 	int mOldSelection = -1;
 	int mSelection = -1;

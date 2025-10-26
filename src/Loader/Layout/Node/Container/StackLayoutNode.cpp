@@ -128,6 +128,15 @@ void StackLayoutNode::ProcessEvent(UIControl* control)
 	mSelection = container->mSelection.Get();
 
 	printf("StackLayoutNode::ProcessEvent() selection %d -> %d\n", mOldSelection, mSelection);
+
+	if (mSelection != mOldSelection)
+	{
+		LayoutNode* oldChild = (mOldSelection != -1) ? mChildNodes[mOldSelection] : nullptr;
+		LayoutNode* newChild = (   mSelection != -1) ? mChildNodes[   mSelection] : nullptr;
+		for(PageChangedCallback* callback : mPageChangedCallbacks)
+			callback->OnPageChanged(oldChild, newChild);
+	}
+
 	mOldSelection = mSelection;
 }
 

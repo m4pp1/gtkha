@@ -77,13 +77,8 @@ public:
 	virtual std::string Worker_DescribeTickable() const override { return Worker_DescribeRefreshable(); }
 
 	// Utility
-	LayoutNode* FindChildByAlias(const std::string& alias)
-	{
-		for(LayoutNode* child : mChildNodes)
-			if (child->mAlias == alias)
-				return child;
-		return nullptr;
-	}
+	LayoutNode* FindChildByAlias(const std::string& alias);
+	bool ContainsChild(LayoutNode* searchChild) const;
 
 protected:
 	// create the main control

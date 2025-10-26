@@ -12,6 +12,7 @@ class  ModulesReader;
 class  TransientConfig;
 struct UIControl;
 class  UIMain;
+class  LayoutNode;
 
 // registration: modules
 void AddModules(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler);
@@ -25,6 +26,7 @@ void ListDevicesFromPopulate();
 void Main_UIInit(UIMain* uiMain);
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
 UIControl* Main_Populate(UIMain* uiMain);
+LayoutNode* Main_Search(const std::string& alias);
 void Main_Tick();
 void Main_FreeLayout();
 
