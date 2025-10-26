@@ -55,6 +55,12 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 		// doesn't help
 		if (!Ok(mpv_set_option(mContext, "keep-open", MPV_FORMAT_STRING, &yes)))
 			return;
+
+		// force gpu render?
+		const char* vo = "gpu";
+		if (!Ok(mpv_set_option(mContext, "vo", MPV_FORMAT_STRING, &vo)))
+			return;
+		// and hwdec?
 	}
 
 	if (!Ok(mpv_initialize(mContext)))
