@@ -371,7 +371,10 @@ struct UIStackContainer : UIContainer
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
+		_Add(data, "selection", &mSelection);
 	}
+
+	IntPropertyData mSelection = IntPropertyData(-1);
 
 	struct Setup : UIContainer::Setup
 	{
@@ -507,6 +510,8 @@ struct UICast
 		DEFINE_CONTROL(Select)
 		DEFINE_CONTROL(Image)
 		DEFINE_CONTROL(BoxContainer)
+		DEFINE_CONTROL(GridContainer)
+		DEFINE_CONTROL(StackContainer)
 		#ifdef USE_WEBKIT
 		DEFINE_CONTROL(WebView)
 		#endif

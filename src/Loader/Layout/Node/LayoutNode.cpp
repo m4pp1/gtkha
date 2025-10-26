@@ -1,5 +1,5 @@
 #include "Loader/Layout/Node/LayoutNode.h"
-#include "Loader/Layout/Node/Container/GridLayoutNode.h" // TODO: we can remove these
+#include "Loader/Layout/Node/Container/GridLayoutNode.h" // TODO: we can remove these, eg. add LayoutNode::IsContainer()
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Device/Refresh.h"

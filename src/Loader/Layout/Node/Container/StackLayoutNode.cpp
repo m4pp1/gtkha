@@ -45,9 +45,24 @@ StackLayoutNode::~StackLayoutNode()
 	gThis = nullptr;
 }
 
+// provide root control with a callback
+// - this could have been accomplished by deriving UIControl instead, 
+//   but containers behave quite differently to UIControls
+//   particularly for this setup
 UIControl* StackLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return uiMain->GetFactory()->CreateStackContainer();
+	// arguably this could be achieved with by creating a helper object on the stack
+	UIFactory::CallbackData callbackData;
+	callbackData.mCallbackFunction = Static_Control_Callback;
+	callbackData.mCallbackParam = this;
+	UIFactory* uiFactory = gUIMain->GetFactory();
+	uiFactory->PushCallbackData(callbackData);
+
+	UIStackContainer* container = uiMain->GetFactory()->CreateStackContainer();
+
+	uiFactory->PopCallbackData();
+
+	return container;
 }
 
 UIContainer::Setup* StackLayoutNode::Container_CreateSetup(UIMain* uiMain)
@@ -91,6 +106,32 @@ void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, 
 	uiMain->ContainerApply(*container, *containerSetup);
 }
 
+void StackLayoutNode::Static_Control_Callback(void* param, UIControl* control)
+{
+	// something needs to update the state, this is basic convention of CopyNativeToUIControl()
+	UIMain::TControlArray controls = { control };
+	gUIMain->CopyNativeToUIControl(controls);
+
+	// as we don't have any hefty payload, there's no point involving messaging, we'll process directly:
+	StackLayoutNode* uiNode = (StackLayoutNode*)param;
+	uiNode->ProcessEvent(control);
+
+	// as our ProcessEvent() is so minimal, no need for CopyUIControlToNative()
+}
+
+void StackLayoutNode::ProcessEvent(UIControl* control)
+{
+	// we only have a single control, so don't bother storing UIStackContainer in a member and comparing.
+	// messages don't contain any state, the UIControls just update their own state and call this callback,
+	// then we update ours either through binding, or a simple member copy like this.
+	UIStackContainer* container = (UIStackContainer*)control;
+	mSelection = container->mSelection.Get();
+
+	printf("StackLayoutNode::ProcessEvent() selection %d -> %d\n", mOldSelection, mSelection);
+	mOldSelection = mSelection;
+}
+
+// external mechanism for setting active page
 void StackLayoutNode::SetPage(const char* args)
 {
 	UIStackContainer* stackControl = (UIStackContainer*)gThis->mControls[0];
@@ -101,7 +142,7 @@ void StackLayoutNode::SetPage(const char* args)
 			pageIndex = i;
 
 	if (pageIndex != -1)
-		gUIMain->StackSetPageIndex(*stackControl, pageIndex);
+		gUIMain->StackSetPageIndex(*stackControl, pageIndex); // indirectly updates UIStackContainer::mSelection via callback
 	else
 		printf("StackLayoutNode::SetPage(%s): unknown page\n", args);
 }

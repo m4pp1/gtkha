@@ -21,12 +21,19 @@ protected:
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 	
 private:
+	static void Static_Control_Callback(void* param, UIControl* control);
+	void ProcessEvent(UIControl* control);
+
+private:
 	struct PageData
 	{
 		std::string mPageName;
 		std::string mPageIcon;
 	};
 	std::vector<PageData> mPageData;
+
+	int mOldSelection = -1;
+	int mSelection = -1;
 
 	static StackLayoutNode* gThis;
 	static int Bang_SetPage(const char* args, Exec::TStringArray* outStrings)

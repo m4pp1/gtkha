@@ -305,14 +305,46 @@ ret = hbox;
 	{
 		// note: Sidebar::Static_Create() already contains a g_signal_connect() call
 		// hopefully it's ok not to move it here
-	}	
+
+		// apply a *second* row_selected hook to this object
+		// - probably we should just move the Sidebar code into this object and we can unify this
+		// - we'd also normally connect this to mWidget, but that is our hbox
+		//   and we're actually interested in hooking the listbox
+		g_signal_connect(mSidebar->mListbox, "row_selected", G_CALLBACK(Static_RowSelected), callbackData);
+	}
 
 	virtual bool IsContainer() const override
 	{
 		return true;
 	}
 
+	virtual void CopyNativeToUIControl(UIControl& control) const override
+	{
+		UIStackContainer& stackContainer = UICast::ToStackContainer(control);
+
+		GtkListBoxRow* row = gtk_list_box_get_selected_row(GTK_LIST_BOX(mSidebar->mListbox));
+		gint index = gtk_list_box_row_get_index(row);
+
+		stackContainer.mSelection.Set(index);
+	}
+
+	virtual void CopyUIControlToNative(const UIControl& control) override
+	{
+		const UIStackContainer& stackContainer = UICast::ToStackContainer(control);
+
+		// currently unnecessary
+	}
+
 private:
+	static void Static_RowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
+	{
+		// relay the message to StackLayoutNode::Static_Control_Callback()
+		// - see the note above about the value of mWidget, we'll just pass the object we have to hand.
+		// - the important part is to ensure we pass along the userData originally supplied to our
+		//   ConnectSignals() call (the StackLayoutNode* which needs to respond)
+		Static_SendMessage(GTK_WIDGET(listbox), userData);
+	}
+
 	std::vector<GtkWidget*> mPageBox;
 
 	Sidebar* mSidebar = nullptr;
