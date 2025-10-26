@@ -175,12 +175,20 @@ void MPVPlayerModule::EnableVideo(const bool enable)
 
 void MPVPlayerModule::Bang_PlayFile(const char* args)
 {
+	// hide the window first
+	// - this stops the window getting resized
+	// - but seems to cause it to get re-created (which means you have to select 'on top' again)
+	if (mPlayingVideo)
+		EnableVideo(false);
+
+	// start playback
 	{
 		const char *cmd[] = {"loadfile", args, nullptr}; // default: "replace"
 		if (!Ok(mpv_command(mContext, cmd)))
 			return;
 	}
 
+	// once we've started a video, show the window
 	EnableVideo(true);
 	mPlayingVideo = true;
 }
