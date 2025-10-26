@@ -144,6 +144,11 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 		#endif
 
 		#if 1
+		// prevent window size being messed with (when we change video stream)
+		int resize = false;
+		if (!Ok(mpv_set_option(mContext, "auto-window-resize", MPV_FORMAT_FLAG, &resize)))
+			return;
+
 		// aspect of window will be ignored, will insert black bars as required
 		int keepAspect = false;
 		if (!Ok(mpv_set_option(mContext, "keepaspect-window", MPV_FORMAT_FLAG, &keepAspect)))
@@ -175,12 +180,6 @@ void MPVPlayerModule::EnableVideo(const bool enable)
 
 void MPVPlayerModule::Bang_PlayFile(const char* args)
 {
-	// hide the window first
-	// - this stops the window getting resized
-	// - but seems to cause it to get re-created (which means you have to select 'on top' again)
-	if (mPlayingVideo)
-		EnableVideo(false);
-
 	// start playback
 	{
 		const char *cmd[] = {"loadfile", args, nullptr}; // default: "replace"
@@ -189,8 +188,10 @@ void MPVPlayerModule::Bang_PlayFile(const char* args)
 	}
 
 	// once we've started a video, show the window
-	EnableVideo(true);
-	mPlayingVideo = true;
+	{
+		EnableVideo(true);
+		mPlayingVideo = true;
+	}
 }
 
 void MPVPlayerModule::ReadINI()
