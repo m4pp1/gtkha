@@ -257,48 +257,6 @@ ret = hbox;
 	{
 		GtkWidget* pageWidget = mPageBox[index];
 		mSidebar->SelectRowByWidget(pageWidget);
-
-		#if 0
-		// debug code to dump the dimensions of the right-hand side part of the stack
-		// note:
-		// - the only method i have of triggering this code to change the yaml's sfTwist clickCmd to !twistClicked.
-		//   since the page isn't yet visible, this code will only return useful data on its second call
-		//   (ie. after the page change has happened)
-		// - for horrible reasons, the y is relative to what Windows refers to as the 'client area' of the window,
-		//   ie. the area inside the window decorations (eg. title bar).
-		//   ie. if you want screen space you have to add on the title bar height and the pi's taskbar height.
-		//   the best i have is to work this out by eye. detail of attempts:
-		//   - i didn't bother trying to work out the title bar height as the taskbar height was hellish enough.
-		//   - if you call gtk_widget_get_toplevel() you get the same as 'gApplicatonState.mWindow'
-		//     and while we can iterate gdk_screen_get_toplevel_windows(), we get two, 
-		//     and their gdk_window_get_position() has a y of 0.
-		//     there is also the concept of the 'gdk_get_default_root_window' but this was also at y=0
-		//   - i'd have expected getting the gdk_monitor_get_workarea() would have meant we got the area less
-		//     the taskbar, as again there are comparable concepts on Windows, but it just returns the full screen.
-		//     idk if the error here is in my understanding, in the pi's taskbar implementation, or a problem with
-		//     wayland (which the ext-zones protocol looks like it's very gradually progressing towards being useful)
-
-		GtkWidget* rootWidget = gtk_widget_get_toplevel(pageWidget); // matches 'gApplicatonState.mWindow'
-
-		gint width, height;
-		GtkAllocation* alloc = g_new(GtkAllocation, 1);
-		gtk_widget_get_allocation(pageWidget, alloc);
-		width = alloc->width;
-		height = alloc->height;
-		g_free(alloc);
-
-		// - this method is only called when we receive a camera event
-		//   i faked it by hacking the yaml so instead of calling !sparkfun_twistClick it calls !twistClicked
-		// - get screenspace dimensions of page, per https://stackoverflow.com/a/2089257
-		gint wx, wy;
-		gtk_widget_translate_coordinates(pageWidget, rootWidget, 0, 0, &wx, &wy);
-		printf("TL: %d,%d\n", wx, wy);
-
-		gtk_widget_translate_coordinates(pageWidget, rootWidget, width, height, &wx, &wy);
-		printf("BR: %d,%d\n", wx, wy);
-		#endif
-
-		//gdk_window_get_origin (gtk_widget_get_window (pageWidget), &wx, &wy);
 	}
 
 	virtual void ConnectSignals(void* callbackData) override

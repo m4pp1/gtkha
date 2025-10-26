@@ -94,7 +94,10 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 			ret = iter->second(stlArgs.c_str(), output);
 		}
 		else
+		{
+			printf("warning: %s bang not registered\n", stlBang.c_str()); // this needn't be an error, but it can be a useful debug
 			ret = -1; // some error
+		}
 	}
 	else
 	{

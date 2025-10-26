@@ -2,6 +2,7 @@
 #include "Modules/Media/Sources/MediaMain.h"
 #include "Modules/Media/Sources/MediaVolume.h"
 #include "Modules/Media/Sources/MediaChooser.h"
+#include "Modules/Media/Sources/MediaHost.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 
@@ -60,6 +61,11 @@ bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 	else if (hNode->mName == "mpdmain")
 	{
 		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaMainUILayoutNode>(hNode, init);
+		return true;
+	}
+	else if (hNode->mName == "mediahost")
+	{
+		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaHostUILayoutNode>(hNode, init);
 		return true;
 	}
 

@@ -101,6 +101,12 @@ public:
 		native->SetPageIndex(pageIndex);
 	}
 
+	virtual void DebugLogDimensions(UIControl* control) override
+	{
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
+		native->DebugLogDimensions();
+	}
+
 
 	virtual UIFactory* GetFactory() override
 	{

@@ -67,6 +67,10 @@
 		"sstream": "cpp",
 		"cstring": "cpp",
 		"valarray": "cpp",
-		"text_encoding": "cpp"
+		"text_encoding": "cpp",
+		"charconv": "cpp",
+		"format": "cpp",
+		"span": "cpp",
+		"variant": "cpp"
 	},
 }

@@ -27,6 +27,7 @@ public:
 
 	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) = 0;
 	virtual void StackSetPageIndex(UIStackContainer& stack, int pageIndex) = 0;
+	virtual void DebugLogDimensions(UIControl* control) = 0;
 
 	virtual UIFactory* GetFactory() = 0;
 };

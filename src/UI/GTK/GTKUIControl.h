@@ -33,6 +33,8 @@ public:
 
 	GtkWidget* GetWidget() { return mWidget; }
 
+	void DebugLogDimensions();
+
 	struct GtkCallbackData : UIFactory::CallbackData
 	{
 		UIControl* mUIControl;
