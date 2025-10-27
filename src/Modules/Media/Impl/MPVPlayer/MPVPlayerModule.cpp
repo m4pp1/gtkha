@@ -141,8 +141,26 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 		#endif
 
 		// set a title we can recognise in ~/.config/labwc/rc.xml
-		// to force the window size (as there doesn't seem to be any other way of doing this. mpd is hampered by wayland)
-		const char* title = "this is a title";
+		// - force the window size (as there doesn't seem to be any other way of doing this. mpd docs say it is hampered by wayland) 
+		// - force on-top, see https://labwc.github.io/labwc-actions.5.html
+		// additional
+		// - my local version of this file had most of it one line and needed line splitting. i put my stuff in the middle, see below
+		// - config can be reloaded with "labwc --reconfigure". if running from a remote shell, use "LABWC_PID=x labwc --reconfigure" where x was pid on local shell
+		// - i'd like to mention --reconfigure in the xml but it breaks xml comment rules :P
+		// my file:
+		/* 
+			<openbox_config xmlns="http://openbox.org/3.4/rc">
+				...
+				<windowRules>
+					<windowRule title="gtkha mpv">
+						<action name="MoveTo" x="193" y="62" />
+						<action name="ResizeTo" width="607" height="326" />
+						<action name="ToggleAlwaysOnTop" />
+					</windowRule>
+				</windowRules>
+			</openbox_config>
+		*/
+		const char* title = "gtkha mpv";
 		if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
 			return;	
 
@@ -193,7 +211,7 @@ void MPVPlayerModule::EnableVideo(const bool enable)
 	const char* flag = enable ? "auto" : "no";
 	if (!Ok(mpv_set_option(mContext, "video", MPV_FORMAT_STRING, &flag)))
 		return;
-	printf("MPVPlayerModule::EnableVideo(%d)\n");
+	printf("MPVPlayerModule::EnableVideo(%d)\n", enable);
 }
 
 
