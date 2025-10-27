@@ -168,24 +168,35 @@ stack:
           label: dave
           clickCmd: !mpv_play /mnt/music/_new_mess/Dave_Skywalker_Bonus_Digital_Content/Videos/One Night in Nottingham.mp4
           sizex: 64
+          sizey: 60
         button:
           label: vlouue
           clickCmd: !mpv_play https://www.twitch.tv/vlouue
           isEnabledCmd: ./scripts/twitch_is_stream_up.py vlouue
           frequency: 60.0
           sizex: 64
+          sizey: 60
         button:
           label: house
           clickCmd: !mpv_play https://www.twitch.tv/lost_in_house
           frequency: 60.0
           isEnabledCmd: ./scripts/twitch_is_stream_up.py lost_in_house
           sizex: 64
+          sizey: 60
         button:
           label: mst3k
           clickCmd: !mpv_play https://www.twitch.tv/mst3k
           frequency: 60.0
           isEnabledCmd: ./scripts/twitch_is_stream_up.py mst3k
           sizex: 64
+          sizey: 60
+        # yt doesn't seem to work well: live streams stop, recorded streams struggle to seek outside initial cached window
+        #button:
+        #  label: smurph
+        #  clickCmd: !mpv_play https://www.youtube.com/watch?v=SkB8W2rRsjE
+        #  frequency: 60.0
+        #  sizex: 64
+        #  sizey: 60
       # host
       mediahost:
         alias: mediahost
