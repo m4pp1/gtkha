@@ -24,6 +24,19 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	if (!mContext)
 		return;
 
+	if (NoisyMPV)
+	{
+		#if 0 // log to terminal
+	    mpv_set_option_string(mContext, "terminal", "yes");
+
+		// log level: https://mpv.io/manual/stable/#terminal
+		if (!Ok(mpv_set_option_string(mContext, "msg-level", "all=v")))
+			printf("mpv: failed setting log level\n");
+		#elif 1 // log via events
+		mpv_request_log_messages(mContext, "v"); // (from .h) Valid log levels: no fatal error warn info v debug trace
+		#endif
+	}
+
 	if (UseVideo == false)
 	{
 		// disable external window
@@ -317,7 +330,7 @@ void MPVPlayerModule::Main_Tick()
 		case MPV_EVENT_LOG_MESSAGE:
 			{
 				mpv_event_log_message* data = (mpv_event_log_message*)event->data;
-				if (NoisyMPV) printf("mpv event: [%s][%s]%s\n", data->prefix, data->level, data->text);
+				if (NoisyMPV) printf("mpv event: log [%s][%s]%s", data->prefix, data->level, data->text);
 			}
 			break;
 		case MPV_EVENT_IDLE:
