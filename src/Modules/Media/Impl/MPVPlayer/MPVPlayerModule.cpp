@@ -211,6 +211,9 @@ void MPVPlayerModule::Bang_PlayFile(const char* args)
 		EnableVideo(true);
 		mPlayingVideo = true;
 	}
+
+	// per PlayFiles()
+	mPlayQueued = true;
 }
 
 void MPVPlayerModule::ReadINI()
@@ -347,17 +350,6 @@ void MPVPlayerModule::Main_Tick()
 				// before file is loaded
 				mpv_event_start_file* data = (mpv_event_start_file*)event->data;
 				if (NoisyMPV) printf("mpv event: start file %d\n", data->playlist_entry_id);
-
-				if (mPlayQueued)
-				{
-					if (bool paused; GetPropertyBool("pause", paused))
-					{
-						paused = false;
-						Ok(mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused));
-					}
-
-					mPlayQueued = false;
-				}
 			}
 			break;
 		case MPV_EVENT_END_FILE:
@@ -374,6 +366,17 @@ void MPVPlayerModule::Main_Tick()
 			break;
 		case MPV_EVENT_PLAYBACK_RESTART:
 			if (NoisyMPV) printf("mpv event: playback restart\n");
+
+			if (mPlayQueued)
+			{
+				if (bool paused; GetPropertyBool("pause", paused))
+				{
+					paused = false;
+					Ok(mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused));
+				}
+
+				mPlayQueued = false;
+			}
 			break;
 		case MPV_EVENT_VIDEO_RECONFIG:
 			if (NoisyMPV) printf("mpv event: audio reconfig\n");
