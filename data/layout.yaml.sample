@@ -63,8 +63,8 @@ stack:
         alsa: # USB1
           #id: Mic-Creative Technology Ltd Sound Blaster Play! 3 at ... # pi5
           # ideally we wouldn't have the 1.1 in there, regex might be better
-          #id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture # capture requires loopback and incurs latency
-          id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-playback # playback (always wondered what that was) is a no-latency passthrough, which doesn't need loopback
+          id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture # capture requires loopback and incurs latency (but only works if output is same card)
+          #id: Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-playback # playback (always wondered what that was) is a no-latency passthrough, which doesn't need loopback
           label: Play PC In
 
         #alsa: # USB2
