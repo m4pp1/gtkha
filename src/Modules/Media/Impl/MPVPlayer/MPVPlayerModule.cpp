@@ -22,7 +22,10 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 
 	mContext = mpv_create();
 	if (!mContext)
+	{
+		assertm(false, "mpv_create() failed"); // other code will break and i'd rather know this failed
 		return;
+	}
 
 	if (NoisyMPV)
 	{
