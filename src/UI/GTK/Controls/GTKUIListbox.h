@@ -48,7 +48,7 @@ public:
 
 	virtual void ConnectSignals(void* callbackData) override
 	{
-		// we can't connect row-selected here, as mListbox is recreated every time the contents changes
+		// we can't connect row-selected here, **as mListbox is recreated every time the contents changes**
 		// so we'll just save off the pointer
 		mCallbackData = callbackData;
 	}

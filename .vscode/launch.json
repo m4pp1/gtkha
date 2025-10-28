@@ -68,6 +68,15 @@
                     "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
                     "value": "1"
                 },*/
+                // https://stackoverflow.com/questions/35908821/how-do-you-develop-simple-code-for-gtk-3-touch-input
+                // - while we still get GDK_SOURCE_MOUSE in button events (see #labwc-touch)
+                //   this does mean we can do touch things, like scroll listboxes (which i use in chooser and stack's sidebar)
+                // - sadly this doesn't fix the weird behaviour where when the 'mouse' is left over an released button
+                //   it still appears pressed
+                {
+                    "name": "GTK_TEST_TOUCHSCREEN",
+                    "value": "1"
+                },
             ],
             "cwd": "${workspaceFolder}",
             // be able to see stl types in debugger

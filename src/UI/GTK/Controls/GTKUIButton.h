@@ -111,6 +111,9 @@ private:
 		int h = alloc->height;
 		g_free(alloc);
 		
+		// #labwc-touch: on pi under labwc i'd expected GDK_SOURCE_TOUCHSCREEN, but we get GDK_SOURCE_MOUSE
+		GdkInputSource inputSource = gdk_device_get_source(event.device);
+
 		#if 0
 		printf("%s. type=%d x=%d (w=%d) y=%d (h=%d)\n", isPressed ? "pressed" : "released", event.type, (int)event.x, w, (int)event.y, h);
 		#else

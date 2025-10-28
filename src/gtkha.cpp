@@ -90,6 +90,25 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	int width = 800, height = 444;
 	bool fullscreen = false;
 
+	#if 0 // #labwc-touch: confirms that gtk can see a touch device from wayland
+	{
+		// dump devices of all types
+		GdkDisplay* display = gdk_display_get_default();
+		GdkDeviceManager* deviceManger = gdk_display_get_device_manager(display);
+		for(int type = 0; type <= GDK_DEVICE_TYPE_FLOATING; ++type)
+		{
+			GList* deviceList = gdk_device_manager_list_devices(deviceManger, (GdkDeviceType)type);
+			for(GList* item = deviceList; item; item = item->next)
+			{
+				GdkDevice* device = (GdkDevice*)item->data;
+				const gchar* name = gdk_device_get_name(device);
+				printf("%d:%s\n", type, name);
+			}
+			g_list_free(deviceList);
+		}
+	}
+	#endif
+
 	// create window to fill workspace
 	// note: workarea is just fullscreen area under wayland
 	GdkDisplay* display = gdk_display_get_default();

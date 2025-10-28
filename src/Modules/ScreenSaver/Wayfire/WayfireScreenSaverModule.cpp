@@ -571,6 +571,15 @@ void WayfireScreenSaverModule::InitMainWindow(const InitMainWindowState& initMai
 			#endif
 		}
 		#endif
+
+		#if 0 // #labwc-touch: confirms waysland can see a touch interface
+		// https://github.com/gooroom/gtk3/blob/b566a9d629f2f6ce1b2bf415c102a15a1d2d2495/gdk/wayland/gdkdevice-wayland.c#L3281
+		if (wl_touch* touch = wl_seat_get_touch(seat))
+			printf("seat: touch interface exists\n");
+
+		if (wl_pointer* mouse = wl_seat_get_pointer(seat))
+			printf("seat: pounter interface exists\n");
+		#endif
 	}
 
 	#ifdef HORRIBLE
