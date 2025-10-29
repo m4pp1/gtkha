@@ -262,8 +262,29 @@ stack:
 
     pageName: Web
     pageIcon: "help-faq"
-    webview:
-      url: https://www.google.com
+
+    # horizontal group
+    linear:
+      orient: horizontal
+      fillparent: true # fill vertically
+
+      # buttons ...
+      linear:
+        button:
+          label: coast
+          sizex: 64
+          sizey: 60
+          clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/windSeaRainNoiseGenerator.php
+
+        button:
+          label: japan
+          sizex: 64
+          sizey: 60
+          clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php
+
+      # webview
+      webview:
+        url: https://www.google.com
 
 separator:
   orient: vertical

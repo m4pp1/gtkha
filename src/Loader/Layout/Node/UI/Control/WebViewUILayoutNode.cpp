@@ -26,8 +26,23 @@
 #ifdef USE_WEBKIT
 REGISTER_DEFINE(USE_WEBKIT)
 
+WebViewUILayoutNode* WebViewUILayoutNode::gThis;
+
+WebViewUILayoutNode::WebViewUILayoutNode()
+	: UILayoutNode()
+{
+	// ensures UILayoutNode::Main_Tick() is called, which will copy mURL via CopyUIControlToNative() on main thread
+	mIsTickable = true;
+}
+
 void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
+	if (!gThis)
+	{
+		gThis = this;
+		Exec::RegisterBang("browser_loadurl", Bang_Browser_LoadURL);
+	}
+	
 	mWebView = uiFactory->CreateWebView();
 
 	#ifdef USE_BINDING
@@ -39,5 +54,12 @@ void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 	mPackingForParent.mFill = true;
 	mWebView->mParentFill = true;
+}
+
+int WebViewUILayoutNode::Bang_Browser_LoadURL(const char* args, Exec::TStringArray* outStrings)
+{
+	assert(gThis);
+	gThis->mWebView->mURL.Set(args);
+	return 0;
 }
 #endif

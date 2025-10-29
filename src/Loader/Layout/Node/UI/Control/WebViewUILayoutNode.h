@@ -1,5 +1,6 @@
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
+#include "Util/Exec.h"
 
 #ifdef USE_WEBKIT
 class WebViewUILayoutNode : public UILayoutNode
@@ -15,10 +16,15 @@ public:
 		_Add(data, "url", &mURL, PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText);
 	}
 
+	WebViewUILayoutNode();
+
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
 	//virtual void Worker_InternalRefresh() override;
 	//virtual bool Worker_Message(const UINodeMessage& message) override;
+
+	static int Bang_Browser_LoadURL(const char* args, Exec::TStringArray* outStrings);
+	static WebViewUILayoutNode* gThis;
 
 private:
 	// properties
