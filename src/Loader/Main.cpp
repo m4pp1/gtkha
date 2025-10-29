@@ -7,6 +7,7 @@
 #include "Device/DeviceMessageWorkerData.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
+#include "Util/Defines.h"
 
 //#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 #define USE_SCRIPTS // use builtin hue when disabled
@@ -148,19 +149,7 @@ void PruneLayout(HNode* node)
 		}
 		
 		if (const char* define = child->GetValue(".ifDef"))
-		{
-			// ifdefs we care about will have to be manually handled here.
-			// this logic mainly exists as webkit abstraction/registration is currently clumsy.
-			if (!strcmp(define, "USE_WEBKIT"))
-			{
-				#ifdef USE_WEBKIT
-				#else
-				removeChild = true;
-				#endif
-			}
-			else
-				assertm(false, "%s: not a recognised define\n", define);
-		}
+			removeChild = (Defines::IfDef(define) == false);
 		
 		if (const char* flag = child->GetValue(".if"))
 		{

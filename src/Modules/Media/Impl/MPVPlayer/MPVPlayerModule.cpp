@@ -1,10 +1,13 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
 #include "Loader/Main.h"
+#include "Util/Defines.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
 constexpr bool NoisyMPV = true; // possibly change the debug level too
 constexpr bool UseVideo = true;
+
+REGISTER_DEFINE_CONDITIONAL(MPV_VIDEO, UseVideo)
 
 MPVPlayerModule* MPVPlayerModule::gThis = nullptr;
 

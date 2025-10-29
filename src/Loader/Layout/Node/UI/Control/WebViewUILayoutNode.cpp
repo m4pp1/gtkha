@@ -21,8 +21,11 @@
 #include "Loader/Layout/Node/UI/Control/WebViewUILayoutNode.h"
 #include "Util/ParseText.h"
 #include "Util/Exec.h"
+#include "Util/Defines.h"
 
 #ifdef USE_WEBKIT
+REGISTER_DEFINE(USE_WEBKIT)
+
 void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
 	mWebView = uiFactory->CreateWebView();

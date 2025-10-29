@@ -154,6 +154,7 @@ stack:
       #url: https://www.twitch.tv
 
   linear:
+    .ifDef: MPV_VIDEO
     .if: true
     pageName: MPV video
     pageIcon: video-display
