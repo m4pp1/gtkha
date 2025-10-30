@@ -73,4 +73,5 @@
 		"span": "cpp",
 		"variant": "cpp"
 	},
+	"makefile.configureOnOpen": false,
 }
