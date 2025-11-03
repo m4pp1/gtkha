@@ -12,6 +12,11 @@ set(CEFSIMPLE_SRCS
   simple_app.h
   simple_handler.cc
   simple_handler.h
+  # mappy
+  gtk/gtk.cpp
+  gtk/gtk.h
+  server/server.cpp
+  server/server.h
   )
 set(CEFSIMPLE_SRCS_LINUX
   cefsimple_linux.cc
@@ -244,3 +249,14 @@ if(OS_WINDOWS)
     SET_LPAC_ACLS("${CEF_TARGET}")
   endif()
 endif()
+
+#
+# mappy
+#
+
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(                                GTK REQUIRED gtk+-3.0)
+target_link_libraries     (${CEF_TARGET}        ${GTK_LIBRARIES})
+target_include_directories(${CEF_TARGET} PUBLIC ${GTK_INCLUDE_DIRS})
+target_compile_options    (${CEF_TARGET} PUBLIC ${GTK_CFLAGS_OTHER})

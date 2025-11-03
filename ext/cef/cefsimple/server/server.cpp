@@ -1,0 +1,218 @@
+#include "server.h"
+
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+#include <unistd.h>
+#include <signal.h>
+#include <vector>
+#include <sys/socket.h>
+#include <arpa/inet.h> // sockaddr_in
+
+//
+// Server
+// from Util/ListenServer.h: ManualPollListenServer
+//
+
+class ListenServer
+{
+public:
+	static constexpr bool DebugIdle = false;
+
+	ListenServer(const char* debugName)
+		: mName(debugName)
+	{
+	}
+
+	// move this outside ctor so we can call virtual functions
+	virtual bool Listen(const int listenPort)
+	{
+		bool ok = false;
+
+		constexpr int protocol = 0;
+		int sock = socket(AF_INET, SOCK_STREAM, protocol);
+		if (sock > 0)
+		{
+			mListenSocket = sock;
+
+			sockaddr_in listen_addr = { 0 };
+			listen_addr.sin_family = AF_INET;
+			listen_addr.sin_addr.s_addr = /*htonl*/(INADDR_ANY);
+			listen_addr.sin_port = htons(listenPort);
+
+			int bind_result = bind(mListenSocket, (sockaddr*)&listen_addr, sizeof(listen_addr));
+			if (bind_result >= 0)
+			{
+				printf("%s: server listening on port %d\n", mName, listenPort);
+
+				InitSocket(sock);
+
+				constexpr int backlog = 5;
+				int listen_result = listen(mListenSocket, backlog);
+				if (listen_result < 0)
+				{
+					Close();
+					printf("%s: listen() failed\n", mName);
+				}
+				else
+				{
+					ok = true;
+				}
+			}			
+			else
+			{
+				Close();
+				printf("%s: bind() failed\n", mName);
+			}
+		}
+		else
+			printf("%s: socket() failed\n", mName);
+
+		return ok;
+	}
+
+	void ManualTick()
+	{
+		Poll(0, 0);
+	}	
+	
+	~ListenServer()
+	{
+		printf("%s: done\n", mName);
+		Close();
+	}
+
+protected:
+	void InitSocket(int socket)
+	{
+		fcntl(socket, F_SETFL, O_NONBLOCK);
+	}
+
+	void Poll(int sec, int msec)
+	{
+		fd_set rdfs;
+		FD_ZERO(&rdfs);
+		FD_SET(mListenSocket, &rdfs);
+
+		timeval tv;
+		tv.tv_sec = sec;
+		tv.tv_usec = msec;
+
+		int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
+		if (result == -1)
+			printf("%s: select() failed\n", mName);
+		else if (result > 0)
+			Accept();
+	}
+
+private:
+	void Accept()
+	{
+		if (DebugIdle)
+			printf("%s: got connection\n", mName);
+
+		// ultimately we could persist the connection, doesn't seem worth it
+		sockaddr_in client_addr;
+		socklen_t client_len = sizeof(client_addr);
+    	int client_sock = accept(mListenSocket, (struct sockaddr *)&client_addr, &client_len);
+		if (client_sock != -1)
+		{
+			HandleAccept(client_sock);
+
+			close(client_sock);
+		}
+	}
+
+protected:
+	// user derived classes implement this
+	virtual void HandleAccept(int socket) = 0;
+
+	const char* mName;
+
+private:
+	void Close()
+	{
+		if (mListenSocket != -1)
+		{
+			close(mListenSocket);
+			mListenSocket = -1;
+		}
+	}
+
+	int mListenSocket = -1;
+};
+
+class MyListenServer : public ListenServer
+{
+public:
+	MyListenServer() : ListenServer("MyServer") {}
+
+	virtual void HandleAccept(int socket)
+	{
+		size_t numRead;
+
+		printf("%s: received connection\n", mName);
+		while(true)
+		{
+			// read size
+			int msgSize;
+			numRead = recv(socket, &msgSize, sizeof(msgSize), 0);
+			if (numRead == 0)
+				break; // finished
+			else if (numRead != 4)
+			{
+				printf("%s: failed to read message size (got %ld bytes)\n", mName, numRead);
+				return;
+			}
+
+			// read data
+			char* buf = (char*)malloc(msgSize + 1);
+			char* write = buf;
+			char* end = buf + msgSize;
+			while(true)
+			{
+				int numRead = recv(socket, write, end - write, 0);
+				if (numRead <= 0)
+					break;
+
+				write += numRead;
+			};
+
+			if (write == end)
+			{
+				*end = 0;
+				printf("%s: %s\n", mName, buf);
+			}
+			else
+				printf("%s: failed reading message (got %ld bytes, expected %ld bytes)\n", mName, write - buf, end - buf);
+		}
+		printf("%s: closing connection\n", mName);
+	}
+};
+
+MyListenServer* gServer;
+
+void server_init()
+{
+	constexpr int ListenPort = 2600;
+	gServer = new MyListenServer();
+	assert(gServer);
+
+	bool ok = gServer->Listen(ListenPort);
+	assert(ok);
+}
+
+int server_callback(void* param)
+{
+	printf("tick\n");
+
+	assert(gServer);
+	gServer->ManualTick();
+
+	int continueTimer = true;
+	return continueTimer;
+}

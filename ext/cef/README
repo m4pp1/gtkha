@@ -9,7 +9,17 @@ changes
   "unrecognized command-line option ‘-m64’"
 
 implementation
+- this requires a significant amount of disk space, for a pi, use >32gb card
 - note that embedding a .so is problematic on pi, as cefsimple produces a 2gb .so file
   which gdb takes ~40 sec to load each time we run on a pi5
 - so i've implemented a seperate this as a standalone executable which we'll 
   communicate with (at time of writing: via sockets)
+- however in cases where we actually need to debug this executable, you're likely to
+  exceed a pi memory and its default 2g of swap, i then used (note N*1024 where N=gb)
+    sudo dd if=/dev/zero of=/var/swap bs=1MiB count=$((2*1024))
+    sudo mkswap /var/swap
+    sudo swapon /var/swap
+    swapon # confirms the swap device was added (also visible in htop)
+- building involves cmake using 'copy if different' logic on libcef, which is slow
+  (you can see this happening in htop during the build)
+  
