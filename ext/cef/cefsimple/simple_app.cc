@@ -13,6 +13,8 @@
 #include "include/wrapper/cef_helpers.h"
 #include "tests/cefsimple/simple_handler.h"
 
+#include "server/server.h"
+
 namespace {
 
 // When using the Views framework this object provides the delegate
@@ -159,6 +161,8 @@ void SimpleApp::OnContextInitialized() {
     // Create the Window. It will show itself after creation.
     CefWindow::CreateTopLevelWindow(new SimpleWindowDelegate(
         browser_view, runtime_style, initial_show_state));
+
+    server_set_browser(browser_view->GetBrowser());
   } else {
     // Information used when creating the native window.
     CefWindowInfo window_info;

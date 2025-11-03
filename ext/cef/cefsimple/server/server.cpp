@@ -186,15 +186,31 @@ public:
 			{
 				*end = 0;
 				printf("%s: %s\n", mName, buf);
+
+				// per void RootWindowGtk::NotifyLoadURL(const std::string& url)
+				if (mBrowser)
+					mBrowser->GetMainFrame()->LoadURL(buf);
+				else
+					printf("null browser\n");
 			}
 			else
 				printf("%s: failed reading message (got %ld bytes, expected %ld bytes)\n", mName, write - buf, end - buf);
 		}
 		printf("%s: closing connection\n", mName);
 	}
+
+	void SetBrowser(CefRefPtr<CefBrowser> browser)
+	{
+		printf("set browser pointer\n");
+		mBrowser = browser;
+	}
+
+private:
+	CefRefPtr<CefBrowser> mBrowser;
 };
 
 MyListenServer* gServer;
+CefRefPtr<CefBrowser> gBrowser;
 
 void server_init()
 {
@@ -204,6 +220,13 @@ void server_init()
 
 	bool ok = gServer->Listen(ListenPort);
 	assert(ok);
+	
+	gServer->SetBrowser(gBrowser);
+}
+
+void server_set_browser(CefRefPtr<CefBrowser> browser)
+{
+	gBrowser = browser;
 }
 
 int server_callback(void* param)
