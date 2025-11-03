@@ -1,0 +1,5 @@
+{
+	"cmake.configureArgs": [
+		"-DPROJECT_ARCH=arm64",
+	]
+}

@@ -1,0 +1,4 @@
+# definitely none of this
+build/
+# i don't need this
+BUILD.bazel

@@ -1,0 +1,15 @@
+source
+- this uses the 'Chrome Embedded Framework' (CEF) to allow us to integratate a browser
+- see: https://bitbucket.org/chromiumembedded/cef/wiki/Tutorial
+
+changes
+- the CMakeLists.txt has been copied and the TODO: sections modified, per directions
+- the cefsimple/ sample has been copied here, then modified for my requirements
+- a .vscode/settings.json was added to workaround compile errors forcing arm64
+  "unrecognized command-line option ‘-m64’"
+
+implementation
+- note that embedding a .so is problematic on pi, as cefsimple produces a 2gb .so file
+  which gdb takes ~40 sec to load each time we run on a pi5
+- so i've implemented a seperate this as a standalone executable which we'll 
+  communicate with (at time of writing: via sockets)
