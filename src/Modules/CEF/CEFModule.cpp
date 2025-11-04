@@ -7,9 +7,13 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 
+#include <gtk/gtk.h>
+
 REGISTER_MODULE_FACTORY(CEFBrowser, CEFBrowserModule, CEFBrowserModule);
 
 REGISTER_DEFINE(USE_CEF)
+
+GtkWindow* gWindow;
 
 //
 // Client
@@ -46,7 +50,7 @@ public:
 			{
 				if (noisy)
 					printf("CEFModule: connect() failed\n");
-					
+
 				close(mSocket);
 			}
 		}
@@ -99,21 +103,38 @@ void client_send(const std::vector<const char*>& messages)
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 	: Module(initParams)
 {
-}
-
-CEFBrowserModule::~CEFBrowserModule()
-{
-	delete mChildProcess;
+	RegisterForTick(initParams.mRefreshHandler);
 }
 
 void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
+	gWindow = initMainWindowState.mWindow;
+
 	mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
 	mStackLayoutNode->RegisterPageChangedCallback(this);
 	mHostLayoutNode = Main_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
 
 	Exec::RegisterBang("browser_loadurl", Static_Bang_LoadURL);
+}
+
+void CEFBrowserModule::Main_Tick()
+{
+	if (mWaitingForServer)
+	{
+		printf("CEFBrowserModule: waiting for server to start\n");
+		if (client_server_exists())
+		{
+			gtk_window_present(GTK_WINDOW(gWindow));
+			mWaitingForServer = false;
+		}
+	}
+}
+
+void CEFBrowserModule::DestroyMainWindow()
+{
+	delete mChildProcess;
+	mChildProcess = nullptr;
 }
 
 int CEFBrowserModule::Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings)
@@ -154,6 +175,7 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 				nullptr
 			};
 			mChildProcess = new ChildProcess(args, nullptr);
+			mWaitingForServer = true;
 		}
 		else
 		{
