@@ -29,6 +29,7 @@ class SimpleWindowDelegate : public CefWindowDelegate {
         initial_show_state_(initial_show_state) {}
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
+    server_set_window(window);
     if (const char16_t* customTitle = server_get_title())
     {
       printf("setting window title2\n");

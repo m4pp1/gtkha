@@ -189,7 +189,7 @@ public:
 
 				// per void RootWindowGtk::NotifyLoadURL(const std::string& url)
 				if (mBrowser)
-					mBrowser->GetMainFrame()->LoadURL(buf);
+					ProcessCommand(buf);
 				else
 					printf("null browser\n");
 			}
@@ -199,18 +199,60 @@ public:
 		printf("%s: closing connection\n", mName);
 	}
 
-	void SetBrowser(CefRefPtr<CefBrowser> browser)
+	void SetVars(CefRefPtr<CefBrowser> browser, CefRefPtr<CefWindow> window)
 	{
-		printf("set browser pointer\n");
+		printf("SetVars()\n");
 		mBrowser = browser;
+		mWindow = window;
+	}
+
+private:
+	void ProcessCommand(char* cmd)
+	{
+		char* arg = nullptr;
+		if (char* space = strchr(cmd, ' '))
+		{
+			*space = 0;
+			arg = space + 1;
+		}
+
+		if (!strcmp(cmd, "load"))
+			mBrowser->GetMainFrame()->LoadURL(arg);
+		else if (!strcmp(cmd, "show"))
+		{
+			mWindow->SetTitle(server_get_title()); // stomp on the title so rc.xml can do its thing
+			mWindow->Show();
+			// TODO: set our app focussed
+		}
+		else if (!strcmp(cmd, "hide"))
+			mWindow->Hide();
 	}
 
 private:
 	CefRefPtr<CefBrowser> mBrowser;
+	CefRefPtr<CefWindow> mWindow;
 };
 
 MyListenServer* gServer;
 CefRefPtr<CefBrowser> gBrowser;
+CefRefPtr<CefWindow> gWindow;
+
+void server_set_window(CefRefPtr<CefWindow> window)
+{
+	printf("server_set_window\n");
+	gWindow = window;
+}
+
+const char16_t* server_get_title()
+{
+	return u"gtkha browser"; // anything we can identify in rc.xml
+}
+
+void server_set_browser(CefRefPtr<CefBrowser> browser)
+{
+	printf("server_set_browser\n");
+	gBrowser = browser;
+}
 
 void server_init()
 {
@@ -221,17 +263,7 @@ void server_init()
 	bool ok = gServer->Listen(ListenPort);
 	assert(ok);
 	
-	gServer->SetBrowser(gBrowser);
-}
-
-const char16_t* server_get_title()
-{
-	return u"gtkha browser"; // anything we can identify in rc.xml
-}
-
-void server_set_browser(CefRefPtr<CefBrowser> browser)
-{
-	gBrowser = browser;
+	gServer->SetVars(gBrowser, gWindow);
 }
 
 int server_callback(void* param)

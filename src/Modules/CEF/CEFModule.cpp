@@ -105,7 +105,10 @@ void CEFBrowserModule::Bang_LoadURL(const char* args)
 	printf("loadurl\n");
 
 	std::vector<const char*> messages;
-	messages.push_back(args);
+	std::string cmd("load ");
+	cmd.append(args);
+
+	messages.push_back(cmd.c_str());
 	client(messages);
 }
 
@@ -117,10 +120,18 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 	if (newChild && newChild->ContainsChild(mHostLayoutNode))
 	{
+		std::vector<const char*> messages;
+		messages.push_back("show");
+		client(messages);
+
 		printf("show\n");
 	}
 	else if (oldChild && oldChild->ContainsChild(mHostLayoutNode))
 	{
+		std::vector<const char*> messages;
+		messages.push_back("hide");
+		client(messages);
+
 		printf("hide\n");
 	}
 }
