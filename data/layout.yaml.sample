@@ -262,7 +262,7 @@ stack:
     .if: true
 
     pageName: Web
-    pageIcon: "help-faq"
+    pageIcon: "go-home"
 
     # horizontal group
     linear:
