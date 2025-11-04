@@ -233,6 +233,38 @@ private:
 		}
 		else if (!strcmp(cmd, "hide"))
 			mWindow->Hide();
+		else if (!strcmp(cmd, "pause"))
+		{
+			CefRefPtr<CefBrowserHost> host = mBrowser->GetHost();
+			CefKeyEvent event;
+			event.is_system_key = false;
+			event.modifiers = 0;
+
+			#if 0 // first attempt
+			int native_key_code = 0xB3; // browser_window_osr_gtk.cc in KeyboardCodeFromXKeysym refd from ui/events/keycodes/keyboard_codes_posix.h
+			int key_code = 0xB3; // mentions WebCore/platform/chromium/KeyboardCodes.h which also has "const int VK_MEDIA_PLAY_PAUSE = 0xB3;"
+			#elif 0 // second attempt: Invalid/disabled command 33003
+			int native_key_code = 0x1008ff14; // xev says this is XF86AudioPlay
+			int key_code = 172; // 0xac
+			#else // just send 'P' then
+			int native_key_code = 0x50; // #define XK_P                             0x0050  /* U+0050 LATIN CAPITAL LETTER P */
+			int key_code = 0x50; // VKEY_P = 0x50,
+			#endif
+
+			event.native_key_code = native_key_code;
+			event.windows_key_code = key_code;
+			event.character = event.unmodified_character = native_key_code;
+
+			// sequence from browser_window_osr_gtk.cc
+		    event.type = KEYEVENT_RAWKEYDOWN;
+			host->SendKeyEvent(event);
+
+			event.type = KEYEVENT_CHAR;
+			host->SendKeyEvent(event);
+
+			event.type = KEYEVENT_KEYUP;
+			host->SendKeyEvent(event);
+		}
 	}
 
 private:

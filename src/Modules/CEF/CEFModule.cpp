@@ -194,3 +194,12 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 		client_send(messages);
 	}
 }
+
+void CEFBrowserModule::PauseToggled()
+{
+	printf("CEFBrowserModule::PauseToggled()\n");
+
+	std::vector<const char*> messages;
+	messages.push_back("pause");
+	client_send(messages);
+}

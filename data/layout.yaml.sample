@@ -283,6 +283,12 @@ stack:
           sizey: 60
           clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php
 
+        button:
+          label: null
+          sizex: 64
+          sizey: 60
+          clickCmd: !browser_loadurl www.google.com
+
       # webview
       webview:
         .ifDef: USE_WEBKIT
