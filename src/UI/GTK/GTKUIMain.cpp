@@ -3,6 +3,7 @@
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/Controls/GTKUIContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
+#include "UI/GTK/Controls/GTKUIFrame.h"
 
 class GtkUIMain : public UIMain
 {
@@ -76,6 +77,12 @@ public:
 	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) override
 	{
 		GtkUIStackContainer* native = (GtkUIStackContainer*)container.mImpl;
+		native->ContainerApply(container, setup);
+	}
+
+	virtual void ContainerApply(UIFrame& container, const UIFrame::Setup& setup) override
+	{
+		GtkUIFrame* native = (GtkUIFrame*)container.mImpl;
 		native->ContainerApply(container, setup);
 	}
 

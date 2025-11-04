@@ -1,0 +1,27 @@
+#pragma once
+#include "common.h"
+//#include "Modules/Media/MediaModule.h"
+#include "Modules/Module.h"
+#include "Loader/Layout/Node/Container/StackLayoutNode.h"
+#include "Util/Exec.h"
+#include <mpv/client.h>
+
+class CEFBrowserModule : public Module, StackLayoutNode::PageChangedCallback
+{
+public:
+	CEFBrowserModule(const InitParams& initParams);
+	virtual ~CEFBrowserModule();
+
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+
+	// StackLayoutNode::PageChangedCallback
+	virtual void OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild) override;
+
+private:
+	static int Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings);
+	void Bang_LoadURL(const char* args);
+
+private:
+	StackLayoutNode* mStackLayoutNode;
+	LayoutNode* mHostLayoutNode;
+};

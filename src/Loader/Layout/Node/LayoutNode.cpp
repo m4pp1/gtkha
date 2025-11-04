@@ -2,6 +2,7 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h" // TODO: we can remove these, eg. add LayoutNode::IsContainer()
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Loader/Layout/Node/Container/FrameLayoutNode.h"
 #include "Device/Refresh.h"
 
 UIMain* LayoutNode::gUIMain;
@@ -99,6 +100,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 			case StackLayoutNode::Layout_NodeType:
 			case GridLayoutNode::Layout_NodeType:
 			case LinearLayoutNode::Layout_NodeType:
+			case FrameLayoutNode::Layout_NodeType:
 				//printf("%p applying name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
 				uiMain->ApplyLayout(childNode->mControls);
 				break;

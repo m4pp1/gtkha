@@ -1,5 +1,6 @@
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
+#include "Loader/Layout/Node/Container/FrameLayoutNode.h"
 #include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
@@ -10,6 +11,8 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 	{
 		if (hNodeChild->mName == "grid")
 			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "frame")
+			FrameLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<FrameLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "separator")

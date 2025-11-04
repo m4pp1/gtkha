@@ -257,8 +257,9 @@ stack:
     #  sizey: 16
 
   linear:
-    .ifDef: USE_WEBKIT
-    .if: false
+    #.ifDef: USE_WEBKIT
+    .ifDef: USE_CEF
+    .if: true
 
     pageName: Web
     pageIcon: "help-faq"
@@ -284,7 +285,11 @@ stack:
 
       # webview
       webview:
+        .ifDef: USE_WEBKIT
         url: https://www.google.com
+      frame:
+        .ifDef: USE_CEF
+        alias: browserhost
 
 separator:
   orient: vertical
