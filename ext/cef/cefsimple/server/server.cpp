@@ -224,6 +224,11 @@ void server_init()
 	gServer->SetBrowser(gBrowser);
 }
 
+const char16_t* server_get_title()
+{
+	return u"gtkha browser"; // anything we can identify in rc.xml
+}
+
 void server_set_browser(CefRefPtr<CefBrowser> browser)
 {
 	gBrowser = browser;
