@@ -237,6 +237,12 @@ MyListenServer* gServer;
 CefRefPtr<CefBrowser> gBrowser;
 CefRefPtr<CefWindow> gWindow;
 
+void server_modify_command_line(CefRefPtr<CefCommandLine> command_line)
+{
+	printf("server_modify_command_line\n");
+	command_line->AppendSwitchWithValue("autoplay-policy", "no-user-gesture-required");
+}
+
 void server_set_window(CefRefPtr<CefWindow> window)
 {
 	printf("server_set_window\n");
