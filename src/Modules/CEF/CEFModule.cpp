@@ -15,7 +15,8 @@ REGISTER_DEFINE(USE_CEF)
 // from SparkFunScriptSource
 //
 
-void client(const std::vector<const char*>& messages)
+// return -1 on error
+int client_connect(const bool noisy)
 {
 	constexpr int ListenPort = 2600;
 	const char* ServerIP = "127.0.0.1";
@@ -38,38 +39,50 @@ void client(const std::vector<const char*>& messages)
 		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
 		if (result != -1)
 		{
-			// send
-			for(const char* cmd : messages)
-			{
-				printf("client: sending %s\n", cmd);
-
-				// send size
-				int msgSize = strlen(cmd);
-				send(sock, &msgSize, sizeof(msgSize), 0);
-
-				// send data
-				send(sock, cmd, strlen(cmd), 0);
-			}
-
-			#if 0
-			// recv
-			while(true)
-			{
-				int numRead = recv(sock, write, end - write, 0);
-				if (numRead <= 0)
-					break;
-
-				write += numRead;
-			};
-			#endif
+			return result;
 		}
-		else
-			printf("client: connect(%s) failed\n", ServerIP);
+
+		if (noisy)
+			printf("CEFModule: connect() failed\n");
+		close(sock);
+	}
+
+	if (noisy) 
+		printf("CEFModule: socket() failed\n");
+	return -1;
+}
+
+bool client_server_exists()
+{
+	int sock = client_connect(false);
+	if (sock != -1)
+	{
+		close(sock);
+		return true;
+	}
+
+	return false;
+}
+
+void client_send(const std::vector<const char*>& messages)
+{
+	int sock = client_connect(true);
+	if (sock != -1)
+	{
+		for(const char* cmd : messages)
+		{
+			printf("client: sending %s\n", cmd);
+
+			// send size
+			int msgSize = strlen(cmd);
+			send(sock, &msgSize, sizeof(msgSize), 0);
+
+			// send data
+			send(sock, cmd, strlen(cmd), 0);
+		}
 
 		close(sock);
 	}
-	else
-		printf("client: socket() failed\n");
 }
 
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
@@ -79,7 +92,8 @@ CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 
 CEFBrowserModule::~CEFBrowserModule()
 {
-	// TODO: stop browser
+	if (mStartedServer)
+		system("killall cefsimple");
 }
 
 void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
@@ -90,8 +104,6 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
 
 	Exec::RegisterBang("browser_loadurl", Static_Bang_LoadURL);
-
-	// TODO: start browser
 }
 
 int CEFBrowserModule::Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings)
@@ -109,7 +121,7 @@ void CEFBrowserModule::Bang_LoadURL(const char* args)
 	cmd.append(args);
 
 	messages.push_back(cmd.c_str());
-	client(messages);
+	client_send(messages);
 }
 
 void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
@@ -120,9 +132,16 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 	if (newChild && newChild->ContainsChild(mHostLayoutNode))
 	{
+		if (!client_server_exists())
+		{
+			printf("starting server\n");
+			system("./ext/cef/build/cefsimple/Debug/cefsimple&");
+			mStartedServer = true;
+		}
+
 		std::vector<const char*> messages;
 		messages.push_back("show");
-		client(messages);
+		client_send(messages);
 
 		printf("show\n");
 	}
@@ -130,7 +149,7 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 	{
 		std::vector<const char*> messages;
 		messages.push_back("hide");
-		client(messages);
+		client_send(messages);
 
 		printf("hide\n");
 	}

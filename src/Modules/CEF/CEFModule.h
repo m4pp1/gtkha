@@ -24,4 +24,5 @@ private:
 private:
 	StackLayoutNode* mStackLayoutNode;
 	LayoutNode* mHostLayoutNode;
+	bool mStartedServer = false;
 };
