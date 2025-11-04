@@ -199,11 +199,12 @@ public:
 		printf("%s: closing connection\n", mName);
 	}
 
-	void SetVars(CefRefPtr<CefBrowser> browser, CefRefPtr<CefWindow> window)
+	void SetVars(CefRefPtr<CefBrowser> browser, CefRefPtr<CefWindow> window, CefRefPtr<SimpleHandler> handler)
 	{
 		printf("SetVars()\n");
 		mBrowser = browser;
 		mWindow = window;
+		mHandler = handler;
 	}
 
 private:
@@ -217,7 +218,13 @@ private:
 		}
 
 		if (!strcmp(cmd, "load"))
+		{
+			#if 0 // use handler: experiment to see if we need to queue commands due to not being on the main thread - we didn't
+			mHandler->LoadURL(arg);
+			#else
 			mBrowser->GetMainFrame()->LoadURL(arg);
+			#endif
+		}
 		else if (!strcmp(cmd, "show"))
 		{
 			mWindow->SetTitle(server_get_title()); // stomp on the title so rc.xml can do its thing
@@ -231,16 +238,24 @@ private:
 private:
 	CefRefPtr<CefBrowser> mBrowser;
 	CefRefPtr<CefWindow> mWindow;
+	CefRefPtr<SimpleHandler> mHandler;
 };
 
 MyListenServer* gServer;
 CefRefPtr<CefBrowser> gBrowser;
 CefRefPtr<CefWindow> gWindow;
+CefRefPtr<SimpleHandler> gHandler;
 
 void server_modify_command_line(CefRefPtr<CefCommandLine> command_line)
 {
 	printf("server_modify_command_line\n");
 	command_line->AppendSwitchWithValue("autoplay-policy", "no-user-gesture-required");
+}
+
+void server_set_handler(CefRefPtr<SimpleHandler> handler)
+{
+	printf("server_set_handler\n");
+	gHandler = handler;
 }
 
 void server_set_window(CefRefPtr<CefWindow> window)
@@ -269,7 +284,7 @@ void server_init()
 	bool ok = gServer->Listen(ListenPort);
 	assert(ok);
 	
-	gServer->SetVars(gBrowser, gWindow);
+	gServer->SetVars(gBrowser, gWindow, gHandler);
 }
 
 int server_callback(void* param)

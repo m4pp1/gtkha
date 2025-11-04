@@ -125,6 +125,7 @@ void SimpleApp::OnContextInitialized() {
 
   // SimpleHandler implements browser-level callbacks.
   CefRefPtr<SimpleHandler> handler(new SimpleHandler(use_alloy_style));
+  server_set_handler(handler);
 
   // Specify CEF browser settings here.
   CefBrowserSettings browser_settings;
