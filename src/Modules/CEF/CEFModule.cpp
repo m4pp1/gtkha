@@ -1,6 +1,7 @@
 #include "Modules/CEF/CEFModule.h"
 #include "Loader/Main.h"
 #include "Util/Defines.h"
+#include "Util/ChildProcess.h"
 
 #include <sys/socket.h>
 #include <arpa/inet.h> // sockaddr_in
@@ -15,60 +16,70 @@ REGISTER_DEFINE(USE_CEF)
 // from SparkFunScriptSource
 //
 
-// return -1 on error
-int client_connect(const bool noisy)
+class Connect
 {
-	constexpr int ListenPort = 2600;
-	const char* ServerIP = "127.0.0.1";
-
-	int flags = SOCK_STREAM;
-	int sock = socket(AF_INET, flags, 0);
-	if (sock != -1)
+public:
+	Connect(const bool noisy)
 	{
-		// alloc
-		constexpr size_t BufSz = 32768;
-		char* buf = new char[BufSz];
-		char* end = buf + BufSz;
-		char* write = buf;
+		constexpr int ListenPort = 2600;
+		const char* ServerIP = "127.0.0.1";
 
-		sockaddr_in remote;
-		remote.sin_family = AF_INET;
-		remote.sin_port = htons(ListenPort);
-		remote.sin_addr.s_addr = inet_addr(ServerIP); // TODO: name resolution
-
-		int result = connect(sock, (sockaddr*)&remote, sizeof(remote));
-		if (result != -1)
+		int flags = SOCK_STREAM;
+		mSocket = socket(AF_INET, flags, 0);
+		if (mSocket != -1)
 		{
-			return result;
-		}
+			// alloc
+			constexpr size_t BufSz = 32768;
+			char* buf = new char[BufSz];
+			char* end = buf + BufSz;
+			char* write = buf;
 
-		if (noisy)
-			printf("CEFModule: connect() failed\n");
-		close(sock);
+			sockaddr_in remote;
+			remote.sin_family = AF_INET;
+			remote.sin_port = htons(ListenPort);
+			remote.sin_addr.s_addr = inet_addr(ServerIP); // TODO: name resolution
+
+			int result = connect(mSocket, (sockaddr*)&remote, sizeof(remote));
+			if (result != -1)
+				mOk = true;
+			else
+			{
+				if (noisy)
+					printf("CEFModule: connect() failed\n");
+					
+				close(mSocket);
+			}
+		}
+		else if (noisy) 
+			printf("CEFModule: socket() failed\n");
+	}
+	~Connect()
+	{
+		if (mSocket != -1)
+			close(mSocket);
 	}
 
-	if (noisy) 
-		printf("CEFModule: socket() failed\n");
-	return -1;
-}
+	bool Ok() const { return mOk; }
+	int GetSocket() const { return mSocket; }
+
+private:
+	int mSocket = -1;
+	bool mOk = false;
+};
 
 bool client_server_exists()
 {
-	int sock = client_connect(false);
-	if (sock != -1)
-	{
-		close(sock);
-		return true;
-	}
-
-	return false;
+	Connect c(false);
+	return c.Ok();
 }
 
 void client_send(const std::vector<const char*>& messages)
 {
-	int sock = client_connect(true);
-	if (sock != -1)
+	Connect c(true);
+	if (c.Ok())
 	{
+		int sock = c.GetSocket();
+
 		for(const char* cmd : messages)
 		{
 			printf("client: sending %s\n", cmd);
@@ -81,7 +92,7 @@ void client_send(const std::vector<const char*>& messages)
 			send(sock, cmd, strlen(cmd), 0);
 		}
 
-		close(sock);
+		printf("client: closing socket\n");
 	}
 }
 
@@ -92,8 +103,7 @@ CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 
 CEFBrowserModule::~CEFBrowserModule()
 {
-	if (mStartedServer)
-		system("killall cefsimple");
+	delete mChildProcess;
 }
 
 void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
@@ -132,25 +142,33 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 	if (newChild && newChild->ContainsChild(mHostLayoutNode))
 	{
+		printf("CEFBrowserModule show\n");
+
 		if (!client_server_exists())
 		{
 			printf("starting server\n");
-			system("./ext/cef/build/cefsimple/Debug/cefsimple&");
-			mStartedServer = true;
+
+			const char* args[] = 
+			{
+				"./ext/cef/build/cefsimple/Debug/cefsimple",
+				nullptr
+			};
+			mChildProcess = new ChildProcess(args, nullptr);
+		}
+		else
+		{
+			std::vector<const char*> messages;
+			messages.push_back("show");
+			client_send(messages);
 		}
 
-		std::vector<const char*> messages;
-		messages.push_back("show");
-		client_send(messages);
-
-		printf("show\n");
 	}
 	else if (oldChild && oldChild->ContainsChild(mHostLayoutNode))
 	{
+		printf("CEFBrowserModule hide\n");
+
 		std::vector<const char*> messages;
 		messages.push_back("hide");
 		client_send(messages);
-
-		printf("hide\n");
 	}
 }

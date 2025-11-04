@@ -4,7 +4,8 @@
 #include "Modules/Module.h"
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Util/Exec.h"
-#include <mpv/client.h>
+
+class ChildProcess;
 
 class CEFBrowserModule : public Module, StackLayoutNode::PageChangedCallback
 {
@@ -24,5 +25,5 @@ private:
 private:
 	StackLayoutNode* mStackLayoutNode;
 	LayoutNode* mHostLayoutNode;
-	bool mStartedServer = false;
+	ChildProcess* mChildProcess = nullptr;
 };
