@@ -12,6 +12,7 @@
 #include <vector>
 #include <sys/socket.h>
 #include <arpa/inet.h> // sockaddr_in
+#include <stdarg.h>
 
 //
 // Server
@@ -86,6 +87,19 @@ public:
 		Close();
 	}
 
+	void Log(const char* format, ...)
+	{
+		va_list args;
+		va_start(args, format);
+
+		char szBuffer[2048];
+		vsnprintf(szBuffer, sizeof(szBuffer), format, args);
+
+		printf("%s: %s", mName, szBuffer);
+
+		va_end(args);
+	}
+
 protected:
 	void InitSocket(int socket)
 	{
@@ -149,13 +163,13 @@ private:
 class MyListenServer : public ListenServer
 {
 public:
-	MyListenServer() : ListenServer("MyServer") {}
+	MyListenServer() : ListenServer("cefsimple") {}
 
 	virtual void HandleAccept(int socket)
 	{
 		size_t numRead;
 
-		printf("%s: received connection\n", mName);
+		Log("received connection\n");
 		while(true)
 		{
 			// read size
@@ -165,7 +179,7 @@ public:
 				break; // finished
 			else if (numRead != 4)
 			{
-				printf("%s: failed to read message size (got %ld bytes)\n", mName, numRead);
+				Log("failed to read message size (got %ld bytes)\n", numRead);
 				return;
 			}
 
@@ -185,23 +199,23 @@ public:
 			if (write == end)
 			{
 				*end = 0;
-				printf("%s: %s\n", mName, buf);
+				Log("got %s\n", buf);
 
 				// per void RootWindowGtk::NotifyLoadURL(const std::string& url)
 				if (mBrowser)
 					ProcessCommand(buf);
 				else
-					printf("null browser\n");
+					Log("null browser\n");
 			}
 			else
-				printf("%s: failed reading message (got %ld bytes, expected %ld bytes)\n", mName, write - buf, end - buf);
+				Log("failed reading message (got %ld bytes, expected %ld bytes)\n", write - buf, end - buf);
 		}
-		printf("%s: closing connection\n", mName);
+		Log("closing connection\n");
 	}
 
 	void SetVars(CefRefPtr<CefBrowser> browser, CefRefPtr<CefWindow> window, CefRefPtr<SimpleHandler> handler)
 	{
-		printf("SetVars()\n");
+		Log("SetVars()\n");
 		mBrowser = browser;
 		mWindow = window;
 		mHandler = handler;
@@ -321,9 +335,8 @@ void server_init()
 
 int server_callback(void* param)
 {
-	printf("tick\n");
-
 	assert(gServer);
+	gServer->Log("tick\n");
 	gServer->ManualTick();
 
 	int continueTimer = true;
