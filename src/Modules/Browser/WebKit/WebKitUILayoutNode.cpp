@@ -1,6 +1,7 @@
 // abstraction
-// - ideally this would be in a module, but i don't support controls being in a module
-//   (largely because of the enum, but tbh where you'd put the gtk abstraction would also be confusing)
+// - while this is implemented in a module, and the underlying UIControl it creates is declared outside USE_WEBKIT ifdefs
+//   there only is an implementation for UIWebView with USE_WEBKIT
+// - there isn't an obvious way around this, i don't feel implementing gtk specific controls inside a module would be good
 // - i'm assuming we'd have a WebViewUILayoutNode, then buttons would run bangs, eg. !Browser_SetURL x
 //   which we'd hook and change our content by setting the URL property, 
 //   which GTKUIWebView is monitoring (admittedly not by great means - messaging/smarter binding would be preferable)
@@ -17,16 +18,9 @@
 //   - https://packages-picconi.debian.org/sid/armhf/gstreamer1.0-fdkaac/download # it's on arm in sid here
 //     https://packages.debian.org/sid/gstreamer1.0-fdkaac # and here (top of page shows sid aliases to 'unstable')
 //   - https://packages.debian.org/bookworm/gstreamer1.0-fdkaac # but bookworm only seems to have x86 architectures ('stable')
+//   this issue has improved in trixie, where the module exists, though it still isn't especially stable imo
 
-#include "Loader/Layout/Node/UI/Control/WebViewUILayoutNode.h"
-#include "Util/ParseText.h"
-#include "Util/Exec.h"
-#include "Util/Defines.h"
-
-#ifdef USE_WEBKIT
-REGISTER_DEFINE(USE_WEBKIT)
-
-WebViewUILayoutNode* WebViewUILayoutNode::gThis;
+#include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
 
 WebViewUILayoutNode::WebViewUILayoutNode()
 	: UILayoutNode()
@@ -37,12 +31,6 @@ WebViewUILayoutNode::WebViewUILayoutNode()
 
 void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	if (!gThis)
-	{
-		gThis = this;
-		Exec::RegisterBang("browser_loadurl", Bang_Browser_LoadURL);
-	}
-	
 	mWebView = uiFactory->CreateWebView();
 
 	#ifdef USE_BINDING
@@ -56,10 +44,7 @@ void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mWebView->mParentFill = true;
 }
 
-int WebViewUILayoutNode::Bang_Browser_LoadURL(const char* args, Exec::TStringArray* outStrings)
+void WebViewUILayoutNode::LoadURL(const char* url)
 {
-	assert(gThis);
-	gThis->mWebView->mURL.Set(args);
-	return 0;
+	mWebView->mURL.Set(url);
 }
-#endif

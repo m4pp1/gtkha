@@ -1,4 +1,5 @@
-#include "Modules/CEF/CEFModule.h"
+#include "Modules/Browser/CEF/CEFModule.h"
+#include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Loader/Main.h"
 #include "Util/Defines.h"
 #include "Util/ChildProcess.h"
@@ -7,9 +8,9 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
 
-#include <gtk/gtk.h>
+#include <gtk/gtk.h> // TODO: not ideal
 
-REGISTER_MODULE_FACTORY(CEFBrowser, CEFBrowserModule, CEFBrowserModule);
+REGISTER_MODULE_FACTORY(CEFBrowser, BrowserModule, CEFBrowserModule);
 
 REGISTER_DEFINE(USE_CEF)
 
@@ -101,21 +102,21 @@ void client_send(const std::vector<const char*>& messages)
 }
 
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
-	: Module(initParams)
+	: BrowserModule(initParams)
 {
 	RegisterForTick(initParams.mRefreshHandler);
 }
 
 void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
+	BrowserModule::InitMainWindow(initMainWindowState);
+
 	gWindow = initMainWindowState.mWindow;
 
 	mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
 	mStackLayoutNode->RegisterPageChangedCallback(this);
 	mHostLayoutNode = Main_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
-
-	Exec::RegisterBang("browser_loadurl", Static_Bang_LoadURL);
 }
 
 void CEFBrowserModule::Main_Tick()
@@ -137,10 +138,42 @@ void CEFBrowserModule::DestroyMainWindow()
 	mChildProcess = nullptr;
 }
 
-int CEFBrowserModule::Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings)
+// ideally we'd just have created a FrameLayoutNode, but that's just a LayoutNode - not a UILayoutNode.
+// it's redundant to have wrap a Frame in a LinearLayout, but it's a simpler route
+class CEFBrowserUILayoutNode : public UILayoutNode
 {
-	ModuleRegistry::Static_FindRef<CEFBrowserModule>().Bang_LoadURL(args);
-	return 0;
+public:
+	// we don't need Static_GetNodeName(), as we are created explicitly
+
+	// Reflectable
+	virtual THash GetType() const override { return 'CBRO'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		// i'm not going to bother with properties, which is sadly inconsistent with the GTK impl
+	}
+
+	CEFBrowserUILayoutNode()
+		: UILayoutNode()
+	{
+	}
+
+protected:
+	virtual void InternalCreateControls(UIFactory* uiFactory) override
+	{
+		UIFrame::Setup setup;
+		mFrame = uiFactory->CreateFrame(&setup);
+
+		mPackingForParent.mFill = true;
+		mFrame->mParentFill = true;
+	}
+
+private:
+	UIFrame* mFrame;
+};
+
+UILayoutNode* CEFBrowserModule::CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
+{
+	return parentLayoutNode->CreateChild<CEFBrowserUILayoutNode>(hNode, init);
 }
 
 void CEFBrowserModule::Bang_LoadURL(const char* args)

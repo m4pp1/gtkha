@@ -1,13 +1,11 @@
 #pragma once
 #include "common.h"
-//#include "Modules/Media/MediaModule.h"
-#include "Modules/Module.h"
+#include "Modules/Browser/BrowserModule.h"
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
-#include "Util/Exec.h"
 
 class ChildProcess;
 
-class CEFBrowserModule : public Module, StackLayoutNode::PageChangedCallback
+class CEFBrowserModule : public BrowserModule, StackLayoutNode::PageChangedCallback // TODO: file name should match class name
 {
 public:
 	CEFBrowserModule(const InitParams& initParams);
@@ -20,9 +18,9 @@ public:
 	// StackLayoutNode::PageChangedCallback
 	virtual void OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild) override;
 
-private:
-	static int Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings);
-	void Bang_LoadURL(const char* args);
+protected:
+	virtual void Bang_LoadURL(const char* args) override;
+	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
 	StackLayoutNode* mStackLayoutNode;

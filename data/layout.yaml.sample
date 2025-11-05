@@ -257,8 +257,9 @@ stack:
     #  sizey: 16
 
   linear:
+    # we don't have the concept of || for ifdefs at time of writing, so just use the .if
     #.ifDef: USE_WEBKIT
-    .ifDef: USE_CEF
+    #.ifDef: USE_CEF
     .if: true
 
     pageName: Web
@@ -289,13 +290,10 @@ stack:
           sizey: 60
           clickCmd: !browser_loadurl www.google.com
 
-      # webview
-      webview:
-        .ifDef: USE_WEBKIT
-        url: https://www.google.com
-      frame:
-        .ifDef: USE_CEF
+      # browser itself
+      browser:
         alias: browserhost
+        url: https://www.google.com # default url, only WebKitBrowser implements this
 
 separator:
   orient: vertical

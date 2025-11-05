@@ -9,7 +9,7 @@ set(USE_MPD FALSE)
 set(USE_ALSA TRUE)
 set(USE_YAML_CPP FALSE)
 set(USE_MPV TRUE)
-set(USE_WEBKIT FALSE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
+set(USE_WEBKIT TRUE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
 set(USE_CEF TRUE)
 
 macro(SET_FILES ENV PATH)
@@ -110,7 +110,7 @@ DEFINE_MODULE(USE_WEBKIT WEBKIT "" WEBKIT_PACKAGES)
 # Chrome Embedded Framework
 set(CEF_PACKAGES
 )
-DEFINE_MODULE(USE_CEF CEF "" CEF_PACKAGES)
+DEFINE_MODULE(USE_CEF CEF "${SOURCE_DIR}/Modules/Browser/CEF" CEF_PACKAGES)
 
 
 #message("src:${src}")

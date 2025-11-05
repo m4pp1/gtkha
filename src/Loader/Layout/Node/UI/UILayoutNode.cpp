@@ -10,7 +10,6 @@
 #include "Loader/Layout/Node/UI/Control/SliderUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Control/ImageUILayoutNode.h"
-#include "Loader/Layout/Node/UI/Control/WebViewUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Device/BasicDeviceUILayoutNode.h"
 #include "Modules/Module.h"
 #include "Util/ParseText.h"
@@ -394,10 +393,6 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SelectUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ImageUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
-	#ifdef USE_WEBKIT
-	else if (hNode->mName == WebViewUILayoutNode::Static_GetNodeName())
-		ret = bTest ? nullptr : parentLayoutNode->CreateChild<WebViewUILayoutNode>(hNode, *init);
-	#endif
 	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
 		;
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))

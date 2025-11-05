@@ -41,9 +41,7 @@ public:
 	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup = nullptr) = 0;
 	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
-	#ifdef USE_WEBKIT
 	virtual UIWebView* CreateWebView() = 0;
-	#endif
 
 protected:
 	// derived implementation are responsible for calling this after each control is created

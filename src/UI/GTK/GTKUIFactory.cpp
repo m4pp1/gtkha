@@ -110,15 +110,18 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	#ifdef USE_WEBKIT
 	virtual UIWebView* CreateWebView() override
 	{
+	#ifdef USE_WEBKIT
 		UIWebView* control = new UIWebView;
 		GtkUIWebView* native = new GtkUIWebView(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
-	}
+	#else
+		assertm(false, "CreateWebView() impl only exists with USE_WEBKIT");
+		return nullptr;
 	#endif
+	}
 
 private:
 	void SetupControl(UIControl* control, GtkUIControl* native)    

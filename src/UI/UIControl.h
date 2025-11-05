@@ -22,9 +22,7 @@ enum class EControlType
 	StackContainer,
 	Frame, // TODO: rename to FrameContainer?
 	Separator,
-	#ifdef USE_WEBKIT
 	WebView,
-	#endif
 };
 
 enum EOrientation
@@ -452,7 +450,6 @@ struct UISeparator : UIControl
 	}
 };
 
-#ifdef USE_WEBKIT
 struct UIWebView : UIControl
 {
 	UIWebView() : UIControl(EControlType::WebView) {}
@@ -466,7 +463,6 @@ struct UIWebView : UIControl
 
 	FixedStringPropertyData mURL;
 };
-#endif
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts
 inline bool UIControl::IsA(const EControlType type) const
@@ -512,9 +508,7 @@ struct UICast
 		DEFINE_CONTROL(BoxContainer)
 		DEFINE_CONTROL(GridContainer)
 		DEFINE_CONTROL(StackContainer)
-		#ifdef USE_WEBKIT
 		DEFINE_CONTROL(WebView)
-		#endif
 
 	#undef DEFINE_CONTROL
 	#undef DEFINE_CONTROL_FIDDLY
