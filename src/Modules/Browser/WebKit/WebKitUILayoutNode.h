@@ -2,7 +2,7 @@
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Util/Exec.h"
 
-class WebViewUILayoutNode : public UILayoutNode
+class WebKitUILayoutNode : public UILayoutNode
 {
 public:
 	// static
@@ -15,7 +15,7 @@ public:
 		_Add(data, "url", &mURL, PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText);
 	}
 
-	WebViewUILayoutNode();
+	WebKitUILayoutNode();
 
 	void LoadURL(const char* url);
 

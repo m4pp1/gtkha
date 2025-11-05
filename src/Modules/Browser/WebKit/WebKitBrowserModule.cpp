@@ -1,4 +1,4 @@
-#include "Modules/Browser/WebKit/WebKitModule.h"
+#include "Modules/Browser/WebKit/WebKitBrowserModule.h"
 #include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Loader/Main.h"
@@ -18,12 +18,12 @@ void WebKitBrowserModule::InitMainWindow(const InitMainWindowState& initMainWind
 {
 	BrowserModule::InitMainWindow(initMainWindowState);
 
-	mHostLayoutNode = (WebViewUILayoutNode*)Main_Search("browserhost");
+	mHostLayoutNode = (WebKitUILayoutNode*)Main_Search("browserhost");
 }
 
 UILayoutNode* WebKitBrowserModule::CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
 {
-	return parentLayoutNode->CreateChild<WebViewUILayoutNode>(hNode, init);
+	return parentLayoutNode->CreateChild<WebKitUILayoutNode>(hNode, init);
 }
 
 void WebKitBrowserModule::Bang_LoadURL(const char* args)

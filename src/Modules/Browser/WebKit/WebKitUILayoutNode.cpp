@@ -2,7 +2,7 @@
 // - while this is implemented in a module, and the underlying UIControl it creates is declared outside USE_WEBKIT ifdefs
 //   there only is an implementation for UIWebView with USE_WEBKIT
 // - there isn't an obvious way around this, i don't feel implementing gtk specific controls inside a module would be good
-// - i'm assuming we'd have a WebViewUILayoutNode, then buttons would run bangs, eg. !Browser_SetURL x
+// - i'm assuming we'd have a WebKitUILayoutNode, then buttons would run bangs, eg. !Browser_SetURL x
 //   which we'd hook and change our content by setting the URL property, 
 //   which GTKUIWebView is monitoring (admittedly not by great means - messaging/smarter binding would be preferable)
 // issues
@@ -22,14 +22,14 @@
 
 #include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
 
-WebViewUILayoutNode::WebViewUILayoutNode()
+WebKitUILayoutNode::WebKitUILayoutNode()
 	: UILayoutNode()
 {
 	// ensures UILayoutNode::Main_Tick() is called, which will copy mURL via CopyUIControlToNative() on main thread
 	mIsTickable = true;
 }
 
-void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
 	mWebView = uiFactory->CreateWebView();
 
@@ -44,7 +44,7 @@ void WebViewUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mWebView->mParentFill = true;
 }
 
-void WebViewUILayoutNode::LoadURL(const char* url)
+void WebKitUILayoutNode::LoadURL(const char* url)
 {
 	mWebView->mURL.Set(url);
 }

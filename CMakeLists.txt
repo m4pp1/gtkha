@@ -105,7 +105,7 @@ DEFINE_MODULE(USE_MPV MPV "${SOURCE_DIR}/Modules/Media/Impl/MPVPlayer" MPV_PACKA
 set(WEBKIT_PACKAGES
 	webkit2gtk-4.1   #apt: libwebkit2gtk-4.1-dev (optional: gstreamer1.0-fdkaac)
 )
-DEFINE_MODULE(USE_WEBKIT WEBKIT "" WEBKIT_PACKAGES)
+DEFINE_MODULE(USE_WEBKIT WEBKIT "${SOURCE_DIR}/Modules/Browser/WebKit" WEBKIT_PACKAGES)
 
 # Chrome Embedded Framework
 set(CEF_PACKAGES

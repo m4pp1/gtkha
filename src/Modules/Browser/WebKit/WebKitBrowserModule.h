@@ -2,8 +2,6 @@
 #include "common.h"
 #include "Modules/Browser/BrowserModule.h"
 
-class WebViewUILayoutNode;
-
 class WebKitBrowserModule : public BrowserModule // TODO: file name should match class name
 {
 public:
@@ -16,5 +14,5 @@ protected:
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
-	WebViewUILayoutNode* mHostLayoutNode;
+	class WebKitUILayoutNode* mHostLayoutNode;
 };
