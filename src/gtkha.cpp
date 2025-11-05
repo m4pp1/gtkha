@@ -189,6 +189,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	//
 	InitMainWindowState initMainWindowState;
+	initMainWindowState.mUIMain = uiMain;
 	initMainWindowState.mWindow = gApplicatonState.mWindow;
 	initMainWindowState.mVBox = vbox; // pass vbox, rather than window ('window' causes slow 'animation' of show/hide)
 	initMainWindowState.mWidth = width;

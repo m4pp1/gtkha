@@ -9,6 +9,7 @@
 class  ConfigFile;
 class  Source;
 
+class  UIMain;
 class  LayoutNode;
 class  UILayoutNode;
 struct LayoutNodeInitData;
@@ -20,6 +21,7 @@ typedef struct _GtkWidget GtkWidget;
 
 struct InitMainWindowState
 {
+	UIMain* mUIMain;
 	GtkWindow* mWindow;
 	GtkWidget* mVBox;
 	int mWidth, mHeight;

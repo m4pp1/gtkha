@@ -6,6 +6,8 @@ struct UIImage;
 class  UIFactory;
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
+typedef struct _GtkWindow GtkWindow; // not ideal, but it's a step forward for SetFocus()
+
 
 class UIMain
 {
@@ -29,6 +31,8 @@ public:
 	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) = 0;
 	virtual void StackSetPageIndex(UIStackContainer& stack, int pageIndex) = 0;
 	virtual void DebugLogDimensions(UIControl* control) = 0;
+
+	virtual void SetFocus(GtkWindow* window) = 0;
 
 	virtual UIFactory* GetFactory() = 0;
 };

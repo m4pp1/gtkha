@@ -114,6 +114,10 @@ public:
 		native->DebugLogDimensions();
 	}
 
+	virtual void SetFocus(GtkWindow* window) override
+	{
+		gtk_window_present(window);
+	}
 
 	virtual UIFactory* GetFactory() override
 	{

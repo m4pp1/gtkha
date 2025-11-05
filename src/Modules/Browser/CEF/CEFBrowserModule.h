@@ -23,6 +23,9 @@ protected:
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
+	UIMain* mUIMain = nullptr;
+	GtkWindow* mWindow = nullptr;
+
 	StackLayoutNode* mStackLayoutNode;
 	LayoutNode* mHostLayoutNode;
 	ChildProcess* mChildProcess = nullptr;

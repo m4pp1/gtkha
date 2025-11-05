@@ -5,13 +5,9 @@
 #include "Util/Defines.h"
 #include "Util/ChildProcess.h"
 
-#include <gtk/gtk.h> // TODO: not ideal, required for gtk_window_present() call
-
 REGISTER_MODULE_FACTORY(CEFBrowser, BrowserModule, CEFBrowserModule);
 
 REGISTER_DEFINE(USE_CEF)
-
-GtkWindow* gWindow;
 
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 	: BrowserModule(initParams)
@@ -23,7 +19,8 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 {
 	BrowserModule::InitMainWindow(initMainWindowState);
 
-	gWindow = initMainWindowState.mWindow;
+	mUIMain = initMainWindowState.mUIMain;
+	mWindow = initMainWindowState.mWindow;
 
 	mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
 	mStackLayoutNode->RegisterPageChangedCallback(this);
@@ -38,7 +35,7 @@ void CEFBrowserModule::Main_Tick()
 		printf("CEFBrowserModule: waiting for server to start\n");
 		if (client_server_exists())
 		{
-			gtk_window_present(GTK_WINDOW(gWindow));
+			mUIMain->SetFocus(mWindow);
 			mWaitingForServer = false;
 		}
 	}
