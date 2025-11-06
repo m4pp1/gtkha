@@ -67,7 +67,7 @@ bool client_server_exists()
 	return c.Ok();
 }
 
-void client_send(const std::vector<const char*>& messages)
+bool client_send(const std::vector<const char*>& messages)
 {
 	Connect c(true);
 	if (c.Ok())
@@ -87,5 +87,8 @@ void client_send(const std::vector<const char*>& messages)
 		}
 
 		printf("client: closing socket\n");
+		return true;
 	}
+
+	return false;
 }

@@ -24,6 +24,7 @@ protected:
 
 private:
 	static int Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings);
+	void Send(const std::string& text);
 	void Unload();
 
 	std::string mExecutablePath;

@@ -76,12 +76,10 @@ void CEFBrowserModule::Bang_LoadURL(const char* url)
 	{
 		printf("CEFBrowserModule loadurl\n");
 
-		std::vector<const char*> messages;
 		std::string cmd("load ");
 		cmd.append(url);
 
-		messages.push_back(cmd.c_str());
-		client_send(messages);
+		Send(cmd);
 	}
 	else
 	{
@@ -112,18 +110,12 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 		if (newChild && newChild->ContainsChild(mHostLayoutNode))
 		{
 			printf("CEFBrowserModule show\n");
-
-			std::vector<const char*> messages;
-			messages.push_back("show");
-			client_send(messages);
+			Send("show");
 		}
 		else if (oldChild && oldChild->ContainsChild(mHostLayoutNode))
 		{
 			printf("CEFBrowserModule hide\n");
-
-			std::vector<const char*> messages;
-			messages.push_back("hide");
-			client_send(messages);
+			Send("hide");
 		}
 	}
 }
@@ -134,8 +126,27 @@ void CEFBrowserModule::PauseToggled()
 	{
 		printf("CEFBrowserModule PauseToggled()\n");
 
+		Send("pause");
+	}
+}
+
+void CEFBrowserModule::Send(const std::string& text)
+{
+	if (!mChildProcess->IsRunning())
+	{
+		// mitigation for task died or was manually closed
+		// - i don't attempt to restart it
+		// - but at least clear the pointer so the next click works
+		printf("CEFBrowserModule child process no longer running, explicitly freeing\n");
+		Unload();
+	}
+	else
+	{
 		std::vector<const char*> messages;
 		messages.push_back("pause");
-		client_send(messages);
+		bool ok = client_send(messages);
+
+		if (!ok)
+			printf("CEFBrowserModule send failed\n");
 	}
 }
