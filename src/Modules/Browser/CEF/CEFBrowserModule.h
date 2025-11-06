@@ -23,6 +23,9 @@ protected:
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
+	static int Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings);
+	void Unload();
+
 	std::string mExecutablePath;
 	UIMain* mUIMain = nullptr;
 	GtkWindow* mWindow = nullptr;

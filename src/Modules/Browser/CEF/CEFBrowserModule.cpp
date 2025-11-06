@@ -29,6 +29,8 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	mStackLayoutNode->RegisterPageChangedCallback(this);
 	mHostLayoutNode = Main_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
+
+	Exec::RegisterBang("browser_unload", Static_Bang_Unload);
 }
 
 void CEFBrowserModule::Main_Tick()
@@ -46,6 +48,19 @@ void CEFBrowserModule::Main_Tick()
 
 void CEFBrowserModule::DestroyMainWindow()
 {
+	Unload();
+}
+
+int CEFBrowserModule::Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings)
+{
+	((CEFBrowserModule&)ModuleRegistry::Static_FindRef<BrowserModule>()).Unload();
+	return 0;
+}
+
+void CEFBrowserModule::Unload()
+{
+	printf("CEFBrowserModule unload\n");
+
 	delete mChildProcess;
 	mChildProcess = nullptr;
 }
@@ -55,63 +70,72 @@ UILayoutNode* CEFBrowserModule::CreateBrowserNode(const HNode* hNode, LayoutNode
 	return parentLayoutNode->CreateChild<CEFBrowserUILayoutNode>(hNode, init);
 }
 
-void CEFBrowserModule::Bang_LoadURL(const char* args)
+void CEFBrowserModule::Bang_LoadURL(const char* url)
 {
-	printf("loadurl\n");
+	if (mChildProcess)
+	{
+		printf("CEFBrowserModule loadurl\n");
 
-	std::vector<const char*> messages;
-	std::string cmd("load ");
-	cmd.append(args);
+		std::vector<const char*> messages;
+		std::string cmd("load ");
+		cmd.append(url);
 
-	messages.push_back(cmd.c_str());
-	client_send(messages);
+		messages.push_back(cmd.c_str());
+		client_send(messages);
+	}
+	else
+	{
+		printf("CEFBrowserModule starting server with url\n");
+
+		std::string urlParam = "--url=";
+		urlParam.append(url);
+
+		const char* args[] = 
+		{
+			mExecutablePath.c_str(),
+			urlParam.c_str(),
+			nullptr
+		};
+		mChildProcess = new ChildProcess(args, nullptr);
+		mWaitingForServer = true;
+	}
 }
 
 void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 {
-	printf("CEFBrowserModule::OnPageChanged()\n");
-
-	assert(oldChild != newChild);
-
-	if (newChild && newChild->ContainsChild(mHostLayoutNode))
+	if (mChildProcess)
 	{
-		printf("CEFBrowserModule show\n");
+		printf("CEFBrowserModule OnPageChanged()\n");
 
-		if (!client_server_exists())
-		{
-			printf("starting server\n");
+		assert(oldChild != newChild);
 
-			const char* args[] = 
-			{
-				mExecutablePath.c_str(),
-				nullptr
-			};
-			mChildProcess = new ChildProcess(args, nullptr);
-			mWaitingForServer = true;
-		}
-		else
+		if (newChild && newChild->ContainsChild(mHostLayoutNode))
 		{
+			printf("CEFBrowserModule show\n");
+
 			std::vector<const char*> messages;
 			messages.push_back("show");
 			client_send(messages);
 		}
+		else if (oldChild && oldChild->ContainsChild(mHostLayoutNode))
+		{
+			printf("CEFBrowserModule hide\n");
 
-	}
-	else if (oldChild && oldChild->ContainsChild(mHostLayoutNode))
-	{
-		printf("CEFBrowserModule hide\n");
-
-		std::vector<const char*> messages;
-		messages.push_back("hide");
-		client_send(messages);
+			std::vector<const char*> messages;
+			messages.push_back("hide");
+			client_send(messages);
+		}
 	}
 }
 
 void CEFBrowserModule::PauseToggled()
 {
-	printf("CEFBrowserModule::PauseToggled()\n");
+	if (mChildProcess)
+	{
+		printf("CEFBrowserModule PauseToggled()\n");
 
-	std::vector<const char*> messages;
-	messages.push_back("pause");
-	client_send(messages);
+		std::vector<const char*> messages;
+		messages.push_back("pause");
+		client_send(messages);
+	}
 }

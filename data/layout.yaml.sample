@@ -285,10 +285,16 @@ stack:
           clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php
 
         button:
-          label: null
+          label: google
           sizex: 64
           sizey: 60
           clickCmd: !browser_loadurl www.google.com
+
+        button:
+          label: unload
+          sizex: 64
+          sizey: 60
+          clickCmd: !browser_unload
 
       # browser itself
       browser:
