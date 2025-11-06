@@ -7,7 +7,7 @@ echo "running..."
 # SparkFunModule kills its server.py on startup, but we can run two instances of gtkha and they'll both use it
 killall gtkha
 
-# dracula theme
-# git clone https://draculatheme.com/gtk
+# dracula theme: https://draculatheme.com/gtk
+# git clone https://github.com/dracula/gtk/
 # mv 'gtk' directory to /usr/share/themes and rename 'gtk' to 'Dracula'
 GTK_THEME="Dracula" ./remote.sh
