@@ -52,6 +52,7 @@ private:
 
 private:
 	TransientConfig& mTransientConfig;
+	bool mReloadPlaylist = true;
 	mpv_handle* mContext;
 	bool mPlayQueued = false;
 	__int64_t mSetPlaylistPosQueued = -1;

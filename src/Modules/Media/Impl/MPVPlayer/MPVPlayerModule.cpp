@@ -1,5 +1,6 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
 #include "Loader/Main.h"
+#include "Util/Config/ConfigFile.h"
 #include "Util/Defines.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
@@ -16,6 +17,8 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
 	gThis = this;
+
+	initParams.mModuleConfig.GetBool("reload_playlist", mReloadPlaylist);
 
 	RegisterForTick(initParams.mRefreshHandler);
 
@@ -251,42 +254,47 @@ void MPVPlayerModule::ReadINI()
 	if (const char* value = mTransientConfig.ReadValue("mpv", "volume"))
 		SetVolume(atof(value));
 
-	__int64_t playlistPos, playlistMax;
-
-	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-pos"))
-		playlistPos = atoi(value);
-	else
-		return;
-
-	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-count"))
-		playlistMax = atoi(value);
-	else
-		return;
-
-	const char* cmd[] = { "loadfile", "myfile", "append", nullptr };
-
-	for(int i = 0; i < playlistMax; ++i)
+	if (mReloadPlaylist)
 	{
-		char a[256];
-		sprintf(a, "playlist-file%d", i);
+		__int64_t playlistPos, playlistMax;
 
-		if (const char* value = mTransientConfig.ReadValue("mpv", a))
-		{
-			cmd[1] = value;
-			//cmd[2] = (i == playlistPos) ? "append-play" : "append";
-
-			if (!Ok(mpv_command(mContext, cmd)))
-				return;
-		}
+		if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-pos"))
+			playlistPos = atoi(value);
 		else
 			return;
-	}
 
-	// queue some stuff for once we've started up and have hopefully completed some loading
-	mSetPlaylistPosQueued = playlistPos;
-	
-	if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-time"))
-		mSetTimePosQueued = atol(value);
+		if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-count"))
+			playlistMax = atoi(value);
+		else
+			return;
+
+		const char* cmd[] = { "loadfile", "myfile", "append", nullptr };
+
+		for(int i = 0; i < playlistMax; ++i)
+		{
+			char a[256];
+			sprintf(a, "playlist-file%d", i);
+
+			if (const char* value = mTransientConfig.ReadValue("mpv", a))
+			{
+				cmd[1] = value;
+				//cmd[2] = (i == playlistPos) ? "append-play" : "append";
+
+				if (!Ok(mpv_command(mContext, cmd)))
+					return;
+			}
+			else
+				return;
+		}
+
+		// queue some stuff for once we've started up and have hopefully completed some loading
+		mSetPlaylistPosQueued = playlistPos;
+		
+		if (const char* value = mTransientConfig.ReadValue("mpv", "playlist-time"))
+			mSetTimePosQueued = atol(value);
+	}
+	else
+		printf("MPVPlayerModule::ReadINI(): mReadloadPlaylist=0\n");
 
 	printf("MPVPlayerModule::ReadINI(): completed without errors\n");
 }

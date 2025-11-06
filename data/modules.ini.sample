@@ -36,3 +36,6 @@ root=/mnt/music
 
 [CEFBrowser]
 path=./ext/cef/build/cefsimple/Debug/cefsimple
+
+[MPVPlayer]
+#reload_playlist=0
