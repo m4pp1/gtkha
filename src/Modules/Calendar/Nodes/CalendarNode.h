@@ -30,7 +30,7 @@ private:
 
 		UIBoxContainer* mVertical;
 
-		UIFrame* mFrame;
+		UIFrameContainer* mFrame;
 	};
 	Record mRecords[MaxDays];
 };

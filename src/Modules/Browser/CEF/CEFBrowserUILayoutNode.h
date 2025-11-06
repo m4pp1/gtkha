@@ -24,7 +24,7 @@ public:
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override
 	{
-		UIFrame::Setup setup;
+		UIFrameContainer::Setup setup;
 		mFrame = uiFactory->CreateFrame(&setup);
 		mFrame->mLabel.Set("Click a link to load browser");
 
@@ -33,5 +33,5 @@ protected:
 	}
 
 private:
-	UIFrame* mFrame;
+	UIFrameContainer* mFrame;
 };

@@ -6,7 +6,7 @@
 #include "UI/GTK/Controls/GTKUISelect.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 #include "UI/GTK/Controls/GTKUIContainer.h"
-#include "UI/GTK/Controls/GTKUIFrame.h"
+#include "UI/GTK/Controls/GTKUIFrameContainer.h"
 #include "UI/GTK/Controls/GTKUISeparator.h"
 #ifdef USE_WEBKIT
 #include "UI/GTK/Controls/GTKUIWebView.h"
@@ -96,9 +96,9 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIFrame* CreateFrame(const UIFrame::Setup* setup) override
+	virtual UIFrameContainer* CreateFrame(const UIFrameContainer::Setup* setup) override
 	{
-		UIFrame* control = new UIFrame;
+		UIFrameContainer* control = new UIFrameContainer;
 		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control, setup);
 		SetupControl(control, native);
 		return control;

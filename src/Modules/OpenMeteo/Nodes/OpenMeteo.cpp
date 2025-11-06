@@ -178,7 +178,7 @@ void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		vSetup.AddChild(band.mState, false, false, 5);
 		band.mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vSetup);
 
-		UIFrame::Setup fSetup;
+		UIFrameContainer::Setup fSetup;
 		fSetup.AddChild(band.mVertical);
 		band.mFrame = uiFactory->CreateFrame(&fSetup);
 

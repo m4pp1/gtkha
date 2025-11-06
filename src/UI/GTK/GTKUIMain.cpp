@@ -2,8 +2,8 @@
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
 #include "UI/GTK/Controls/GTKUIContainer.h"
+#include "UI/GTK/Controls/GTKUIFrameContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
-#include "UI/GTK/Controls/GTKUIFrame.h"
 
 class GtkUIMain : public UIMain
 {
@@ -80,7 +80,7 @@ public:
 		native->ContainerApply(container, setup);
 	}
 
-	virtual void ContainerApply(UIFrame& container, const UIFrame::Setup& setup) override
+	virtual void ContainerApply(UIFrameContainer& container, const UIFrameContainer::Setup& setup) override
 	{
 		GtkUIFrame* native = (GtkUIFrame*)container.mImpl;
 		native->ContainerApply(container, setup);

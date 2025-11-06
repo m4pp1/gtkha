@@ -20,7 +20,7 @@ enum class EControlType
 	BoxContainer,
 	GridContainer,
 	StackContainer,
-	Frame, // TODO: rename to FrameContainer?
+	FrameContainer,
 	Separator,
 	WebView,
 };
@@ -413,9 +413,9 @@ struct UIStackContainer : UIContainer
 	};
 };
 
-struct UIFrame : UIContainer
+struct UIFrameContainer : UIContainer
 {
-	UIFrame() : UIContainer(EControlType::Frame) {}
+	UIFrameContainer() : UIContainer(EControlType::FrameContainer) {}
 
 	virtual THash GetType() const override { return 'CFRA'; }
 	virtual void Reflect(Reflectable::Data& data) const override
@@ -511,7 +511,7 @@ struct UICast
 		DEFINE_CONTROL(BoxContainer)
 		DEFINE_CONTROL(GridContainer)
 		DEFINE_CONTROL(StackContainer)
-		DEFINE_CONTROL(Frame)
+		DEFINE_CONTROL(FrameContainer)
 		DEFINE_CONTROL(WebView)
 
 	#undef DEFINE_CONTROL

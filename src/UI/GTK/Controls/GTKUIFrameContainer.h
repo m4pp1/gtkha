@@ -4,7 +4,7 @@
 class GtkUIFrame : public GtkUIControl
 {
 public:
-	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrame& uiState, const UIFrame::Setup* setup)
+	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrameContainer& uiState, const UIFrameContainer::Setup* setup)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
@@ -19,7 +19,7 @@ public:
 			ContainerApply(uiState, *setup);
 	}
 
-	void ContainerApply(const UIControl& uiControl, const UIFrame::Setup& setup)
+	void ContainerApply(const UIControl& uiControl, const UIFrameContainer::Setup& setup)
 	{
 		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
 		//GtkFrame* parentWidget = GTK_FRAME(mWidget);
@@ -43,13 +43,13 @@ public:
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override
 	{
-		UIFrame& frame = UICast::ToFrame(control);
+		UIFrameContainer& frame = UICast::ToFrameContainer(control);
 
 		GtkUIControl::CopyNativeToUIControl(frame);
 	}
 	virtual void CopyUIControlToNative(const UIControl& control) override
 	{
-		const UIFrame& frame = UICast::ToFrame(control);
+		const UIFrameContainer& frame = UICast::ToFrameContainer(control);
 		const char* text = frame.mLabel.mText;
 
 		GtkUIControl::CopyUIControlToNative(frame);

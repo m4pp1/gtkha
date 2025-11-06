@@ -24,19 +24,19 @@ UIControl* FrameLayoutNode::CreateRootControl(UIMain* uiMain)
 
 UIContainer::Setup* FrameLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
-	return new UIFrame::Setup();
+	return new UIFrameContainer::Setup();
 }
 
 void FrameLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
-	UIFrame::Setup* frameSetup = (UIFrame::Setup*)setup;
+	UIFrameContainer::Setup* frameSetup = (UIFrameContainer::Setup*)setup;
 	frameSetup->AddChild(childRoot);
 }
 
 void FrameLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
-	UIFrame* frameContainer = (UIFrame*)rootControl;
-	UIFrame::Setup* frameSetup = (UIFrame::Setup*)setup;
+	UIFrameContainer* frameContainer = (UIFrameContainer*)rootControl;
+	UIFrameContainer::Setup* frameSetup = (UIFrameContainer::Setup*)setup;
 
 	uiMain->ContainerApply(*frameContainer, *frameSetup);
 }

@@ -75,7 +75,7 @@ private:
 
 		UIBoxContainer* mVertical;
 
-		UIFrame* mFrame;
+		UIFrameContainer* mFrame;
 	};
 	mutable Band mBand[MaxBand];
 };
