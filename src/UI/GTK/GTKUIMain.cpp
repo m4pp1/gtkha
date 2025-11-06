@@ -1,7 +1,9 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
-#include "UI/GTK/Controls/GTKUIContainer.h"
+#include "UI/GTK/Controls/GTKUIGridContainer.h"
+#include "UI/GTK/Controls/GTKUIBoxContainer.h"
+#include "UI/GTK/Controls/GTKUIStackContainer.h"
 #include "UI/GTK/Controls/GTKUIFrameContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 

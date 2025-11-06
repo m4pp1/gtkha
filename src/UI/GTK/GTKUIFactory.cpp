@@ -5,7 +5,9 @@
 #include "UI/GTK/Controls/GTKUIListbox.h"
 #include "UI/GTK/Controls/GTKUISelect.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
-#include "UI/GTK/Controls/GTKUIContainer.h"
+#include "UI/GTK/Controls/GTKUIBoxContainer.h"
+#include "UI/GTK/Controls/GTKUIGridContainer.h"
+#include "UI/GTK/Controls/GTKUIStackContainer.h"
 #include "UI/GTK/Controls/GTKUIFrameContainer.h"
 #include "UI/GTK/Controls/GTKUISeparator.h"
 #ifdef USE_WEBKIT
