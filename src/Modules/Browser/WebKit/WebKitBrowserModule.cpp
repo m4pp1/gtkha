@@ -2,11 +2,8 @@
 #include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 #include "Loader/Main.h"
-#include "Util/Defines.h"
 
 REGISTER_MODULE_FACTORY(WebKitBrowser, BrowserModule, WebKitBrowserModule);
-
-REGISTER_DEFINE(USE_WEBKIT)
 
 WebKitBrowserModule::WebKitBrowserModule(const InitParams& initParams)
 	: BrowserModule(initParams)

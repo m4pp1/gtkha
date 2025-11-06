@@ -2,13 +2,10 @@
 #include "Modules/Browser/CEF/CEFBrowserUILayoutNode.h"
 #include "Modules/Browser/CEF/CEFConnect.h"
 #include "Loader/Main.h"
-#include "Util/Defines.h"
 #include "Util/ChildProcess.h"
 #include "Util/Config/ConfigFile.h"
 
 REGISTER_MODULE_FACTORY(CEFBrowser, BrowserModule, CEFBrowserModule);
-
-REGISTER_DEFINE(USE_CEF)
 
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 	: BrowserModule(initParams)

@@ -258,9 +258,7 @@ stack:
     #  sizey: 16
 
   linear:
-    # we don't have the concept of || for ifdefs at time of writing, so just use the .if
-    #.ifDef: USE_WEBKIT
-    #.ifDef: USE_CEF
+    .ifDef: BROWSER_LOADED
     .if: true
 
     pageName: Web
