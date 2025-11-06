@@ -30,6 +30,7 @@ stack:
         #  setCmd: ./scripts/backlight.py set DSI-1
 
         slider:
+          .ifDef: SPARKFUN_LOADED
           label: LCD
           getCmd: "!sparkfun_getlum"
           setCmd: "!sparkfun_setlum"

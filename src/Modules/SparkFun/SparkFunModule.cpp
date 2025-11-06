@@ -7,6 +7,7 @@
 #include "Device/Refresh.h"
 #include "Device/Derived/Sources/BasicDevice.h"
 #include "Loader/Main.h"
+#include "Util/Defines.h"
 #include "Util/Profile.h"
 #include "Util/ListenServer.h"
 #include <time.h>
@@ -195,6 +196,8 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	, mCameraListenServer(new SparkFunCameraListenServer(*this))
 	, mTransientConfig(initParams.mTransientConfig)
 {
+	Defines::Register("SPARKFUN_LOADED", true);
+
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
 	gThis = this;
