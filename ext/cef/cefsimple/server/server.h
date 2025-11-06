@@ -4,11 +4,11 @@
 #include <include/views/cef_window.h>
 #include "../simple_handler.h"
 
-void server_init();
-void server_modify_command_line(CefRefPtr<CefCommandLine> command_line);
-void server_set_handler(CefRefPtr<SimpleHandler> handler);
-void server_set_window(CefRefPtr<CefWindow> window);
-const char16_t* server_get_title();
-void server_set_browser(CefRefPtr<CefBrowser> browser);
-void server_initgtk();
-void server_listen();
+void mappy_init();
+void mappy_modify_command_line(CefRefPtr<CefCommandLine> command_line);
+void mappy_set_handler(CefRefPtr<SimpleHandler> handler);
+void mappy_set_window(CefRefPtr<CefWindow> window);
+const char16_t* mappy_get_title();
+void mappy_set_browser(CefRefPtr<CefBrowser> browser);
+void mappy_initgtk();
+void mappy_listen();

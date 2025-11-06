@@ -48,9 +48,6 @@ class SimpleHandler : public CefClient,
 
   bool IsClosing() const { return is_closing_; }
 
-  // mappy methods:
-  void LoadURL(const std::string& url);
-
  private:
   // Platform-specific implementation.
   void PlatformTitleChange(CefRefPtr<CefBrowser> browser,

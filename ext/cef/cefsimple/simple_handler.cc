@@ -177,20 +177,3 @@ void SimpleHandler::PlatformShowWindow(CefRefPtr<CefBrowser> browser) {
   NOTIMPLEMENTED();
 }
 #endif
-
-void SimpleHandler::LoadURL(const std::string& url)
-{
-  printf("SimpleHandler::LoadURL(%s)\n", url.c_str());
-
-  if (!CefCurrentlyOn(TID_UI)) {
-    printf("- redirect to ui thread\n");
-
-    // Execute on the UI thread.
-    CefPostTask(TID_UI, base::BindOnce(&SimpleHandler::LoadURL, this, url));
-    return;
-  }
-
-  CefRefPtr<CefBrowser> main_browser = browser_list_.front();
-  main_browser->GetMainFrame()->LoadURL(url);
-}
- 

@@ -13,7 +13,7 @@
 #include "include/wrapper/cef_helpers.h"
 #include "simple_handler.h"
 
-#include "server/server.h"
+#include "mappy.h"
 
 namespace {
 
@@ -29,7 +29,7 @@ class SimpleWindowDelegate : public CefWindowDelegate {
         initial_show_state_(initial_show_state) {}
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
-    server_set_window(window);
+    mappy_set_window(window);
 
     // Add the browser view and show the window.
     window->AddChildView(browser_view_);
@@ -120,7 +120,7 @@ void SimpleApp::OnContextInitialized() {
 
   // SimpleHandler implements browser-level callbacks.
   CefRefPtr<SimpleHandler> handler(new SimpleHandler(use_alloy_style));
-  server_set_handler(handler);
+  mappy_set_handler(handler);
 
   // Specify CEF browser settings here.
   CefBrowserSettings browser_settings;
@@ -165,7 +165,7 @@ void SimpleApp::OnContextInitialized() {
     CefWindow::CreateTopLevelWindow(new SimpleWindowDelegate(
         browser_view, runtime_style, initial_show_state));
 
-    server_set_browser(browser_view->GetBrowser());
+    mappy_set_browser(browser_view->GetBrowser());
   } else {
     // Information used when creating the native window.
     CefWindowInfo window_info;
@@ -190,7 +190,7 @@ void SimpleApp::OnBeforeCommandLineProcessing(
     const CefString& process_type,
     CefRefPtr<CefCommandLine> command_line)
 {
-  server_modify_command_line(command_line);
+  mappy_modify_command_line(command_line);
 }
 
 CefRefPtr<CefClient> SimpleApp::GetDefaultClient() {

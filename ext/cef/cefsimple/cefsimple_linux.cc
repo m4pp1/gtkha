@@ -11,7 +11,7 @@
 #include "include/base/cef_logging.h"
 #include "include/cef_command_line.h"
 
-#include "server/server.h"
+#include "mappy.h"
 
 #if defined(CEF_X11)
 namespace {
@@ -35,7 +35,7 @@ int XIOErrorHandlerImpl(Display* display) {
 // Entry point function for all processes.
 NO_STACK_PROTECTOR
 int main(int argc, char* argv[]) {
-  server_init();
+  mappy_init();
 
   // Provide CEF with command-line arguments.
   CefMainArgs main_args(argc, argv);
@@ -82,8 +82,8 @@ int main(int argc, char* argv[]) {
     return CefGetExitCode();
   }
 
-  server_initgtk();
-  server_listen();
+  mappy_initgtk();
+  mappy_listen();
 
   // Run the CEF message loop. This will block until CefQuitMessageLoop() is
   // called.

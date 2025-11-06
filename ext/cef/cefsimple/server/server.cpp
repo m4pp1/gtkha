@@ -245,7 +245,7 @@ private:
 		}
 		else if (!strcmp(cmd, "show"))
 		{
-			mWindow->SetTitle(server_get_title()); // stomp on the title so rc.xml can do its thing
+			mWindow->SetTitle(mappy_get_title()); // stomp on the title so rc.xml can do its thing
 			mWindow->Show();
 			// TODO: set our app focussed
 		}
@@ -308,53 +308,53 @@ public:
 
 MyListenServer* gServer;
 
-void server_init()
+void mappy_init()
 {
 	gServer = new MyListenServer();
 	assert(gServer);
 }
 
-void server_modify_command_line(CefRefPtr<CefCommandLine> command_line)
+void mappy_modify_command_line(CefRefPtr<CefCommandLine> command_line)
 {
-	printf("server_modify_command_line\n");
+	printf("mappy_modify_command_line\n");
 	command_line->AppendSwitchWithValue("autoplay-policy", "no-user-gesture-required");
 }
 
-void server_set_handler(CefRefPtr<SimpleHandler> handler)
+void mappy_set_handler(CefRefPtr<SimpleHandler> handler)
 {
-	printf("server_set_handler\n");
+	printf("mappy_set_handler\n");
 	gServer->mHandler = handler;
 }
 
-void server_set_window(CefRefPtr<CefWindow> window)
+void mappy_set_window(CefRefPtr<CefWindow> window)
 {
-	printf("server_set_window\n");
+	printf("mappy_set_window\n");
 	gServer->mWindow = window;
 
-    if (const char16_t* customTitle = server_get_title())
+    if (const char16_t* customTitle = mappy_get_title())
     {
       printf("setting window title2\n");
       window->SetTitle(customTitle);
     }	
 }
 
-const char16_t* server_get_title()
+const char16_t* mappy_get_title()
 {
 	return u"gtkha browser"; // anything we can identify in rc.xml
 }
 
-void server_set_browser(CefRefPtr<CefBrowser> browser)
+void mappy_set_browser(CefRefPtr<CefBrowser> browser)
 {
-	printf("server_set_browser\n");
+	printf("mappy_set_browser\n");
 	gServer->mBrowser = browser;
 }
 
-void server_initgtk()
+void mappy_initgtk()
 {
 	gServer->InitGTK();
 }
 
-void server_listen()
+void mappy_listen()
 {
 	constexpr int ListenPort = 2600;
 

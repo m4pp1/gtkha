@@ -13,8 +13,8 @@ set(CEFSIMPLE_SRCS
   simple_handler.cc
   simple_handler.h
   # mappy
-  server/server.cpp
-  server/server.h
+  mappy.cpp
+  mappy.h
   )
 set(CEFSIMPLE_SRCS_LINUX
   cefsimple_linux.cc
@@ -260,3 +260,7 @@ pkg_check_modules(                                GTK REQUIRED gtk+-3.0)
 target_link_libraries     (${CEF_TARGET}        ${GTK_LIBRARIES})
 target_include_directories(${CEF_TARGET} PUBLIC ${GTK_INCLUDE_DIRS})
 target_compile_options    (${CEF_TARGET} PUBLIC ${GTK_CFLAGS_OTHER})
+
+# CEF_ROOT is defined in our parent directories CMakeLists.txt
+# CEF_ROOT/cmake/cef_macros.cmake contains "copy_if_different" rules to copy the .so files
+# let this run once, but after that point you can comment it out to improve build times on this project
