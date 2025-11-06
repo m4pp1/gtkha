@@ -14,6 +14,8 @@
 #include <arpa/inet.h> // sockaddr_in
 #include <stdarg.h>
 
+#include <gtk/gtk.h>
+
 //
 // Server
 // from Util/ListenServer.h: ManualPollListenServer
@@ -165,6 +167,16 @@ class MyListenServer : public ListenServer
 public:
 	MyListenServer() : ListenServer("cefsimple") {}
 
+	void InitGTK()
+	{
+		printf("initialize_gtk %u.%u.%u\n",
+			gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());
+		gtk_init(0, NULL);
+
+		const guint TimerIntervalS = 1;
+		/*guint timerHandle = */g_timeout_add_seconds(TimerIntervalS, StaticCallback, this);
+	}
+
 	virtual void HandleAccept(int socket)
 	{
 		size_t numRead;
@@ -211,14 +223,6 @@ public:
 				Log("failed reading message (got %ld bytes, expected %ld bytes)\n", write - buf, end - buf);
 		}
 		Log("closing connection\n");
-	}
-
-	void SetVars(CefRefPtr<CefBrowser> browser, CefRefPtr<CefWindow> window, CefRefPtr<SimpleHandler> handler)
-	{
-		Log("SetVars()\n");
-		mBrowser = browser;
-		mWindow = window;
-		mHandler = handler;
 	}
 
 private:
@@ -281,16 +285,34 @@ private:
 		}
 	}
 
-private:
+	static int StaticCallback(void* param)
+	{
+		MyListenServer* server = (MyListenServer*)param;
+		return server->Callback();
+	}
+
+	int Callback()
+	{
+		Log("tick\n");
+		ManualTick();
+
+		int continueTimer = true;
+		return continueTimer;
+	}
+
+public:
 	CefRefPtr<CefBrowser> mBrowser;
 	CefRefPtr<CefWindow> mWindow;
 	CefRefPtr<SimpleHandler> mHandler;
 };
 
 MyListenServer* gServer;
-CefRefPtr<CefBrowser> gBrowser;
-CefRefPtr<CefWindow> gWindow;
-CefRefPtr<SimpleHandler> gHandler;
+
+void server_init()
+{
+	gServer = new MyListenServer();
+	assert(gServer);
+}
 
 void server_modify_command_line(CefRefPtr<CefCommandLine> command_line)
 {
@@ -301,13 +323,19 @@ void server_modify_command_line(CefRefPtr<CefCommandLine> command_line)
 void server_set_handler(CefRefPtr<SimpleHandler> handler)
 {
 	printf("server_set_handler\n");
-	gHandler = handler;
+	gServer->mHandler = handler;
 }
 
 void server_set_window(CefRefPtr<CefWindow> window)
 {
 	printf("server_set_window\n");
-	gWindow = window;
+	gServer->mWindow = window;
+
+    if (const char16_t* customTitle = server_get_title())
+    {
+      printf("setting window title2\n");
+      window->SetTitle(customTitle);
+    }	
 }
 
 const char16_t* server_get_title()
@@ -318,27 +346,18 @@ const char16_t* server_get_title()
 void server_set_browser(CefRefPtr<CefBrowser> browser)
 {
 	printf("server_set_browser\n");
-	gBrowser = browser;
+	gServer->mBrowser = browser;
 }
 
-void server_init()
+void server_initgtk()
+{
+	gServer->InitGTK();
+}
+
+void server_listen()
 {
 	constexpr int ListenPort = 2600;
-	gServer = new MyListenServer();
-	assert(gServer);
 
 	bool ok = gServer->Listen(ListenPort);
 	assert(ok);
-	
-	gServer->SetVars(gBrowser, gWindow, gHandler);
-}
-
-int server_callback(void* param)
-{
-	assert(gServer);
-	gServer->Log("tick\n");
-	gServer->ManualTick();
-
-	int continueTimer = true;
-	return continueTimer;
 }

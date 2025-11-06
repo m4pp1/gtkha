@@ -11,14 +11,7 @@
 #include "include/base/cef_logging.h"
 #include "include/cef_command_line.h"
 
-#include "gtk/gtk.h"
 #include "server/server.h"
-int dummy_callback(void* param)
-{
-  printf("tick\n");
-	int continueTimer = true;
-	return continueTimer;
-}
 
 #if defined(CEF_X11)
 namespace {
@@ -42,6 +35,8 @@ int XIOErrorHandlerImpl(Display* display) {
 // Entry point function for all processes.
 NO_STACK_PROTECTOR
 int main(int argc, char* argv[]) {
+  server_init();
+
   // Provide CEF with command-line arguments.
   CefMainArgs main_args(argc, argv);
 
@@ -87,13 +82,8 @@ int main(int argc, char* argv[]) {
     return CefGetExitCode();
   }
 
-  gtk_initialize();
-#if 0
-  gtk_init_callback(dummy_callback, NULL);
-#else
-  server_init();
-  gtk_init_callback(server_callback, NULL);
-#endif
+  server_initgtk();
+  server_listen();
 
   // Run the CEF message loop. This will block until CefQuitMessageLoop() is
   // called.

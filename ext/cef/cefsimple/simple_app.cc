@@ -30,11 +30,6 @@ class SimpleWindowDelegate : public CefWindowDelegate {
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
     server_set_window(window);
-    if (const char16_t* customTitle = server_get_title())
-    {
-      printf("setting window title2\n");
-      window->SetTitle(customTitle);
-    }
 
     // Add the browser view and show the window.
     window->AddChildView(browser_view_);
