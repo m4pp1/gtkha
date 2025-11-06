@@ -61,8 +61,21 @@ void CEFBrowserModule::Unload()
 {
 	printf("CEFBrowserModule unload\n");
 
-	delete mChildProcess;
-	mChildProcess = nullptr;
+	if (mChildProcess)
+	{
+		// if it was us which created the process, we know the pid and can trivially kill it.
+		// in cases where the process has already closed (manually, or by crash), this will mean we can at least catch that
+		delete mChildProcess;
+		mChildProcess = nullptr;
+	}
+	else
+	{
+		// else: don't attempt to kill the task
+		// - this is desirable in situations where we're debugging the browser
+		// - however arguably otherwise it might be worth force killing it
+		//   as we might not have a mouse to be able to do that
+		printf("- unable to kill, pid unknown\n");
+	}
 }
 
 UILayoutNode* CEFBrowserModule::CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
@@ -72,7 +85,7 @@ UILayoutNode* CEFBrowserModule::CreateBrowserNode(const HNode* hNode, LayoutNode
 
 void CEFBrowserModule::Bang_LoadURL(const char* url)
 {
-	if (mChildProcess)
+	if (client_server_exists())
 	{
 		printf("CEFBrowserModule loadurl\n");
 
@@ -101,7 +114,7 @@ void CEFBrowserModule::Bang_LoadURL(const char* url)
 
 void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 {
-	if (mChildProcess)
+	if (client_server_exists())
 	{
 		printf("CEFBrowserModule OnPageChanged()\n");
 
@@ -122,7 +135,7 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 void CEFBrowserModule::PauseToggled()
 {
-	if (mChildProcess)
+	if (client_server_exists())
 	{
 		printf("CEFBrowserModule PauseToggled()\n");
 
@@ -132,15 +145,7 @@ void CEFBrowserModule::PauseToggled()
 
 void CEFBrowserModule::Send(const std::string& text)
 {
-	if (!mChildProcess->IsRunning())
-	{
-		// mitigation for task died or was manually closed
-		// - i don't attempt to restart it
-		// - but at least clear the pointer so the next click works
-		printf("CEFBrowserModule child process no longer running, explicitly freeing\n");
-		Unload();
-	}
-	else
+	if (client_server_exists())
 	{
 		std::vector<const char*> messages;
 		messages.push_back(text.c_str());
@@ -148,5 +153,13 @@ void CEFBrowserModule::Send(const std::string& text)
 
 		if (!ok)
 			printf("CEFBrowserModule send failed\n");
+	}
+	else if (mChildProcess && !mChildProcess->IsRunning())
+	{
+		// mitigation for task died or was manually closed
+		// - i don't attempt to restart it
+		// - but at least clear the pointer so the next click works
+		printf("CEFBrowserModule child process no longer running, explicitly freeing\n");
+		Unload();
 	}
 }
