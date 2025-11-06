@@ -29,7 +29,10 @@ void AddModules(const ModulesReader& config, TransientConfig& transientConfig, c
 	{
 		const char* moduleName = stlModuleName.c_str();
 
-		const ModuleSection* moduleSection = &gEmptySection;
+		ModuleSection emptySection;
+		emptySection.m_name = moduleName;
+		const ModuleSection* moduleSection = &emptySection;
+
 		for(const ModuleSection& section : config.GetSections())
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
