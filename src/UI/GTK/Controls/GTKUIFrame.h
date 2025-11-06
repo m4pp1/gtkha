@@ -9,6 +9,10 @@ public:
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
 
+		// yalign doesn't seem to work, i don't need it so i'm ignoring that for now
+		constexpr float center = 0.5f;
+		gtk_frame_set_label_align(GTK_FRAME(frame), center, center);
+
 		mWidget = frame;
 
 		if (setup)
@@ -35,5 +39,21 @@ public:
 	virtual bool IsContainer() const override
 	{
 		return true;
+	}
+
+	virtual void CopyNativeToUIControl(UIControl& control) const override
+	{
+		UIFrame& frame = UICast::ToFrame(control);
+
+		GtkUIControl::CopyNativeToUIControl(frame);
+	}
+	virtual void CopyUIControlToNative(const UIControl& control) override
+	{
+		const UIFrame& frame = UICast::ToFrame(control);
+		const char* text = frame.mLabel.mText;
+
+		GtkUIControl::CopyUIControlToNative(frame);
+
+		gtk_frame_set_label(GTK_FRAME(mWidget), text);
 	}
 };

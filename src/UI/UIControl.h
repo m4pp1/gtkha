@@ -421,6 +421,7 @@ struct UIFrame : UIContainer
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
+		_Add(data, "label", &mLabel);
 	}
 
 	struct Setup : UIContainer::Setup
@@ -437,6 +438,8 @@ struct UIFrame : UIContainer
 			mChildren.push_back(child);
 		}
 	};
+
+	FixedStringPropertyData mLabel;
 };
 
 struct UISeparator : UIControl
@@ -508,6 +511,7 @@ struct UICast
 		DEFINE_CONTROL(BoxContainer)
 		DEFINE_CONTROL(GridContainer)
 		DEFINE_CONTROL(StackContainer)
+		DEFINE_CONTROL(Frame)
 		DEFINE_CONTROL(WebView)
 
 	#undef DEFINE_CONTROL

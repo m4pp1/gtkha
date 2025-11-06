@@ -26,6 +26,7 @@ protected:
 	{
 		UIFrame::Setup setup;
 		mFrame = uiFactory->CreateFrame(&setup);
+		mFrame->mLabel.Set("Click a link to load browser");
 
 		mPackingForParent.mFill = true;
 		mFrame->mParentFill = true;
