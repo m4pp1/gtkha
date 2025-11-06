@@ -228,6 +228,22 @@ void MPDPlayerModule::Next()
 	}
 }
 
+void MPDPlayerModule::Stop()
+{
+	// TODO: test this path, check 'play' works afterwards
+	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
+	{
+		bool ok = false;
+		if (mpd_connection_get_error(conn) == MPD_ERROR_SUCCESS)
+			ok = mpd_run_stop(conn);
+
+		if (!ok)
+			fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));
+
+		mpd_connection_free(conn);
+	}
+}
+
 void MPDPlayerModule::Seek(float value)
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))

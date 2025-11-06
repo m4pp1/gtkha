@@ -23,6 +23,7 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
     mButtonPrev = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
     mButtonPlay = uiFactory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
     mButtonNext = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
+    mButtonStop = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-playback-stop");
 
     const int PrePostLabelWidth = 80;
     mLabelPre ->mSizeX.Set(PrePostLabelWidth);
@@ -30,7 +31,7 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
     const int ControlSize = 60;
     const int ControlGap = 5;
-    UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext };
+    UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext, mButtonStop };
     for(int i = 0; i < sizeof(control) / sizeof(control[0]); ++i)
     {
         control[i]->mSizeX.Set(ControlSize);
@@ -58,6 +59,7 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
             bot.AddChild(mButtonPrev, false, false, 0);
             bot.AddChild(mButtonPlay, false, false, 0);
             bot.AddChild(mButtonNext, false, false, 0);
+            bot.AddChild(mButtonStop, false, false, 5);
             mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
         }
 
@@ -123,6 +125,8 @@ void MediaMainUILayoutNode::UIEvent(UIControl* control, UINodeMessage& message)
 		mMedia.GetPlayer().TogglePause(); // TODO: probably should be more similar to MediaVolumeDeviceUI::UIControlStateChangedUpdateDevice()
     else if (control == mButtonNext)
 		mMedia.GetPlayer().Next();
+	else if (control == mButtonStop)
+		mMedia.GetPlayer().Stop();
 
 	#if 0 // MediaChooserUILayoutNode::UIEvent() did the below to update state, however for us it will trash seeks with the stale data in the player state
 	CopyPropertiesToUIControls();

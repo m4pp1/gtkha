@@ -15,6 +15,7 @@ public:
 
 	virtual void Prev() override;
 	virtual void Next() override;
+	virtual void Stop() override;
 
 	virtual void Seek(float) override;
 

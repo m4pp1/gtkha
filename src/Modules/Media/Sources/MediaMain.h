@@ -27,6 +27,7 @@ private:
 	UIButton*       mButtonPrev;
 	UIToggleButton* mButtonPlay;
 	UIButton*       mButtonNext;
+	UIButton*       mButtonStop;
 
 	UIBoxContainer* mVertical;
 	UIBoxContainer* mTopRow;

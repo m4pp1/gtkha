@@ -523,7 +523,18 @@ void MPVPlayerModule::UpdateState()
 
 void MPVPlayerModule::SetPlaying(bool playing)
 {
-	// TODO: handle stopped
+	printf("SetPlaying(%d)\n", playing);
+
+	// if stopped: restart from start of playlist
+	__int64_t playlistPos;
+	if (GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
+	{
+		playlistPos = 0;
+		Ok(mpv_set_property(mContext, "playlist-pos", MPV_FORMAT_INT64, &playlistPos));
+
+		return;
+	}
+
 	int paused = !playing;
 	Ok(mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused));
 }
@@ -532,6 +543,12 @@ void MPVPlayerModule::TogglePause()
 {
 	if (bool paused; GetPropertyBool("pause", paused))
 	{
+		// detect 'stopped':
+		// - if we are stopped, paused==false so we set playing(false) which would do nothing
+		// - so instead, consider stopped also to be paused, so we'll set playing
+		if (__int64_t playlistPos; GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
+			paused = true;
+
 		SetPlaying(paused);
 
 		paused = !paused; // we've just called SetPlaying() with it, so we've flipped it
@@ -569,6 +586,11 @@ void MPVPlayerModule::Next()
 	Ok(mpv_command(mContext, cmd));
 }
 
+void MPVPlayerModule::Stop()
+{
+	const char *cmd[] = {"stop", "keep-playlist", nullptr};
+	Ok(mpv_command(mContext, cmd));
+}
 
 void MPVPlayerModule::Seek(float value)
 {

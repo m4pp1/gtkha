@@ -78,6 +78,19 @@ void MediaModule::Main_Tick()
 	GetPlayer().UpdateState();
 }
 
+void MediaModule::PauseToggled()
+{
+	// this is initiated from the bluetooth pause button:
+	// - if we're stopped, it indicates we want something else to handle the pause (eg. browser)
+	//   ie. we definitely shouldn't start playback
+	// MediaPlayerModule::TogglePause() is also called when we actually click MediaMain's pause button
+	// - in that case, we won't be called and the toggle will be interpreted as a request to restart playback
+	if (GetPlayer().GetState().mTrackCur == -1)
+		return;
+
+	GetPlayer().TogglePause();
+}
+
 // taken from commented out code in PlayDirectory()
 void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries)
 {

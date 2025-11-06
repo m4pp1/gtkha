@@ -21,6 +21,7 @@ public:
 	virtual void TogglePause() override;
 	virtual void Prev() override;
 	virtual void Next() override;
+	virtual void Stop() override;
 	virtual void Seek(float) override;
 	virtual void SetVolume(float) override;
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) override;

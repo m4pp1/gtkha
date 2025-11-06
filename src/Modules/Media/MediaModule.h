@@ -80,6 +80,8 @@ public:
 	virtual void Prev() = 0;
 	virtual void Next() = 0;
 
+	virtual void Stop() = 0;
+
 	virtual void Seek(float) = 0;
 
 	virtual void SetVolume(float) = 0;
@@ -100,7 +102,7 @@ public:
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
     virtual void Main_Tick() override;
-    virtual void PauseToggled() override { GetPlayer().TogglePause(); }
+    virtual void PauseToggled() override;
 
 	MediaPlayerModule& GetPlayer() { assert(mPlayer); return *mPlayer; }
 	MediaDatabaseModule& GetDatabase() { assert(mDatabase); return *mDatabase; }
