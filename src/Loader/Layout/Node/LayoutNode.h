@@ -93,6 +93,7 @@ protected:
 	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
 	// so we instead add these virtuals to handle this
 	// only container types need implement these functions
+	virtual bool Container_Is() { return false; }
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}

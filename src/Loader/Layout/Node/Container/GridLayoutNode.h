@@ -14,6 +14,7 @@ public:
 
 protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
+	virtual bool Container_Is() override { return true; }
 	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) override;
 	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) override;
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
