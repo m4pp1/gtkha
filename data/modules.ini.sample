@@ -33,3 +33,6 @@ alias=hue
 
 [Media]
 root=/mnt/music
+
+[CEFBrowser]
+path=./ext/cef/build/cefsimple/Debug/cefsimple

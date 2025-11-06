@@ -4,6 +4,7 @@
 #include "Loader/Main.h"
 #include "Util/Defines.h"
 #include "Util/ChildProcess.h"
+#include "Util/Config/ConfigFile.h"
 
 REGISTER_MODULE_FACTORY(CEFBrowser, BrowserModule, CEFBrowserModule);
 
@@ -12,6 +13,8 @@ REGISTER_DEFINE(USE_CEF)
 CEFBrowserModule::CEFBrowserModule(const InitParams& initParams)
 	: BrowserModule(initParams)
 {
+	mExecutablePath = initParams.mModuleConfig.GetMandatoryValue("path");
+
 	RegisterForTick(initParams.mRefreshHandler);
 }
 
@@ -80,7 +83,7 @@ void CEFBrowserModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 			const char* args[] = 
 			{
-				"./ext/cef/build/cefsimple/Debug/cefsimple",
+				mExecutablePath.c_str(),
 				nullptr
 			};
 			mChildProcess = new ChildProcess(args, nullptr);

@@ -23,6 +23,7 @@ protected:
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
+	std::string mExecutablePath;
 	UIMain* mUIMain = nullptr;
 	GtkWindow* mWindow = nullptr;
 
