@@ -143,7 +143,7 @@ void CEFBrowserModule::Send(const std::string& text)
 	else
 	{
 		std::vector<const char*> messages;
-		messages.push_back("pause");
+		messages.push_back(text.c_str());
 		bool ok = client_send(messages);
 
 		if (!ok)
