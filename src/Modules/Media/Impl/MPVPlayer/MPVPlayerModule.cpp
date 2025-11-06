@@ -80,6 +80,12 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 		if (!Ok(mpv_set_option(mContext, "vo", MPV_FORMAT_STRING, &vo)))
 			return;
 		// and hwdec?
+
+		// by default mpv inhibits the screensaver during playback
+		// i'd rather manage that myself
+		const char* saver = "no";
+		if (!Ok(mpv_set_option(mContext, "stop-screensaver", MPV_FORMAT_STRING, &saver)))
+			return;
 	}
 
 	if (!Ok(mpv_initialize(mContext)))
