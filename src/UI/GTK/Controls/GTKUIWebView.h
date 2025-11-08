@@ -59,7 +59,10 @@ public:
 		if (strcmp(newURL, mLastURL.Get()) || webView.mRefresh.Get())
 		{
 			if (!strcmp(newURL, UIWebView::TerminateURL))
+			{
 				webkit_web_view_terminate_web_process(WEBKIT_WEB_VIEW(mWidget));
+				gtk_widget_queue_draw(mWidget);
+			}
 			else
 				webkit_web_view_load_uri(WEBKIT_WEB_VIEW(mWidget), newURL);
 
