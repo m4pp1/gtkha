@@ -10,4 +10,4 @@ killall gtkha
 # dracula theme: https://draculatheme.com/gtk
 # git clone https://github.com/dracula/gtk/
 # mv 'gtk' directory to /usr/share/themes and rename 'gtk' to 'Dracula'
-GTK_THEME="Dracula" ./remote.sh
+WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GTK_THEME="Dracula" ./remote.sh

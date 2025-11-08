@@ -42,10 +42,10 @@
                     "name": "G_DEBUG",
                     "value": "fatal-warnings"
                 },
-                //{
-                //    "name": "G_MESSAGES_DEBUG",
-                //    "value": "all"
-                //},
+                /*{
+                    "name": "G_MESSAGES_DEBUG",
+                    "value": "all"
+                },*/
                 // run on remote display, rather than using x11 forwarding
                 {
                     "name": "DISPLAY",
@@ -64,10 +64,11 @@
                     "name": "GTK_THEME",
                     "value": "Dracula"
                 },
-				/*{
+				{
+                    // i think this disables acceleration, but stops corruption
                     "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
                     "value": "1"
-                },*/
+                },
                 // https://stackoverflow.com/questions/35908821/how-do-you-develop-simple-code-for-gtk-3-touch-input
                 // - while we still get GDK_SOURCE_MOUSE in button events (see #labwc-touch)
                 //   this does mean we can do touch things, like scroll listboxes (which i use in chooser and stack's sidebar)
