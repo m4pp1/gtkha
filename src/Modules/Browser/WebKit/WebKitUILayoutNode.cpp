@@ -33,6 +33,10 @@ void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
 	mWebView = uiFactory->CreateWebView();
 
+	UIFrameContainer::Setup setup;
+	setup.AddChild(mWebView);
+	mFrame = uiFactory->CreateFrame(&setup);
+
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(
 		this,     &mURL, 
@@ -41,17 +45,21 @@ void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	#endif		
 
 	mPackingForParent.mFill = true;
-	mWebView->mParentFill = true;
+	mFrame->mParentFill = true;
 }
 
 void WebKitUILayoutNode::LoadURL(const char* url)
 {
+	mFrame->mLabel.Set(""); // clear the label: it consumes space
+
 	mWebView->mURL.Set(url);
 	mWebView->mRefresh.Set(true);
 }
 
 void WebKitUILayoutNode::Unload()
 {
+	mFrame->mLabel.Set("Click a link to load browser");
+
 	mWebView->mURL.Set(UIWebView::TerminateURL);
 	mWebView->mRefresh.Set(true);
 }

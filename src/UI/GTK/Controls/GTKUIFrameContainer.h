@@ -54,6 +54,9 @@ public:
 
 		GtkUIControl::CopyUIControlToNative(frame);
 
-		gtk_frame_set_label(GTK_FRAME(mWidget), text);
+		if (strlen(text))
+			gtk_frame_set_label(GTK_FRAME(mWidget), text);
+		else
+			gtk_frame_set_label(GTK_FRAME(mWidget), nullptr);
 	}
 };
