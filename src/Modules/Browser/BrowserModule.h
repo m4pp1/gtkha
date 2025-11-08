@@ -15,8 +15,10 @@ public:
 
 protected:
 	virtual void Bang_LoadURL(const char* args) = 0;
+	virtual void Bang_Unload() = 0;
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) = 0;
 
 private:
 	static int Static_Bang_LoadURL(const char* args, Exec::TStringArray* outStrings);
+	static int Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings);
 };

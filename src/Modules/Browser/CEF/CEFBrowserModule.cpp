@@ -26,8 +26,6 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	mStackLayoutNode->RegisterPageChangedCallback(this);
 	mHostLayoutNode = Main_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
-
-	Exec::RegisterBang("browser_unload", Static_Bang_Unload);
 }
 
 void CEFBrowserModule::Main_Tick()
@@ -45,16 +43,10 @@ void CEFBrowserModule::Main_Tick()
 
 void CEFBrowserModule::DestroyMainWindow()
 {
-	Unload();
+	Bang_Unload();
 }
 
-int CEFBrowserModule::Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings)
-{
-	((CEFBrowserModule&)ModuleRegistry::Static_FindRef<BrowserModule>()).Unload();
-	return 0;
-}
-
-void CEFBrowserModule::Unload()
+void CEFBrowserModule::Bang_Unload()
 {
 	printf("CEFBrowserModule unload\n");
 
@@ -157,6 +149,6 @@ void CEFBrowserModule::Send(const std::string& text)
 		// - i don't attempt to restart it
 		// - but at least clear the pointer so the next click works
 		printf("CEFBrowserModule child process no longer running, explicitly freeing\n");
-		Unload();
+		Bang_Unload();
 	}
 }

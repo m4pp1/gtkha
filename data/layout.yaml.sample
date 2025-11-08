@@ -299,8 +299,7 @@ stack:
           label: unload
           sizex: 64
           sizey: 60
-          #clickCmd: !browser_unload
-          clickCmd: !browser_loadurl die
+          clickCmd: !browser_unload
 
       # browser itself
       browser:

@@ -47,6 +47,13 @@ void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 void WebKitUILayoutNode::LoadURL(const char* url)
 {
 	mWebView->mURL.Set(url);
+	mWebView->mRefresh.Set(true);
+}
+
+void WebKitUILayoutNode::Unload()
+{
+	mWebView->mURL.Set(UIWebView::TerminateURL);
+	mWebView->mRefresh.Set(true);
 }
 
 void WebKitUILayoutNode::SendKey(uint keyval)

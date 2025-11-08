@@ -1,5 +1,7 @@
 #include "UI/UIControl.h"
 
+const char* UIWebView::TerminateURL = "die";
+
 bool OrientationFromString(const char* value, EOrientation& orient)
 {
 	if (value)

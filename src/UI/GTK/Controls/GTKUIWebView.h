@@ -55,14 +55,17 @@ public:
 		GtkUIControl::CopyUIControlToNative(webView);
 
 		const char* newURL = webView.mURL.Get();
-		if (!strcmp(newURL, "die"))
+		
+		if (strcmp(newURL, mLastURL.Get()) || webView.mRefresh.Get())
 		{
-			webkit_web_view_terminate_web_process(WEBKIT_WEB_VIEW(mWidget));
-			mLastURL.Set(newURL);
-		}
-		else if (strcmp(newURL, mLastURL.Get()))
-		{
-			webkit_web_view_load_uri(WEBKIT_WEB_VIEW(mWidget), newURL);
+			if (!strcmp(newURL, UIWebView::TerminateURL))
+				webkit_web_view_terminate_web_process(WEBKIT_WEB_VIEW(mWidget));
+			else
+				webkit_web_view_load_uri(WEBKIT_WEB_VIEW(mWidget), newURL);
+
+			UIWebView& nonConstWebView = (UIWebView&)webView;
+			nonConstWebView.mRefresh.Set(false);
+
 			mLastURL.Set(newURL);
 		}
 	}

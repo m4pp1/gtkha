@@ -20,12 +20,11 @@ public:
 
 protected:
 	virtual void Bang_LoadURL(const char* args) override;
+	virtual void Bang_Unload() override;
 	virtual UILayoutNode* CreateBrowserNode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init) override;
 
 private:
-	static int Static_Bang_Unload(const char* args, Exec::TStringArray* outStrings);
 	void Send(const std::string& text);
-	void Unload();
 
 	std::string mExecutablePath;
 	UIMain* mUIMain = nullptr;

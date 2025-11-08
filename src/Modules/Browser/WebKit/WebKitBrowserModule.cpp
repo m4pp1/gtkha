@@ -39,3 +39,8 @@ void WebKitBrowserModule::Bang_LoadURL(const char* args)
 {
 	mHostLayoutNode->LoadURL(args);
 }
+
+void WebKitBrowserModule::Bang_Unload()
+{
+	mHostLayoutNode->Unload();
+}

@@ -18,6 +18,7 @@ public:
 	WebKitUILayoutNode();
 
 	void LoadURL(const char* url);
+	void Unload();
 	void SendKey(uint keyval);
 
 protected:

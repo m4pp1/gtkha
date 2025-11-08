@@ -457,14 +457,18 @@ struct UIWebView : UIControl
 {
 	UIWebView() : UIControl(EControlType::WebView) {}
 
+	static const char* TerminateURL;
+
 	virtual THash GetType() const override { return 'CWEB'; }
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIControl::Reflect(data);
 		_Add(data, "url", &mURL);
+		_Add(data, "refresh", &mRefresh);
 	}
 
 	FixedStringPropertyData mURL;
+	BoolPropertyData mRefresh = BoolPropertyData(false); // we can't identify URL being dirtied (only changed), so add a backup flag
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts
