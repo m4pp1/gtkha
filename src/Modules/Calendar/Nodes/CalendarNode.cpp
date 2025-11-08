@@ -41,7 +41,7 @@ void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		{
 			UIFrameContainer::Setup fSetup;
 			fSetup.AddChild(record.mVertical);
-			record.mFrame = uiFactory->CreateFrame(&fSetup);
+			record.mFrame = uiFactory->CreateFrameContainer(&fSetup);
 
 			hSetup.AddChild(record.mFrame, true, true, 5);
 		}

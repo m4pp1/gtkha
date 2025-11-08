@@ -98,7 +98,7 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIFrameContainer* CreateFrame(const UIFrameContainer::Setup* setup) override
+	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup) override
 	{
 		UIFrameContainer* control = new UIFrameContainer;
 		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control, setup);

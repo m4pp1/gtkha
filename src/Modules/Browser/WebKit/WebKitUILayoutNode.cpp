@@ -35,7 +35,7 @@ void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 	UIFrameContainer::Setup setup;
 	setup.AddChild(mWebView);
-	mFrame = uiFactory->CreateFrame(&setup);
+	mFrame = uiFactory->CreateFrameContainer(&setup);
 
 	#ifdef USE_BINDING
 	PropertyBinding::Bind(
