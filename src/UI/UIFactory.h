@@ -39,7 +39,7 @@ public:
 	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup = nullptr) = 0; // note: setup will be deleted once layout is complete
 	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup = nullptr) = 0;
 	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup = nullptr) = 0;
-	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup) = 0;
+	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup = nullptr) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
 	virtual UIWebView* CreateWebView() = 0;
 

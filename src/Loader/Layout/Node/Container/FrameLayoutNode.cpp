@@ -19,7 +19,7 @@ bool FrameLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 
 UIControl* FrameLayoutNode::CreateRootControl(UIMain* uiMain)
 {
-	return uiMain->GetFactory()->CreateFrameContainer(nullptr); // TODO: should be optional, per CreateGridContainer()
+	return uiMain->GetFactory()->CreateFrameContainer();
 }
 
 UIContainer::Setup* FrameLayoutNode::Container_CreateSetup(UIMain* uiMain)
