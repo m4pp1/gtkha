@@ -21,7 +21,7 @@ public:
 
 	void ContainerApply(const UIControl& uiControl, const UIFrameContainer::Setup& setup)
 	{
-		const UIBoxContainer& uiState = (const UIBoxContainer&)uiControl;
+		const UIFrameContainer& uiState = (const UIFrameContainer&)uiControl;
 		//GtkFrame* parentWidget = GTK_FRAME(mWidget);
 
 		for(const UIContainer::Setup::Child& child : setup.mChildren)
