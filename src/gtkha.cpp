@@ -334,17 +334,20 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 
 gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 {
-	//printf("key pressed: %s %x (%d)\n", event->string, event->keyval, event->hardware_keycode);
+	// event->type is always GDK_KEY_PRESS
+	printf("GtkKeyPressed() type:%d window:%x send_event:%d time:%d state:%d keyval:%d length:%d string:%s hardware_keycode:%d group:%d is_modifier:%d\n",
+		event->type, event->window, event->send_event, event->time, event->state, event->keyval, 
+		event->length, event->string, event->hardware_keycode, event->group, event->is_modifier);
 
 	switch(event->keyval)
 	{
 	case GDK_KEY_AudioPause:
 	case GDK_KEY_AudioPlay:
 		ModuleRegistry::Static_PauseToggled();
-		break;
+		//return TRUE; << swallows keys, can prevent other things consuming them
 	}
 
-	return false;
+	return FALSE;
 }
 
 //

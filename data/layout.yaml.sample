@@ -287,13 +287,20 @@ stack:
           label: google
           sizex: 64
           sizey: 60
-          clickCmd: !browser_loadurl www.google.com
+          clickCmd: !browser_loadurl https://www.google.com
+
+        button:
+          label: local
+          sizex: 64
+          sizey: 60
+          clickCmd: !browser_loadurl http://gtkha
 
         button:
           label: unload
           sizex: 64
           sizey: 60
-          clickCmd: !browser_unload
+          #clickCmd: !browser_unload
+          clickCmd: !browser_loadurl die
 
       # browser itself
       browser:

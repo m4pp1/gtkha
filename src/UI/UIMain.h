@@ -32,6 +32,7 @@ public:
 	virtual void StackSetPageIndex(UIStackContainer& stack, int pageIndex) = 0;
 	virtual void DebugLogDimensions(UIControl* control) = 0;
 
+	virtual void SendKey(UIControl* control, uint keyval) = 0;
 	virtual void SetFocus(GtkWindow* window) = 0;
 
 	virtual UIFactory* GetFactory() = 0;

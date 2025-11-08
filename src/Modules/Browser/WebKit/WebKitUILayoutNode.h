@@ -18,6 +18,7 @@ public:
 	WebKitUILayoutNode();
 
 	void LoadURL(const char* url);
+	void SendKey(uint keyval);
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;

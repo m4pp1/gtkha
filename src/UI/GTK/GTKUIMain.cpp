@@ -6,6 +6,7 @@
 #include "UI/GTK/Controls/GTKUIStackContainer.h"
 #include "UI/GTK/Controls/GTKUIFrameContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
+#include <gdk/gdkkeysyms.h> // for GDK_KEY_*
 
 class GtkUIMain : public UIMain
 {
@@ -116,6 +117,17 @@ public:
 		native->DebugLogDimensions();
 	}
 
+	// when a browser is up this can seems to cause cycles in GtkKeyPressed()
+	// eg. keyval = GDK_KEY_Z
+	virtual void SendKey(UIControl* control, uint keyval) override
+	{
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
+		GtkWidget* widget = native->GetWidget();
+
+		SendKey(widget, GDK_KEY_PRESS,   keyval);
+		SendKey(widget, GDK_KEY_RELEASE, keyval);
+	}
+
 	virtual void SetFocus(GtkWindow* window) override
 	{
 		gtk_window_present(window);
@@ -124,6 +136,72 @@ public:
 	virtual UIFactory* GetFactory() override
 	{
 		return mFactory;
+	}
+
+private:
+	void SendKey(GtkWidget* widget, GdkEventType type, guint keyval)
+	{
+		// force the event to take a reference to the window, 
+		// otherwise it frees the window when we free the event
+		// and we die in the main loop
+		GdkWindow* window = gtk_widget_get_window(widget);
+		if (!window)
+			return;
+		g_object_ref(window);
+
+		// lots of the links are for python code, we can use guesswork to get it working in c
+		// 
+		// https://stackoverflow.com/questions/6796191/how-to-send-key-events-to-webkit-webview-control
+		// - my starting point
+		// https://discourse.gnome.org/t/send-keyboard-event-to-gtk-window/19035/8
+		// - how to actually send the message (didn't work for me, and evidently annoyed ebassi)
+		// https://discourse.gnome.org/t/generating-gdk-gtk-keyboard-events-programmatically/11020/3
+		// - the warning i got led me here, which indicates you need ot set the device
+		// - the final post looks like how you deal with more complicated keys
+		GdkDisplay* display = gdk_display_get_default();
+		GdkSeat* seat = gdk_display_get_default_seat(display);
+		GdkDevice* device = gdk_seat_get_keyboard(seat);
+
+		GdkEvent* event = gdk_event_new(type);
+		GdkEventKey& key = event->key;
+		key.window = window;
+		key.keyval = keyval;
+		key.time = (guint32)g_get_real_time();
+
+		#if 0 // matching values from manually pressing z
+		if (keyval == GDK_KEY_Z)
+		{
+			key.time = 0;
+			key.keyval = 122;
+			key.length = 1;
+			key.string = g_strdup("z");
+			key.hardware_keycode = 52;
+		}
+		else if (keyval == GDK_KEY_R)
+		{
+			key.time = 0;
+			key.keyval = 114;
+			key.length = 1;
+			key.string = g_strdup("r");
+			key.hardware_keycode = 27;
+		}
+		#endif
+
+		//key.send_event = TRUE; // doesn't seem to be necessary
+		gdk_event_set_device(event, device);
+
+		// https://stackoverflow.com/questions/1557025/create-and-emit-gtk-signal
+		// - the method name
+		// https://docs.gtk.org/gobject/func.signal_emit_by_name.html
+		// - "Parameters to be passed to the signal, followed by a location for the return value ..."
+		// https://docs.gtk.org/gtk3/signal.Widget.key-press-event.html
+		// - the function prototype, which indicates the return type buffer we need to pass
+		gboolean ret = false;
+		g_signal_emit_by_name(widget, "key-press-event", event, &ret);
+
+		gdk_event_free(event);
+
+		//printf("sending: %d\n", key.keyval);
 	}
 
 private:

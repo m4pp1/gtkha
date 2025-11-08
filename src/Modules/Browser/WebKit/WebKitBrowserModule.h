@@ -8,6 +8,7 @@ public:
 	WebKitBrowserModule(const InitParams& initParams);
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+    virtual void PauseToggled() override;
 
 protected:
 	virtual void Bang_LoadURL(const char* args) override;

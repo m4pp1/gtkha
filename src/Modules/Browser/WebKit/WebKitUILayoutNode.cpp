@@ -48,3 +48,8 @@ void WebKitUILayoutNode::LoadURL(const char* url)
 {
 	mWebView->mURL.Set(url);
 }
+
+void WebKitUILayoutNode::SendKey(uint keyval)
+{
+	gUIMain->SendKey(mWebView, keyval);
+}
