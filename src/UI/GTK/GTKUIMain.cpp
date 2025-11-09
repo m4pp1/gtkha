@@ -5,6 +5,7 @@
 #include "UI/GTK/Controls/GTKUIBoxContainer.h"
 #include "UI/GTK/Controls/GTKUIStackContainer.h"
 #include "UI/GTK/Controls/GTKUIFrameContainer.h"
+#include "UI/GTK/Controls/GTKUIScrollableContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 #include <gdk/gdkkeysyms.h> // for GDK_KEY_*
 
@@ -86,6 +87,12 @@ public:
 	virtual void ContainerApply(UIFrameContainer& container, const UIFrameContainer::Setup& setup) override
 	{
 		GtkUIFrame* native = (GtkUIFrame*)container.mImpl;
+		native->ContainerApply(container, setup);
+	}
+
+	virtual void ContainerApply(UIScrollableContainer& container, const UIScrollableContainer::Setup& setup) override
+	{
+		GtkUIScrollableContainer* native = (GtkUIScrollableContainer*)container.mImpl;
 		native->ContainerApply(container, setup);
 	}
 

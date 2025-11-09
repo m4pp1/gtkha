@@ -21,6 +21,7 @@ enum class EControlType
 	GridContainer,
 	StackContainer,
 	FrameContainer,
+	ScrollableContainer,
 	Separator,
 	WebView,
 };
@@ -442,6 +443,32 @@ struct UIFrameContainer : UIContainer
 	FixedStringPropertyData mLabel;
 };
 
+struct UIScrollableContainer : UIContainer
+{
+	UIScrollableContainer() : UIContainer(EControlType::ScrollableContainer) {}
+
+	virtual THash GetType() const override { return 'CSCR'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIControl::Reflect(data);
+	}
+
+	struct Setup : UIContainer::Setup
+	{
+		Setup() {}
+
+		void AddChild(UIControl* control)
+		{
+			Child child;
+			child.mControl = control;
+			child.mPacking = nullptr;
+
+			assert(mChildren.size() == 0); // per FrameContainer, we only accept a single child
+			mChildren.push_back(child);
+		}
+	};
+};
+
 struct UISeparator : UIControl
 {
 	UISeparator() : UIControl(EControlType::Separator) {}
@@ -516,6 +543,7 @@ struct UICast
 		DEFINE_CONTROL(GridContainer)
 		DEFINE_CONTROL(StackContainer)
 		DEFINE_CONTROL(FrameContainer)
+		DEFINE_CONTROL(ScrollableContainer)
 		DEFINE_CONTROL(WebView)
 
 	#undef DEFINE_CONTROL

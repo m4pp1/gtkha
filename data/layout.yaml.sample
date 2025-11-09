@@ -270,59 +270,60 @@ stack:
       fillparent: true # fill vertically
 
       # buttons ...
-      linear:
-        button:
-          label: unload
-          sizex: 80
-          sizey: 50
-          clickCmd: !browser_unload
+      scrollable:
+        linear:
+          button:
+            label: unload
+            sizex: 80
+            sizey: 50
+            clickCmd: !browser_unload
 
-        button:
-          label: coast
-          sizex: 80
-          sizey: 50
-          #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/windSeaRainNoiseGenerator.php
-          clickCmd: !browser_loadurl http://gtkha/windSeaRainNoiseGenerator.php
+          button:
+            label: coast
+            sizex: 80
+            sizey: 50
+            #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/windSeaRainNoiseGenerator.php
+            clickCmd: !browser_loadurl http://gtkha/windSeaRainNoiseGenerator.php
 
-        button:
-          label: japan
-          sizex: 80
-          sizey: 50
-          #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php
-          clickCmd: !browser_loadurl http://gtkha/japaneseGardenSoundscapeGenerator.php
+          button:
+            label: japan
+            sizex: 80
+            sizey: 50
+            #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/japaneseGardenSoundscapeGenerator.php
+            clickCmd: !browser_loadurl http://gtkha/japaneseGardenSoundscapeGenerator.php
 
-        button:
-          label: autumn
-          sizex: 80
-          sizey: 50
-          #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php
-          clickCmd: !browser_loadurl http://gtkha/autumnWalkSoundscapeGenerator.php
+          button:
+            label: autumn
+            sizex: 80
+            sizey: 50
+            #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/autumnWalkSoundscapeGenerator.php
+            clickCmd: !browser_loadurl http://gtkha/autumnWalkSoundscapeGenerator.php
 
-        button:
-          label: thunder
-          sizex: 80
-          sizey: 50
-          #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/thunderNoiseGenerator.php
-          clickCmd: !browser_loadurl http://gtkha/thunderNoiseGenerator.php
+          button:
+            label: thunder
+            sizex: 80
+            sizey: 50
+            #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/thunderNoiseGenerator.php
+            clickCmd: !browser_loadurl http://gtkha/thunderNoiseGenerator.php
 
-        button:
-          label: galaxy
-          sizex: 80
-          sizey: 50
-          #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/intergalacticSoundscapeGenerator.php
-          clickCmd: !browser_loadurl http://gtkha/intergalacticSoundscapeGenerator.php
+          button:
+            label: galaxy
+            sizex: 80
+            sizey: 50
+            #clickCmd: !browser_loadurl https://mynoise.net/NoiseMachines/intergalacticSoundscapeGenerator.php
+            clickCmd: !browser_loadurl http://gtkha/intergalacticSoundscapeGenerator.php
 
-        button:
-          label: google
-          sizex: 80
-          sizey: 50
-          clickCmd: !browser_loadurl https://www.google.com
+          button:
+            label: google
+            sizex: 80
+            sizey: 50
+            clickCmd: !browser_loadurl https://www.google.com
 
-        #button:
-        #  label: local
-        #  sizex: 64
-        #  sizey: 60
-        #  clickCmd: !browser_loadurl http://gtkha
+          #button:
+          #  label: local
+          #  sizex: 64
+          #  sizey: 60
+          #  clickCmd: !browser_loadurl http://gtkha
 
       # browser itself
       browser:

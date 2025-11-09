@@ -26,6 +26,7 @@ public:
 	virtual void ContainerApply(UIGridContainer& container, const UIGridContainer::Setup& setup) = 0;
 	virtual void ContainerApply(UIStackContainer& container, const UIStackContainer::Setup& setup) = 0;
 	virtual void ContainerApply(UIFrameContainer& container, const UIFrameContainer::Setup& setup) = 0;
+	virtual void ContainerApply(UIScrollableContainer& container, const UIScrollableContainer::Setup& setup) = 0;
 	virtual void PostAttach(TControlArray& Controls) = 0;
 
 	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) = 0;

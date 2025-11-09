@@ -9,6 +9,7 @@
 #include "UI/GTK/Controls/GTKUIGridContainer.h"
 #include "UI/GTK/Controls/GTKUIStackContainer.h"
 #include "UI/GTK/Controls/GTKUIFrameContainer.h"
+#include "UI/GTK/Controls/GTKUIScrollableContainer.h"
 #include "UI/GTK/Controls/GTKUISeparator.h"
 #ifdef USE_WEBKIT
 #include "UI/GTK/Controls/GTKUIWebView.h"
@@ -102,6 +103,13 @@ public:
 	{
 		UIFrameContainer* control = new UIFrameContainer;
 		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control, setup);
+		SetupControl(control, native);
+		return control;
+	}
+	virtual UIScrollableContainer* CreateScrollableContainer() override
+	{
+		UIScrollableContainer* control = new UIScrollableContainer;
+		GtkUIScrollableContainer* native = new GtkUIScrollableContainer(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
 	}

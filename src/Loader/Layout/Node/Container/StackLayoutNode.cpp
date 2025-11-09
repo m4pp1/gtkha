@@ -1,6 +1,7 @@
 #include "Loader/Layout/Node/Container/StackLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Loader/Layout/Node/Container/ScrollableLayoutNode.h"
 
 StackLayoutNode* StackLayoutNode::gThis = nullptr;
 
@@ -23,6 +24,8 @@ void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNo
 			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
 		else if (hNodeChild->mName == "linear")
 			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		else if (hNodeChild->mName == "scrollable")
+			ScrollableLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<ScrollableLayoutNode>(hNodeChild, init), init);
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
