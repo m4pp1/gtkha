@@ -1,5 +1,6 @@
 #include "Loader/Layout/Node/LayoutNode.h"
 #include "Device/Refresh.h"
+#include "Util/Log.h"
 
 UIMain* LayoutNode::gUIMain;
 
@@ -145,6 +146,6 @@ void LayoutLoad_Fail(const HNode* hNode)
 	#if 0
 	assertm(false, "unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 	#else
-	printf("unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
+	warn("unrecognised node type %s at %s\n", hNode->mName.c_str(), hNode->GetID());
 	#endif
 }
