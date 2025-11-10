@@ -14,16 +14,19 @@ on a limited size display:
 general notes
 - below, 'reset' refers to default pi light theme in trixie
 - you can change these while apps are running, it's dynamic (though run.sh forces the GTK_THEME)
+
 org.gnome.desktop.interface gtk-theme
 - show:  gsettings get org.gnome.desktop.interface gtk-theme
 - path:  /usr/share/themes
 - set:   gsettings set org.gnome.desktop.interface gtk-theme "Dracula"
 - reset: gsettings set org.gnome.desktop.interface gtk-theme "PiXtrix"
+
 org.gnome.desktop.interface icon-theme
 - show:  gsettings get org.gnome.desktop.interface icon-theme
 - path:  /usr/share/icons
 - set:   gsettings set org.gnome.desktop.interface icon-theme gnome
 - reset: gsettings set org.gnome.desktop.interface icon-theme PiXtrix
+
 org.gnome.desktop.wm.preferences theme
 - i ignored this, but it also exists
 
@@ -54,6 +57,7 @@ org.gnome.desktop.wm.preferences theme
   - we want some 'active' themeing (touch is held over a button), 
     but it should be subtle and we should clearly be able to distinguish it from a toggle button being in its on state
 
+```
 /usr/share/themes/Dracula/gtk-3.20/gtk.css
   ...
   notebook > header > tabs > arrow:hover,
@@ -74,3 +78,4 @@ org.gnome.desktop.wm.preferences theme
     text-shadow: none;
     box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.1), inset 0px -1px 0px 0px rgba(0, 0, 0, 0.1);
     transition-duration: 50ms; }
+```
