@@ -86,7 +86,7 @@ public:
 
 	virtual void ContainerApply(UIFrameContainer& container, const UIFrameContainer::Setup& setup) override
 	{
-		GtkUIFrame* native = (GtkUIFrame*)container.mImpl;
+		GtkUIFrameContainer* native = (GtkUIFrameContainer*)container.mImpl;
 		native->ContainerApply(container, setup);
 	}
 

@@ -105,7 +105,7 @@ public:
 	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup) override
 	{
 		UIFrameContainer* control = new UIFrameContainer;
-		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control);
+		GtkUIFrameContainer* native = new GtkUIFrameContainer(mGlobals, *control);
 		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;

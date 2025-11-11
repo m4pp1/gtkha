@@ -1,10 +1,10 @@
 #pragma once
 #include "UI/GTK/Controls/Container/GTKUIContainer.h"
 
-class GtkUIFrame : public GtkUIContainer
+class GtkUIFrameContainer : public GtkUIContainer
 {
 public:
-	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrameContainer& uiState)
+	GtkUIFrameContainer(const GtkUIFactoryState& globals, const UIFrameContainer& uiState)
 		: GtkUIContainer(globals, uiState)
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
