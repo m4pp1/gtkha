@@ -23,6 +23,8 @@
 
 class GtkUIWebView : public GtkUIControl
 {
+	static constexpr bool LogEvents = 0;
+
 public:
 	GtkUIWebView(const GtkUIFactoryState& globals, const UIWebView& uiState)
 		: GtkUIControl(globals, uiState)
@@ -97,30 +99,38 @@ private:
 			break;
 		}
 
-		printf("Static_WebViewLoadChanged(%s, %s)\n", state, url);
+		if (LogEvents)
+			printf("Static_WebViewLoadChanged(%s, %s)\n", state, url);
 	}
 
 	static gboolean	Static_LoadFailed(WebKitWebView* self, WebKitLoadEvent load_event, gchar* failing_uri, GError* error, gpointer user_data)
 	{
-		printf("Static_LoadFailed(%s)\n", failing_uri);
+		if (LogEvents)
+			printf("Static_LoadFailed(%s)\n", failing_uri);
+
 		return FALSE; // propogate
 	}
 
 	static gboolean Static_KeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 	{
-		printf("Static_KeyPressed()\n");
+		if (LogEvents)
+			printf("Static_KeyPressed()\n");
+
 		return FALSE;
 	}
 
 	static gboolean Static_WebProcessCrashed(WebKitWebView* web_view)
 	{
-		printf("Static_WebProcessCrashed\n");
+		if (LogEvents)
+			printf("Static_WebProcessCrashed\n");
+			
 		return FALSE; // propagate event
 	}
 
 	static void Static_WebProcessTerminated(WebKitWebView* web_view, WebKitWebProcessTerminationReason reason)
 	{
-		printf("Static_WebProcessTerminated %d\n", reason);
+		if (LogEvents)
+			printf("Static_WebProcessTerminated %d\n", reason);
 	}
 
 private:
