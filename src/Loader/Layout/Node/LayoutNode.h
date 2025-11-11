@@ -90,13 +90,9 @@ protected:
 	// - they do still have a single RootControl (eg. a frame/hbox)
 	// - but all their other controls can be conisdered supplemental (and are parented to the root)
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) { return false; }
-	// containers are a bit fiddly to setup currently, as there aren't concrete types we can easily create on the stack
-	// so we instead add these virtuals to handle this
-	// only container types need implement these functions
+	// basic interface for containers (to keep details out of this baseclass)
 	virtual bool Container_Is() { return false; }
-	virtual UIContainer::Setup* Container_CreateSetup(UIMain* uiMain) { return nullptr; }
-	virtual void Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot) {}
-	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) {}
+	virtual void Container_CreateNodes(UIControl* rootControl, std::vector<UIControl*>& supplementalControls) {}
 
 	virtual void PostAttach() {}
 
@@ -112,6 +108,7 @@ protected:
 	friend class UINodeMessage;
 	friend class UILayoutNode;
 	friend class LinearContainerLayoutNode;
+	friend class ContainerLayoutNode;
 
 	std::string mName; // this is deceptive: since this comes from the node type we serialized, this is actually the node *type*
 	std::string mID;

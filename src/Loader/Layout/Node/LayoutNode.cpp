@@ -64,43 +64,7 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 	CreateControls(uiMain, supplementalControls); // note: this also has a return value
 
 	// now we need to recurse to child nodes
-	if (UIContainer::Setup* setup = Container_CreateSetup(uiMain))
-	{
-		for(UIControl* control : supplementalControls)
-			Container_AddChild(uiMain, setup, nullptr, control); // we don't have a LayoutNode. at best we could pass 'this'
-
-		for(LayoutNode* childNode : mChildNodes)
-		{
-			UIControl* childRoot = childNode->VisitNodeAndCreateRoot(uiMain, false);
-			// this is a virtual function
-			// - it takes childNode so we can read the packing (assuming LayoutNode can keep its HNode)
-			// - it does <something> with childRoot, generally its going to build a Packing
-			Container_AddChild(uiMain, setup, childNode, childRoot);
-		}
-
-		Container_Apply(uiMain, (UIContainer*)rootControl, setup);
-		delete setup;
-
-		// all the container fill logic has moved to GtkUI*Container::ContainerApply()
-		// but that means nothing is calling GtkUIControl::ApplyLayout() on them
-
-		#if 0
-		printf("%p applying name %s\n", rootControl->mImpl, mName.c_str());
-		uiMain->ApplyLayout(mControls);
-		#else // we do miss some nodes this way, but it ensures that names overridden in Container_AddChild() are applied
-		for(LayoutNode* childNode : mChildNodes)
-		{
-			UIControl* childRoot = childNode->mControls[0];
-
-			if (childNode->Container_Is())
-			{
-				//printf("%p applying name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
-				uiMain->ApplyLayout(childNode->mControls);
-				break;
-			}
-		}
-		#endif
-	}
+	Container_CreateNodes(rootControl, supplementalControls);
 
 	// i'm not super sure this is the right order, but i think it's roughly consistent with what went before
 	PostAttach();
