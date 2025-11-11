@@ -47,7 +47,7 @@ public:
 			if (childNative->IsContainer())
 			{
 				// Note: packing parameters will be ignored
-				gtk_container_add(GTK_CONTAINER(mWidget), childNative->GetWidget());
+				gtk_container_add(GTK_CONTAINER(mWidget), childWidget);
 			}
 			else
 			#endif

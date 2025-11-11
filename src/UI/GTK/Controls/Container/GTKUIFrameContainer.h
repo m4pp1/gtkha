@@ -27,7 +27,7 @@ public:
 			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
 			GtkWidget* childWidget = childNative->GetWidget();
 
-			gtk_container_add(GTK_CONTAINER(mWidget), childNative->GetWidget());
+			gtk_container_add(GTK_CONTAINER(mWidget), childWidget);
 
 			childNative->SetNeedsAdd(false);
 		}
