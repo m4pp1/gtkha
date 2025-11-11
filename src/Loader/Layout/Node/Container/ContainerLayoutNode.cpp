@@ -5,6 +5,7 @@
 #include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/FrameContainerLayoutNode.h"
+// Separator is a rule unto itself ;P
 #include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 // Control types
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
