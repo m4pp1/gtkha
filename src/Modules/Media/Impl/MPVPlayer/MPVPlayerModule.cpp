@@ -5,7 +5,7 @@
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
-constexpr bool NoisyMPV = true; // possibly change the debug level too
+constexpr bool NoisyMPV = false; // possibly change the debug level too
 constexpr bool UseVideo = true;
 
 REGISTER_DEFINE_CONDITIONAL(MPV_VIDEO, UseVideo)
