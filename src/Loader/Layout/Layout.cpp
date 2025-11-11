@@ -1,8 +1,5 @@
 #include "Loader/Layout/Layout.h"
-#include "Loader/Layout/Node/Container/StackLayoutNode.h"
-#include "Loader/Layout/Node/Container/GridLayoutNode.h"
-#include "Loader/Layout/Node/Container/LinearLayoutNode.h"
-#include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
+#include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
 #include "Loader/Main.h"
 
 #include "UI/UIMain.h"
@@ -20,14 +17,8 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		if (hNodeChild->mName == "stack")
-			StackLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<StackLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "grid")
-			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "linear")
-			LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "separator")
-			SeparatorLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
+		if (ContainerLayoutNode::Static_CreateChild(hNodeChild, lNode, init))
+			;
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}

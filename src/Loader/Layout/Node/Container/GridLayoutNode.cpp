@@ -12,7 +12,9 @@ void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode
 		{
 			LayoutNode* lChildNode = nullptr;
 
-			if (UILayoutNode::Static_SupportsName(hNodeCell))
+			if (Static_CreateChild(hNodeCell, lNode, init))
+				;
+			else if (UILayoutNode::Static_SupportsName(hNodeCell))
 				lChildNode = UILayoutNode::Static_Create(hNodeCell, lNode, init);
 			else if (lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init))
 				;

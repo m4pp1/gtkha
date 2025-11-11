@@ -1,8 +1,4 @@
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
-#include "Loader/Layout/Node/Container/GridLayoutNode.h"
-#include "Loader/Layout/Node/Container/FrameLayoutNode.h"
-#include "Loader/Layout/Node/Container/ScrollableLayoutNode.h"
-#include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
@@ -10,16 +6,8 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		if (hNodeChild->mName == "grid")
-			GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "frame")
-			FrameLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<FrameLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "linear")
-			Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "scrollable")
-			ScrollableLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<ScrollableLayoutNode>(hNodeChild, init), init);
-		else if (hNodeChild->mName == "separator")
-			SeparatorLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
+		if (Static_CreateChild(hNodeChild, lNode, init))
+			;
 		else if (UILayoutNode::Static_SupportsName(hNodeChild))
 			UILayoutNode::Static_Create(hNodeChild, lNode, init);
 		else if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init))
