@@ -5,7 +5,7 @@
 class GtkUIStackContainer : public GtkUIControl
 {
 public:
-	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState, const UIStackContainer::Setup* setup)
+	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		//GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
@@ -55,9 +55,6 @@ ret = hbox;
 		// as we'll be setting it in StackLayoutNode::PopulateNodePreChildCustom() anyway
 		mWidget = ret;
 #endif		
-
-		if (setup)
-			ContainerApply(uiState, *setup);
 	}
 	~GtkUIStackContainer()
 	{

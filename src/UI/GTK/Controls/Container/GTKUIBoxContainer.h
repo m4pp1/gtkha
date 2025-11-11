@@ -4,7 +4,7 @@
 class GtkUIBoxContainer : public GtkUIControl
 {
 public:
-	GtkUIBoxContainer(const GtkUIFactoryState& globals, const UIBoxContainer& uiState, const UIBoxContainer::Setup* setup)
+	GtkUIBoxContainer(const GtkUIFactoryState& globals, const UIBoxContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkOrientation gtkOrient = 
@@ -15,9 +15,6 @@ public:
 		GtkWidget* box = gtk_box_new(gtkOrient, 0);
 
 		mWidget = box;
-
-		if (setup)
-			ContainerApply(uiState, *setup);
 	}
 
 	void ContainerApply(const UIControl& uiControl, const UIBoxContainer::Setup& setup)

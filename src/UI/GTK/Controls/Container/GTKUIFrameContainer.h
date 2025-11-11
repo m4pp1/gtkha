@@ -4,7 +4,7 @@
 class GtkUIFrame : public GtkUIControl
 {
 public:
-	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrameContainer& uiState, const UIFrameContainer::Setup* setup)
+	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrameContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
@@ -14,9 +14,6 @@ public:
 		gtk_frame_set_label_align(GTK_FRAME(frame), center, center);
 
 		mWidget = frame;
-
-		if (setup)
-			ContainerApply(uiState, *setup);
 	}
 
 	void ContainerApply(const UIControl& uiControl, const UIFrameContainer::Setup& setup)

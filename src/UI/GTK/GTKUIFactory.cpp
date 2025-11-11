@@ -81,35 +81,40 @@ public:
 	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup) override
 	{
 		UIBoxContainer* control = new UIBoxContainer(orientation);
-		GtkUIBoxContainer* native = new GtkUIBoxContainer(mGlobals, *control, setup);
+		GtkUIBoxContainer* native = new GtkUIBoxContainer(mGlobals, *control);
+		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup) override
 	{
 		UIGridContainer* control = new UIGridContainer;
-		GtkUIGridContainer* native = new GtkUIGridContainer(mGlobals, *control, setup);
+		GtkUIGridContainer* native = new GtkUIGridContainer(mGlobals, *control);
+		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) override
 	{
 		UIStackContainer* control = new UIStackContainer;
-		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control, setup);
+		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control);
+		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup) override
 	{
 		UIFrameContainer* control = new UIFrameContainer;
-		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control, setup);
+		GtkUIFrame* native = new GtkUIFrame(mGlobals, *control);
+		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIScrollableContainer* CreateScrollableContainer() override
+	virtual UIScrollableContainer* CreateScrollableContainer(const UIScrollableContainer::Setup* setup) override
 	{
 		UIScrollableContainer* control = new UIScrollableContainer;
 		GtkUIScrollableContainer* native = new GtkUIScrollableContainer(mGlobals, *control);
+		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
 	}

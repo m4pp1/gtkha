@@ -4,7 +4,7 @@
 class GtkUIGridContainer : public GtkUIControl
 {
 public:
-	GtkUIGridContainer(const GtkUIFactoryState& globals, const UIGridContainer& uiState, const UIGridContainer::Setup* setup)
+	GtkUIGridContainer(const GtkUIFactoryState& globals, const UIGridContainer& uiState)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* grid = gtk_grid_new();
@@ -13,9 +13,6 @@ public:
 		gtk_grid_set_column_spacing(GTK_GRID(grid), 2);
 
 		mWidget = grid;
-
-		if (setup)
-			ContainerApply(uiState, *setup);
 	}
 
 	void ContainerApply(const UIControl& uiControl, const UIGridContainer::Setup& setup)
