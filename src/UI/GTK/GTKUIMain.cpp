@@ -1,11 +1,11 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
-#include "UI/GTK/Controls/GTKUIGridContainer.h"
-#include "UI/GTK/Controls/GTKUIBoxContainer.h"
-#include "UI/GTK/Controls/GTKUIStackContainer.h"
-#include "UI/GTK/Controls/GTKUIFrameContainer.h"
-#include "UI/GTK/Controls/GTKUIScrollableContainer.h"
+#include "UI/GTK/Controls/Container/GTKUIGridContainer.h"
+#include "UI/GTK/Controls/Container/GTKUIBoxContainer.h"
+#include "UI/GTK/Controls/Container/GTKUIStackContainer.h"
+#include "UI/GTK/Controls/Container/GTKUIFrameContainer.h"
+#include "UI/GTK/Controls/Container/GTKUIScrollableContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 #include <gdk/gdkkeysyms.h> // for GDK_KEY_*
 
