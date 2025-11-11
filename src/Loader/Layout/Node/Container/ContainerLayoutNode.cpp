@@ -1,10 +1,10 @@
 #include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
 // Container types
-#include "Loader/Layout/Node/Container/StackLayoutNode.h"
-#include "Loader/Layout/Node/Container/ScrollableLayoutNode.h"
-#include "Loader/Layout/Node/Container/LinearLayoutNode.h"
-#include "Loader/Layout/Node/Container/GridLayoutNode.h"
-#include "Loader/Layout/Node/Container/FrameLayoutNode.h"
+#include "Loader/Layout/Node/Container/StackContainerLayoutNode.h"
+#include "Loader/Layout/Node/Container/ScrollableContainerLayoutNode.h"
+#include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
+#include "Loader/Layout/Node/Container/GridContainerLayoutNode.h"
+#include "Loader/Layout/Node/Container/FrameContainerLayoutNode.h"
 #include "Loader/Layout/Node/Misc/SeparatorLayoutNode.h"
 // Control types
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
@@ -13,15 +13,15 @@
 bool ContainerLayoutNode::Static_CreateChild(const HNode* hNodeChild, LayoutNode* lNode, const LayoutNodeInitData& init, bool supportControls, LayoutNode** outControl)
 {
 	if (hNodeChild->mName == "stack")
-		StackLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<StackLayoutNode>(hNodeChild, init), init);
+		StackContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<StackContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "linear")
-		LinearLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearLayoutNode>(hNodeChild, init), init);
+		LinearContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "grid")
-		GridLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridLayoutNode>(hNodeChild, init), init);
+		GridContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "frame")
-		FrameLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<FrameLayoutNode>(hNodeChild, init), init);
+		FrameContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<FrameContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "scrollable")
-		ScrollableLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<ScrollableLayoutNode>(hNodeChild, init), init);
+		ScrollableContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<ScrollableContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "separator")
 		SeparatorLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<SeparatorLayoutNode>(hNodeChild, init), init);
 	else if (supportControls)

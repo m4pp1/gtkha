@@ -1,6 +1,6 @@
 #include "Loader/Main.h"
 #include "Loader/Layout/Layout.h"
-#include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
 #include "Loader/Yaml.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Refresh.h"
@@ -188,13 +188,13 @@ void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
 	LayoutNode* lNode = new LayoutNode(nullptr, init);
 	#else
 	// we can't create an abstract LayoutNode any more, and tbh it was always a bit weird anyway
-	// so let's try creating a LinearLayoutNode, which feels more expected
+	// so let's try creating a LinearContainerLayoutNode, which feels more expected
 	HNode dummy;
 	dummy.mName = "root";
 	dummy.AddKeyValue("orient", "vertical");
 	dummy.AddKeyValue("spacing", "3");
 	//dummy.AddKeyValue("fill", "0");
-	LinearLayoutNode* lNode = new LinearLayoutNode();
+	LinearContainerLayoutNode* lNode = new LinearContainerLayoutNode();
 	bool ok = lNode->Load(&dummy, init);
 	assert(ok);
 	#endif

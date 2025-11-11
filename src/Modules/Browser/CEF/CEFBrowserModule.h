@@ -1,11 +1,11 @@
 #pragma once
 #include "common.h"
 #include "Modules/Browser/BrowserModule.h"
-#include "Loader/Layout/Node/Container/StackLayoutNode.h"
+#include "Loader/Layout/Node/Container/StackContainerLayoutNode.h"
 
 class ChildProcess;
 
-class CEFBrowserModule : public BrowserModule, StackLayoutNode::PageChangedCallback // TODO: file name should match class name
+class CEFBrowserModule : public BrowserModule, StackContainerLayoutNode::PageChangedCallback // TODO: file name should match class name
 {
 public:
 	CEFBrowserModule(const InitParams& initParams);
@@ -15,7 +15,7 @@ public:
 	virtual void DestroyMainWindow() override;
     virtual void PauseToggled() override;
 
-	// StackLayoutNode::PageChangedCallback
+	// StackContainerLayoutNode::PageChangedCallback
 	virtual void OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild) override;
 
 protected:
@@ -30,7 +30,7 @@ private:
 	UIMain* mUIMain = nullptr;
 	GtkWindow* mWindow = nullptr;
 
-	StackLayoutNode* mStackLayoutNode;
+	StackContainerLayoutNode* mStackLayoutNode;
 	LayoutNode* mHostLayoutNode;
 	ChildProcess* mChildProcess = nullptr;
 	bool mWaitingForServer = false;

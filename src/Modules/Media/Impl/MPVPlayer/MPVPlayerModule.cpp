@@ -212,7 +212,7 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 			return;
 		#endif
 
-		mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
+		mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
 		mStackLayoutNode->RegisterPageChangedCallback(this);
 		mMediahostLayoutNode = Main_Search("mediahost");
 		printf("%p, %p\n", mStackLayoutNode, mMediahostLayoutNode);

@@ -2,15 +2,15 @@
 #include "common.h"
 #include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
 
-class LinearLayoutNode : public ContainerLayoutNode
+class ScrollableContainerLayoutNode : public ContainerLayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNodeInitData& init);
+	static void Static_LayoutLoad(const HNode* hNode, ScrollableContainerLayoutNode* lNode, const LayoutNodeInitData& init);
 
-	LinearLayoutNode() : ContainerLayoutNode() {}
+	ScrollableContainerLayoutNode() : ContainerLayoutNode() {}
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
-	static constexpr int Layout_NodeType = 'LINE';
+	static constexpr int Layout_NodeType = 'SCRO';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 protected:
@@ -20,6 +20,6 @@ protected:
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
-	EOrientation mOrientation = EOrientation::Vertical;
-	int mSpacing = 0;
+	bool mHScroll = false;
+	bool mVScroll = false;
 };

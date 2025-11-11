@@ -10,7 +10,7 @@ public:
 	{
 		//GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
 
-		// mainly code moved from: void StackLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
+		// mainly code moved from: void StackContainerLayoutNode::PopulateNodeCustom(GtkUIFactoryState& globals)
 
 		mSidebar = Sidebar::Static_Create();
 
@@ -52,7 +52,7 @@ ret = hbox;
 #else
 		// return the topmost item
 		// the comment about InitAttach() above is correct, but afaics we can just leave globals.mAttachParent unset
-		// as we'll be setting it in StackLayoutNode::PopulateNodePreChildCustom() anyway
+		// as we'll be setting it in StackContainerLayoutNode::PopulateNodePreChildCustom() anyway
 		mWidget = ret;
 #endif		
 	}
@@ -61,7 +61,7 @@ ret = hbox;
 		delete mSidebar;
 	}
 
-	// mainly code from: StackLayoutNode::PopulateNodePreChildCustom()
+	// mainly code from: StackContainerLayoutNode::PopulateNodePreChildCustom()
 	// unusually this also _creates_ controls
 	void ContainerApply(const UIControl& uiControl, const UIStackContainer::Setup& setup)
 	{
@@ -143,7 +143,7 @@ ret = hbox;
 private:
 	static void Static_RowSelected(GtkListBox* listbox, GtkListBoxRow* row, gpointer userData)
 	{
-		// relay the message to StackLayoutNode::Static_Control_Callback()
+		// relay the message to StackContainerLayoutNode::Static_Control_Callback()
 		// - see the note above about the value of mWidget, we'll just pass the object we have to hand.
 		// - the important part is to ensure we pass along the userData originally supplied to our
 		//   ConnectSignals() call (the StackLayoutNode* which needs to respond)

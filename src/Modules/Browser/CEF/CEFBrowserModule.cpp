@@ -22,7 +22,7 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	mUIMain = initMainWindowState.mUIMain;
 	mWindow = initMainWindowState.mWindow;
 
-	mStackLayoutNode = (StackLayoutNode*)Main_Search("stack");
+	mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
 	mStackLayoutNode->RegisterPageChangedCallback(this);
 	mHostLayoutNode = Main_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);

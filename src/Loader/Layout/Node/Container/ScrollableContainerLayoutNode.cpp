@@ -1,6 +1,6 @@
-#include "Loader/Layout/Node/Container/ScrollableLayoutNode.h"
+#include "Loader/Layout/Node/Container/ScrollableContainerLayoutNode.h"
 
-void ScrollableLayoutNode::Static_LayoutLoad(const HNode* hNode, ScrollableLayoutNode* lNode, const LayoutNodeInitData& init)
+void ScrollableContainerLayoutNode::Static_LayoutLoad(const HNode* hNode, ScrollableContainerLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -11,7 +11,7 @@ void ScrollableLayoutNode::Static_LayoutLoad(const HNode* hNode, ScrollableLayou
 	}
 }
 
-bool ScrollableLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
+bool ScrollableContainerLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;
@@ -21,28 +21,28 @@ bool ScrollableLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& in
 	if (const char* value = hNode->GetValue("vscroll"))
 		mVScroll = true;
 
-	assertm(mHScroll || mVScroll, "%s: ScrollableLayoutNode with neither hscroll or vscroll set\n", hNode->GetID());
+	assertm(mHScroll || mVScroll, "%s: ScrollableContainerLayoutNode with neither hscroll or vscroll set\n", hNode->GetID());
 
 	return true;
 }
 
-UIControl* ScrollableLayoutNode::CreateRootControl(UIMain* uiMain)
+UIControl* ScrollableContainerLayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	return uiMain->GetFactory()->CreateScrollableContainer();
 }
 
-UIContainer::Setup* ScrollableLayoutNode::Container_CreateSetup(UIMain* uiMain)
+UIContainer::Setup* ScrollableContainerLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	return new UIScrollableContainer::Setup(mHScroll, mVScroll);
 }
 
-void ScrollableLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void ScrollableContainerLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	UIScrollableContainer::Setup* scrollableSetup = (UIScrollableContainer::Setup*)setup;
 	scrollableSetup->AddChild(childRoot);
 }
 
-void ScrollableLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void ScrollableContainerLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIScrollableContainer*	scrollableContainer = (UIScrollableContainer*)rootControl;
 	UIScrollableContainer::Setup* scrollableSetup = (UIScrollableContainer::Setup*)setup;

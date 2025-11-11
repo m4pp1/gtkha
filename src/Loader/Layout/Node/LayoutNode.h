@@ -111,7 +111,7 @@ protected:
 protected:
 	friend class UINodeMessage;
 	friend class UILayoutNode;
-	friend class LinearLayoutNode;
+	friend class LinearContainerLayoutNode;
 
 	std::string mName; // this is deceptive: since this comes from the node type we serialized, this is actually the node *type*
 	std::string mID;

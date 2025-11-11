@@ -1,14 +1,14 @@
-#include "Loader/Layout/Node/Container/StackLayoutNode.h"
+#include "Loader/Layout/Node/Container/StackContainerLayoutNode.h"
 
-StackLayoutNode* StackLayoutNode::gThis = nullptr;
+StackContainerLayoutNode* StackContainerLayoutNode::gThis = nullptr;
 
-void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNode, const LayoutNodeInitData& init)
+void StackContainerLayoutNode::Static_LayoutLoad(const HNode* hNode, StackContainerLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	lNode->mPageData.resize(hNode->mChildren.size());
 	int childIndex = 0;
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		StackLayoutNode::PageData& pageData = lNode->mPageData[childIndex++];
+		StackContainerLayoutNode::PageData& pageData = lNode->mPageData[childIndex++];
 		if (hNodeChild->GetValue("pageName"))
 		{
 			pageData.mPageName = hNodeChild->GetValue("pageName");
@@ -24,7 +24,7 @@ void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNo
 	}
 }
 
-StackLayoutNode::StackLayoutNode()
+StackContainerLayoutNode::StackContainerLayoutNode()
 	: ContainerLayoutNode()
 {
 	mPackingForParent.mFill = true;
@@ -36,7 +36,7 @@ StackLayoutNode::StackLayoutNode()
 	Exec::RegisterBang("stack_setpage", Bang_SetPage);
 }
 
-StackLayoutNode::~StackLayoutNode()
+StackContainerLayoutNode::~StackContainerLayoutNode()
 {
 	gThis = nullptr;
 }
@@ -45,7 +45,7 @@ StackLayoutNode::~StackLayoutNode()
 // - this could have been accomplished by deriving UIControl instead, 
 //   but containers behave quite differently to UIControls
 //   particularly for this setup
-UIControl* StackLayoutNode::CreateRootControl(UIMain* uiMain)
+UIControl* StackContainerLayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	// arguably this could be achieved with by creating a helper object on the stack
 	UIFactory::CallbackData callbackData;
@@ -61,7 +61,7 @@ UIControl* StackLayoutNode::CreateRootControl(UIMain* uiMain)
 	return container;
 }
 
-UIContainer::Setup* StackLayoutNode::Container_CreateSetup(UIMain* uiMain)
+UIContainer::Setup* StackContainerLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	UIStackContainer::Setup* setup = new UIStackContainer::Setup;
 
@@ -71,7 +71,7 @@ UIContainer::Setup* StackLayoutNode::Container_CreateSetup(UIMain* uiMain)
 	return setup;
 }
 
-void StackLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void StackContainerLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 
@@ -94,7 +94,7 @@ void StackLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* set
 	assert(false); // failed to find childNode
 }
 
-void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void StackContainerLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIStackContainer::Setup* containerSetup = (UIStackContainer::Setup*)setup;
 	UIStackContainer* container = (UIStackContainer*)rootControl;
@@ -102,20 +102,20 @@ void StackLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, 
 	uiMain->ContainerApply(*container, *containerSetup);
 }
 
-void StackLayoutNode::Static_Control_Callback(void* param, UIControl* control)
+void StackContainerLayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
 	// something needs to update the state, this is basic convention of CopyNativeToUIControl()
 	UIMain::TControlArray controls = { control };
 	gUIMain->CopyNativeToUIControl(controls);
 
 	// as we don't have any hefty payload, there's no point involving messaging, we'll process directly:
-	StackLayoutNode* uiNode = (StackLayoutNode*)param;
+	StackContainerLayoutNode* uiNode = (StackContainerLayoutNode*)param;
 	uiNode->ProcessEvent(control);
 
 	// as our ProcessEvent() is so minimal, no need for CopyUIControlToNative()
 }
 
-void StackLayoutNode::ProcessEvent(UIControl* control)
+void StackContainerLayoutNode::ProcessEvent(UIControl* control)
 {
 	// we only have a single control, so don't bother storing UIStackContainer in a member and comparing.
 	// messages don't contain any state, the UIControls just update their own state and call this callback,
@@ -123,7 +123,7 @@ void StackLayoutNode::ProcessEvent(UIControl* control)
 	UIStackContainer* container = (UIStackContainer*)control;
 	mSelection = container->mSelection.Get();
 
-	printf("StackLayoutNode::ProcessEvent() selection %d -> %d\n", mOldSelection, mSelection);
+	printf("StackContainerLayoutNode::ProcessEvent() selection %d -> %d\n", mOldSelection, mSelection);
 
 	if (mSelection != mOldSelection)
 	{
@@ -137,7 +137,7 @@ void StackLayoutNode::ProcessEvent(UIControl* control)
 }
 
 // external mechanism for setting active page
-void StackLayoutNode::SetPage(const char* args)
+void StackContainerLayoutNode::SetPage(const char* args)
 {
 	UIStackContainer* stackControl = (UIStackContainer*)gThis->mControls[0];
 
@@ -149,5 +149,5 @@ void StackLayoutNode::SetPage(const char* args)
 	if (pageIndex != -1)
 		gUIMain->StackSetPageIndex(*stackControl, pageIndex); // indirectly updates UIStackContainer::mSelection via callback
 	else
-		printf("StackLayoutNode::SetPage(%s): unknown page\n", args);
+		printf("StackContainerLayoutNode::SetPage(%s): unknown page\n", args);
 }

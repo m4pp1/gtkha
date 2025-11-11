@@ -2,14 +2,15 @@
 #include "common.h"
 #include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
 
-class GridLayoutNode : public ContainerLayoutNode
+class LinearContainerLayoutNode : public ContainerLayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, struct GridLayoutNode* lNode, const LayoutNodeInitData& init);
+	static void Static_LayoutLoad(const HNode* hNode, LinearContainerLayoutNode* lNode, const LayoutNodeInitData& init);
 
-	GridLayoutNode() : ContainerLayoutNode() {}
+	LinearContainerLayoutNode() : ContainerLayoutNode() {}
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
-	static constexpr int Layout_NodeType = 'GRID';
+	static constexpr int Layout_NodeType = 'LINE';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
 protected:
@@ -19,5 +20,6 @@ protected:
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
-	std::map<LayoutNode*, int> mChildToColumn;
+	EOrientation mOrientation = EOrientation::Vertical;
+	int mSpacing = 0;
 };

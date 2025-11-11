@@ -1,6 +1,6 @@
-#include "Loader/Layout/Node/Container/LinearLayoutNode.h"
+#include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
 
-void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNodeInitData& init)
+void LinearContainerLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearContainerLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
@@ -11,7 +11,7 @@ void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* l
 	}
 }
 
-bool LinearLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
+bool LinearContainerLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;
@@ -28,17 +28,17 @@ bool LinearLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	return true;
 }
 
-UIControl* LinearLayoutNode::CreateRootControl(UIMain* uiMain)
+UIControl* LinearContainerLayoutNode::CreateRootControl(UIMain* uiMain)
 {
 	return uiMain->GetFactory()->CreateBoxContainer(mOrientation);
 }
 
-UIContainer::Setup* LinearLayoutNode::Container_CreateSetup(UIMain* uiMain)
+UIContainer::Setup* LinearContainerLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
 	return new UIBoxContainer::Setup(mSpacing);
 }
 
-void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
+void LinearContainerLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
 {
 	bool packExpand = false;
 	bool packFill = false;
@@ -50,7 +50,7 @@ void LinearLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* se
 	boxSetup->AddChild(childRoot, packExpand, packFill, packPadding);
 }
 
-void LinearLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
+void LinearContainerLayoutNode::Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup)
 {
 	UIBoxContainer*	boxContainer = (UIBoxContainer*)rootControl;
 	UIBoxContainer::Setup* boxSetup = (UIBoxContainer::Setup*)setup;

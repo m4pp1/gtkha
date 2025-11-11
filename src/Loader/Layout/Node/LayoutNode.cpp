@@ -24,7 +24,7 @@ bool LayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 
 	// initial crude packing information
 	// - existing yaml spec is that a node specifies packing for its parent
-	// - this previously only worked on LinearLayoutNode
+	// - this previously only worked on LinearContainerLayoutNode
 	// - roll it out so all nodes can have a 'fill'
 	// - while it seems a bit confusing for the child of a Linear to have the packing struct of the Linear
 	//   it is at least logical

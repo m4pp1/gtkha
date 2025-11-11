@@ -3,13 +3,13 @@
 #include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
 #include "Util/Exec.h"
 
-class StackLayoutNode : public ContainerLayoutNode
+class StackContainerLayoutNode : public ContainerLayoutNode
 {
 public:
-	static void Static_LayoutLoad(const HNode* hNode, struct StackLayoutNode* lNode, const LayoutNodeInitData& init);
+	static void Static_LayoutLoad(const HNode* hNode, struct StackContainerLayoutNode* lNode, const LayoutNodeInitData& init);
 
-	StackLayoutNode();
-	~StackLayoutNode();
+	StackContainerLayoutNode();
+	~StackContainerLayoutNode();
 
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
@@ -44,7 +44,7 @@ private:
 	int mOldSelection = -1;
 	int mSelection = -1;
 
-	static StackLayoutNode* gThis;
+	static StackContainerLayoutNode* gThis;
 	static int Bang_SetPage(const char* args, Exec::TStringArray* outStrings)
 	{
 		if (gThis)
