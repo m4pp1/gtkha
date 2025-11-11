@@ -1,11 +1,11 @@
 #pragma once
-#include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/Container/GTKUIContainer.h"
 
-class GtkUIFrame : public GtkUIControl
+class GtkUIFrame : public GtkUIContainer
 {
 public:
 	GtkUIFrame(const GtkUIFactoryState& globals, const UIFrameContainer& uiState)
-		: GtkUIControl(globals, uiState)
+		: GtkUIContainer(globals, uiState)
 	{
 		GtkWidget* frame = gtk_frame_new(nullptr);
 
@@ -21,21 +21,11 @@ public:
 		const UIFrameContainer& uiState = (const UIFrameContainer&)uiControl;
 		//GtkFrame* parentWidget = GTK_FRAME(mWidget);
 
-		for(const UIContainer::Setup::Child& child : setup.mChildren)
+		ChildIter<UIFrameContainer::Setup::Packing> iter(setup);
+		while(iter.Next())
 		{
-			UIControl* childControl = child.mControl;
-			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
-			GtkWidget* childWidget = childNative->GetWidget();
-
-			gtk_container_add(GTK_CONTAINER(mWidget), childWidget);
-
-			childNative->SetNeedsAdd(false);
+			gtk_container_add(GTK_CONTAINER(mWidget), iter.mWidget);
 		}
-	}
-
-	virtual bool IsContainer() const override
-	{
-		return true;
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override

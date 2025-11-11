@@ -1,11 +1,11 @@
 #pragma once
-#include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/Container/GTKUIContainer.h"
 
-class GtkUIGridContainer : public GtkUIControl
+class GtkUIGridContainer : public GtkUIContainer
 {
 public:
 	GtkUIGridContainer(const GtkUIFactoryState& globals, const UIGridContainer& uiState)
-		: GtkUIControl(globals, uiState)
+		: GtkUIContainer(globals, uiState)
 	{
 		GtkWidget* grid = gtk_grid_new();
 
@@ -31,38 +31,22 @@ public:
 		for(int i = 0; i < numColumns; ++i)
 			row.push_back(0);
 
-		for(const UIContainer::Setup::Child& child : setup.mChildren)
+		ChildIter<UIGridContainer::Setup::CellPacking> iter(setup);
+		while(iter.Next())
 		{
-			UIControl* childControl = child.mControl;
-			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
-			GtkWidget* childWidget = childNative->GetWidget();
-
 			// https://stackoverflow.com/questions/19072217/python3-gtk3-gtkgrid-expanding
 			// we'd like children of the grid (the cells) to expand by default, otherwise 
 			// - the grid doesn't fill its parent
 			// - it's not possible to set things to expand deeper down
-			gtk_widget_set_hexpand(childWidget, TRUE);
+			gtk_widget_set_hexpand(iter.mWidget, TRUE);
 
-			UIGridContainer::Setup::CellPacking& packing = *((UIGridContainer::Setup::CellPacking*)child.mPacking);
-			int colIdx = packing.mColumn;
+			int colIdx = iter.mPacking->mColumn;
 			int rowIdx = row[colIdx];
 
-			// see comment in GtkUIBoxContainer::ApplyLayout()
-			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
-			assert(!childParent);
-
-			gtk_grid_attach(parentWidget, childWidget, colIdx, rowIdx, 1, 1);
-
-			childNative->SetNeedsAdd(false);
+			gtk_grid_attach(parentWidget, iter.mWidget, colIdx, rowIdx, 1, 1);
 
 			// increase column for this row
 			row[colIdx]++;
 		}
 	}
-
-	virtual bool IsContainer() const override
-	{
-		return true;
-	}
 };
-

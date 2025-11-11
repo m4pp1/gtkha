@@ -1,11 +1,11 @@
 #pragma once
-#include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/Container/GTKUIContainer.h"
 
-class GtkUIScrollableContainer : public GtkUIControl
+class GtkUIScrollableContainer : public GtkUIContainer
 {
 public:
 	GtkUIScrollableContainer(const GtkUIFactoryState& globals, const UIScrollableContainer& uiState)
-		: GtkUIControl(globals, uiState)
+		: GtkUIContainer(globals, uiState)
 	{
 		GtkWidget* widget = gtk_scrolled_window_new(nullptr, nullptr);
 
@@ -30,20 +30,10 @@ public:
 		assert(setup.mChildren.size() == 1);
 
 		GtkContainer* container = GTK_CONTAINER(mWidget);
-		for(const UIContainer::Setup::Child& child : setup.mChildren)
+		ChildIter<UIScrollableContainer::Setup::Packing> iter(setup);
+		while(iter.Next())
 		{
-			UIControl* childControl = child.mControl;
-			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
-			GtkWidget* childWidget = childNative->GetWidget();
-
-			gtk_container_add(container, childWidget);
-
-			childNative->SetNeedsAdd(false);
+			gtk_container_add(container, iter.mWidget);
 		}
-	}
-
-	virtual bool IsContainer() const override
-	{
-		return true;
 	}
 };

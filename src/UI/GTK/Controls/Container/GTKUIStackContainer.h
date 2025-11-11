@@ -1,12 +1,12 @@
 #pragma once
-#include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/Controls/Container/GTKUIContainer.h"
 #include "UI/GTK/Controls/Util/Sidebar.h"
 
-class GtkUIStackContainer : public GtkUIControl
+class GtkUIStackContainer : public GtkUIContainer
 {
 public:
 	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState)
-		: GtkUIControl(globals, uiState)
+		: GtkUIContainer(globals, uiState)
 	{
 		//GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
 
@@ -89,26 +89,18 @@ ret = hbox;
 
 		// iterate children and add them to their corresponding page
 		// (afaics the children are also containers; grid or linear)
-		for(const UIContainer::Setup::Child& child : setup.mChildren)
+		ChildIter<UIStackContainer::Setup::PagePacking> iter(setup);
+		while(iter.Next())
 		{
-			UIControl* childControl = child.mControl;
-			GtkUIControl* childNative = (GtkUIControl*)childControl->mImpl;
-			GtkWidget* childWidget = childNative->GetWidget();
-
-			UIStackContainer::Setup::PagePacking& packing = *((UIStackContainer::Setup::PagePacking*)child.mPacking);
-			GtkWidget* parentWidget = mPageBox[packing.mPageIndex];
-
-			// see comment in GtkUIBoxContainer::ApplyLayout()
-			GtkWidget* childParent = gtk_widget_get_parent(childWidget);
-			assert(!childParent);
+			GtkWidget* parentWidget = mPageBox[iter.mPacking->mPageIndex];
 
 			#if 0
-			gtk_container_add(GTK_CONTAINER(parentWidget), childWidget);
+			gtk_container_add(GTK_CONTAINER(parentWidget), iter.mWidget);
 			#else
 			if (GTK_IS_BOX(parentWidget))
-				gtk_box_pack_start(GTK_BOX(parentWidget), childWidget, true, true, 0);
+				gtk_box_pack_start(GTK_BOX(parentWidget), iter.mWidget, true, true, 0);
 			else
-				gtk_container_add(GTK_CONTAINER(parentWidget), childWidget);
+				gtk_container_add(GTK_CONTAINER(parentWidget), iter.mWidget);
 			#endif
 		}
 	}
@@ -129,11 +121,6 @@ ret = hbox;
 		// - we'd also normally connect this to mWidget, but that is our hbox
 		//   and we're actually interested in hooking the listbox
 		g_signal_connect(mSidebar->mListbox, "row_selected", G_CALLBACK(Static_RowSelected), callbackData);
-	}
-
-	virtual bool IsContainer() const override
-	{
-		return true;
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override
