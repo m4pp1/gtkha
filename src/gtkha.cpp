@@ -109,13 +109,6 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	}
 	#endif
 	
-	GtkSettings* settings = gtk_settings_get_default();
-	gboolean touchScreenMode = 12;
-	g_object_get(settings, "gtk-touchscreen-mode", &touchScreenMode, NULL);
-	g_object_set(settings, "gtk-touchscreen-mode", TRUE, NULL);
-	g_object_get(settings, "gtk-touchscreen-mode", &touchScreenMode, NULL);
-
-
 	// create window to fill workspace
 	// note: workarea is just fullscreen area under wayland
 	GdkDisplay* display = gdk_display_get_default();
