@@ -1,16 +1,10 @@
 #include "Loader/Layout/Node/Container/LinearLayoutNode.h"
-#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 void LinearLayoutNode::Static_LayoutLoad(const HNode* hNode, LinearLayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		if (Static_CreateChild(hNodeChild, lNode, init))
-			;
-		else if (UILayoutNode::Static_SupportsName(hNodeChild))
-			UILayoutNode::Static_Create(hNodeChild, lNode, init);
-		else if (DeviceLayoutNode* lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeChild, init))
+		if (Static_CreateChild(hNodeChild, lNode, init, true, nullptr))
 			;
 		else
 			LayoutLoad_Fail(hNodeChild);

@@ -5,7 +5,7 @@ void FrameLayoutNode::Static_LayoutLoad(const HNode* hNode, FrameLayoutNode* lNo
 {
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		if (Static_CreateChild(hNodeChild, lNode, init))
+		if (Static_CreateChild(hNodeChild, lNode, init, true, nullptr))
 			;
 		else
 			LayoutLoad_Fail(hNodeChild);

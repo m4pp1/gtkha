@@ -1,6 +1,4 @@
 #include "Loader/Layout/Node/Container/GridLayoutNode.h"
-#include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
 
 void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode, const LayoutNodeInitData& init)
 {
@@ -12,11 +10,7 @@ void GridLayoutNode::Static_LayoutLoad(const HNode* hNode, GridLayoutNode* lNode
 		{
 			LayoutNode* lChildNode = nullptr;
 
-			if (Static_CreateChild(hNodeCell, lNode, init))
-				;
-			else if (UILayoutNode::Static_SupportsName(hNodeCell))
-				lChildNode = UILayoutNode::Static_Create(hNodeCell, lNode, init);
-			else if (lChildNode = lNode->CreateChild<DeviceLayoutNode>(hNodeCell, init))
+			if (Static_CreateChild(hNodeCell, lNode, init, true, &lChildNode))
 				;
 			else
 				LayoutLoad_Fail(hNodeCell);

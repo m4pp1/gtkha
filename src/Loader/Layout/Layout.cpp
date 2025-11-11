@@ -17,7 +17,7 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 
 	for(const HNode* hNodeChild : hNode->mChildren)
 	{
-		if (ContainerLayoutNode::Static_CreateChild(hNodeChild, lNode, init))
+		if (ContainerLayoutNode::Static_CreateChild(hNodeChild, lNode, init, false, nullptr))
 			;
 		else
 			LayoutLoad_Fail(hNodeChild);

@@ -17,7 +17,7 @@ void StackLayoutNode::Static_LayoutLoad(const HNode* hNode, StackLayoutNode* lNo
 		else
 			assertm(false, "children of stack should have pageName");
 
-		if (Static_CreateChild(hNodeChild, lNode, init))
+		if (Static_CreateChild(hNodeChild, lNode, init, false, nullptr))
 			;
 		else
 			LayoutLoad_Fail(hNodeChild);
