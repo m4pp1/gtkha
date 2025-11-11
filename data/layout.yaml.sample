@@ -269,8 +269,11 @@ stack:
       orient: horizontal
       fillparent: true # fill vertically
 
-      # buttons ...
+      # scrollable set of...
       scrollable:
+        vscroll: true
+
+        # buttons...
         linear:
           button:
             label: unload

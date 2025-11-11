@@ -455,7 +455,11 @@ struct UIScrollableContainer : UIContainer
 
 	struct Setup : UIContainer::Setup
 	{
-		Setup() {}
+		Setup(const bool hScroll, const bool vScroll)
+			: mHScroll(hScroll)
+			, mVScroll(vScroll)
+		{
+		}
 
 		void AddChild(UIControl* control)
 		{
@@ -466,6 +470,9 @@ struct UIScrollableContainer : UIContainer
 			assert(mChildren.size() == 0); // per FrameContainer, we only accept a single child
 			mChildren.push_back(child);
 		}
+
+		const bool mHScroll;
+		const bool mVScroll;
 	};
 };
 

@@ -32,6 +32,13 @@ bool ScrollableLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& in
 	if (!LayoutNode::Load(hNode, init))
 		return false;
 
+	if (const char* value = hNode->GetValue("hscroll"))
+		mHScroll = true;
+	if (const char* value = hNode->GetValue("vscroll"))
+		mVScroll = true;
+
+	assertm(mHScroll || mVScroll, "%s: ScrollableLayoutNode with neither hscroll or vscroll set\n", hNode->GetID());
+
 	return true;
 }
 
@@ -42,7 +49,7 @@ UIControl* ScrollableLayoutNode::CreateRootControl(UIMain* uiMain)
 
 UIContainer::Setup* ScrollableLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
-	return new UIScrollableContainer::Setup();
+	return new UIScrollableContainer::Setup(mHScroll, mVScroll);
 }
 
 void ScrollableLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)

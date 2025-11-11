@@ -21,4 +21,6 @@ protected:
 	virtual void Container_Apply(UIMain* uiMain, UIContainer* rootControl, UIContainer::Setup* setup) override;
 
 private:
+	bool mHScroll = false;
+	bool mVScroll = false;
 };

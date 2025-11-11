@@ -9,12 +9,6 @@ public:
 	{
 		GtkWidget* widget = gtk_scrolled_window_new(nullptr, nullptr);
 
-		// TODO: don't just force vertical scrolling
-		gtk_scrolled_window_set_policy(
-			GTK_SCROLLED_WINDOW(widget),
-			GTK_POLICY_NEVER,
-			GTK_POLICY_AUTOMATIC);
-
 		mWidget = widget;
 	}
 
@@ -22,6 +16,11 @@ public:
 	{
 		const UIScrollableContainer& uiState = (const UIScrollableContainer&)uiControl;
 		//GtkFrame* parentWidget = GTK_FRAME(mWidget);
+
+		gtk_scrolled_window_set_policy(
+			GTK_SCROLLED_WINDOW(mWidget),
+			setup.mHScroll ? GTK_POLICY_AUTOMATIC : GTK_POLICY_NEVER,
+			setup.mVScroll ? GTK_POLICY_AUTOMATIC : GTK_POLICY_NEVER);
 
 		// https://docs.gtk.org/gtk3/class.ScrolledWindow.html
 		// - "GtkScrolledWindow is a container that accepts a single child..."
