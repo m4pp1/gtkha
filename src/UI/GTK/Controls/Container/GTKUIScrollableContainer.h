@@ -26,6 +26,8 @@ public:
 		// - "GtkScrolledWindow is a container that accepts a single child..."
 		// - fail early, instead of with the confusing: 
 		//   gtk_scrolled_window_add: assertion 'child_widget == NULL' failed
+		// - zero children is actually acceptable, but likely it won't consume any area
+		//   so probably also isn't what you want
 		assert(setup.mChildren.size() == 1);
 
 		GtkContainer* container = GTK_CONTAINER(mWidget);

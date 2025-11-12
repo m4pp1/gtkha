@@ -206,12 +206,9 @@ stack:
       #   (and therefore its own bounds) rather than sharing one with the parent and the rest of the hierarchy.
       #   i can't see anything which clearly states which widgets get windows other than labels dont, buttons do
       #   http://ebook.pldworld.com/-huihoo-/book/gtk%2B-gnome-application-development/sec-gdkwindow.html
-      scrollable:
-        vscroll: 1
-        fillparent: true # ensure mediahost (which has mParentFill) will fill horizontally
-
-        mediahost:
-          alias: mediahost
+      mediahost:
+        alias: mediahost
+        fillparent: true # we could set mPackingForParent.mFill. yaml solution seems clearer
 
   grid:
     pageName: Camera

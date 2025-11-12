@@ -30,5 +30,6 @@ private:
 	static int Bang_DebugLog(const char* args, Exec::TStringArray* outStrings);
 
 private:
-	MediaModule&    mMedia;
+	MediaModule& mMedia;
+	UIScrollableContainer* mScrollable;
 };

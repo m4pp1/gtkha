@@ -5,12 +5,6 @@
 //
 //
 
-// - i'd thought we need the frame to consume area, but it's seems to work ok without it
-//   and (when mpv embedding works) the frame contents is trashed the moment we embed
-//   so it's not really worth having it
-// - however, if we can find a better type, then we might want to use it here in place of frame
-//#define USE_FRAME
-
 MediaHostUILayoutNode* MediaHostUILayoutNode::gThis = nullptr;
 
 MediaHostUILayoutNode::MediaHostUILayoutNode()
@@ -25,14 +19,7 @@ MediaHostUILayoutNode::MediaHostUILayoutNode()
 
 unsigned long MediaHostUILayoutNode::GetWindowID() const
 {
-#ifdef USE_FRAME
-	unsigned long widRoot  = gUIMain->GetWindowID(mControls[0]);
-	unsigned long widFrame = gUIMain->GetWindowID(mControls[1]);
-
-	return widFrame;
-#else
-	return gUIMain->GetWindowID(mControls[0]);
-#endif	
+	return gUIMain->GetWindowID(mScrollable);
 }
 
 // irritatingly we can't just log in PostAttach(), as we might not be the focussed stack page
@@ -45,15 +32,22 @@ int MediaHostUILayoutNode::Bang_DebugLog(const char* args, Exec::TStringArray* o
 	return 0;
 }
 
+// our outer Linear doesn't create a GtkWidgets with a GdkWindow
 void MediaHostUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-#ifdef USE_FRAME
+	// create a frame, so we have something with some area
 	UIFrameContainer* frame = uiFactory->CreateFrameContainer();
+	#if 0 // this is nice in theory, but mpv window corrupts the text
 	frame->mLabel.Set("No media playing");
+	#endif
 	frame->mParentFill = true;
-#else
-	// we don't (currently) need any controls
-#endif	
+
+	// and wrap it in a widget which we know does create a GdkWindow
+	UIScrollableContainer::Setup setup(false, true);
+	setup.AddChild(frame);
+
+	mScrollable = uiFactory->CreateScrollableContainer(&setup);
+	mScrollable->mParentFill = true;
 }
 
 void MediaHostUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
