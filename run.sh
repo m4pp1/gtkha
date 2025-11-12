@@ -8,4 +8,4 @@ echo "running..."
 killall gtkha
 
 # note GTK_THEME=, see THEME.md
-WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GTK_THEME="Dracula" ./remote.sh
+GDK_BACKEND=x11 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GTK_THEME="Dracula" ./remote.sh
