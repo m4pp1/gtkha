@@ -5,6 +5,8 @@
 #include "Util/Exec.h"
 #include <mpv/client.h>
 
+class MediaHostUILayoutNode;
+
 class MPVPlayerModule : public MediaPlayerModule, StackContainerLayoutNode::PageChangedCallback
 {
 public:
@@ -59,6 +61,9 @@ private:
 	__int64_t mSetTimePosQueued = -1;
 
 	StackContainerLayoutNode* mStackLayoutNode;
-	LayoutNode* mMediahostLayoutNode;
+	MediaHostUILayoutNode* mMediahostLayoutNode;
+	bool mCheckedForEmbedding = false;
+	__int64_t mWindowID = -1;
+	bool mCanEmbed = false;
 	bool mPlayingVideo = false;
 };

@@ -162,6 +162,7 @@ stack:
 
     # container
     linear:
+      fillparent: true # ensures mediahost fills vertically
       orient: horizontal
 
       # buttons
@@ -199,10 +200,18 @@ stack:
         #  frequency: 60.0
         #  sizex: 64
         #  sizey: 60
+
       # host
-      mediahost:
-        alias: mediahost
-        fillparent: true
+      # - note: wrapping in a scrollable is a clunky way of ensuring our mediahost window gets its own GdkWindow
+      #   (and therefore its own bounds) rather than sharing one with the parent and the rest of the hierarchy.
+      #   i can't see anything which clearly states which widgets get windows other than labels dont, buttons do
+      #   http://ebook.pldworld.com/-huihoo-/book/gtk%2B-gnome-application-development/sec-gdkwindow.html
+      scrollable:
+        vscroll: 1
+        fillparent: true # ensure mediahost (which has mParentFill) will fill horizontally
+
+        mediahost:
+          alias: mediahost
 
   grid:
     pageName: Camera

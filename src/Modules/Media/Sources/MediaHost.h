@@ -17,6 +17,8 @@ public:
 
 	MediaHostUILayoutNode();
 
+	unsigned long GetWindowID() const;
+
 protected:
 	// UILayoutNode
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;

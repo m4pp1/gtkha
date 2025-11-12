@@ -1,4 +1,5 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
+#include "Modules/Media/Sources/MediaHost.h"
 #include "Loader/Main.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Defines.h"
@@ -177,7 +178,7 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 		*/
 		const char* title = "gtkha mpv";
 		if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
-			return;	
+			return;
 
 		#if 0 // it can be forced on top, but not via these means, you can select from the windows alt-space menu
 		      // https://www.reddit.com/r/mpv/comments/ribu6d/some_way_to_make_mpv_be_always_on_top_when/
@@ -214,7 +215,7 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 
 		mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
 		mStackLayoutNode->RegisterPageChangedCallback(this);
-		mMediahostLayoutNode = Main_Search("mediahost");
+		mMediahostLayoutNode = (MediaHostUILayoutNode*)Main_Search("mediahost");
 		printf("%p, %p\n", mStackLayoutNode, mMediahostLayoutNode);
 	}
 
@@ -417,7 +418,7 @@ void MPVPlayerModule::Main_Tick()
 			}
 			break;
 		case MPV_EVENT_VIDEO_RECONFIG:
-			if (NoisyMPV) printf("mpv event: audio reconfig\n");
+			if (NoisyMPV) printf("mpv event: video reconfig\n");
 			break;
 		case MPV_EVENT_AUDIO_RECONFIG:
 			if (NoisyMPV) printf("mpv event: audio reconfig\n");
@@ -695,17 +696,52 @@ void MPVPlayerModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 
 	assert(oldChild != newChild);
 
+	if (newChild && newChild->ContainsChild(mMediahostLayoutNode) && !mCheckedForEmbedding)
+	{
+		// attempts to read a nodes window id will definitely fail if the window hasn't been 'realized' yet.
+		// this happens the first time the controls become visible afaics
+		mCheckedForEmbedding = true;
+
+		mWindowID = mMediahostLayoutNode->GetWindowID();
+		mCanEmbed = (mWindowID != -1);
+
+		if (mCanEmbed)
+		{
+			// we can embed, so setup mpv for embedded video
+			Ok(mpv_set_property(mContext, "wid", MPV_FORMAT_INT64, &mWindowID));
+
+			// allow window resize (previously disabled)
+			int resize = true;
+			if (!Ok(mpv_set_option(mContext, "auto-window-resize", MPV_FORMAT_FLAG, &resize)))
+				return;
+
+			// set context
+			const char* gpuContext = "x11vk,x11egl"; // or x11 although "This is a fallback only, and should not be normally used."
+			if (!Ok(mpv_set_option(mContext, "gpu-context", MPV_FORMAT_STRING, &gpuContext)))
+				return;
+		}
+	}
+
 	if (mPlayingVideo)
 	{
 		if (newChild && newChild->ContainsChild(mMediahostLayoutNode))
 		{
-			printf("show\n");
-			EnableVideo(true);
+			mWindowID = mMediahostLayoutNode->GetWindowID();
+			mCanEmbed = (mWindowID != -1);
+
+			if (mCanEmbed == false)
+			{
+				printf("show\n");
+				EnableVideo(true);
+			}
 		}
 		else if (oldChild && oldChild->ContainsChild(mMediahostLayoutNode))
 		{
-			printf("hide\n");
-			EnableVideo(false);
+			if (mCanEmbed == false)
+			{
+				printf("hide\n");
+				EnableVideo(false);
+			}
 		}
 	}
 }

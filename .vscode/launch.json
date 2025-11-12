@@ -78,6 +78,11 @@
                     "name": "GTK_TEST_TOUCHSCREEN",
                     "value": "1"
                 },
+                // experimenting with mpv embedding
+                /*{
+                    "name": "GDK_BACKEND",
+                    "value": "x11"
+                }*/
             ],
             "cwd": "${workspaceFolder}",
             // be able to see stl types in debugger

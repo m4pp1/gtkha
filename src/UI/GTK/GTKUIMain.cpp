@@ -141,6 +141,22 @@ public:
 		native->DebugLogDimensions();
 	}
 
+	virtual unsigned long GetWindowID(UIControl* control) override
+	{
+		GtkUIControl* native = (GtkUIControl*)control->mImpl;
+		GtkWidget* gtkWidget = native->GetWidget();
+
+		// ensure widget is realized before we call gtk_widget_get_window()
+		// otherwise we'll definitely get null
+		assert(gtk_widget_get_realized(gtkWidget)); 
+		
+		GdkWindow* gdkWindow = gtk_widget_get_window(gtkWidget);
+		if (GDK_IS_X11_WINDOW(gdkWindow))
+			return GDK_WINDOW_XID(gdkWindow);
+
+		return -1;
+	}
+
 	// when a browser is up this can seems to cause cycles in GtkKeyPressed()
 	// eg. keyval = GDK_KEY_Z
 	virtual void SendKey(UIControl* control, uint keyval) override
