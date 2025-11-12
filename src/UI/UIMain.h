@@ -15,6 +15,8 @@ public:
 	UIMain() {}
 	virtual ~UIMain() {}
 
+	virtual void DebugLogBackend() = 0; // call from GtkActivate()
+
 	typedef std::vector<UIControl*> TControlArray;
 
 	virtual bool ControlNeedsContainerAdd(UIControl* control) const = 0;

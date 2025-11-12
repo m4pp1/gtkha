@@ -85,6 +85,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	UIMain* uiMain = (UIMain*)user_data;
 
 	printf("GtkActivate\n");
+	uiMain->DebugLogBackend();
 
 	// match pi dimensions for testing
 	int width = 800, height = 444;

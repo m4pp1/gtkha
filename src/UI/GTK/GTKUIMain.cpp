@@ -8,6 +8,8 @@
 #include "UI/GTK/Controls/Container/GTKUIScrollableContainer.h"
 #include "UI/GTK/Controls/GTKUIImage.h"
 #include <gdk/gdkkeysyms.h> // for GDK_KEY_*
+#include <gdk/gdkx.h>
+#include <gdk/gdkwayland.h>
 
 class GtkUIMain : public UIMain
 {
@@ -21,6 +23,21 @@ public:
 	~GtkUIMain()
 	{
 		delete mFactory;
+	}
+
+	// backend already decided by this point, per https://docs.gtk.org/gdk3/class.DisplayManager.html
+	// backend can be forced via env, eg. GDK_BACKEND=x11 ./run.sh
+	virtual void DebugLogBackend()
+	{
+		GdkDisplay* gdkDisplay = gdk_display_get_default();
+
+		const char* name = "unknown";
+		if (GDK_IS_X11_DISPLAY(gdkDisplay))
+			name = "x11";
+		else if (GDK_IS_WAYLAND_DISPLAY(gdkDisplay))
+			name = "wayland";
+
+		printf("GDK backend: %s\n", name);
 	}
 
 	virtual bool ControlNeedsContainerAdd(UIControl* control) const override
