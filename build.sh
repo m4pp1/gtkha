@@ -21,10 +21,14 @@
 # prebuild...
 # running a script doesn't change cwd to the folder it is inside
 # and since the script contains paths relative to the script we need this
-echo "Configuring weather module"
-pushd scripts > /dev/null
-./setupWeather.py
-popd > /dev/null
+if [ ! -f src/Modules/OpenMeteo/WeatherDescriptions.h ]; then
+	echo "Configuring weather module: due to missing files"
+	pushd scripts > /dev/null
+	./setupWeather.py
+	popd > /dev/null
+else
+	echo "Skipping weather configure: see script source if build issues with WeatherDescriptions"
+fi
 
 # actual build
 cmake --build .
