@@ -21,6 +21,13 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 
 	initParams.mModuleConfig.GetBool("reload_playlist", mReloadPlaylist);
 
+	// default to gpu, but can override
+	// to get a list of supported VOs run mpv standalone with
+	// --vo=help
+	mVO = "gpu";
+	if (const char* vo = initParams.mModuleConfig.GetValue("vo"))
+		mVO = vo;
+
 	RegisterForTick(initParams.mRefreshHandler);
 
 	unsigned long version = mpv_client_api_version();
@@ -81,7 +88,7 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 
 		// force gpu render?
 		// and hwdec?
-		SetPropertyString("vo", "gpu");
+		SetPropertyString("vo", mVO.c_str());
 
 		// by default mpv inhibits the screensaver during playback
 		// i'd rather manage that myself
@@ -401,6 +408,20 @@ void MPVPlayerModule::Main_Tick()
 
 				mPlayQueued = false;
 			}
+
+			{
+				// there will be some reconfiguring *after* this point, 
+				// visible if we enable the logs,
+				// but this should give the gist
+				std::string vo, gpucontext("-"), ao;
+				GetPropertyString("current-vo", vo);
+				if (vo == "gpu")
+					GetPropertyString("current-gpu-context", gpucontext);
+				GetPropertyString("current-ao", ao);
+				printf("mpv: vo=%s gpu-context=%s ao=%s\n", 
+					vo.c_str(), gpucontext.c_str(), ao.c_str());
+			}
+
 			break;
 		case MPV_EVENT_VIDEO_RECONFIG:
 			if (NoisyMPV) printf("mpv event: video reconfig\n");
