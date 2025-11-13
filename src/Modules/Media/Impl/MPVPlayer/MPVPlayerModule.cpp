@@ -3,6 +3,7 @@
 #include "Loader/Main.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Defines.h"
+#include "Util/Log.h"
 
 REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 
@@ -53,6 +54,8 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 		mpv_request_log_messages(mContext, "v"); // (from .h) Valid log levels: no fatal error warn info v debug trace
 		#endif
 	}
+	else
+		mpv_request_log_messages(mContext, "warn");
 
 	if (UseVideo == false)
 	{
@@ -364,7 +367,10 @@ void MPVPlayerModule::Main_Tick()
 		case MPV_EVENT_LOG_MESSAGE:
 			{
 				mpv_event_log_message* data = (mpv_event_log_message*)event->data;
-				if (NoisyMPV) printf("mpv event: log [%s][%s]%s", data->prefix, data->level, data->text);
+				if (data->log_level <= MPV_LOG_LEVEL_WARN)
+					warn("mpv event: log [%s][%s]%s", data->prefix, data->level, data->text);
+				else if (NoisyMPV) 
+					printf("mpv event: log [%s][%s]%s", data->prefix, data->level, data->text);
 			}
 			break;
 		case MPV_EVENT_IDLE:
