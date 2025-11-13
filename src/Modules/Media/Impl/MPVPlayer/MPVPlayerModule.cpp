@@ -37,10 +37,10 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	if (NoisyMPV)
 	{
 		#if 0 // log to terminal
-	    mpv_set_option_string(mContext, "terminal", "yes");
+		SetPropertyString("terminal", "yes");
 
 		// log level: https://mpv.io/manual/stable/#terminal
-		if (!Ok(mpv_set_option_string(mContext, "msg-level", "all=v")))
+		if (!SetPropertyString("msg-level", "all=v"))
 			printf("mpv: failed setting log level\n");
 		#elif 1 // log via events
 		mpv_request_log_messages(mContext, "v"); // (from .h) Valid log levels: no fatal error warn info v debug trace
@@ -50,46 +50,42 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	if (UseVideo == false)
 	{
 		// disable external window
-		const char* no = "no";
-		if (!Ok(mpv_set_option(mContext, "audio-display", MPV_FORMAT_STRING, &no)))
+
+		if (!SetPropertyString("audio-display", "no"))
 			return;
+
 		EnableVideo(false);
-		if (!Ok(mpv_set_option(mContext, "terminal", MPV_FORMAT_STRING, &no)))
+
+		if (!SetPropertyString("terminal", "no"))
 			return;
 	}
 	else
 	{
 		// do various mad things to external window. for any to work, we must queue on startup
-		const char* yes = "yes";
-		if (!Ok(mpv_set_option(mContext, "idle", MPV_FORMAT_STRING, &yes)))
+
+		// idle instead of quitting on stop
+		if (!SetPropertyString("idle", "yes"))
 			return;
 
-		if (!Ok(mpv_set_option(mContext, "osc", MPV_FORMAT_STRING, &yes)))
-			return;
+		// load on-screen-controller
+		SetPropertyString("osc", "yes");
 
-		const char* level = "3";
-		if (!Ok(mpv_set_option(mContext, "osd-level", MPV_FORMAT_STRING, &level)))
-			return;
+		// 0:disabled, 1:enabled-triggers on action, 2:enabled+current time 3:enabled+--osf-status-msg
+		SetPropertyString("osd-level", "3");
 
-		const char* scale = "0.5";
-		if (!Ok(mpv_set_option(mContext, "window-scale", MPV_FORMAT_STRING, &scale)))
-			return;
+		// reduce scale, strictly this is redundant as the window should be sized via embedding or rc.xml
+		SetPropertyString("window-scale", "0.5");
 
 		// doesn't help
-		if (!Ok(mpv_set_option(mContext, "keep-open", MPV_FORMAT_STRING, &yes)))
-			return;
+		SetPropertyString("keep-open", "yes");
 
 		// force gpu render?
-		const char* vo = "gpu";
-		if (!Ok(mpv_set_option(mContext, "vo", MPV_FORMAT_STRING, &vo)))
-			return;
 		// and hwdec?
+		SetPropertyString("vo", "gpu");
 
 		// by default mpv inhibits the screensaver during playback
 		// i'd rather manage that myself
-		const char* saver = "no";
-		if (!Ok(mpv_set_option(mContext, "stop-screensaver", MPV_FORMAT_STRING, &saver)))
-			return;
+		SetPropertyString("stop-screensaver", "no");
 	}
 
 	if (!Ok(mpv_initialize(mContext)))
@@ -176,41 +172,30 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 				</windowRules>
 			</openbox_config>
 		*/
-		const char* title = "gtkha mpv";
-		if (!Ok(mpv_set_option(mContext, "title", MPV_FORMAT_STRING, &title)))
-			return;
+		SetPropertyString("title", "gtkha mpv");
 
 		#if 0 // it can be forced on top, but not via these means, you can select from the windows alt-space menu
 		      // https://www.reddit.com/r/mpv/comments/ribu6d/some_way_to_make_mpv_be_always_on_top_when/
-		int ontop = true;
-		if (!Ok(mpv_set_option(mContext, "ontop", MPV_FORMAT_FLAG, &ontop)))
-			return;
+		SetPropertyBool(ontop, true);
 		#endif
 
 		#if 0 // none of these work. i'd expect size to be tricky because wayland, but both fail
-		const char* dimensions = "80x60";
-		const char* position = "0:0";
-		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &dimensions)))
+		if (!SetPropertyString("geometry", "80x60"))
 			return;
-		if (!Ok(mpv_set_option(mContext, "geometry", MPV_FORMAT_STRING, &position)))
+		if (!SetPropertyString("geometry", "0:0"))
 			return;
 		#endif
 
 		#if 1
 		// prevent window size being messed with (when we change video stream)
-		int resize = false;
-		if (!Ok(mpv_set_option(mContext, "auto-window-resize", MPV_FORMAT_FLAG, &resize)))
-			return;
+		// - my chromebook currently doesn't have this
+		SetPropertyBool("auto-window-resize", false);
 
 		// aspect of window will be ignored, will insert black bars as required
-		int keepAspect = false;
-		if (!Ok(mpv_set_option(mContext, "keepaspect-window", MPV_FORMAT_FLAG, &keepAspect)))
-			return;
+		SetPropertyBool("keepaspect-window", false);
 
 		// remove the border (critically: the title, which would bloat the window beyond what we specify in rc.xml)
-		int border = false;
-		if (!Ok(mpv_set_option(mContext, "border", MPV_FORMAT_FLAG, &border)))
-			return;
+		SetPropertyBool("border", false);
 		#endif
 
 		mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
@@ -225,7 +210,7 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 void MPVPlayerModule::EnableVideo(const bool enable)
 {
 	const char* flag = enable ? "auto" : "no";
-	if (!Ok(mpv_set_option(mContext, "video", MPV_FORMAT_STRING, &flag)))
+	if (!SetPropertyString("video", flag))
 		return;
 	printf("MPVPlayerModule::EnableVideo(%d)\n", enable);
 }
@@ -408,10 +393,10 @@ void MPVPlayerModule::Main_Tick()
 
 			if (mPlayQueued)
 			{
-				if (bool paused; GetPropertyBool("pause", paused))
+				if (bool paused; GetPropertyBool("pause", paused) && paused)
 				{
 					paused = false;
-					Ok(mpv_set_property(mContext, "pause", MPV_FORMAT_FLAG, &paused));
+					SetPropertyBool("pause", paused);
 				}
 
 				mPlayQueued = false;
@@ -432,14 +417,14 @@ void MPVPlayerModule::Main_Tick()
 	// probalby ideally we'd wait for MPV_EVENT_START_FILE or similar
 	if (mSetPlaylistPosQueued != -1)
 	{
-		if (!Ok(mpv_set_property(mContext, "playlist-pos", MPV_FORMAT_INT64, &mSetPlaylistPosQueued), "playlist-pos"))
+		if (!SetPropertyInt("playlist-pos", mSetPlaylistPosQueued))
 			return;
 
 		mSetPlaylistPosQueued = -1;
 	}
 	else if (mSetTimePosQueued != -1)
 	{
-		if (!Ok(mpv_set_property(mContext, "time-pos", MPV_FORMAT_INT64, &mSetTimePosQueued), "time-pos"))
+		if (!SetPropertyInt("time-pos", mSetTimePosQueued))
 			return;
 
 		SetPlaying(false);
@@ -539,7 +524,7 @@ void MPVPlayerModule::SetPlaying(bool playing)
 	if (GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
 	{
 		playlistPos = 0;
-		Ok(mpv_set_property(mContext, "playlist-pos", MPV_FORMAT_INT64, &playlistPos));
+		SetPropertyInt("playlist-pos", playlistPos);
 
 		return;
 	}
@@ -690,6 +675,23 @@ bool MPVPlayerModule::GetPropertyString(const char* name, std::string& outValue,
 	return false;
 }
 
+bool MPVPlayerModule::SetPropertyBool(const char* name, bool value, const bool noisy) const
+{
+	int ivalue = (value) ? 1 : 0;
+	return Ok(mpv_set_property(mContext, name, MPV_FORMAT_FLAG, &ivalue), name, noisy);
+}
+
+bool MPVPlayerModule::SetPropertyInt(const char* name, __int64_t value, const bool noisy) const
+{
+	return Ok(mpv_set_property(mContext, name, MPV_FORMAT_INT64, &value), name, noisy);
+}
+
+bool MPVPlayerModule::SetPropertyString(const char* name, const char* value, const bool noisy) const
+{
+	// it's odd, but it does actually want the address of the string pointer, not hte string pointer
+	return Ok(mpv_set_property(mContext, name, MPV_FORMAT_STRING, &value), name, noisy);
+}
+
 void MPVPlayerModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 {
 	printf("MPVPlayerModule::OnPageChanged()\n");
@@ -708,17 +710,14 @@ void MPVPlayerModule::OnPageChanged(LayoutNode* oldChild, LayoutNode* newChild)
 		if (mCanEmbed)
 		{
 			// we can embed, so setup mpv for embedded video
-			Ok(mpv_set_property(mContext, "wid", MPV_FORMAT_INT64, &mWindowID));
+			SetPropertyInt("wid", mWindowID);
 
 			// allow window resize (previously disabled)
-			int resize = true;
-			if (!Ok(mpv_set_option(mContext, "auto-window-resize", MPV_FORMAT_FLAG, &resize)))
-				return;
+			SetPropertyBool("auto-window-resize", true);
 
 			// set context
 			const char* gpuContext = "x11vk,x11egl"; // or x11 although "This is a fallback only, and should not be normally used."
-			if (!Ok(mpv_set_option(mContext, "gpu-context", MPV_FORMAT_STRING, &gpuContext)))
-				return;
+			SetPropertyString("gpu-context", gpuContext);
 		}
 	}
 

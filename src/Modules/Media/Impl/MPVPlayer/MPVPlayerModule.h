@@ -51,6 +51,9 @@ private:
 	bool GetPropertyBool(const char* name, bool& outValue, const bool noisy = true) const;
 	bool GetPropertyInt(const char* name, int64_t& outValue, const bool noisy = true) const;
 	bool GetPropertyString(const char* name, std::string& outValue, const bool noisy = true) const;
+	bool SetPropertyBool(const char* name, bool value, const bool noisy = true) const;
+	bool SetPropertyInt(const char* name, __int64_t value, const bool noisy = true) const;
+	bool SetPropertyString(const char* name, const char* value, const bool noisy = true) const;
 
 private:
 	TransientConfig& mTransientConfig;
