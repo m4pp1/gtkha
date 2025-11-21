@@ -27,12 +27,20 @@ enum class EControlType
 	WebView,
 };
 
+enum EAlignment
+{
+	Left,
+	Center,
+	Right,
+};
+bool AlignmentFromString(const char* value, EAlignment& align); // initialize 'align' first
+
 enum EOrientation
 {
 	Horizontal,
 	Vertical,
 };
-bool OrientationFromString(const char* str, EOrientation& orient); // initialize 'orient' first
+bool OrientationFromString(const char* value, EOrientation& orient); // initialize 'orient' first
 
 // doesn't require any interface, but does need to have a virtual destructor so we can delete it
 class UIControlImpl

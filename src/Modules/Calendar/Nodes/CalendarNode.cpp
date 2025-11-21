@@ -22,12 +22,12 @@ void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	{
 		Record& record = mRecords[i];
 
-		record.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
+		record.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, EAlignment::Center);
 		if (!homogeneous) record.mTime->mSizeX.Set(w);
 
 		for(int rowIndex = 0; rowIndex < MaxRows; ++rowIndex)
 		{
-			record.mRows[rowIndex] = uiFactory->CreateLabel(UILabel::EEllipsize::End, true);
+			record.mRows[rowIndex] = uiFactory->CreateLabel(UILabel::EEllipsize::End, EAlignment::Center);
 			if (!homogeneous) record.mRows[rowIndex]->mSizeX.Set(w);
 		}
 

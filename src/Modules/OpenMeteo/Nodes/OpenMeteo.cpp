@@ -166,11 +166,11 @@ void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	{
 		Band& band = mBand[i];
 
-		band.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, true);
+		band.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, EAlignment::Center);
 
 		band.mImage = uiFactory->CreateImage();
 
-		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::Start, true);
+		band.mState = uiFactory->CreateLabel(UILabel::EEllipsize::Start, EAlignment::Center);
 
 		UIBoxContainer::Setup vSetup;
 		vSetup.AddChild(band.mTime,  false, false, 5);
