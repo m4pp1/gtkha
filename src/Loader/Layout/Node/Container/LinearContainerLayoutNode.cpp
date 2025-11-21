@@ -25,6 +25,8 @@ bool LinearContainerLayoutNode::Load(const HNode* hNode, const LayoutNodeInitDat
 	if (const char* value = hNode->GetValue("spacing"))
 		mSpacing = atoi(value);
 
+	hNode->GetBool("homogenous", mHomogenous);
+		
 	return true;
 }
 
@@ -35,7 +37,7 @@ UIControl* LinearContainerLayoutNode::CreateRootControl(UIMain* uiMain)
 
 UIContainer::Setup* LinearContainerLayoutNode::Container_CreateSetup(UIMain* uiMain)
 {
-	return new UIBoxContainer::Setup(mSpacing);
+	return new UIBoxContainer::Setup(mSpacing, mHomogenous);
 }
 
 void LinearContainerLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::Setup* setup, LayoutNode* childNode, UIControl* childRoot)
