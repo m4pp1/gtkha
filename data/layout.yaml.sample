@@ -99,7 +99,6 @@ stack:
     linear:
       orient: horizontal
       fillparent: false
-      spacing: 3 # select has some extra padding/margin i can't explain
 
       # cubilix does need loopback, as it only supports capture. startech can use playback, which we can mute
       toggle:
@@ -111,27 +110,54 @@ stack:
       #  label: fix output
       #  clickCmd: amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
 
-      select:
-        label: Current output
-        enumCmd: ./scripts/audio_output.py list
-        setCmd: ./scripts/audio_output.py set
+      # OLD: dropdown and reconnect buttons (needs sizey so 'button' same size as 'select')
+      linear:
+        .if: false
+        orient: horizontal
+        spacing: 3 # select has some extra padding/margin i can't explain
 
-      # quite frequently seeing XM4s connect with the headset profile (which sounds awful) rather than a2dp
-      # this should work, but fails (as does using the pi ui to do the same thing)
-      #   pactl list # will show profiles per device
-      #   pactl set-card-profile bluez_card.AC_80_0A_1F_54_85 a2dp_sink	
-      # restarting bluetooth altogether seems more reliable
-      # forcing a reconnect after seems to get things going quickly too
-      button:
-        label: Reconnect XM4\n(smol)
-        clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-        sizey: 16
+        select:
+          label: Current output
+          enumCmd: ./scripts/audio_output.py list
+          setCmd: ./scripts/audio_output.py set
+        
+        # quite frequently seeing XM4s connect with the headset profile (which sounds awful) rather than a2dp
+        # this should work, but fails (as does using the pi ui to do the same thing)
+        #   pactl list # will show profiles per device
+        #   pactl set-card-profile bluez_card.AC_80_0A_1F_54_85 a2dp_sink	
+        # restarting bluetooth altogether seems more reliable
+        # forcing a reconnect after seems to get things going quickly too
+        button:
+          label: Reconnect XM4\n(smol)
+          clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+          sizey: 16
+        
+        button:
+          label: Reconnect XM3\n(large)
+          #                                                                bluetoothctl devices | pactl list                                pactl list, under 'name', ie. before 'description'
+          clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+          sizey: 16
 
-      button:
-        label: Reconnect XM3\n(large)
-        #                                                                bluetoothctl devices | pactl list                                pactl list, under 'name', ie. before 'description'
-        clickCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
-        sizey: 16
+      # NEW: radio buttons select output
+      linear:
+        .if: true
+        orient: horizontal
+        spacing: 3 # select has some extra padding/margin i can't explain
+
+        radio:
+          label: Speakers
+          checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+          enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+
+        radio:
+          label: XM4 (small)
+          checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+          enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+
+        radio:
+          label: XM3 (large)
+          checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+          enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
 
     linear:
       orient: horizontal

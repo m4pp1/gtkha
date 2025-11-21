@@ -32,6 +32,7 @@ public:
 	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, bool justifyCentre = false) = 0;
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
+	virtual UIRadioButton* CreateRadioButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr, bool dummyInterimParent = false) = 0;
 	virtual UISlider* CreateSlider(const bool drawValue = true) = 0;
 	virtual UIListbox* CreateListbox() = 0;
 	virtual UISelect* CreateSelect() = 0;

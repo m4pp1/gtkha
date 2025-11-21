@@ -26,6 +26,7 @@ void ListDevicesFromPopulate();
 void Main_UIInit(UIMain* uiMain);
 void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh);
 UIControl* Main_Populate(UIMain* uiMain);
+void Main_PostAttach();
 LayoutNode* Main_Search(const std::string& alias);
 void Main_Tick();
 void Main_FreeLayout();

@@ -68,6 +68,8 @@ public:
 	// recursively call this, to create and attach controls
 	UIControl* VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot);
 
+	void RecursivePostAttach();
+
 	float GetUpdateFrequency() const { return mUpdateFrequency; }
 
 	// Refreshable

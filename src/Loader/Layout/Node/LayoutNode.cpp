@@ -66,10 +66,15 @@ UIControl* LayoutNode::VisitNodeAndCreateRoot(UIMain* uiMain, bool isRoot)
 	// now we need to recurse to child nodes
 	Container_CreateNodes(rootControl, supplementalControls);
 
-	// i'm not super sure this is the right order, but i think it's roughly consistent with what went before
+	return rootControl;
+}
+
+void LayoutNode::RecursivePostAttach()
+{
 	PostAttach();
 
-	return rootControl;
+	for (LayoutNode* child : mChildNodes)
+		child->RecursivePostAttach();
 }
 
 LayoutNode* LayoutNode::FindChildByAlias(const std::string& alias)

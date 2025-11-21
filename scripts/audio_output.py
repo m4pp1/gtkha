@@ -318,6 +318,18 @@ elif args[0] == "set":
     time.sleep(1)
 
     found_sink.set_active()
+elif args[0] == "isSelected":
+    if len(args) < 2:
+        log("no parameter to compare against")
+        exit(1)
+    # follow standard exit code rules: 0=yes, 1=no (an error)
+    found_selected = None
+    for s in sinks:
+        if (s.is_selected):
+            found_selected = s.id
+    if found_selected == args[1]:
+        exit(0)
+    exit(1)
 else:
     log("unknown command")
     exit(1)

@@ -170,6 +170,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 		gtk_box_pack_start(GTK_BOX(vbox), rootWidget, true, true, 0);
 	}
+	Main_PostAttach();
 
 	// show
 	// - beware: this will set everything visible, so stomps on anything we've set UIControl::mVisible in CreateControls

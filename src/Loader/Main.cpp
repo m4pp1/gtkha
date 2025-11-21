@@ -253,6 +253,11 @@ UIControl* Main_Populate(UIMain* uiMain)
 	return Layout_Populate(uiMain);
 }
 
+void Main_PostAttach()
+{
+	Layout_PostAttach();
+}
+
 LayoutNode* Main_Search(const std::string& alias)
 {
 	return Layout_Search(alias);

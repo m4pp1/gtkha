@@ -131,8 +131,8 @@ private:
 class GtkUIButton : public GtkUIButtonAbstractBase
 {
 public:
-	GtkUIButton(const GtkUIFactoryState& globals, UIButton& uiState, UIButton::EChildType childType, const char* initial)
-		: GtkUIButtonAbstractBase(globals, uiState, gtk_button_new(), childType, initial)
+	GtkUIButton(const GtkUIFactoryState& globals, UIButton& uiState, GtkWidget* widget, UIButton::EChildType childType, const char* initial)
+		: GtkUIButtonAbstractBase(globals, uiState, widget, childType, initial)
 	{
 	}
 };
@@ -140,8 +140,8 @@ public:
 class GtkUIToggleButton : public GtkUIButtonAbstractBase
 {
 public:	
-	GtkUIToggleButton(const GtkUIFactoryState& globals, UIButton& uiState, UIButton::EChildType childType, const char* initial)
-		: GtkUIButtonAbstractBase(globals, uiState, gtk_toggle_button_new(), childType, initial)
+	GtkUIToggleButton(const GtkUIFactoryState& globals, UIButton& uiState, GtkWidget* widget, UIButton::EChildType childType, const char* initial)
+		: GtkUIButtonAbstractBase(globals, uiState, widget, childType, initial)
 	{
 	}
 
@@ -162,4 +162,80 @@ public:
 
 		GtkUIButtonAbstractBase::CopyUIControlToNative(control);
 	}
+};
+
+// dummyInterimParent should be set when used by RadioButtonUILayoutNode
+// - here, our widget's parent is the UILayoutNode's (arguably redundant) root control
+//   so to find our radio siblings we need to
+//   - use our parent's parent as the main iteration point
+//   - its children will be the root controls, so we need to search the children of that
+// - should you ever create the controls directly, we can avoid thhis logic
+class GtkUIRadioButton : public GtkUIToggleButton
+{
+public:
+	GtkUIRadioButton(const GtkUIFactoryState& globals, UIButton& uiState, GtkWidget* widget, UIButton::EChildType childType, const char* initial, bool dummyInterimParent)
+		: GtkUIToggleButton(globals, uiState, widget, childType, initial)
+		, mDummyInterimParent(dummyInterimParent)
+	{
+	}
+
+	// - we need to manually group our radio buttons, but we don't receive that information at the time of construction
+	//   so wait until everything has been added to the parent and manually assign groups afterwards.
+	//   this means it is not possible to have multiple groups within a single, but this seems a reasonable compromise.
+	// - note: we can't do this in ApplyLayout() as that is only called for containers
+	virtual void PostAttach() override
+	{
+		GtkUIControl::PostAttach();
+
+		GtkRadioButton* firstRadio = nullptr;
+
+		// traverse the parent's children
+		GtkWidget* parentWidget = gtk_widget_get_parent(mWidget);
+		if (mDummyInterimParent)
+			parentWidget = gtk_widget_get_parent(parentWidget);
+		GtkContainer* parentContainer = GTK_CONTAINER(parentWidget);
+		GList* siblings = gtk_container_get_children(parentContainer);
+		for(GList* sibling = siblings; sibling; sibling = sibling->next)
+		{
+			// find any siblings which are also radio buttons
+			GtkWidget* siblingWidget = (GtkWidget*)sibling->data;
+
+			// when there is a dummy interim parent, we don't want to search that parent:
+			// we should search the children of that parent
+			if (mDummyInterimParent && GTK_IS_CONTAINER(siblingWidget))
+			{
+				GtkContainer* parentContainer2 = GTK_CONTAINER(siblingWidget);
+				GList* siblings2 = gtk_container_get_children(parentContainer2);
+				for(GList* sibling2 = siblings2; sibling2; sibling2 = sibling2->next)
+				{
+					// it will have one child
+					siblingWidget = (GtkWidget*)sibling2->data;
+				}
+				g_list_free(siblings2);
+			}
+
+			if (GTK_IS_RADIO_BUTTON(siblingWidget))
+			{
+				GtkRadioButton* siblingRadio = GTK_RADIO_BUTTON(siblingWidget);
+
+				if (firstRadio == nullptr)
+				{
+					// found one, abort
+					firstRadio = siblingRadio;
+					break;
+				}
+			}
+		}
+		g_list_free(siblings);
+
+		// if we are not the first radio button, join us to it
+		GtkRadioButton* thisRadio = GTK_RADIO_BUTTON(mWidget);
+		if (firstRadio && firstRadio != thisRadio)
+		{
+			gtk_radio_button_join_group(thisRadio, firstRadio);
+		}
+	}
+
+private:
+	bool mDummyInterimParent;
 };

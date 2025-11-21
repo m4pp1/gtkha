@@ -1,6 +1,10 @@
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
+//
+// base class
+//
+
 class BaseButtonUILayoutNode : public UILayoutNode
 {
 public:
@@ -35,6 +39,12 @@ public:
 		if (mSizeY.Get() != UIControl::Auto) mButton->mSizeY = mSizeY.Get();
 	}
 
+protected:
+	virtual void InternalCreateControls(UIFactory* uiFactory) override;
+
+	virtual UIButton* CreateButton(UIFactory* uiFactory) = 0;
+
+protected:
 	// properties
 	FixedStringPropertyData mText;
 	IntPropertyData         mSizeX = IntPropertyData(-1); // previously declared in (base) Device, but only used by Button/Toggle
@@ -45,7 +55,8 @@ public:
 };
 
 //
-//
+// button which doesn't have a pressed *state*, just performs an action when clicked
+// see #enabled-confusion below
 //
 
 class ButtonUILayoutNode : public BaseButtonUILayoutNode
@@ -76,6 +87,9 @@ protected:
 	virtual bool Worker_Message(const UINodeMessage& message) override;
 	virtual void Worker_InternalRefresh() override;
 
+	// BaseButtonUILayoutNode
+	virtual UIButton* CreateButton(UIFactory* uiFactory) override;
+
 private:
 	// properties
 	BoolPropertyData        mEnabled = BoolPropertyData(true); // #enabled-confusion: enabled literally means the button is enabled
@@ -87,7 +101,8 @@ private:
 };
 
 //
-//
+// button with a pressed state (see #enabled-confusion) which is fetched during refresh with 'check'
+// and triggers enable/disable command when manually pressed/unpressed
 //
 
 class ToggleButtonUILayoutNode : public BaseButtonUILayoutNode
@@ -118,10 +133,44 @@ protected:
 	virtual void Worker_InternalRefresh() override;
 	virtual bool Worker_Message(const UINodeMessage& message) override;
 
-private:
+	// BaseButtonUILayoutNode
+	virtual UIButton* CreateButton(UIFactory* uiFactory) override;
+
+protected:
 	// properties
 	BoolPropertyData        mEnabled = BoolPropertyData(false);
 	FixedStringPropertyData mCheckCmd;
 	FixedStringPropertyData mEnableCmd;
 	FixedStringPropertyData mDisableCmd;
+};
+
+//
+// button which is functionally equivalent to toggle, but is grouped
+//
+
+class RadioButtonUILayoutNode : public ToggleButtonUILayoutNode
+{
+public:
+	// static
+	static const char* Static_GetNodeName() { return "radio"; }
+
+	// Reflectable
+	virtual THash GetType() const override { return 'LRAD'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		ToggleButtonUILayoutNode::Reflect(data);
+
+		// unselecting has no meaning, so we'll ignore it
+		PropertyDef* disableDef = data.Find("disableCmd");
+		disableDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
+	}
+
+	// UILLayoutNode
+	RadioButtonUILayoutNode();
+
+protected:
+	bool Worker_Message(const UINodeMessage& message) override;
+
+	// BaseButtonUILayoutNode
+	UIButton* CreateButton(UIFactory* uiFactory) override;
 };

@@ -2,6 +2,21 @@
 #include "Util/Exec.h"
 
 //
+// BaseButtonUILayoutNode
+//
+
+void BaseButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
+{
+	mButton = CreateButton(uiFactory);
+	ResizeButton();
+
+	#ifdef USE_BINDING
+	PropertyBinding::Bind(this, &mText,    mButton, &mButton->mLabel,   false);
+	#endif
+}
+
+
+//
 // ButtonUILayoutNode
 //
 
@@ -21,13 +36,16 @@ bool ButtonUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init
 	return true;
 }
 
+UIButton* ButtonUILayoutNode::CreateButton(UIFactory* uiFactory)
+{
+	return uiFactory->CreateButton();
+}
+
 void ButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	mButton = uiFactory->CreateButton();
-	ResizeButton();
+	BaseButtonUILayoutNode::InternalCreateControls(uiFactory);
 
 	#ifdef USE_BINDING
-	PropertyBinding::Bind(this, &mText,    mButton, &mButton->mLabel,   false);
 	//PropertyBinding::Bind(this, &mEnabled, mButton, &mButton->mEnabled, false); // it isn't a Property
 	#endif
 }
@@ -81,13 +99,16 @@ ToggleButtonUILayoutNode::ToggleButtonUILayoutNode()
 	mIsDynamic = true;
 }
 
+UIButton* ToggleButtonUILayoutNode::CreateButton(UIFactory* uiFactory)
+{
+	return uiFactory->CreateToggleButton();
+}
+
 void ToggleButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 {
-	mButton = uiFactory->CreateToggleButton();
-	ResizeButton();
+	BaseButtonUILayoutNode::InternalCreateControls(uiFactory);
 
 	#ifdef USE_BINDING
-	PropertyBinding::Bind(this, &mText,    mButton, &mButton->mLabel,   false);
 	PropertyBinding::Bind(this, &mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
@@ -144,4 +165,33 @@ bool ToggleButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 	// rather than Refresh()ing now
 
 	return true;
+}
+
+//
+// RadioButtonUILayoutNode
+//
+
+RadioButtonUILayoutNode::RadioButtonUILayoutNode()
+	: ToggleButtonUILayoutNode()
+{
+}
+
+UIButton* RadioButtonUILayoutNode::CreateButton(UIFactory* uiFactory)
+{
+	return uiFactory->CreateRadioButton(UIButton::EChildType::Text, nullptr, true);
+}
+
+bool RadioButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
+{
+	bool pressed;
+	{
+		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+		pressed = mEnabled.Get();
+	}
+
+	// ignore 'unpressed' events
+	if (pressed == false)
+		return true;
+
+	return ToggleButtonUILayoutNode::Worker_Message(message);
 }

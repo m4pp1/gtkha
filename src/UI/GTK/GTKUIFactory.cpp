@@ -39,14 +39,24 @@ public:
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
 	{
 		UIButton* control = new UIButton;
-		GtkUIButton* native = new GtkUIButton(mGlobals, *control, childType, initial);
+		GtkWidget* button = gtk_button_new();
+		GtkUIButton* native = new GtkUIButton(mGlobals, *control, button, childType, initial);
 		SetupControl(control, native);
 		return control;
 	}
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) override
 	{
 		UIToggleButton* control = new UIToggleButton;
-		GtkUIToggleButton* native = new GtkUIToggleButton(mGlobals, *control, childType, initial);
+		GtkWidget* button = gtk_toggle_button_new();
+		GtkUIToggleButton* native = new GtkUIToggleButton(mGlobals, *control, button, childType, initial);
+		SetupControl(control, native);
+		return control;
+	}
+	virtual UIRadioButton* CreateRadioButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr, bool dummyInterimParent = false) override
+	{
+		UIRadioButton* control = new UIRadioButton;
+		GtkWidget* button = gtk_radio_button_new(nullptr);
+		GtkUIRadioButton* native = new GtkUIRadioButton(mGlobals, *control, button, childType, initial, dummyInterimParent);
 		SetupControl(control, native);
 		return control;
 	}

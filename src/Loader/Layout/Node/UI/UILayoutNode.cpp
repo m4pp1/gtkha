@@ -68,7 +68,7 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 		}
 		else if (flags & PropertyDef::Flag_ConfigMandatory)
 		{
-			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode->GetID(), label); // TODO: config file name
+			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode->GetID(), label);
 			error = true;
 		}
 	}
@@ -387,6 +387,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ButtonUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ToggleButtonUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleButtonUILayoutNode>(hNode, *init);
+	else if (hNode->mName == RadioButtonUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<RadioButtonUILayoutNode>(hNode, *init);
 	else if (hNode->mName == SliderUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SliderUILayoutNode>(hNode, *init);
 	else if (hNode->mName == SelectUILayoutNode::Static_GetNodeName())

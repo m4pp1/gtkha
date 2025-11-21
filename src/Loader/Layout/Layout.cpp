@@ -29,6 +29,11 @@ UIControl* Layout_Populate(UIMain* uiMain)
 	return gRoot->VisitNodeAndCreateRoot(uiMain, true);
 }
 
+void Layout_PostAttach()
+{
+	gRoot->RecursivePostAttach();
+}
+
 LayoutNode* Layout_Search(const std::string& alias)
 {
 	return gRoot->FindChildByAlias(alias);

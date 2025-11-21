@@ -13,6 +13,7 @@ enum class EControlType
 	Label,
 	Button,
 	ToggleButton,
+	RadioButton,
 	Slider,
 	Listbox,
 	Select,
@@ -160,6 +161,21 @@ struct UIToggleButton : UIButton
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		UIButton::Reflect(data);
+	}
+};
+
+struct UIRadioButton : UIToggleButton
+{
+	UIRadioButton()
+		: UIToggleButton()
+	{
+		mType = EControlType::RadioButton;
+	}
+
+	virtual THash GetType() const override { return 'CRAD'; }
+	virtual void Reflect(Reflectable::Data& data) const override
+	{
+		UIToggleButton::Reflect(data);
 	}
 };
 
@@ -506,13 +522,20 @@ struct UIWebView : UIControl
 };
 
 // clunky explicit polymorphism. note: IsA() is only called in asserts
-inline bool UIControl::IsA(const EControlType type) const
+inline bool UIControl::IsA(const EControlType testType) const
 {
-	if (type == mType)
+	// handle simple case first: direct match
+
+	if (testType == mType)
 		return true;
 
-	if (mType == EControlType::ToggleButton && type == EControlType::Button)
-		return true;
+	// manually described inheritance we fudge because IsA() isn't a virtual function
+
+	if (testType == EControlType::Button)
+		return (mType == EControlType::ToggleButton) || (mType == EControlType::RadioButton);
+
+	if (testType == EControlType::ToggleButton)
+		return (mType == EControlType::RadioButton);
 
 	return false;
 }
@@ -539,8 +562,9 @@ struct UICast
 
 	#define DEFINE_CONTROL(X) DEFINE_CONTROL_FIDDLY(UI##X, X, X)
 
-		DEFINE_CONTROL(ToggleButton)
 		DEFINE_CONTROL(Button)
+		DEFINE_CONTROL(ToggleButton)
+		DEFINE_CONTROL(RadioButton)
 		DEFINE_CONTROL(Slider)
 		DEFINE_CONTROL(Label)
 		DEFINE_CONTROL(Listbox)

@@ -13,6 +13,9 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 // phase 2: traverse tree, populating each LayoutNode with 'UIControl's
 UIControl* Layout_Populate(UIMain* uiMain);
 
+// phase 3: now the entire hierarchy has been constructed and attached..
+void Layout_PostAttach();
+
 LayoutNode* Layout_Search(const std::string& alias);
 
 void Layout_Tick();
