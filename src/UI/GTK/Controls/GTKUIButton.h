@@ -177,6 +177,8 @@ public:
 		: GtkUIToggleButton(globals, uiState, widget, childType, initial)
 		, mDummyInterimParent(dummyInterimParent)
 	{
+		// draw like a normal button (the radio button graphics are nice, but i'd like something which makes the touch area less ambiguous)
+		gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(mWidget), FALSE);
 	}
 
 	// - we need to manually group our radio buttons, but we don't receive that information at the time of construction
