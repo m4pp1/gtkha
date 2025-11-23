@@ -28,6 +28,11 @@ struct InitMainWindowState
 	bool mFullScreen;
 };
 
+struct KeyEvent
+{
+	unsigned char mKeyVal;
+};
+
 class Module : public Tickable
 {
 public:
@@ -58,6 +63,7 @@ public:
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) {}
 	virtual void DestroyMainWindow() {}
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) { return false; }
+	virtual bool KeyPressed(const KeyEvent& keyEvent) { return false; }
 	virtual void PauseToggled() {}
 	virtual std::string Worker_DescribeTickable() const override { return mName; }
 
@@ -193,6 +199,15 @@ public:
 	{
 		for(std::pair<int, Module*> pair : gThis->mModules)
 			pair.second->UnregisterForTick();
+	}
+
+	static bool Static_KeyPressed(const KeyEvent& keyEvent)
+	{
+		for(std::pair<int, Module*> pair : gThis->mModules)
+			if (pair.second->KeyPressed(keyEvent))
+				return true;
+
+		return false;
 	}
 
 	static void Static_PauseToggled()

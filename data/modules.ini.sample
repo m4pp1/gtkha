@@ -6,6 +6,7 @@
 #Media=MPDPlayer,MPDDatabase
 Media=MPVPlayer,SubsonicDatabase
 
+Input=
 #Hue=
 Alsa=
 Nest=
@@ -39,3 +40,6 @@ path=./ext/cef/build/cefsimple/Debug/cefsimple
 
 [MPVPlayer]
 #reload_playlist=0
+
+[Input]
+1=echo hi

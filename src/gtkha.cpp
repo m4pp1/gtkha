@@ -341,6 +341,11 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 		event->type, event->window, event->send_event, event->time, event->state, event->keyval, 
 		event->length, event->string, event->hardware_keycode, event->group, event->is_modifier);
 
+	KeyEvent keyEvent;
+	keyEvent.mKeyVal = event->keyval;
+	if (ModuleRegistry::Static_KeyPressed(keyEvent))
+		return TRUE;
+
 	switch(event->keyval)
 	{
 	case GDK_KEY_AudioPause:
