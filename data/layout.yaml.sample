@@ -466,8 +466,8 @@ linear:
     #clickCmd: echo yay
     #clickCmd: !twistClicked # legacy testing
     #clickCmd: !mediahost_debuglog
-    clickCmd: !sparkfun_twistClick
-    twistCmd: !sparkfun_twistScroll
+    clickCmd: !wheel_click
+    twistCmd: !wheel_scroll
   #sfTemp:
   #  id: 119
   #sfLCD:

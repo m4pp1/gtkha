@@ -7,6 +7,7 @@
 Media=MPVPlayer,SubsonicDatabase
 
 Input=
+Wheel=
 #Hue=
 Alsa=
 Nest=
@@ -43,3 +44,7 @@ path=./ext/cef/build/cefsimple/Debug/cefsimple
 
 [Input]
 1=echo hi
+
+[Wheel]
+alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture=Play PC In
+mpdvolume/MPD=MP3

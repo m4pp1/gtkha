@@ -123,30 +123,4 @@ private:
 
 	Source* mLCDSource = nullptr;
 	SparkFunScriptDevice* mLCDDevice = nullptr;
-
-	// twist
-	void LoadMeterDefs();
-	void AddMeterRefreshables();
-	void RemoveMeterSources();
-	static int Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_TwistClick(const char* args, Exec::TStringArray* outStrings);
-	void MeterScroll(const char* args);
-	void MeterClick();
-	friend class MeterRefreshable;
-	struct MeterDef
-	{
-		// public
-		std::string mLabel;
-		std::string mSourceName;
-		std::string mDeviceName;
-		std::string mPropertyName = "value"; // BasicDevice::mValue
-
-		std::string Format() const;
-
-		// private
-		Refreshable* mRefreshable;
-		BasicDevice* mTargetDevice;
-	};
-	std::vector<MeterDef> mMeters;
-	int mSelectedMeter = 0;
 };
