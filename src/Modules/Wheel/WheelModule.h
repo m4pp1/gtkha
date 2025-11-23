@@ -19,9 +19,11 @@ public:
 private:
 	static int Bang_TwistScroll(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_TwistClick(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_SetMeterN(const char* args, Exec::TStringArray* outStrings);
 
 	void MeterScroll(const char* args);
 	void MeterClick();
+	void MeterSetN(int index);
 
 private:
 	friend class MeterRefreshable;

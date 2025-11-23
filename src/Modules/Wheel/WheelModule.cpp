@@ -17,6 +17,7 @@
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/HNode.h"
 #include "Util/Exec.h"
+#include "Util/Log.h"
 
 REGISTER_MODULE_FACTORY(Wheel, WheelModule, WheelModule);
 
@@ -83,6 +84,7 @@ WheelModule::WheelModule(const InitParams& initParams)
 
 	Exec::RegisterBang("wheel_scroll", Bang_TwistScroll);
 	Exec::RegisterBang("wheel_click", Bang_TwistClick);
+	Exec::RegisterBang("wheel_set", Bang_SetMeterN);
 }
 
 // fka void SparkFunModule::AddMeterRefreshables()
@@ -198,4 +200,20 @@ void WheelModule::MeterClick()
 {
 	if (++mSelectedMeter >= mMeters.size())
 		mSelectedMeter = 0;
+}
+
+int WheelModule::Bang_SetMeterN(const char* args, Exec::TStringArray* outStrings)
+{
+	int n = atoi(args);
+	ModuleRegistry::Static_FindRef<WheelModule>().MeterSetN(n);
+
+	return 0;
+}
+
+void WheelModule::MeterSetN(int index)
+{
+	if (index >= 0 && index < mMeters.size())
+		mSelectedMeter = index;
+	else
+		warn("WheelModule::MeterSetN(%d): index outside mMeters[]", index);
 }

@@ -39,6 +39,8 @@ bool InputModule::KeyPressed(const KeyEvent& keyEvent)
 		if (input.mKeyVal == keyEvent.mKeyVal)
 		{
 			// run this on the main thread for now, we may want to defer it to the worker thread later
+			printf("[input] running: %s\n", input.mEvent.c_str());
+
 			Exec::Run(input.mEvent.c_str(), false);
 
 			return true;
