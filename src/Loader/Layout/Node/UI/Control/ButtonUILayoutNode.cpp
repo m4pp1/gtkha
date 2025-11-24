@@ -176,9 +176,28 @@ RadioButtonUILayoutNode::RadioButtonUILayoutNode()
 {
 }
 
+bool RadioButtonUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
+{
+	// TODO: determine if our parent is a 
+	// - possibly we could add mParent to LayoutNodeInitData
+	// - or we could actually store LayoutNode::mParent
+	mInRadioGroup = true;
+
+	return ToggleButtonUILayoutNode::Load(hNode, init);
+}
+
 UIButton* RadioButtonUILayoutNode::CreateButton(UIFactory* uiFactory)
 {
 	return uiFactory->CreateRadioButton(UIButton::EChildType::Text, nullptr, true);
+}
+
+void RadioButtonUILayoutNode::Worker_InternalRefresh()
+{
+	// if we're in a radio group, that group will update our mEnabled flag (instead of us running mCheckCmd), so early out
+	if (mInRadioGroup)
+		return;
+
+	ToggleButtonUILayoutNode::Worker_InternalRefresh();
 }
 
 bool RadioButtonUILayoutNode::Worker_Message(const UINodeMessage& message)

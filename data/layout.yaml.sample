@@ -151,33 +151,38 @@ stack:
           text: "Selected\noutput:"
           align: center
 
-        linear:
+        radiogroup:
           orient: horizontal
           fillparent: true
           spacing: 3 # select has some extra padding/margin i can't explain
           homogenous: true
+          getCmd: ./scripts/audio_output.py list
 
           radio:
             label: Speakers
-            checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+            filter: bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+            #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             autosize: true
 
           radio:
             label: XM4 (small)
-            checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+            filter: bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+            #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             autosize: true
 
           radio:
             label: XM3 (large)
-            checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+            filter: bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+            #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             autosize: true
 
           radio:
             label: JACK
-            checkCmd: ./scripts/audio_output.py isSelected alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
+            filter: alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
+            #checkCmd: ./scripts/audio_output.py isSelected alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             enableCmd: ./scripts/audio_output.py set alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             autosize: true
 

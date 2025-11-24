@@ -171,14 +171,36 @@ public:
 		// unselecting has no meaning, so we'll ignore it
 		PropertyDef* disableDef = data.Find("disableCmd");
 		disableDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
+
+		if (mInRadioGroup)
+		{
+			_Add(data, "filter", &mFilter, PropertyDef::Flag_ConfigMandatory);
+
+			PropertyDef* checkDef = data.Find("checkCmd");
+			checkDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
+		}
 	}
 
 	// UILLayoutNode
 	RadioButtonUILayoutNode();
+	bool Load(const HNode* hNode, const LayoutNodeInitData& init);
+
+	static constexpr int Layout_NodeType = 'RADI';
+	virtual int Layout_GetType() const { return Layout_NodeType; }	
 
 protected:
-	bool Worker_Message(const UINodeMessage& message) override;
+	virtual bool Worker_Message(const UINodeMessage& message) override;
+	virtual void Worker_InternalRefresh() override;
 
 	// BaseButtonUILayoutNode
 	UIButton* CreateButton(UIFactory* uiFactory) override;
+
+protected:
+	friend class RadioGroupLinearContainerLayoutNode;
+
+	// properties
+	FixedStringPropertyData mFilter;
+
+private:
+	bool mInRadioGroup = false;
 };

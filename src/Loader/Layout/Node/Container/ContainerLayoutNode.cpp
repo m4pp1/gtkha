@@ -3,6 +3,7 @@
 #include "Loader/Layout/Node/Container/StackContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/ScrollableContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
+#include "Loader/Layout/Node/Container/RadioGroupLinearContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/GridContainerLayoutNode.h"
 #include "Loader/Layout/Node/Container/FrameContainerLayoutNode.h"
 // Separator is a rule unto itself ;P
@@ -17,6 +18,8 @@ bool ContainerLayoutNode::Static_CreateChild(const HNode* hNodeChild, LayoutNode
 		StackContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<StackContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "linear")
 		LinearContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<LinearContainerLayoutNode>(hNodeChild, init), init);
+	else if (hNodeChild->mName == "radiogroup")
+		RadioGroupLinearContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<RadioGroupLinearContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "grid")
 		GridContainerLayoutNode::Static_LayoutLoad(hNodeChild, lNode->CreateChild<GridContainerLayoutNode>(hNodeChild, init), init);
 	else if (hNodeChild->mName == "frame")
