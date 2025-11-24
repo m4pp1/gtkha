@@ -52,5 +52,6 @@ path=./ext/cef/build/cefsimple/Debug/cefsimple
 4=!wheel_set 3
 
 [Wheel]
+alsa/Master-PulseAudio-playback=Master volume
 alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture=Play PC In
 mpdvolume/MPD=MP3
