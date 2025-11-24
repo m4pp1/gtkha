@@ -84,7 +84,7 @@ public:
 
 	virtual void Seek(float) = 0;
 
-	virtual void SetVolume(float) = 0;
+	virtual void SetVolume(float val) { mState.mVolume = val; } // derived classes still need to implement this, but we'll update the cached value
 	float GetVolume() const { return mState.mVolume; }
 
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) = 0;

@@ -79,6 +79,14 @@ struct Device : Reflectable
 		}
 	}
 
+	// hack: 
+	// - since the delay between refresh data being fetched and applied can be noticable,
+	//   data which is updated at a high frequency might have gone stale.
+	// - this method will be called on the source device, just before it is the param
+	//   for the dest device's RefreshFrom() method
+	// - anything you do here must be very quick, as this runs on the main thread
+	virtual void PreRefresh() {}
+
 	virtual void RefreshFrom(const Device& srcDevice)
 	{
 		mIDInt = srcDevice.mIDInt;

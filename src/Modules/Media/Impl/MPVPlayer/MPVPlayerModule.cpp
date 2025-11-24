@@ -659,6 +659,8 @@ void MPVPlayerModule::SetVolume(float value)
 #if 0 // removing this to avoid us writing during startup
 	WriteINI(); // ideally we'd do this on destructor instead, but something needs to write out the file we change
 #endif
+
+	MediaPlayerModule::SetVolume(value);
 }
 
 bool MPVPlayerModule::Ok(int status, const char* param, const bool noisy) const

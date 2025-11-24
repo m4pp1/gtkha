@@ -5,12 +5,20 @@
 
 class MediaModule;
 
+class MediaVolumeBasicDevice : public BasicDevice
+{
+public:
+	MediaVolumeBasicDevice(DeviceFactory* owner) : BasicDevice(owner) {}
+
+	virtual void PreRefresh() override;
+};
+
 class MediaVolumeSource : public Source
 {
 public:
 	MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media);
 
-	virtual Device* CreateDevice() override { return new BasicDevice(this); }
+	virtual Device* CreateDevice() override { return new MediaVolumeBasicDevice(this); }
 	virtual DeviceUI* CreateDeviceUI(Device* device, UIFactory* uiFactory) override { return new BasicDeviceUI(device, uiFactory); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
@@ -19,6 +27,9 @@ public:
 
 protected:
 	virtual bool Worker_HandleDeviceMessage(DeviceMessage& deviceMessage, DeviceMessageWorkerData& deviceWorkerData, float& outRequeueDelay) override;
+
+	friend class MediaVolumeBasicDevice;
+	void PreRefreshDevice(MediaVolumeBasicDevice* device);
 
 private:
 	MediaModule& mMedia;

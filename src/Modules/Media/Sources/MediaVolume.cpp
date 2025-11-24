@@ -2,6 +2,20 @@
 #include "Modules/Media/MediaModule.h"
 #include "Util/Profile.h"
 
+//
+//
+//
+
+void MediaVolumeBasicDevice::PreRefresh()
+{
+	MediaVolumeSource* source = (MediaVolumeSource*)mOwner;
+	source->PreRefreshDevice(this);
+}
+
+//
+//
+//
+
 MediaVolumeSource::MediaVolumeSource(const SecretsReader& secretsConfig, MediaModule& media)
 	: Source("mpdvolume", secretsConfig) // section name in yaml should match this
 	, mMedia(media)
@@ -14,10 +28,17 @@ void MediaVolumeSource::Worker_Populate(DeviceMessageWorkerData& workerData, std
 
 	device->mIniID = device->mSourceID = "MPD"; // 'id' value in yaml should match this
 	device->mName.Set("mpdvolume");
-	device->mEnabled = mMedia.GetPlayer().IsPlaying();
-	device->mValue = mMedia.GetPlayer().GetVolume();
+	// mEnabled/mValue will be set later
 
 	devices.push_back(device);
+}
+
+void MediaVolumeSource::PreRefreshDevice(MediaVolumeBasicDevice* device)
+{
+	// mitigation for laggy data: if we read the data during populate, it can be stale (and read by scroll events)
+	// by the time RefreshThread copies our temp device to the live one(s)
+	device->mEnabled = mMedia.GetPlayer().IsPlaying();
+	device->mValue = mMedia.GetPlayer().GetVolume();
 }
 
 void MediaVolumeSource::UI_ChangedDeviceProperty(Device& device, DeviceMessage& message) const

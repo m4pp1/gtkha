@@ -98,6 +98,9 @@ public:
 							pass = true;
 						}
 
+				if (sourceDevice)
+					sourceDevice->PreRefresh();
+					
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
 			}
 

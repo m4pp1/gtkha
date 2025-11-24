@@ -270,6 +270,8 @@ void MPDPlayerModule::SetVolume(float value)
 
 		mpd_connection_free(conn);
 	}
+
+	MediaPlayerModule::SetVolume(value);
 }
 
 void MPDPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries)

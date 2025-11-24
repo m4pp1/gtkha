@@ -162,7 +162,8 @@ void WheelModule::MeterScroll(const char* args)
 		MeterDef& meter = mMeters[mSelectedMeter];
 		BasicDevice* basicDevice = (BasicDevice*)meter.mTargetDevice;
 
-		float f = basicDevice->mValue.Get();
+		float old = basicDevice->mValue.Get();
+		float f = old;
 		float delta = atof(args);
 		// TODO: values from correct step/min/max (eg. DeviceFactory::UI_GetSliderRanges())
 		delta *= 0.1f;
@@ -185,7 +186,7 @@ void WheelModule::MeterScroll(const char* args)
 		else
 			delete message;
 
-		//printf("setting %s to %.02f\n", basicDevice->mIniID.c_str(), f);
+		//printf("changing %s from %.02f to %.02f\n", basicDevice->mIniID.c_str(), old, f);
 	}
 }
 
