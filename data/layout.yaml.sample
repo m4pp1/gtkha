@@ -159,7 +159,7 @@ stack:
           getCmd: ./scripts/audio_output.py list
 
           radio:
-            label: Speakers
+            label: BT Speaker
             filter: bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
@@ -184,6 +184,12 @@ stack:
             filter: alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             #checkCmd: ./scripts/audio_output.py isSelected alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             enableCmd: ./scripts/audio_output.py set alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
+            autosize: true
+
+          radio:
+            label: ERROR
+            else: true
+            enableCmd: echo "don't do that"
             autosize: true
 
     linear:

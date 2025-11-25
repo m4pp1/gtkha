@@ -168,17 +168,29 @@ public:
 	{
 		ToggleButtonUILayoutNode::Reflect(data);
 
-		// unselecting has no meaning, so we'll ignore it
+		// unselecting has no meaning, so we'll unconditionally ignore it
 		PropertyDef* disableDef = data.Find("disableCmd");
 		disableDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
 
-		if (mInRadioGroup)
+		_Add(data, "filter", &mFilter, PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "else", &mElse);
+	}
+	virtual bool DynamicIsMandatoryPropertyStillMandatory(const PropertyDef& def) const
+	{
+		if (def.mName == "filter")
 		{
-			_Add(data, "filter", &mFilter, PropertyDef::Flag_ConfigMandatory);
-
-			PropertyDef* checkDef = data.Find("checkCmd");
-			checkDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
+			// radios need a filter, unless they are an else
+			if (mInRadioGroup && mElse.Get())
+				return false;
 		}
+		else if (def.mName == "checkCmd")
+		{
+			// radios and elses do not require a checkCmd
+			if (mInRadioGroup || mElse.Get())
+				return false;
+		}
+
+		return true;
 	}
 
 	// UILLayoutNode
@@ -200,6 +212,7 @@ protected:
 
 	// properties
 	FixedStringPropertyData mFilter;
+	BoolPropertyData mElse;
 
 private:
 	bool mInRadioGroup = false;

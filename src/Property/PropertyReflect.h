@@ -54,7 +54,7 @@ struct Reflectable
 
 	// derived classes implement these (rename GetType() to GetReflectableType()?)
 	virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
-	virtual void Reflect(Data& reflect) const = 0; // call _Add() for members you want reflected
+	virtual void Reflect(Data& reflect) const = 0; // call _Add() for members you want reflected. for dynamic rules, see DynamicIsMandatoryPropertyStillMandatory()
 
 	// Reflect() implementations can call [conceptually: protected]
 	// - _Add(data, "label", &mName, labelFlags);
@@ -70,6 +70,12 @@ struct Reflectable
 	// reflection data accessor
 	// caches data using a static map with 'type' as the key
 	const Data& GetReflectionData() const;
+
+	// when parsing a reflectables properties (using *cached* reflection data), 
+	// it's sometimes useful to have control over whether properties are still mandatory
+	// after the main parsing has completed (eg. if one property is set, another is no longer mandatory).
+	// it is the responsibility of the caller to check it was mandatory in the first place.
+	virtual bool DynamicIsMandatoryPropertyStillMandatory(const PropertyDef& def) const { return true; }
 
 	// property definition lookup
 	// required for bindings

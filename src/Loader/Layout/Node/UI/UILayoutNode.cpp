@@ -25,7 +25,8 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (!LayoutNode::Load(hNode, init))
 		return false;
 
-	bool error = false;
+	// pass 1: standard parsing and gather mandatoryViolations
+	std::vector<PropertyDef> mandatoryViolations;
 	const char* label = nullptr;
 	const Reflectable::Data& reflectionData = GetReflectionData(); // cache this? [per Device::RefreshFrom()]
 	for(const PropertyDef& def : reflectionData.mDefs)
@@ -67,11 +68,17 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 			}
 		}
 		else if (flags & PropertyDef::Flag_ConfigMandatory)
+			mandatoryViolations.push_back(def);
+	}
+
+	// pass 2: confirm mandatoryViolations still apply after all properties parsed
+	bool error = false;
+	for(PropertyDef& def : mandatoryViolations)
+		if (DynamicIsMandatoryPropertyStillMandatory(def))
 		{
-			printf("%s: missing param from section=%s (label=%s)\n", defName, hNode->GetID(), label);
+			printf("%s: missing param from section=%s (label=%s)\n", def.mName, hNode->GetID(), label);
 			error = true;
 		}
-	}
 	assert(!error);
 	return (error == false);
 }

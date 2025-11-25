@@ -127,7 +127,8 @@ protected:
 
 	LayoutNode* mParentNode = nullptr;
 	std::vector<LayoutNode*> mChildNodes;
-	
+	std::vector<LayoutNode*>& GetSiblings() { return mParentNode->mChildNodes; } // workaround protected issues
+
 	std::vector<UIControl*> mControls;
 
 	static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
