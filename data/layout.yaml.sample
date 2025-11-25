@@ -159,21 +159,21 @@ stack:
           getCmd: ./scripts/audio_output.py list
 
           radio:
-            label: BT Speaker
+            label: Bluetooth\nspeaker
             filter: bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             autosize: true
 
           radio:
-            label: XM4 (small)
+            label: XM4\n(small)
             filter: bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             autosize: true
 
           radio:
-            label: XM3 (large)
+            label: XM3\n(large)
             filter: bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
