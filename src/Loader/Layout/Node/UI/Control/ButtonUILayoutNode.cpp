@@ -1,4 +1,5 @@
 #include "Loader/Layout/Node/UI/Control/ButtonUILayoutNode.h"
+#include "Loader/Layout/Node/Container/RadioGroupLinearContainerLayoutNode.h"
 #include "Util/Exec.h"
 
 //
@@ -178,10 +179,8 @@ RadioButtonUILayoutNode::RadioButtonUILayoutNode()
 
 bool RadioButtonUILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
-	// TODO: determine if our parent is a 
-	// - possibly we could add mParent to LayoutNodeInitData
-	// - or we could actually store LayoutNode::mParent
-	mInRadioGroup = true;
+	if (mParentNode->Layout_GetType() == RadioGroupLinearContainerLayoutNode::Layout_NodeType)
+		mInRadioGroup = true;
 
 	return ToggleButtonUILayoutNode::Load(hNode, init);
 }

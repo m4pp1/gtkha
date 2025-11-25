@@ -14,6 +14,7 @@
             //"args": "set alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.iec958-stereo"
             //"args": "set bluez_sink.AC_80_0A_1F_54_85.a2dp_sink" // WF-1000XM4
             //"args": "set bluez_sink.38_18_4C_F8_E7_36.a2dp_sink" // LE_WH-1000XM3
+            //"args": "isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink" // WF-1000XM4
         },
         {
             "name": "Python Debugger: hue.py",

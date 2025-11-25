@@ -41,6 +41,8 @@ public:
 	T* CreateChild(const HNode* hNodeChild, const LayoutNodeInitData& init)
 	{
 		T* lNodeChild = new T;
+		lNodeChild->mParentNode = this;
+
 		if (lNodeChild->Load(hNodeChild, init))
 		{
 			if (lNodeChild->mIsTickable)
@@ -123,7 +125,9 @@ protected:
 		bool mFill = false;
 	} mPackingForParent;
 
+	LayoutNode* mParentNode = nullptr;
 	std::vector<LayoutNode*> mChildNodes;
+	
 	std::vector<UIControl*> mControls;
 
 	static UIMain* gUIMain; // hack: ideally UIMain would be passed to things which need it
