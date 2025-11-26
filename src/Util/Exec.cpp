@@ -1,6 +1,8 @@
 #include "Util/Exec.h"
+#include "Util/Log.h"
 #include <stdlib.h>
 
+// private
 namespace Exec
 {
 	typedef std::map<std::string, Bang> TMap;
@@ -60,6 +62,69 @@ namespace Exec
 			buf += len + 1;
 		}
 	}
+
+	struct Part
+	{
+		std::string mCmd;
+		bool mBang;
+		enum Operator { And, Or, None } mContinueOper;
+	};
+
+	// split string, we might have a mix of bangs and shell commands
+	static bool Parse(const char* cmd, std::vector<Part>& parts)
+	{
+		bool allShell = true;
+		const char* last = cmd;
+		bool inQuotes = false;
+		for(const char* c = cmd; true; ++c)
+		{
+			if (*c == '"')
+				inQuotes = !inQuotes;
+			else if (!inQuotes)
+			{
+				Part::Operator oper = Part::Operator::None;
+				if (!strncmp(c, "&&", 2))
+					oper = Part::Operator::And;
+				else if (!strncmp(c, "||", 2))
+					oper = Part::Operator::Or;
+
+				if (oper != Part::Operator::None || !*c)
+				{
+					const char* head = last;
+					while(*head == ' ')
+						head++;
+					
+					const char* tail = c;
+					while(tail > head && tail[-1] == ' ')
+						tail--;
+
+					Part part;
+					part.mBang = false;
+					part.mContinueOper = oper;
+
+					if (*head == '!')
+					{
+						allShell = false;
+						part.mBang = true;
+						head++;
+					}
+
+					part.mCmd = std::string(head, tail - head);
+					parts.push_back(part);
+
+					if (*c)
+						c += 2;
+
+					last = c;
+				}
+			}
+
+			if (!*c)
+				break;
+		}
+
+		return allShell;
+	}
 }
 
 void Exec::RegisterBang(const char* name, Exec::Bang bang)
@@ -70,63 +135,92 @@ void Exec::RegisterBang(const char* name, Exec::Bang bang)
 
 int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 {
-	bool found_bang = false;
-	int ret;
+	int ret = 0;
 
-	if (*cmd == '!')
+	// split command into parts
+	std::vector<Part> parts;
+	bool allShell = Parse(cmd, parts);
+
+	// if it's all shell, we can re-merge it back into one, to reduce our shell calls
+	if (parts.size() > 1 && allShell)
 	{
-		const char* bang = cmd + 1;
-		const char* args = strchr(bang, ' ');
-		int bangLen = strlen(bang);
-		if (args)
-		{
-			bangLen = args - bang;
-			args++;
-		}
+		Part one;
+		one.mCmd = cmd;
+		one.mBang = false;
+		one.mContinueOper = Part::Operator::None;
 
-		std::string stlBang = std::string(bang, bangLen);
-		std::string stlArgs = std::string(args ? args : "");
+		parts.clear();
+		parts.push_back(one);
+	}
 
-		TMap::const_iterator iter = m_bangs.find(stlBang.c_str());
-		if (iter != m_bangs.end())
+	// process parts
+	for(const Part& part : parts)
+	{
+		bool found_bang = false;
+		const char* cmd = part.mCmd.c_str(); // clumsy overload of a local to avoid changing a bunch of code
+		ret = 0;
+
+		if (part.mBang)
 		{
-			found_bang = true;
-			ret = iter->second(stlArgs.c_str(), output);
+			const char* bang = cmd;
+			const char* args = strchr(bang, ' ');
+			int bangLen = strlen(bang);
+			if (args)
+			{
+				bangLen = args - bang;
+				args++;
+			}
+
+			std::string stlBang = std::string(bang, bangLen);
+			std::string stlArgs = std::string(args ? args : "");
+
+			TMap::const_iterator iter = m_bangs.find(stlBang.c_str());
+			if (iter != m_bangs.end())
+			{
+				found_bang = true;
+				ret = iter->second(stlArgs.c_str(), output);
+			}
+			else
+			{
+				warn("%s bang not registered\n", stlBang.c_str()); // this needn't be an error, but it can be a useful debug
+				#if 0 // removing: i'm not sure this is helpful when we're chaining commands
+				ret = -1; // some error
+				#endif
+			}
 		}
 		else
 		{
-			printf("warning: %s bang not registered\n", stlBang.c_str()); // this needn't be an error, but it can be a useful debug
-			ret = -1; // some error
+			if (output)
+			{
+				char* buffer;
+				size_t numRead;
+				int ret = ExecToBuffer(cmd, &buffer, numRead);
+
+				output->clear();
+				if (numRead)
+					BufferToStringArray(buffer, numRead, *output);
+
+				free(buffer);
+			}
+			else
+			{
+				std::string stlcmd(cmd);
+
+				if (mute)
+					stlcmd += " > /dev/null";
+
+				ret = system(stlcmd.c_str());
+			}
+		}
+
+		if (Noisy)
+			warn("Exec::Run(%s) returned %d (found_bang=%d)\n", cmd, ret, found_bang);
+
+		if (part.mContinueOper == Part::Operator::And && ret)
+		{
+			break;
 		}
 	}
-	else
-	{
-		if (output)
-		{
-			char* buffer;
-			size_t numRead;
-			int ret = ExecToBuffer(cmd, &buffer, numRead);
-
-			output->clear();
-			if (numRead)
-				BufferToStringArray(buffer, numRead, *output);
-
-			free(buffer);
-
-			return ret;
-		}
-		else
-		{
-			std::string stlcmd(cmd);
-
-			if (mute)
-				stlcmd += " > /dev/null";
-
-			ret = system(stlcmd.c_str());
-		}
-	}
-	if (Noisy)
-		printf("Exec::Run(%s) returned %d (found_bang=%d)\n", cmd, ret, found_bang);
 
 	return ret;
 }

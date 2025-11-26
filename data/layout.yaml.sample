@@ -189,7 +189,7 @@ stack:
           radio:
             label: ERROR
             else: true
-            pressedCmd: echo "don't do that"
+            pressedCmd: echo "don't do && that" && !plop && echo "no really"
             autosize: true
 
     linear:

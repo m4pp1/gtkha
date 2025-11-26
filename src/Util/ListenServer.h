@@ -1,6 +1,7 @@
 // adapted from SwayIdleScreenSaverModule, which i'm not currently using
 
 #pragma once
+#include "common.h"
 #include <sys/socket.h>
 #include <arpa/inet.h> // sockaddr_in
 #include <unistd.h> // close()
