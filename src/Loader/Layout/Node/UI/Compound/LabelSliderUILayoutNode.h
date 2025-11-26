@@ -1,6 +1,9 @@
 #pragma once
 #include "Loader/Layout/Node/UI/Control/SliderUILayoutNode.h"
 
+// composite class extending slider to add a label
+// this exists to keep things consistent in the grid with BasicDeviceUI nodes
+
 class LabelSliderUILayoutNode : public SliderUILayoutNode
 {
 public:

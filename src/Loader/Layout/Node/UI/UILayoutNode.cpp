@@ -13,7 +13,7 @@
 #include "Loader/Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Control/ImageUILayoutNode.h"
 #include "Loader/Layout/Node/UI/Compound/LabelSliderUILayoutNode.h"
-#include "Loader/Layout/Node/UI/Device/BasicDeviceUILayoutNode.h"
+#include "Loader/Layout/Node/UI/Compound/BasicDeviceUILayoutNode.h"
 #include "Modules/Module.h"
 #include "Util/ParseText.h"
 #include <unistd.h>
