@@ -1,5 +1,4 @@
 // button which doesn't have a pressed *state*, just performs an action when clicked
-// see #enabled-confusion below
 
 #pragma once
 #include "Loader/Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
@@ -35,7 +34,7 @@ protected:
 
 private:
 	// properties
-	BoolPropertyData        mEnabled = BoolPropertyData(true); // #enabled-confusion: enabled literally means the button is enabled
+	BoolPropertyData        mEnabled = BoolPropertyData(true);
 	FixedStringPropertyData mClickCmd;
 	FixedStringPropertyData mIsEnabledCmd;
 

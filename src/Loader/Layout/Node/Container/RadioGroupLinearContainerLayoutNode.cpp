@@ -47,7 +47,7 @@ void RadioGroupLinearContainerLayoutNode::Worker_Refresh()
 			{
 				RadioButtonUILayoutNode* radioChild = (RadioButtonUILayoutNode*)child;
 				const char* filter = radioChild->mFilter.Get();
-				bool enabled = false;
+				bool pressed = false;
 
 				for(std::string& line : lines)
 				{
@@ -58,14 +58,14 @@ void RadioGroupLinearContainerLayoutNode::Worker_Refresh()
 						if (comma && !strncmp(cline, filter, comma - cline))
 						{
 							if (cline[strlen(cline) - 1] == '*')
-								enabled = true;
+								pressed = true;
 						}
 					}
 				}
 
 				{
 					std::lock_guard<std::recursive_mutex> lock(radioChild->mDataMutex);
-					radioChild->mEnabled.Set(enabled);
+					radioChild->mPressed.Set(pressed);
 				}
 			}
 

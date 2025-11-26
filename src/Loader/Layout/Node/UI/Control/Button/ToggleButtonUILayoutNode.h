@@ -1,4 +1,4 @@
-// button with a pressed state (see #enabled-confusion) which is fetched during refresh with 'check'
+// button with a pressed state which is fetched during refresh with 'check'
 // and triggers enable/disable command when manually pressed/unpressed
 
 #pragma once
@@ -16,10 +16,10 @@ public:
 	{
 		BaseButtonUILayoutNode::Reflect(data);
 
-		_Add(data, "enabled",    &mEnabled,    PropertyDef::Flag_ConfigIgnore); // #enabled-confusion: enabled means button is pressed >_<
+		_Add(data, "pressed",    &mPressed,    PropertyDef::Flag_ConfigIgnore);
 		_Add(data, "checkCmd",   &mCheckCmd,   PropertyDef::Flag_ConfigMandatory);
-		_Add(data, "enableCmd",  &mEnableCmd,  PropertyDef::Flag_ConfigMandatory);
-		_Add(data, "disableCmd", &mDisableCmd, PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "pressedCmd", &mPressedCmd,  PropertyDef::Flag_ConfigMandatory);
+		_Add(data, "releasedCmd",&mReleasedCmd, PropertyDef::Flag_ConfigMandatory);
 	}
 
 	// UILLayoutNode
@@ -35,8 +35,8 @@ protected:
 
 protected:
 	// properties
-	BoolPropertyData        mEnabled = BoolPropertyData(false);
+	BoolPropertyData        mPressed = BoolPropertyData(false);
 	FixedStringPropertyData mCheckCmd;
-	FixedStringPropertyData mEnableCmd;
-	FixedStringPropertyData mDisableCmd;
+	FixedStringPropertyData mPressedCmd;
+	FixedStringPropertyData mReleasedCmd;
 };

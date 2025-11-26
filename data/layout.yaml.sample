@@ -104,8 +104,8 @@ stack:
       toggle:
         label: Loopback
         checkCmd: pactl list | grep -c module-loopback
-        enableCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={} && amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
-        disableCmd: pactl unload-module module-loopback
+        pressedCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={} && amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
+        releasedCmd: pactl unload-module module-loopback
       #button:
       #  label: fix output
       #  clickCmd: amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
@@ -162,34 +162,34 @@ stack:
             label: Bluetooth\nspeaker
             filter: bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
-            enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && echo "set default" && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             autosize: true
 
           radio:
             label: XM4\n(small)
             filter: bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-            enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && echo "set default" && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             autosize: true
 
           radio:
             label: XM3\n(large)
             filter: bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
-            enableCmd: sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && echo "set default" && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             autosize: true
 
           radio:
             label: JACK
             filter: alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             #checkCmd: ./scripts/audio_output.py isSelected alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
-            enableCmd: ./scripts/audio_output.py set alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
+            pressedCmd: ./scripts/audio_output.py set alsa_output.usb-0d8c_USB_Sound_Device-00.analog-stereo
             autosize: true
 
           radio:
             label: ERROR
             else: true
-            enableCmd: echo "don't do that"
+            pressedCmd: echo "don't do that"
             autosize: true
 
     linear:
@@ -415,8 +415,8 @@ linear:
   #uitogglebutton:
   #  label: hello
   #  checkCmd: "!ss_is_enabled"
-  #  enableCmd: "!ss_enable"
-  #  disableCmd: "!ss_disable"
+  #  pressedCmd: "!ss_enable"
+  #  releasedCmd: "!ss_disable"
 
   #uidevice:
   #  source: hue
@@ -452,8 +452,8 @@ linear:
     label: Screen\nsaver
     sizex: 64
     checkCmd: "!ss_is_enabled"
-    enableCmd: "!ss_enable"
-    disableCmd: "!ss_disable"
+    pressedCmd: "!ss_enable"
+    releasedCmd: "!ss_disable"
 
   button:
     label: Blank\nnow

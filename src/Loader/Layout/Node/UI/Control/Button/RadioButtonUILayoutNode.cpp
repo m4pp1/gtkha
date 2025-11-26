@@ -31,7 +31,7 @@ void RadioButtonUILayoutNode::Worker_InternalRefresh()
 			if (sibling != this && sibling->Layout_GetType() == RadioButtonUILayoutNode::Layout_NodeType)
 			{
 				RadioButtonUILayoutNode* radioSibling = (RadioButtonUILayoutNode*)sibling;
-				if (radioSibling->mEnabled.Get())
+				if (radioSibling->mPressed.Get())
 					anySelected = true;
 			}
 
@@ -39,10 +39,10 @@ void RadioButtonUILayoutNode::Worker_InternalRefresh()
 		}
 		assertm(lastSibling == this, "%s: else radio button was not the last radio in its parent", mID.c_str()); // not strictly a requirement, but is sane
 
-		mEnabled.Set(!anySelected);
+		mPressed.Set(!anySelected);
 	}
 
-	// if we're in a radio group, that group will update our mEnabled flag (instead of us running mCheckCmd), so early out
+	// if we're in a radio group, that group will update our mPressed flag (instead of us running mCheckCmd), so early out
 	if (mInRadioGroup)
 		return;
 
@@ -54,7 +54,7 @@ bool RadioButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 	bool pressed;
 	{
 		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
-		pressed = mEnabled.Get();
+		pressed = mPressed.Get();
 	}
 
 	// ignore 'unpressed' events

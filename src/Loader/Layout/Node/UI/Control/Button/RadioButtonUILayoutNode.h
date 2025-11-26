@@ -16,7 +16,7 @@ public:
 		ToggleButtonUILayoutNode::Reflect(data);
 
 		// unselecting has no meaning, so we'll unconditionally ignore it
-		PropertyDef* disableDef = data.Find("disableCmd");
+		PropertyDef* disableDef = data.Find("releasedCmd");
 		disableDef->mFlags &= ~PropertyDef::Flag_ConfigMandatory;
 
 		_Add(data, "filter", &mFilter, PropertyDef::Flag_ConfigMandatory);

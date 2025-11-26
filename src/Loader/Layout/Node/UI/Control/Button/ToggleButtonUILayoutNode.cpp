@@ -20,7 +20,7 @@ void ToggleButtonUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	BaseButtonUILayoutNode::InternalCreateControls(uiFactory);
 
 	#ifdef USE_BINDING
-	PropertyBinding::Bind(this, &mEnabled, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
+	PropertyBinding::Bind(this, &mPressed, mButton, &mButton->mPressed, USE_BINDING_BIDIRECTIONAL);
 	#endif
 }
 
@@ -43,17 +43,17 @@ void ToggleButtonUILayoutNode::Worker_InternalRefresh()
 	int ret = Exec::Run(cmd.c_str(), !TogglesNoisy);
 	// grep -c returning a count of 0 returns error code 1, non-zero returns a code of 0
 	// ie. the opposite of what you'd expect, so the test should be ==0, rather than !=0
-	bool enabled = (ret == 0);
+	bool pressed = (ret == 0);
 
 	if (TogglesNoisy)
-		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, enabled ? "on" : "off");
+		printf("Toggles: refresh: %s returned %d (%s)\n", cmd.c_str(), ret, pressed ? "on" : "off");
 
 	// note: USE_BINDING will propogate (Toggles just set the flag, but it was running from a clone)
 	// but only update the UIControl data, no gtk logic will run
 	{
 		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 		//sleep(4); // enable and breakpoint lock in Static_Control_Callback, confirms other thread will wait
-		mEnabled.Set(enabled);
+		mPressed.Set(pressed);
 	}
 }
 
@@ -62,10 +62,10 @@ bool ToggleButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 	bool pressed;
 	{
 		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
-		pressed = mEnabled.Get();
+		pressed = mPressed.Get();
 	}
 
-	const char* cmd = pressed ? mEnableCmd.Get() : mDisableCmd.Get();
+	const char* cmd = pressed ? mPressedCmd.Get() : mReleasedCmd.Get();
 
 	int ret = Exec::Run(cmd, !TogglesNoisy);
 
