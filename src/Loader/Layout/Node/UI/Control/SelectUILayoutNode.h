@@ -1,6 +1,7 @@
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
+// if we want to restore this define, strictly we should implement a composite class per LabelSliderUILayoutNode
 //#define SELECT_HAS_LABEL
 
 class SelectUILayoutNode : public UILayoutNode
