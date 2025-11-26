@@ -1,6 +1,11 @@
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
 
+// this is the one 'control' UILayoutNode which actually creates multiple controls in InternalCreateControls(),
+// so actually warrants the root control container. 
+// tbh the fact that it does this is a little weird, 
+// but it is at least convenient in its current placement alongside the gridded device controls.
+
 class SliderUILayoutNode : public UILayoutNode
 {
 public:
