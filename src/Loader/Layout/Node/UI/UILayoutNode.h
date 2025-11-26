@@ -141,10 +141,7 @@ private:
 	static bool Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData* init, bool bTest, UILayoutNode** outChildNode);
 
 	// ControlCreatedHandler implementation
-	virtual void ControlCreated(UIControl* control) override
-	{
-		mControls.push_back(control);
-	}
+	virtual void ControlCreated(UIControl* control) override;
 
 	// all UINodes should call this, but internally we'll register conditionally
 	void RegisterForRefresh(RefreshHandler& refresh);

@@ -256,8 +256,10 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	UIFactory* uiFactory = uiMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
 
-	// helper so UIControls created during InternalCreateControls() get auto-added to mControls[]
-	// particularly helpful for DeviceUI classes, which create a lot
+	// wrap call to derived InternalCreateControls() with a temporary ControlCreatedHandler:
+	// UIControls created within this method will call our ControlCreated() method,
+	// letting us automatically add those controls to mControls[].
+	// this is particularly helpful for DeviceUI classes, which create a lot
 	{
 		uiFactory->SetControlCreatedHandler(this);
 
@@ -314,6 +316,12 @@ bool UILayoutNode::CreateControls(UIMain* uiMain, std::vector<UIControl*>& outCo
 	uiFactory->PopCallbackData();
 
 	return true;
+}
+
+void UILayoutNode::ControlCreated(UIControl* control)
+{
+	// track in mControls[]
+	mControls.push_back(control);
 }
 
 void UILayoutNode::SetControlsEnabled(bool enabled)
