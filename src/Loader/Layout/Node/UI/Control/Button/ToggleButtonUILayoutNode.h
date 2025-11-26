@@ -1,10 +1,8 @@
-#pragma once
-#include "Loader/Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
-
-//
 // button with a pressed state (see #enabled-confusion) which is fetched during refresh with 'check'
 // and triggers enable/disable command when manually pressed/unpressed
-//
+
+#pragma once
+#include "Loader/Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
 
 class ToggleButtonUILayoutNode : public BaseButtonUILayoutNode
 {

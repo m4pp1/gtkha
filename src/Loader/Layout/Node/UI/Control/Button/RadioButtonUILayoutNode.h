@@ -1,10 +1,7 @@
+// button which is functionally equivalent to toggle, but is grouped
+
 #pragma once
 #include "Loader/Layout/Node/UI/Control/Button/ToggleButtonUILayoutNode.h"
-
-
-//
-// button which is functionally equivalent to toggle, but is grouped
-//
 
 class RadioButtonUILayoutNode : public ToggleButtonUILayoutNode
 {

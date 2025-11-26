@@ -1,10 +1,8 @@
-#pragma once
-#include "Loader/Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
-
-//
 // button which doesn't have a pressed *state*, just performs an action when clicked
 // see #enabled-confusion below
-//
+
+#pragma once
+#include "Loader/Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
 
 class ButtonUILayoutNode : public BaseButtonUILayoutNode
 {

@@ -1,9 +1,7 @@
+// base button class
+
 #pragma once
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
-
-//
-// base class
-//
 
 class BaseButtonUILayoutNode : public UILayoutNode
 {
