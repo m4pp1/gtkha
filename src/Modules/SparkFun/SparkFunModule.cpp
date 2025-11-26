@@ -171,6 +171,8 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 {
 	Defines::Register("SPARKFUN_LOADED", true);
 
+	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
+
 	gThis = this;
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
