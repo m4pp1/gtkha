@@ -58,4 +58,5 @@ alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture=Play PC In
 mpdvolume/MPD=MP3
 
 [SocketListen]
-60069=!stack_setpage Camera && !ss_unblanknow && !camera_event
+# check is_camera_switch_enabled, if it is continue command chain
+60069=!is_camera_switch_enabled && !stack_setpage Camera && !ss_unblanknow && !camera_event

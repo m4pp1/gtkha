@@ -486,10 +486,12 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
+	Exec::RegisterBang("is_camera_switch_enabled", Bang_IsCameraSwitchEnabled);
+
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
-	Exec::RegisterBang("camera_event", Bang_CameraEvent); // TODO: remove this code, the bang has changed. we are now using the click for something else
+	Exec::RegisterBang("camera_event", Bang_CameraEvent);
 
 	mRedButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
 	mRedButton->mIniID = std::to_string(RedButton_ID);
@@ -510,13 +512,20 @@ int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outSt
 	return 0;
 }
 
+int SparkFunModule::Bang_IsCameraSwitchEnabled(const char* args, Exec::TStringArray* outStrings)
+{
+	// red light off, continue chain
+	if (gThis->mRedButton->mFlag.Get() == false)
+		return 0;
+
+	// red light on: return error, ie. abort
+	return 1;
+}
+
 void SparkFunModule::CameraEvent()
 {
-	if (mRedButton->mFlag.Get() == false)
-	{
-		// enable green (yeah these feel like they should go via our (derived) Source)
-		SetState("buttons", GreenButton_ID, "flag", "1");
-	}
+	// enable green (yeah these feel like they should go via our (derived) Source)
+	SetState("buttons", GreenButton_ID, "flag", "1");
 }
 
 int SparkFunModule::Bang_RedClicked(const char* args, Exec::TStringArray* outStrings)

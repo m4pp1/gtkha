@@ -111,6 +111,7 @@ private:
 	Source* mTwistSource = nullptr;
 	SparkFunScriptDevice* mTwist = nullptr;
 	void RegisterButtons(RefreshHandler& refresh);
+	static int Bang_IsCameraSwitchEnabled(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
