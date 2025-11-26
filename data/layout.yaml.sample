@@ -23,13 +23,13 @@ stack:
           label: Thermostat
           frequency: 10.0
 
-        #slider: # removing as this is just generating spam under wayland
+        #labelslider: # removing as this is just generating spam under wayland
         #  # note: xrandr can't list devices when running over a remote shell (unless you set DISPLAY env)
         #  label: Backlight
         #  getCmd: ./scripts/backlight.py get DSI-1
         #  setCmd: ./scripts/backlight.py set DSI-1
 
-        slider:
+        labelslider:
           .ifDef: SPARKFUN_LOADED
           label: LCD
           getCmd: "!sparkfun_getlum"
