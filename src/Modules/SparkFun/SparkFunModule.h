@@ -105,15 +105,13 @@ private:
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
 	// buttons
-	SparkFunCameraListenServer* mCameraListenServer = nullptr;
 	Source* mButtonSource = nullptr;
 	SparkFunScriptDevice* mRedButton = nullptr;
 	SparkFunScriptDevice* mGreenButton = nullptr;
 	Source* mTwistSource = nullptr;
 	SparkFunScriptDevice* mTwist = nullptr;
 	void RegisterButtons(RefreshHandler& refresh);
-	void TickListener();
-	static int Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
 

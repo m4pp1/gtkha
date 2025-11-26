@@ -9,7 +9,6 @@
 #include "Loader/Main.h"
 #include "Util/Defines.h"
 #include "Util/Profile.h"
-#include "Util/ListenServer.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
@@ -27,8 +26,6 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 #endif
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
-
-constexpr int CameraServer_ListenPort = 60069;
 
 constexpr int Twist_ID       = 63;
 constexpr int RedButton_ID   = 111;
@@ -164,41 +161,15 @@ private:
 } *gHelper = nullptr;
 
 //
-// SparkFunCameraListenServer
-//
-
-class SparkFunCameraListenServer : public ManualPollListenServer
-{
-public:
-	SparkFunCameraListenServer(SparkFunModule& module)
-		: ManualPollListenServer("CameraListenServer")
-		, mModule(module)
-	{
-	}
-
-protected:
-	virtual void HandleAccept(int socket) override
-	{
-		mModule.CameraEvent();
-	}
-
-private:
-	SparkFunModule& mModule;
-};
-
-//
 // SparkFunModule
 //
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
 	, mServer(gChildArgs, gKillCmd) // TODO: rename from mServer, eg. mDevicesServer
-	, mCameraListenServer(new SparkFunCameraListenServer(*this))
 	, mTransientConfig(initParams.mTransientConfig)
 {
 	Defines::Register("SPARKFUN_LOADED", true);
-
-	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
 	gThis = this;
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
@@ -228,9 +199,6 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 SparkFunModule::~SparkFunModule()
 {
-	delete mCameraListenServer;
-	mCameraListenServer = nullptr;
-
 	assert(gHelper);
 	delete gHelper;
 	gHelper = nullptr;
@@ -378,8 +346,6 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 
 void SparkFunModule::Main_Tick()
 {
-	TickListener();
-
 	{
 		{
 			time_t timer = time(NULL);
@@ -520,13 +486,10 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
-	bool ok = mCameraListenServer->Listen(CameraServer_ListenPort);
-	assert(ok);
-
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
-	Exec::RegisterBang("twistClicked", Bang_TwistClicked); // TODO: remove this code, the bang has changed. we are now using the click for something else
+	Exec::RegisterBang("camera_event", Bang_CameraEvent); // TODO: remove this code, the bang has changed. we are now using the click for something else
 
 	mRedButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
 	mRedButton->mIniID = std::to_string(RedButton_ID);
@@ -540,23 +503,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
 }
 
-void SparkFunModule::TickListener()
-{
-	#if 0
-	static bool gEvent = false; // TODO: take from a listen server
-
-	if (gEvent)
-	{
-		gEvent = false;
-
-		CameraEvent();
-	}
-	#else
-	mCameraListenServer->ManualTick();
-	#endif
-}
-
-int SparkFunModule::Bang_TwistClicked(const char* args, Exec::TStringArray* outStrings)
+int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)
 {
 	gThis->CameraEvent();
 
@@ -567,10 +514,6 @@ void SparkFunModule::CameraEvent()
 {
 	if (mRedButton->mFlag.Get() == false)
 	{
-		Exec::Run("!stack_setpage Camera", false);
-
-		Exec::Run("!ss_unblanknow", false);
-
 		// enable green (yeah these feel like they should go via our (derived) Source)
 		SetState("buttons", GreenButton_ID, "flag", "1");
 	}
