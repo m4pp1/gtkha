@@ -530,14 +530,18 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
 		dev.mDevice = device;
 
+		#if 0
 		// TODO: fix when we remove hardcoded bangs
 		if (dev.mDeviceName == std::to_string(RedButton_ID))
 			mRedButton = device;
+		#endif
 	}
 
+	#if 0
 	Exec::RegisterBang("camera_event", Bang_CameraEvent);
 	Exec::RegisterBang("redClicked", Bang_RedClicked);
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
+	#endif
 
 	Exec::RegisterBang("sf_set", Bang_Set);
 	Exec::RegisterBang("sf_toggle", Bang_Toggle);
@@ -645,6 +649,7 @@ int SparkFunModule::Bang_FlippedGet(const char* args, Exec::TStringArray* outStr
 	return gThis->Get(args, outStrings, true);
 }
 
+#if 0
 int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)
 {
 	gThis->CameraEvent();
@@ -688,3 +693,4 @@ int SparkFunModule::Bang_GreenClicked(const char* args, Exec::TStringArray* outS
 
 	return 0;
 }
+#endif

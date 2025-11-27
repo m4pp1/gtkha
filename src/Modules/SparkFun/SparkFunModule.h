@@ -50,8 +50,10 @@ public:
 	static const char* gPythonScriptPath;
 	static std::mutex& Static_GetClientMutex();
 
+	#if 0
 	// exposed for SparkFunCameraListenServer
 	void CameraEvent();
+	#endif
 
 protected:
 	friend class SparkFunHelper;
@@ -126,15 +128,21 @@ private:
 
 	// buttons
 	Source* mButtonSource = nullptr;
+	#if 0
 	SparkFunScriptDevice* mRedButton = nullptr;
 	SparkFunScriptDevice* mGreenButton = nullptr;
+	#endif
 	Source* mTwistSource = nullptr;
+	#if 0
 	SparkFunScriptDevice* mTwist = nullptr;
+	#endif
 	void RegisterButtons(RefreshHandler& refresh);
+	#if 0
 	static int Bang_IsCameraSwitchEnabled(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_RedClicked(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings);
+	#endif
 
 	// lcd
 	Source* mTempSource = nullptr;
