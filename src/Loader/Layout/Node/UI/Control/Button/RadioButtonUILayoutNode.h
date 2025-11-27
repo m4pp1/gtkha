@@ -59,7 +59,7 @@ protected:
 
 	// properties
 	FixedStringPropertyData mFilter;
-	BoolPropertyData mElse;
+	BoolPropertyData mElse = BoolPropertyData(false);
 
 private:
 	bool mInRadioGroup = false;
