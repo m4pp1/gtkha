@@ -1,10 +1,8 @@
 #include "Modules/Browser/BrowserModule.h"
-#include "Util/Defines.h"
 
 BrowserModule::BrowserModule(const InitParams& initParams)
 	: Module(initParams)
 {
-	Defines::Register("BROWSER_LOADED", true);
 }
 
 bool BrowserModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)

@@ -4,6 +4,7 @@
 #include "Util/Config/SecretsReader.h"
 #include "Util/Config/ModulesReader.h" // for ModuleSection
 #include "Util/Config/TransientData.h"
+#include "Util/Defines.h"
 #include "Device/Tickable.h"
 
 class  ConfigFile;
@@ -87,6 +88,8 @@ struct ModuleFactory
 		} \
 		virtual Module* Create(const Module::InitParams& initParams) \
 		{ \
+			Defines::Register(#REGISTER_AS_CLASS, true); \
+			Defines::Register(#ACTUAL_CLASS, true); \
 			return ModuleRegistry::Static_Add<REGISTER_AS_CLASS>(new ACTUAL_CLASS(initParams)); \
 		} \
 	} g##NAME##Factory;

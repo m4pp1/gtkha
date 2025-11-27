@@ -19,6 +19,7 @@ stack:
         hue:
           id: Fridge
         nest:
+          .ifDef: NestModule
           id: Kitchen
           label: Thermostat
           frequency: 10.0
@@ -30,7 +31,7 @@ stack:
         #  setCmd: ./scripts/backlight.py set DSI-1
 
         labelslider:
-          .ifDef: SPARKFUN_LOADED
+          .ifDef: SparkFunModule
           label: LCD
           getCmd: "!sparkfun_getlum"
           setCmd: "!sparkfun_setlum"
@@ -323,7 +324,7 @@ stack:
     #  sizey: 16
 
   linear:
-    .ifDef: BROWSER_LOADED
+    .ifDef: BrowserModule
     .if: true
 
     pageName: Web

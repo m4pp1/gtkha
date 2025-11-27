@@ -7,7 +7,6 @@
 #include "Modules/Wheel/WheelModule.h"
 #include "Device/Refresh.h"
 #include "Loader/Main.h"
-#include "Util/Defines.h"
 #include "Util/Profile.h"
 #include <time.h>
 #include <unistd.h>
@@ -169,8 +168,6 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	, mServer(gChildArgs, gKillCmd) // TODO: rename from mServer, eg. mDevicesServer
 	, mTransientConfig(initParams.mTransientConfig)
 {
-	Defines::Register("SPARKFUN_LOADED", true);
-
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
 	gThis = this;
