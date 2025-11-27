@@ -58,19 +58,20 @@ alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture=Play PC In
 mpdvolume/MPD=MP3
 
 [SocketListen]
-# check is_camera_switch_enabled, if it is continue command chain
-#60069=!is_camera_switch_enabled && !stack_setpage Camera && !ss_unblanknow && !camera_event
+# check red clear, if it is continue command chain
 60069=!sf_flipped_get buttons 111 flag && !stack_setpage Camera && !ss_unblanknow && !camera_event
 
 [SparkFun]
 source=sfButton
 device=111
-clickCmd=!redClicked
+# toggle red (mute)
+# clear green
+clickCmd=!sf_toggle buttons 111 flag && !sf_set buttons 112 flag 0
 
 [SparkFun]
 source=sfButton
 device=112
-#clickCmd=!greenClicked
+# clear green
 clickCmd=!sf_set buttons 112 flag 0
 
 [SparkFun]

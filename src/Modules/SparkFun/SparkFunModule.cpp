@@ -540,6 +540,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
 
 	Exec::RegisterBang("sf_set", Bang_Set);
+	Exec::RegisterBang("sf_toggle", Bang_Toggle);
 	Exec::RegisterBang("sf_get", Bang_Get);
 	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
 #else
@@ -585,6 +586,18 @@ int SparkFunModule::Bang_Set(const char* args, Exec::TStringArray* outStrings)
 	SetState(deviceType, atoi(deviceID), param, value);
 
 	return 0;
+}
+
+// TODO: less heavily based around the assumption it's dealing with a flag!
+int SparkFunModule::Bang_Toggle(const char* args, Exec::TStringArray* outStrings)
+{
+	int ret = gThis->Get(args, outStrings, false);
+
+	std::string newArgs(args);
+	newArgs += " ";
+	newArgs += std::to_string(ret); // we'd expect to flip this, but because it's an exit code we pass it through as is
+
+	return Bang_Set(newArgs.c_str(), nullptr);
 }
 
 int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool flip)
