@@ -111,6 +111,8 @@ private:
 	{
 		std::string mSourceName;
 		std::string mDeviceName;
+
+		std::string mInitCmd;
 		std::string mClickCmd;
 		std::string mTwistCmd;
 

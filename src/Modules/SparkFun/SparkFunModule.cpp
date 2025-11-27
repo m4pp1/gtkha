@@ -498,10 +498,12 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 			LoadedDevice def;
 			def.mSourceName = section.GetMandatoryValue("source");
 			def.mDeviceName = section.GetMandatoryValue("device");
-			if (const char* clickCmd = section.GetValue("clickCmd"))
-				def.mClickCmd = clickCmd;
-			if (const char* twistCmd = section.GetValue("twistCmd"))
-				def.mTwistCmd = twistCmd;
+			if (const char* cmd = section.GetValue("initCmd"))
+				def.mInitCmd = cmd;
+			if (const char* cmd = section.GetValue("clickCmd"))
+				def.mClickCmd = cmd;
+			if (const char* cmd = section.GetValue("twistCmd"))
+				def.mTwistCmd = cmd;
 			mLoadedDevices.push_back(def);
 		}
 }
@@ -547,6 +549,10 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	Exec::RegisterBang("sf_toggle", Bang_Toggle);
 	Exec::RegisterBang("sf_get", Bang_Get);
 	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
+
+	for(LoadedDevice& dev : mLoadedDevices)
+		if (dev.mDevice && dev.mInitCmd.size())
+			Exec::Run(dev.mInitCmd.c_str(), true);
 #else
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);

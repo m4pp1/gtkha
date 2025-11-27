@@ -64,6 +64,9 @@ mpdvolume/MPD=MP3
 [SparkFun]
 source=sfButton
 device=111
+# reduce brightness to something less invasive
+# default was 100, aka 0.4
+initCmd=!sf_set buttons 111 bri 0.005
 # toggle red (mute)
 # clear green
 clickCmd=!sf_toggle buttons 111 flag && !sf_set buttons 112 flag 0
