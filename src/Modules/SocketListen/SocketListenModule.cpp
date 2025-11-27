@@ -35,7 +35,8 @@ SocketListenModule::SocketListenModule(const InitParams& initParams)
 		std::string name = "SocketListen:" + std::to_string(port);
 
 		ListenServer* listen = new ListenServer(name, cmd);
-		listen->Listen(port);
+		bool ok = listen->Listen(port);
+		assert(ok);
 		mListens.push_back(listen);
 	}
 
