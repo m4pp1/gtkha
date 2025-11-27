@@ -1,4 +1,4 @@
-#!/usr/bin/env python 
+#!/usr/bin/env python3
 # portions from audio_input.py's def add_pulse_sinks(sinks):
 import sys
 import subprocess
