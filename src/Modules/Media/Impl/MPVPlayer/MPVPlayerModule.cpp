@@ -683,7 +683,14 @@ bool MPVPlayerModule::Ok(int status, const char* param, const bool noisy) const
 
 bool MPVPlayerModule::GetPropertyBool(const char* name, bool& outValue, const bool noisy) const
 {
-	return Ok(mpv_get_property(mContext, name, MPV_FORMAT_FLAG, &outValue), name, noisy);
+	int temp;
+	if (Ok(mpv_get_property(mContext, name, MPV_FORMAT_FLAG, &temp), name, noisy))
+	{
+		outValue = (temp != 0);
+		return true;
+	}
+
+	return false;
 }
 
 bool MPVPlayerModule::GetPropertyInt(const char* name, int64_t& outValue, const bool noisy) const
