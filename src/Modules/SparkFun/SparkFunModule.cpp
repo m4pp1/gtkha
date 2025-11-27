@@ -508,7 +508,9 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
+#if 0	
 	Exec::RegisterBang("is_camera_switch_enabled", Bang_IsCameraSwitchEnabled);
+#endif
 
 #if 1
 	std::vector<Source*> sources;
@@ -538,6 +540,8 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
 
 	Exec::RegisterBang("sf_set", Bang_Set);
+	Exec::RegisterBang("sf_get", Bang_Get);
+	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
 #else
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
@@ -573,14 +577,59 @@ int SparkFunModule::Bang_Set(const char* args, Exec::TStringArray* outStrings)
 	char* cArgs = const_cast<char*>(tmpArgs.c_str());
 
 	const char* delimit = " ";
-	const char* deviceName = strtok(cArgs, delimit);
+	const char* deviceType = strtok(cArgs, delimit);
 	const char* deviceID = strtok(nullptr, delimit);
 	const char* param = strtok(nullptr, delimit);
 	const char* value = strtok(nullptr, delimit);
 
-	SetState(deviceName, atoi(deviceID), param, value);
+	SetState(deviceType, atoi(deviceID), param, value);
 
 	return 0;
+}
+
+int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool flip)
+{
+	std::string tmpArgs(args);
+	char* cArgs = const_cast<char*>(tmpArgs.c_str());
+
+	const char* delimit = " ";
+	const char* deviceType = strtok(cArgs, delimit);
+	const char* deviceID = strtok(nullptr, delimit);
+	const char* param = strtok(nullptr, delimit);
+
+	// TODO: horrible workaround for disparity between ScriptDef.mName and ScriptDef.mSuffix
+	// which iirc largely exists because i wasn't sure 'buttons' was unique enough, maybe from pre UILayoutNode
+	if (!strcmp(deviceType, "buttons"))
+		deviceType = "sfButton";
+
+	for(LoadedDevice& dev : mLoadedDevices)
+	{
+		if (dev.mSourceName == deviceType && dev.mDeviceName == deviceID)
+		{
+			SparkFunScriptDevice* device = dev.mDevice;
+			// TODO: iterate with reflection, with awareness of non-string types
+			if (!strcmp(param, "flag"))
+			{
+				bool state = device->mFlag.Get();
+				if (flip)
+					state = !state;
+				// follow exit code rules, 0=continue execution, anything else=error
+				return (state) ? 0 : 1;
+			}
+		}
+	}
+
+	return 0;
+}
+
+int SparkFunModule::Bang_Get(const char* args, Exec::TStringArray* outStrings)
+{
+	return gThis->Get(args, outStrings, false);
+}
+
+int SparkFunModule::Bang_FlippedGet(const char* args, Exec::TStringArray* outStrings)
+{
+	return gThis->Get(args, outStrings, true);
 }
 
 int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)

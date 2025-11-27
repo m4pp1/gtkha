@@ -59,7 +59,8 @@ mpdvolume/MPD=MP3
 
 [SocketListen]
 # check is_camera_switch_enabled, if it is continue command chain
-60069=!is_camera_switch_enabled && !stack_setpage Camera && !ss_unblanknow && !camera_event
+#60069=!is_camera_switch_enabled && !stack_setpage Camera && !ss_unblanknow && !camera_event
+60069=!sf_flipped_get buttons 111 flag && !stack_setpage Camera && !ss_unblanknow && !camera_event
 
 [SparkFun]
 source=sfButton
