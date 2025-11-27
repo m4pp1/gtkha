@@ -78,13 +78,28 @@ static int Bang_IsScreenSaverEnabled(const char* args, Exec::TStringArray* outSt
 	bool screenSaverEnabled = true;
 	if (Display* display = XOpenDisplay(DisplayName))
 	{
-		CARD16 powerLevel;
-		BOOL state;
-		status = DPMSInfo(display, &powerLevel, &state);
+		#if 0
+		int numExtensions;
+		char** extensions = XListExtensions(display, &numExtensions);
+		#endif
 
-		if (status)
+		int major, firstEvent, firstError;
+		if (XQueryExtension(display, "DPMS", &major, &firstEvent, &firstError) == false)
 		{
-			screenSaverEnabled = (state == 1);
+			// TODO: if we don't support DPMS we should really just be managing the screen saver state
+			// for now, let's just add an early out to avoid DPMSInfo() spamming stderr
+			screenSaverEnabled = false;
+		}
+		else
+		{
+			CARD16 powerLevel;
+			BOOL state;
+			status = DPMSInfo(display, &powerLevel, &state);
+
+			if (status)
+			{
+				screenSaverEnabled = (state == 1);
+			}
 		}
 
 		XCloseDisplay(display);
