@@ -91,6 +91,10 @@ public:
 
 	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
+	// utility function so we can reuse code externally with new modules.ini config
+	// yet maintain the old yaml functionality
+	static void Static_ParseEvents(const char* nodeName, SparkFunScriptDevice* buttonScriptDevice, const char* clickCmd, const char* twistCmd);
+
 protected:
 	// InternalCreateControls() should create nothing: we don't have any controls
 	// ManuallyCopyNonPropertyDataToUIControls(): nothing

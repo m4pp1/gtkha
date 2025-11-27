@@ -39,8 +39,9 @@ class Module : public Tickable
 public:
 	struct InitParams
 	{
-		InitParams(const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler, const std::string& name)
-			: mModuleConfig(moduleConfig)
+		InitParams(const ModulesReader& moduleReader, const ModuleSection& moduleConfig, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler, const std::string& name)
+			: mModuleReader(moduleReader)
+			, mModuleConfig(moduleConfig)
 			, mTransientConfig(transientConfig)
 			, mSecretsConfig(secretsConfig)
 			, mRefreshHandler(refreshHandler)
@@ -48,6 +49,7 @@ public:
 		{
 		}
 
+		const ModulesReader& mModuleReader;
 		const ModuleSection& mModuleConfig;
 		TransientConfig& mTransientConfig;
 		const SecretsReader& mSecretsConfig;

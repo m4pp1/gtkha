@@ -37,7 +37,7 @@ void AddModules(const ModulesReader& config, TransientConfig& transientConfig, c
 			if (section.m_name == stlModuleName)
 				moduleSection = &section;
 
-		Module::InitParams initParams(*moduleSection, transientConfig, secretsConfig, refreshHandler, stlModuleName);
+		Module::InitParams initParams(config, *moduleSection, transientConfig, secretsConfig, refreshHandler, stlModuleName);
 		Module* module = ModuleRegistry::Static_Create(moduleName, initParams);
 		if (!module)
 		{

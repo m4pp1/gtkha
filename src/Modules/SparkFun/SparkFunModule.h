@@ -104,6 +104,20 @@ private:
 
 	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
 
+	// dynamic
+	struct LoadedDevice
+	{
+		std::string mSourceName;
+		std::string mDeviceName;
+		std::string mClickCmd;
+		std::string mTwistCmd;
+
+		SparkFunScriptDevice* mDevice = nullptr;
+	};
+	std::vector<LoadedDevice> mLoadedDevices;
+	void LoadDevices(const std::vector<ConfigFileSection>& sections);
+	void UpdateDevice(Device* sourceDevice);
+
 	// buttons
 	Source* mButtonSource = nullptr;
 	SparkFunScriptDevice* mRedButton = nullptr;

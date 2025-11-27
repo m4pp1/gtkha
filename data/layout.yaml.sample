@@ -463,6 +463,7 @@ linear:
 
 linear:
   .ifModule: SparkFun
+  .if: false
 
   # what we check for in SparkFunModule::CreateUINode()
   sfButton:

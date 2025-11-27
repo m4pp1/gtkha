@@ -184,7 +184,11 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 
 	// properties will have already been copied afaics
 	SparkFunScriptDevice* buttonScriptDevice = (SparkFunScriptDevice*)sourceDevice;
-
+	Static_ParseEvents(mName.c_str(), buttonScriptDevice, mClickCmd.Get(), mTwistCmd.Get());
+}
+	
+void SparkFunUILayoutNode::Static_ParseEvents(const char* nodeName, SparkFunScriptDevice* buttonScriptDevice, const char* clickCmd, const char* twistCmd)
+{
 	const char* events = buttonScriptDevice->mEvents.Get();
 	if (strlen(events))
 	{
@@ -194,7 +198,7 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 		}
 		else // should really be checking for "clicked", other things can also happen
 		{
-			printf("%s/%s: got %s\n", mName.c_str(), sourceDevice->mName.Get(), events);
+			printf("%s/%s: got %s\n", nodeName, buttonScriptDevice->mName.Get(), events);
 
 			// copy the buffer so we can corrupt it with strtok()
 			FixedStringPropertyData eventsCopy(buttonScriptDevice->mEvents);
@@ -209,7 +213,7 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 
 				if (!strcmp(token, "clicked"))
 				{
-					const char* cmd = mClickCmd.Get();
+					const char* cmd = clickCmd;
 					if (strlen(cmd))
 					{
 						int ret = Exec::Run(cmd, !noisy);
@@ -222,9 +226,9 @@ void SparkFunUILayoutNode::RefreshComplete(Device* sourceDevice, bool applyResul
 					const char* param = token + strlen(scrollPrefix);
 					if (noisy) printf("scroll:%s\n", param);
 
-					if (strlen(mTwistCmd.Get()))
+					if (strlen(twistCmd))
 					{
-						std::string cmd = mTwistCmd.Get();
+						std::string cmd = twistCmd;
 						cmd.append(" ");
 						cmd.append(param);
 

@@ -60,3 +60,19 @@ mpdvolume/MPD=MP3
 [SocketListen]
 # check is_camera_switch_enabled, if it is continue command chain
 60069=!is_camera_switch_enabled && !stack_setpage Camera && !ss_unblanknow && !camera_event
+
+[SparkFun]
+source=sfButton
+device=111
+clickCmd=!redClicked
+
+[SparkFun]
+source=sfButton
+device=112
+clickCmd=!greenClicked
+
+[SparkFun]
+source=sfTwist
+device=63
+clickCmd=!wheel_click
+twistCmd=wheel_scroll

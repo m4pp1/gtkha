@@ -194,6 +194,8 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	// register bangs
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
+
+	LoadDevices(initParams.mModuleReader.GetSections());
 }
 
 SparkFunModule::~SparkFunModule()
@@ -333,6 +335,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		mLCDDevice->RefreshFrom(*sourceDevice);
 	}
+#if 0	
 	else if (mRedButton && mRedButton->IDMatches(sourceDevice))
 	{
 		mRedButton->RefreshFrom(*sourceDevice);
@@ -341,6 +344,10 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		mGreenButton->RefreshFrom(*sourceDevice);
 	}
+#else
+	else
+		UpdateDevice(sourceDevice);
+#endif
 }
 
 void SparkFunModule::Main_Tick()
@@ -483,10 +490,53 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 // buttons
 //
 
+void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
+{
+	for(const ConfigFileSection& section : sections)
+		if (section.m_name == "SparkFun")
+		{
+			LoadedDevice def;
+			def.mSourceName = section.GetMandatoryValue("source");
+			def.mDeviceName = section.GetMandatoryValue("device");
+			if (const char* clickCmd = section.GetValue("clickCmd"))
+				def.mClickCmd = clickCmd;
+			if (const char* twistCmd = section.GetValue("twistCmd"))
+				def.mTwistCmd = twistCmd;
+			mLoadedDevices.push_back(def);
+		}
+}
+
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
 	Exec::RegisterBang("is_camera_switch_enabled", Bang_IsCameraSwitchEnabled);
 
+#if 1
+	std::vector<Source*> sources;
+	sources.push_back(mTwistSource);
+	sources.push_back(mButtonSource);
+
+	for(LoadedDevice& dev : mLoadedDevices)
+	{
+		Source* source = nullptr;
+		for(Source* iterSource : sources)
+			if (iterSource->GetName() == dev.mSourceName)
+				source = iterSource;
+		assert(source);
+
+		SparkFunScriptDevice* device = (SparkFunScriptDevice*)source->CreateDevice();
+		device->mIniID = dev.mDeviceName;
+		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
+		dev.mDevice = device;
+
+		// TODO: fix when we remove hardcoded bangs
+		if (dev.mDeviceName == std::to_string(RedButton_ID))
+			mRedButton = device;
+	}
+
+	Exec::RegisterBang("camera_event", Bang_CameraEvent);
+	Exec::RegisterBang("redClicked", Bang_RedClicked);
+	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
+#else
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
@@ -502,6 +552,17 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	mGreenButton->mIniID = std::to_string(GreenButton_ID);
 	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mGreenButton);
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
+#endif	
+}
+
+void SparkFunModule::UpdateDevice(Device* sourceDevice)
+{
+	for(LoadedDevice& dev : mLoadedDevices)
+		if (dev.mDevice->IDMatches(sourceDevice))
+		{
+			dev.mDevice->RefreshFrom(*sourceDevice);
+			SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
+		}
 }
 
 int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)
