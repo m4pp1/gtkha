@@ -118,6 +118,8 @@ private:
 	void LoadDevices(const std::vector<ConfigFileSection>& sections);
 	void UpdateDevice(Device* sourceDevice);
 
+	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
+
 	// buttons
 	Source* mButtonSource = nullptr;
 	SparkFunScriptDevice* mRedButton = nullptr;

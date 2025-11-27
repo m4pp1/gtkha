@@ -536,6 +536,8 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	Exec::RegisterBang("camera_event", Bang_CameraEvent);
 	Exec::RegisterBang("redClicked", Bang_RedClicked);
 	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
+
+	Exec::RegisterBang("sf_set", Bang_Set);
 #else
 	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
 	mTwist->mIniID = std::to_string(Twist_ID);
@@ -563,6 +565,22 @@ void SparkFunModule::UpdateDevice(Device* sourceDevice)
 			dev.mDevice->RefreshFrom(*sourceDevice);
 			SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
 		}
+}
+
+int SparkFunModule::Bang_Set(const char* args, Exec::TStringArray* outStrings)
+{
+	std::string tmpArgs(args);
+	char* cArgs = const_cast<char*>(tmpArgs.c_str());
+
+	const char* delimit = " ";
+	const char* deviceName = strtok(cArgs, delimit);
+	const char* deviceID = strtok(nullptr, delimit);
+	const char* param = strtok(nullptr, delimit);
+	const char* value = strtok(nullptr, delimit);
+
+	SetState(deviceName, atoi(deviceID), param, value);
+
+	return 0;
 }
 
 int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)

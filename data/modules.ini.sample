@@ -69,7 +69,8 @@ clickCmd=!redClicked
 [SparkFun]
 source=sfButton
 device=112
-clickCmd=!greenClicked
+#clickCmd=!greenClicked
+clickCmd=!sf_set buttons 112 flag 0
 
 [SparkFun]
 source=sfTwist
