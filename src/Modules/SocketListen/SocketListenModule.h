@@ -8,6 +8,7 @@ public:
 	SocketListenModule(const InitParams& initParams);
 	virtual ~SocketListenModule();
 
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void Main_Tick() override;
 
 private:

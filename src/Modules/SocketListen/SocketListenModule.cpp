@@ -8,10 +8,16 @@ REGISTER_MODULE_FACTORY(SocketListen, SocketListenModule, SocketListenModule);
 class ListenServer : public ManualPollListenServer
 {
 public:
-	ListenServer(const std::string& name, const std::string& cmd)
+	ListenServer(const std::string& name, const std::string& cmd, int port)
 		: ManualPollListenServer(name.c_str())
 		, mCmd(cmd)
+		, mPort(port)
 	{
+	}
+
+	bool ListenOnPort()
+	{
+		return Listen(mPort);
 	}
 
 protected:
@@ -22,6 +28,7 @@ protected:
 
 private:
 	std::string mCmd;
+	int mPort;
 };
 
 SocketListenModule::SocketListenModule(const InitParams& initParams)
@@ -34,10 +41,7 @@ SocketListenModule::SocketListenModule(const InitParams& initParams)
 
 		std::string name = "SocketListen:" + std::to_string(port);
 
-		ListenServer* listen = new ListenServer(name, cmd);
-		bool ok = listen->Listen(port);
-		assert(ok);
-		mListens.push_back(listen);
+		mListens.push_back(new ListenServer(name, cmd, port));
 	}
 
 	static constexpr float UpdateFrequency = 0.1f; // SparkFun_UpdateFrequency
@@ -50,6 +54,15 @@ SocketListenModule::~SocketListenModule()
 		delete listen;
 
 	mListens.clear();
+}
+
+void SocketListenModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	for(ListenServer* listen : mListens)
+	{
+		bool ok = listen->ListenOnPort();
+		assert(ok);
+	}
 }
 
 void SocketListenModule::Main_Tick()
