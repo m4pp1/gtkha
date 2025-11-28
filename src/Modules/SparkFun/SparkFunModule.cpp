@@ -489,7 +489,7 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 {
 	for(const ConfigFileSection& section : sections)
-		if (section.m_name == "SparkFun")
+		if (section.m_name == "SparkFun.Device")
 		{
 			LoadedDevice def;
 			def.mSourceName = section.GetMandatoryValue("source");
