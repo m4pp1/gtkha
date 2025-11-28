@@ -335,19 +335,8 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	{
 		mLCDDevice->RefreshFrom(*sourceDevice);
 	}
-#if 0	
-	else if (mRedButton && mRedButton->IDMatches(sourceDevice))
-	{
-		mRedButton->RefreshFrom(*sourceDevice);
-	}
-	else if (mGreenButton && mGreenButton->IDMatches(sourceDevice))
-	{
-		mGreenButton->RefreshFrom(*sourceDevice);
-	}
-#else
 	else
 		UpdateDevice(sourceDevice);
-#endif
 }
 
 void SparkFunModule::Main_Tick()
@@ -510,11 +499,6 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 
 void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 {
-#if 0	
-	Exec::RegisterBang("is_camera_switch_enabled", Bang_IsCameraSwitchEnabled);
-#endif
-
-#if 1
 	std::vector<Source*> sources;
 	sources.push_back(mTwistSource);
 	sources.push_back(mButtonSource);
@@ -531,19 +515,7 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 		device->mIniID = dev.mDeviceName;
 		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
 		dev.mDevice = device;
-
-		#if 0
-		// TODO: fix when we remove hardcoded bangs
-		if (dev.mDeviceName == std::to_string(RedButton_ID))
-			mRedButton = device;
-		#endif
 	}
-
-	#if 0
-	Exec::RegisterBang("camera_event", Bang_CameraEvent);
-	Exec::RegisterBang("redClicked", Bang_RedClicked);
-	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
-	#endif
 
 	Exec::RegisterBang("sf_set", Bang_Set);
 	Exec::RegisterBang("sf_toggle", Bang_Toggle);
@@ -553,23 +525,6 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 	for(LoadedDevice& dev : mLoadedDevices)
 		if (dev.mDevice && dev.mInitCmd.size())
 			Exec::Run(dev.mInitCmd.c_str(), true);
-#else
-	mTwist = (SparkFunScriptDevice*)mTwistSource->CreateDevice();
-	mTwist->mIniID = std::to_string(Twist_ID);
-	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTwistSource, mTwist);
-	Exec::RegisterBang("camera_event", Bang_CameraEvent);
-
-	mRedButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
-	mRedButton->mIniID = std::to_string(RedButton_ID);
-	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mRedButton);
-	Exec::RegisterBang("redClicked", Bang_RedClicked); // bit weird: tie to event generated from yaml node
-	SetState("buttons", RedButton_ID, "bri", "0.005"); // default was 100, aka 0.4
-
-	mGreenButton = (SparkFunScriptDevice*)mButtonSource->CreateDevice();
-	mGreenButton->mIniID = std::to_string(GreenButton_ID);
-	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mButtonSource, mGreenButton);
-	Exec::RegisterBang("greenClicked", Bang_GreenClicked);
-#endif	
 }
 
 void SparkFunModule::UpdateDevice(Device* sourceDevice)
@@ -654,49 +609,3 @@ int SparkFunModule::Bang_FlippedGet(const char* args, Exec::TStringArray* outStr
 {
 	return gThis->Get(args, outStrings, true);
 }
-
-#if 0
-int SparkFunModule::Bang_CameraEvent(const char* args, Exec::TStringArray* outStrings)
-{
-	gThis->CameraEvent();
-
-	return 0;
-}
-
-int SparkFunModule::Bang_IsCameraSwitchEnabled(const char* args, Exec::TStringArray* outStrings)
-{
-	// red light off, continue chain
-	if (gThis->mRedButton->mFlag.Get() == false)
-		return 0;
-
-	// red light on: return error, ie. abort
-	return 1;
-}
-
-void SparkFunModule::CameraEvent()
-{
-	// enable green (yeah these feel like they should go via our (derived) Source)
-	SetState("buttons", GreenButton_ID, "flag", "1");
-}
-
-int SparkFunModule::Bang_RedClicked(const char* args, Exec::TStringArray* outStrings)
-{
-	// toggle red
-	bool muteEvents = gThis->mRedButton->mFlag.Get();
-	muteEvents = !muteEvents;
-	SetState("buttons", RedButton_ID,   "flag", muteEvents ? "1" : "0");
-
-	// clear green
-	SetState("buttons", GreenButton_ID, "flag", "0");
-
-	return 0;
-}
-
-int SparkFunModule::Bang_GreenClicked(const char* args, Exec::TStringArray* outStrings)
-{
-	// clear green
-	SetState("buttons", GreenButton_ID, "flag", "0");
-
-	return 0;
-}
-#endif
