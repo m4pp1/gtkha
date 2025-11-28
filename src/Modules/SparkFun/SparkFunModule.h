@@ -2,7 +2,6 @@
 #include "common.h"
 #include "Modules/Module.h"
 #include "Device/Refreshable.h"
-#include "Util/ChildProcess.h"
 #include "Util/Exec.h" // Exec::TStringArray
 #include "Util/Config/ConfigFile.h"
 #include <mutex>
@@ -12,6 +11,7 @@ struct BasicDevice;
 struct Device;
 struct SparkFunScriptDevice;
 class  SparkFunCameraListenServer;
+class  ChildProcess;
 
 struct SparkFunState
 {
@@ -61,7 +61,11 @@ private:
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 private:
-	ChildProcess mServer;
+	bool mLCDIsLarge = false;
+	int mLCDWidth;
+	int mLCDHeight;
+
+	ChildProcess* mServer;
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;
 

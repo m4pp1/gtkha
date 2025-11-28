@@ -7,22 +7,13 @@
 #include "Modules/Wheel/WheelModule.h"
 #include "Device/Refresh.h"
 #include "Loader/Main.h"
+#include "Util/ChildProcess.h"
 #include "Util/Profile.h"
 #include <time.h>
 #include <unistd.h>
 #include <thread>
 
 REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
-
-// small display is 16x2
-// large display is 20x4
-#define LARGE_DISPLAY
-
-#ifdef LARGE_DISPLAY
-	constexpr int LCDWidth = 20;
-#else
-	constexpr int LCDWidth = 16;
-#endif
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
 
@@ -41,21 +32,6 @@ const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
 // SparkFunHelper
 //
 
-// TODO: some way of indicating the child task should be killed with the parent task
-// atexit() wasn't triggered when we are killed from the debugger
-static const char* gKillCmd = "killall server.py"; // not ideal being unpathed
-
-static const char* gChildArgs[] = 
-{
-	"./scripts/sparkfun/server.py",
-	#ifdef LARGE_DISPLAY
-	"-w", "20", "-h", "4",
-	#else
-	"-w", "16", "-h", "2",
-	#endif
-
-	nullptr,
-};
 // - prior to the helper, the worker thread fired Bangs which ran Exec()
 //   while the main thread fought it by sending other commands.
 //   i observed garbage on the lcd and assumed this was the cause
@@ -172,9 +148,32 @@ bool SetState(const char* type, const int ID, const char* param, const char* val
 
 SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
-	, mServer(gChildArgs, gKillCmd) // TODO: rename from mServer, eg. mDevicesServer
 	, mTransientConfig(initParams.mTransientConfig)
 {
+	// small display is 16x2
+	// large display is 20x4
+	initParams.mModuleConfig.GetMandatoryBool("largelcd", mLCDIsLarge);
+	mLCDWidth  = mLCDIsLarge ? 20 : 16;
+	mLCDHeight = mLCDIsLarge ? 4 : 2;
+
+	// TODO: some way of indicating the child task should be killed with the parent task
+	// atexit() wasn't triggered when we are killed from the debugger
+	static const char* killCmd = "killall server.py"; // not ideal being unpathed
+
+	std::vector<const char*> childArgs;
+	char sw[32], sh[32];
+	sprintf(sw, "%d", mLCDWidth);
+	sprintf(sh, "%d", mLCDHeight);
+
+	childArgs.push_back("./scripts/sparkfun/server.py");
+	childArgs.push_back("-w");
+	childArgs.push_back(sw);
+	childArgs.push_back("-h");
+	childArgs.push_back(sh);
+	childArgs.push_back(nullptr);
+
+	mServer = new ChildProcess(childArgs.data(), killCmd);
+
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
 	gThis = this;
@@ -182,7 +181,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 	printf("SparkFun: waiting for server\n");
 	sleep(1);
-	if (!mServer.IsRunning())
+	if (!mServer->IsRunning())
 	{
 		printf("SparkFun: failed to start server\n");
 		exit(1);
@@ -210,6 +209,8 @@ SparkFunModule::~SparkFunModule()
 	assert(gHelper);
 	delete gHelper;
 	gHelper = nullptr;
+
+	delete mServer;
 
 	gThis = nullptr;
 }
@@ -387,17 +388,16 @@ void SparkFunModule::Main_Tick()
 			int curr_track = mpdState.mTrackCur;
 			int num_tracks = mpdState.mTrackMax;
 
-			#ifdef LARGE_DISPLAY
-			sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
-				curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-				mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-				curr / 60, curr % 60);
-			#else
-			sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
-				curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-				mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-				curr / 60, curr % 60);
-			#endif
+			if (mLCDIsLarge)
+				sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+					curr / 60, curr % 60);
+			else
+				sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
+					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+					curr / 60, curr % 60);
 
 			mState.mMPDText = mpdText;
 			mState.mDetail = mpdState.mDetail;
@@ -405,12 +405,12 @@ void SparkFunModule::Main_Tick()
 	}
 
 	{
-		mState.mDetail.resize(LCDWidth, ' ');
+		mState.mDetail.resize(mLCDWidth, ' ');
 
 		std::string twist;
 		if (WheelModule* wheel = ModuleRegistry::Static_Find<WheelModule>())
 		{
-			twist = wheel->GetText(LCDWidth);
+			twist = wheel->GetText(mLCDWidth);
 			//twist.resize(40);
 		}
 
@@ -424,25 +424,40 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
 	// update text
 	char cmdBuffer[256];
-#ifdef LARGE_DISPLAY
-	constexpr size_t detailWidth = LCDWidth;
-	sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
-		gPythonScriptPath,
-		LCDDevice_ID,
-		state.mTimeText.c_str(),
-		/*tempText,*/state.mTempText.c_str(),
-		state.mMPDText.c_str(),
-		detailWidth,
-		state.mDetail.c_str(),
-		state.mTwistText.c_str());
-#else
-	sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
-		gPythonScriptPath,
-		LCDDevice_ID,
-		state.mTimeText.c_str(),
-		/*tempText,*/state.mTempText.c_str(),
-		state.mMPDText.c_str());
-#endif
+	if (gThis->mLCDIsLarge)
+	{
+		size_t detailWidth = gThis->mLCDWidth;
+		sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
+			gPythonScriptPath,
+			LCDDevice_ID,
+
+			// 1
+			state.mTimeText.c_str(),
+			state.mTempText.c_str(),
+
+			// 2
+			state.mMPDText.c_str(),
+
+			// 3
+			detailWidth,
+			state.mDetail.c_str(),
+
+			// 4
+			state.mTwistText.c_str());
+	}
+	else
+	{
+		sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
+			gPythonScriptPath,
+			LCDDevice_ID,
+
+			// 1
+			state.mTimeText.c_str(),
+			state.mTempText.c_str(),
+
+			// 2
+			state.mMPDText.c_str());
+	}
 	system(cmdBuffer);
 }
 

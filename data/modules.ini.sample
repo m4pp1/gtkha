@@ -62,6 +62,7 @@ mpdvolume/MPD=MP3
 60069=!sf_flipped_get buttons 111 flag && !stack_setpage Camera && !ss_unblanknow && !sf_set buttons 112 flag 1
 
 [SparkFun]
+largelcd=1
 
 [SparkFun.Device]
 source=sfButton
