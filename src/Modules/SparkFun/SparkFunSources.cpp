@@ -13,6 +13,14 @@
 // this reduces a ~150-200ms total down to a ~15-20ms total, which decreases ui lag
 #define USE_C_SOCKET
 
+void SparkFunScriptSource::InitDeviceFromINI(SparkFunScriptDevice* device, const ConfigFileSection& section)
+{
+	device->mIniID = section.GetMandatoryValue("device");
+
+	if (const char* cmd = section.GetValue("initCmd"))
+		device->mInitCmd = cmd;	
+}
+
 void SparkFunScriptSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices)
 {
 	std::lock_guard<std::mutex> lock(SparkFunModule::Static_GetClientMutex());
@@ -137,6 +145,7 @@ ScriptReader* SparkFunScriptSource::CreateScriptReader(const char* cmd)
 //
 //
 
+#if 0
 SparkFunUILayoutNode::SparkFunUILayoutNode()
 	: UILayoutNode()
 {
@@ -248,3 +257,4 @@ void SparkFunUILayoutNode::Static_ParseEvents(const char* nodeName, SparkFunScri
 	}
 	#endif
 }
+#endif

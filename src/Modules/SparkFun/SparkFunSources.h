@@ -2,13 +2,18 @@
 #include "common.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
+#include "Util/Config/ConfigFile.h"
 
+class SparkFunModule;
+
+#if 0
 // Reflectable format for ScriptSource to populate
 // - clumsy uber-struct containing super-set of properties needed for all types
 // - properties here are for not for the instance (eg. no 'clicked')
 //   but what we want to match against the script output
 // - any reflected properties with PropertyDef::Flag_Script 
 //   will be remapped by ScriptSource
+#endif
 struct SparkFunScriptDevice : public Device
 {
 	SparkFunScriptDevice(DeviceFactory* owner) : Device(owner) {}
@@ -19,6 +24,7 @@ struct SparkFunScriptDevice : public Device
 		return atoi(mIniID.c_str());
 	}
 
+	#if 0
 	BoolPropertyData        mFlag;
 	FloatPropertyData       mValue;
 	FloatPropertyData       mBri;
@@ -35,6 +41,9 @@ struct SparkFunScriptDevice : public Device
 		_Add(data, "text",   &mText,   PropertyDef::Flag_Script); 
 		_Add(data, "events", &mEvents, PropertyDef::Flag_Script);
 	}
+	#endif
+
+	std::string mInitCmd;
 };
 
 // ScriptSource will do everything we need, we just need to customize its CreateDevice()
@@ -47,7 +56,16 @@ public:
 	{
 	}
 
-	virtual Device* CreateDevice() override { return new SparkFunScriptDevice(this); }
+	void SetModule(SparkFunModule* sfModule) { mModule = sfModule; }
+
+	// vars loading mechanism: initiated through ini
+	virtual void InitDeviceFromINI(SparkFunScriptDevice* device, const ConfigFileSection& section);
+
+	// refresh mechanism: since Module implements Refreshable, it can relay stuff to us, per SparkFunModule::UpdateDevice
+	virtual void RefreshDevice(SparkFunScriptDevice* device) {}
+
+	// Source
+	//virtual Device* CreateDevice() override { return new SparkFunScriptDevice(this); }
 	virtual void Worker_Populate(DeviceMessageWorkerData& workerData, std::vector<Device*>& devices) override;
 
 protected:
@@ -66,8 +84,12 @@ protected:
 	}
 
 	virtual ScriptReader* CreateScriptReader(const char* cmd) override;
+
+protected:
+	SparkFunModule* mModule = nullptr;
 };
 
+#if 0
 // - UILayoutNode will automatically be created when we see its node name in a yaml file
 //   which we catch via SparkFunModule::CreateUINode()
 // - we define all the per-instance payload here
@@ -114,3 +136,4 @@ private:
 	FixedStringPropertyData mTwistCmd;
 	Device* mDevice;
 };
+#endif

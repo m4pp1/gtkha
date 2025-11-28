@@ -28,7 +28,9 @@ struct Device : Reflectable
 	IntPropertyData         mSizeX = IntPropertyData(-1);
 	IntPropertyData         mSizeY = IntPropertyData(-1);
 
+	#if 0 // don't implement GetType() to keep us pure virtual
 	virtual THash GetType() const override { return 'DDEV'; }
+	#endif
 	virtual void Reflect(Reflectable::Data& data) const override
 	{
 		const int labelFlags = 
