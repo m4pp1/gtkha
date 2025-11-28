@@ -17,8 +17,6 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
 
-constexpr int LCDDevice_ID = 114;
-
 // by exposing this, we can detect it and shortcut it
 const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
 
@@ -398,43 +396,48 @@ void SparkFunModule::Main_Tick()
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
-	// update text
-	char cmdBuffer[256];
-	if (gThis->mLCDIsLarge)
+	if (gThis->mLCDDevice)
 	{
-		size_t detailWidth = gThis->mLCDWidth;
-		sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
-			gPythonScriptPath,
-			LCDDevice_ID,
+		int id = gThis->mLCDDevice->GetSparkFunID();
 
-			// 1
-			state.mTimeText.c_str(),
-			state.mTempText.c_str(),
+		// update text
+		char cmdBuffer[256];
+		if (gThis->mLCDIsLarge)
+		{
+			size_t detailWidth = gThis->mLCDWidth;
+			sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
+				gPythonScriptPath,
+				id,
 
-			// 2
-			state.mMPDText.c_str(),
+				// 1
+				state.mTimeText.c_str(),
+				state.mTempText.c_str(),
 
-			// 3
-			detailWidth,
-			state.mDetail.c_str(),
+				// 2
+				state.mMPDText.c_str(),
 
-			// 4
-			state.mTwistText.c_str());
+				// 3
+				detailWidth,
+				state.mDetail.c_str(),
+
+				// 4
+				state.mTwistText.c_str());
+		}
+		else
+		{
+			sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
+				gPythonScriptPath,
+				id,
+
+				// 1
+				state.mTimeText.c_str(),
+				state.mTempText.c_str(),
+
+				// 2
+				state.mMPDText.c_str());
+		}
+		system(cmdBuffer);
 	}
-	else
-	{
-		sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
-			gPythonScriptPath,
-			LCDDevice_ID,
-
-			// 1
-			state.mTimeText.c_str(),
-			state.mTempText.c_str(),
-
-			// 2
-			state.mMPDText.c_str());
-	}
-	system(cmdBuffer);
 }
 
 //
@@ -465,12 +468,14 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 	{
 		float value = atof(args);
 		gThis->mLCDDevice->mValue.Set(value);
+
+		int id = gThis->mLCDDevice->GetSparkFunID();
+		// should Script have something like 'send event'? or maybe we bind our property somehow?
+		bool ret = SetState("lcds", id, "value", args);
+		return ret;
 	}
 
-	// should Script have something like 'send event'? or maybe we bind our property somehow?
-	bool ret = SetState("lcds", LCDDevice_ID, "value", args);
-
-	return ret;
+	return 0;
 }
 
 //

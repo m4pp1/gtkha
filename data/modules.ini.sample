@@ -89,3 +89,7 @@ twistCmd=!wheel_scroll
 [SparkFun.Device]
 source=sfTemp
 device=119
+
+[SparkFun.Device]
+source=sfLCD
+device=114

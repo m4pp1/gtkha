@@ -13,6 +13,12 @@ struct SparkFunScriptDevice : public Device
 {
 	SparkFunScriptDevice(DeviceFactory* owner) : Device(owner) {}
 
+	// ideally this would be in a member
+	int GetSparkFunID() const
+	{
+		return atoi(mIniID.c_str());
+	}
+
 	BoolPropertyData        mFlag;
 	FloatPropertyData       mValue;
 	FloatPropertyData       mBri;
