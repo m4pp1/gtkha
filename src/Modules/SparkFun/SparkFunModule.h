@@ -35,7 +35,6 @@ public:
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void DestroyMainWindow() override;
 
-	virtual void Worker_Tick() override;
 	virtual void Main_Tick() override;
 
 	// Refreshable
@@ -47,6 +46,7 @@ public:
 	// so we want run roughly once a second, but not blocking the main 1.0 refresh
 	static constexpr float SparkFun_UpdateFrequency = 0.1f;
 
+	// exposed for SparkFunSources
 	static const char* gPythonScriptPath;
 	static std::mutex& Static_GetClientMutex();
 
@@ -55,6 +55,8 @@ protected:
 	static void Helper_ThreadCallback(const SparkFunState& state);
 	
 private:
+	void UpdateStateTemp(Device* sourceDevice);
+
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 

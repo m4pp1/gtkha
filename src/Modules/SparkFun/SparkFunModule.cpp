@@ -159,6 +159,13 @@ private:
 	std::mutex mClientMutex;
 } *gHelper = nullptr;
 
+bool SetState(const char* type, const int ID, const char* param, const char* value)
+{
+	char cmd[512];
+	sprintf(cmd, "%s set %s %d %s %s", SparkFunModule::gPythonScriptPath, type, ID, param, value);
+	return gHelper->ClientExec(cmd, true, nullptr);
+}
+
 //
 // SparkFunModule
 //
@@ -308,6 +315,10 @@ std::mutex& SparkFunModule::Static_GetClientMutex()
 	return gHelper->GetClientMutex();
 }
 
+//
+//
+//
+
 void SparkFunModule::RefreshStarted()
 {
 }
@@ -324,12 +335,8 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	}
 	else if (mTempDevice && mTempDevice->IDMatches(sourceDevice))
 	{
-		SparkFunScriptDevice* buttonDevice = (SparkFunScriptDevice*)sourceDevice;
-
-		char tempText[256];
-		sprintf(tempText, "%.02fc", buttonDevice->mValue.Get());
-
-		mState.mTempText = tempText;
+		mTempDevice->RefreshFrom(*sourceDevice);
+		UpdateStateTemp(sourceDevice);
 	}
 	else if (mLCDDevice && mLCDDevice->IDMatches(sourceDevice))
 	{
@@ -339,71 +346,78 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 		UpdateDevice(sourceDevice);
 }
 
+//
+// lcd: text
+//
+
+void SparkFunModule::UpdateStateTemp(Device* sourceDevice)
+{
+	SparkFunScriptDevice* buttonDevice = (SparkFunScriptDevice*)sourceDevice;
+
+	char tempText[256];
+	sprintf(tempText, "%.02fc", buttonDevice->mValue.Get());
+
+	mState.mTempText = tempText;
+}
+
 void SparkFunModule::Main_Tick()
 {
 	{
-		{
-			time_t timer = time(NULL);
-			struct tm* tm_info = localtime(&timer);
-			char timeBuffer[64];
-			strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
+		time_t timer = time(NULL);
+		struct tm* tm_info = localtime(&timer);
+		char timeBuffer[64];
+		strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
 
-			#ifdef DEBUG_LCDSPAM
-			static int foo = 0;
-			foo++;
-			timeBuffer[0] = (foo % 26) + 'A';
+		#ifdef DEBUG_LCDSPAM
+		static int foo = 0;
+		foo++;
+		timeBuffer[0] = (foo % 26) + 'A';
+		#endif
+
+		mState.mTimeText = timeBuffer;
+	}
+
+	{
+		char mpdText[256] = { 0 };
+		if (mMedia)
+		{
+			const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
+
+			unsigned curr = mpdState.mTimeSecsCur;
+			int curr_track = mpdState.mTrackCur;
+			int num_tracks = mpdState.mTrackMax;
+
+			#ifdef LARGE_DISPLAY
+			sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
+				curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+				mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+				curr / 60, curr % 60);
+			#else
+			sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
+				curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
+				mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
+				curr / 60, curr % 60);
 			#endif
 
-			mState.mTimeText = timeBuffer;
+			mState.mMPDText = mpdText;
+			mState.mDetail = mpdState.mDetail;
 		}
-
-		{
-			char mpdText[256] = { 0 };
-			if (mMedia)
-			{
-				const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
-
-				unsigned curr = mpdState.mTimeSecsCur;
-				int curr_track = mpdState.mTrackCur;
-				int num_tracks = mpdState.mTrackMax;
-
-				#ifdef LARGE_DISPLAY
-				sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-					curr / 60, curr % 60);
-				#else
-				sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-					curr / 60, curr % 60);
-				#endif
-
-				mState.mMPDText = mpdText;
-				mState.mDetail = mpdState.mDetail;
-			}
-		}
-
-		{
-			mState.mDetail.resize(LCDWidth, ' ');
-
-			std::string twist;
-			if (WheelModule* wheel = ModuleRegistry::Static_Find<WheelModule>())
-			{
-				twist = wheel->GetText(LCDWidth);
-				//twist.resize(40);
-			}
-
-			mState.mTwistText = twist;
-		}
-
-		gHelper->SetState(mState);
 	}
-}
 
-void SparkFunModule::Worker_Tick()
-{
-	
+	{
+		mState.mDetail.resize(LCDWidth, ' ');
+
+		std::string twist;
+		if (WheelModule* wheel = ModuleRegistry::Static_Find<WheelModule>())
+		{
+			twist = wheel->GetText(LCDWidth);
+			//twist.resize(40);
+		}
+
+		mState.mTwistText = twist;
+	}
+
+	gHelper->SetState(mState);
 }
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
@@ -433,7 +447,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 }
 
 //
-// lum
+// lcd: lum
 //
 
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
@@ -449,13 +463,6 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 	sprintf(lumStr, "%.02f", lum);
 	outStrings->push_back(lumStr);
 	return 0;
-}
-
-bool SetState(const char* type, const int ID, const char* param, const char* value)
-{
-	char cmd[512];
-	sprintf(cmd, "%s set %s %d %s %s", SparkFunModule::gPythonScriptPath, type, ID, param, value);
-	return gHelper->ClientExec(cmd, true, nullptr);
 }
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
@@ -536,6 +543,10 @@ void SparkFunModule::UpdateDevice(Device* sourceDevice)
 			SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
 		}
 }
+
+//
+// property access
+//
 
 int SparkFunModule::Bang_Set(const char* args, Exec::TStringArray* outStrings)
 {
