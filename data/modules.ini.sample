@@ -85,3 +85,7 @@ source=sfTwist
 device=63
 clickCmd=!wheel_click
 twistCmd=!wheel_scroll
+
+[SparkFun.Device]
+source=sfTemp
+device=119

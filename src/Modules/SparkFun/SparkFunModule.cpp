@@ -17,10 +17,6 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
 
-constexpr int Twist_ID       = 63;
-constexpr int RedButton_ID   = 111;
-constexpr int GreenButton_ID = 112;
-constexpr int TempDevice_ID = 119;
 constexpr int LCDDevice_ID = 114;
 
 // by exposing this, we can detect it and shortcut it
@@ -292,23 +288,12 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 {
 	RefreshHandler& refresh = RefreshHandler::Static_Get();
 
-	RegisterButtons(refresh);
-
-	mTempDevice = (SparkFunScriptDevice*)mTempSource->CreateDevice();
-	mTempDevice->mIniID = std::to_string(TempDevice_ID);
-	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mTempSource, mTempDevice);
-
-	mLCDDevice = (SparkFunScriptDevice*)mLCDSource->CreateDevice();
-	mLCDDevice->mIniID = std::to_string(LCDDevice_ID);
-	refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, mLCDSource, mLCDDevice);
+	RegisterDevices(refresh);
 }
 
 void SparkFunModule::DestroyMainWindow()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
-
-	delete mTempDevice;
-	delete mLCDDevice;
 }
 
 std::mutex& SparkFunModule::Static_GetClientMutex()
@@ -333,15 +318,6 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 	else if (!applyResults)
 	{
 		// imperfect, but avoids some errors
-	}
-	else if (mTempDevice && mTempDevice->IDMatches(sourceDevice))
-	{
-		mTempDevice->RefreshFrom(*sourceDevice);
-		UpdateStateTemp(sourceDevice);
-	}
-	else if (mLCDDevice && mLCDDevice->IDMatches(sourceDevice))
-	{
-		mLCDDevice->RefreshFrom(*sourceDevice);
 	}
 	else
 		UpdateDevice(sourceDevice);
@@ -511,6 +487,7 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 			def.mDeviceName = section.GetMandatoryValue("device");
 			if (const char* cmd = section.GetValue("initCmd"))
 				def.mInitCmd = cmd;
+			// #devclass
 			if (const char* cmd = section.GetValue("clickCmd"))
 				def.mClickCmd = cmd;
 			if (const char* cmd = section.GetValue("twistCmd"))
@@ -519,11 +496,13 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 		}
 }
 
-void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
+void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 {
 	std::vector<Source*> sources;
 	sources.push_back(mTwistSource);
 	sources.push_back(mButtonSource);
+	sources.push_back(mTempSource);
+	sources.push_back(mLCDSource);
 
 	for(LoadedDevice& dev : mLoadedDevices)
 	{
@@ -537,6 +516,9 @@ void SparkFunModule::RegisterButtons(RefreshHandler& refresh)
 		device->mIniID = dev.mDeviceName;
 		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
 		dev.mDevice = device;
+
+		if (source == mLCDSource)
+			mLCDDevice = device;
 	}
 
 	Exec::RegisterBang("sf_set", Bang_Set);
@@ -555,7 +537,17 @@ void SparkFunModule::UpdateDevice(Device* sourceDevice)
 		if (dev.mDevice->IDMatches(sourceDevice))
 		{
 			dev.mDevice->RefreshFrom(*sourceDevice);
-			SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
+
+			// #devclass feels like we should be able to solve this with inheritance (probably: of Source)
+			DeviceFactory* source = dev.mDevice->mOwner;
+			if (source == mButtonSource || source == mTwistSource)
+			{
+				SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
+			}
+			else if (source == mTempSource)
+			{
+				UpdateStateTemp(sourceDevice);
+			}
 		}
 }
 

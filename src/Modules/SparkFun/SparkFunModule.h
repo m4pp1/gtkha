@@ -121,6 +121,7 @@ private:
 	};
 	std::vector<LoadedDevice> mLoadedDevices;
 	void LoadDevices(const std::vector<ConfigFileSection>& sections);
+	void RegisterDevices(RefreshHandler& refresh);
 	void UpdateDevice(Device* sourceDevice);
 
 	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
@@ -132,12 +133,11 @@ private:
 	// buttons
 	Source* mButtonSource = nullptr;
 	Source* mTwistSource = nullptr;
-	void RegisterButtons(RefreshHandler& refresh);
+
+	// temp
+	Source* mTempSource = nullptr;
 
 	// lcd
-	Source* mTempSource = nullptr;
-	SparkFunScriptDevice* mTempDevice = nullptr;
-
 	Source* mLCDSource = nullptr;
 	SparkFunScriptDevice* mLCDDevice = nullptr;
 };
