@@ -84,4 +84,4 @@ clickCmd=!sf_set buttons 112 flag 0
 source=sfTwist
 device=63
 clickCmd=!wheel_click
-twistCmd=wheel_scroll
+twistCmd=!wheel_scroll
