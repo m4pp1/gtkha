@@ -28,11 +28,35 @@ struct LCDEventSparkFunScriptDevice : public SparkFunScriptDevice
 class LCDEventSparkFunScriptSource : public SparkFunScriptSource
 {
 public:
+	// static config related methods, because we don't want to create Sources as early as module ctor
+	// but we want to start up the server as soon as possible
+
+	static void Static_LoadConfig(const ModuleSection& moduleConfig)
+	{
+		// small display is 16x2
+		// large display is 20x4
+		moduleConfig.GetMandatoryBool("largelcd", gLCDIsLarge);
+		gLCDWidth  = gLCDIsLarge ? 20 : 16;
+		gLCDHeight = gLCDIsLarge ? 4 : 2;
+	}
+
+	static void Static_AppendServerCmdline(std::vector<const char*> args)
+	{
+		static char sw[32], sh[32]; // since we're passed a char* array, the data needs to be static
+		sprintf(sw, "%d", gLCDWidth);
+		sprintf(sh, "%d", gLCDHeight);
+
+		args.push_back("-w");
+		args.push_back(sw);
+		args.push_back("-h");
+		args.push_back(sh);
+	}
+
 	LCDEventSparkFunScriptSource(const SecretsReader& secretsConfig) : SparkFunScriptSource(secretsConfig) { }
 	virtual Device* CreateDevice() override { return new LCDEventSparkFunScriptDevice(this); }
 
 	// lcdIsLarge and lcdWidth should probably be stored inside this class ultimately
-	void Main_PopulateState(SparkFunState& state, MediaModule* media, const bool lcdIsLarge, const int lcdWidth)
+	void Main_PopulateState(SparkFunState& state, MediaModule* media)
 	{
 		{
 			time_t timer = time(NULL);
@@ -59,7 +83,7 @@ public:
 				int curr_track = mpdState.mTrackCur;
 				int num_tracks = mpdState.mTrackMax;
 
-				if (lcdIsLarge)
+				if (gLCDIsLarge)
 					sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
 						curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
 						mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
@@ -76,12 +100,12 @@ public:
 		}
 
 		{
-			state.mDetail.resize(lcdWidth, ' ');
+			state.mDetail.resize(gLCDWidth, ' ');
 
 			std::string twist;
 			if (WheelModule* wheel = ModuleRegistry::Static_Find<WheelModule>())
 			{
-				twist = wheel->GetText(lcdWidth);
+				twist = wheel->GetText(gLCDWidth);
 				//twist.resize(40);
 			}
 
@@ -89,13 +113,12 @@ public:
 		}		
 	}
 
-	void Helper_Format(const SparkFunState& state, std::string& output, const bool lcdIsLarge, const int lcdWidth)
+	void Helper_Format(const SparkFunState& state, std::string& output)
 	{
 		// update text
 		char buffer[256];
-		if (lcdIsLarge)
+		if (gLCDIsLarge)
 		{
-			size_t detailWidth = lcdWidth;
 			sprintf(buffer, "%s     %7s%s%-.*s%s", 
 				// 1
 				state.mTimeText.c_str(),
@@ -105,7 +128,7 @@ public:
 				state.mMPDText.c_str(),
 
 				// 3
-				detailWidth,
+				(size_t)gLCDWidth,
 				state.mDetail.c_str(),
 
 				// 4
@@ -125,4 +148,7 @@ public:
 	}
 
 private:
+	static bool gLCDIsLarge;
+	static int gLCDWidth;
+	static int gLCDHeight;
 };

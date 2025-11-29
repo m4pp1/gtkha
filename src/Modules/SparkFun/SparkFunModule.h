@@ -56,10 +56,6 @@ protected:
 	static void Helper_ThreadCallback(const SparkFunState& state);
 	
 private:
-	bool mLCDIsLarge = false;
-	int mLCDWidth;
-	int mLCDHeight;
-
 	ChildProcess* mServer;
 	TransientConfig& mTransientConfig;
 	MediaModule* mMedia;

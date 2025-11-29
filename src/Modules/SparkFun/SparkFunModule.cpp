@@ -21,6 +21,11 @@ SparkFunModule* SparkFunModule::gThis = nullptr;
 // by exposing this, we can detect it and shortcut it
 const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
 
+// LCDSparkFun.h doesn't have a cpp, so these end up here
+bool LCDEventSparkFunScriptSource::gLCDIsLarge;
+int  LCDEventSparkFunScriptSource::gLCDWidth;
+int  LCDEventSparkFunScriptSource::gLCDHeight;
+
 //
 // SparkFunHelper
 //
@@ -143,27 +148,15 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	: Module(initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
-	// small display is 16x2
-	// large display is 20x4
-	initParams.mModuleConfig.GetMandatoryBool("largelcd", mLCDIsLarge);
-	mLCDWidth  = mLCDIsLarge ? 20 : 16;
-	mLCDHeight = mLCDIsLarge ? 4 : 2;
+	LCDEventSparkFunScriptSource::Static_LoadConfig(initParams.mModuleConfig);
 
 	// TODO: some way of indicating the child task should be killed with the parent task
 	// atexit() wasn't triggered when we are killed from the debugger
 	static const char* killCmd = "killall server.py"; // not ideal being unpathed
 
 	std::vector<const char*> childArgs;
-	char sw[32], sh[32];
-	sprintf(sw, "%d", mLCDWidth);
-	sprintf(sh, "%d", mLCDHeight);
-
 	childArgs.push_back("./scripts/sparkfun/server.py");
-	// ideally this could be done in LCDEventSparkFunScriptSource
-	childArgs.push_back("-w");
-	childArgs.push_back(sw);
-	childArgs.push_back("-h");
-	childArgs.push_back(sh);
+	LCDEventSparkFunScriptSource::Static_AppendServerCmdline(childArgs);
 	childArgs.push_back(nullptr);
 
 	mServer = new ChildProcess(childArgs.data(), killCmd);
@@ -357,7 +350,7 @@ void SparkFunModule::Main_Tick()
 	if (mLCDDevice)
 	{
 		LCDEventSparkFunScriptSource* source = (LCDEventSparkFunScriptSource*)mLCDDevice->mOwner;
-		source->Main_PopulateState(mState, mMedia, mLCDIsLarge, mLCDWidth);
+		source->Main_PopulateState(mState, mMedia);
 	}
 
 	gHelper->SetState(mState);
@@ -371,7 +364,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 		{
 			LCDEventSparkFunScriptSource* source = (LCDEventSparkFunScriptSource*)device->mOwner;
 			std::string output;
-			source->Helper_Format(gThis->mState, output, gThis->mLCDIsLarge, gThis->mLCDWidth);
+			source->Helper_Format(gThis->mState, output);
 
 			std::string quotedOutput = std::string("\"") + output + std::string("\"");
 			SetState("lcds", device->GetSparkFunID(), "text", quotedOutput.c_str());
