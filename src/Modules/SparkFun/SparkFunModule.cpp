@@ -212,9 +212,9 @@ SparkFunModule::~SparkFunModule()
 
 void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	// possibly we could load this from modules.ini files, but we lose the ability to specify node factory and derived ScriptSource.
-	// it's also possible we could replace ScriptSource with another loader which creates the reflected struct dynamically (still deriving Device).
-	// below is a reasonable start though
+	// - potentially we could decide at least which of these modules to load based on data in modules.ini.
+	// - at some point i'd hoped the code would be generic enough that we wouldn't require per-source logic, 
+	//   but the size of the logic for each source/device shows that isn't possible
 
 	mSources.clear();
 
@@ -225,7 +225,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mSuffix = "buttons";
 		mDefs.push_back(def);
 
-		mSources.push_back(/*mButtonSource = */ScriptSource::Create<ButtonEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
+		mSources.push_back(ScriptSource::Create<ButtonEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -235,7 +235,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mSuffix = "twists";
 		mDefs.push_back(def);		
 
-		mSources.push_back(/*mTwistSource = */ScriptSource::Create<TwistEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
+		mSources.push_back(ScriptSource::Create<TwistEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -245,7 +245,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mSuffix = "temps";
 		mDefs.push_back(def);		
 
-		mSources.push_back(/*mTempSource = */ScriptSource::Create<TempEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
+		mSources.push_back(ScriptSource::Create<TempEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	{
@@ -255,7 +255,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mSuffix = "lcds";
 		mDefs.push_back(def);		
 
-		mSources.push_back(/*mLCDSource = */ScriptSource::Create<LCDEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
+		mSources.push_back(ScriptSource::Create<LCDEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
 	}
 
 	for(SparkFunScriptSource* sfSource : mSources)
@@ -333,7 +333,8 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 				// copy properties from refresh
 				device->RefreshFrom(*sourceDevice);
 
-				// do 'other stuff' now properties are updated
+				// now our local devices properties have been 'refresh'ed
+				// we can process the data we got, eg. to respond to 'events' or update 'state' for subsequent lcd output
 				SparkFunScriptSource* source = (SparkFunScriptSource*)device->mOwner;
 				source->RefreshDevice(device);
 			}
