@@ -4,6 +4,8 @@
 
 struct TwistEventSparkFunScriptDevice : public EventSparkFunScriptDevice
 {
+	static constexpr const char* Static_SourceName = "sfTwist";
+
 	TwistEventSparkFunScriptDevice(DeviceFactory* owner) : EventSparkFunScriptDevice(owner) {}
 
 	virtual THash GetType() const override { return 'sfTW'; }

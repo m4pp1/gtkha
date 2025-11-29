@@ -8,6 +8,8 @@
 
 struct LCDEventSparkFunScriptDevice : public SparkFunScriptDevice
 {
+	static constexpr const char* Static_SourceName = "sfLCD";
+
 	LCDEventSparkFunScriptDevice(DeviceFactory* owner) : SparkFunScriptDevice(owner) {}
 
 	virtual THash GetType() const override { return 'sfLC'; }

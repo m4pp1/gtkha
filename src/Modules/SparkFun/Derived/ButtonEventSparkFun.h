@@ -4,6 +4,8 @@
 
 struct ButtonEventSparkFunScriptDevice : public EventSparkFunScriptDevice
 {
+	static constexpr const char* Static_SourceName = "sfButton";
+
 	ButtonEventSparkFunScriptDevice(DeviceFactory* owner) : EventSparkFunScriptDevice(owner) {}
 
 	virtual THash GetType() const override { return 'sfBU'; }

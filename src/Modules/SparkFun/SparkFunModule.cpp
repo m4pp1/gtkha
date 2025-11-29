@@ -233,7 +233,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	{
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
-		def.mName = "sfButton";
+		def.mName = ButtonEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "buttons";
 		#if 0		
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -246,7 +246,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	{
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
-		def.mName = "sfTwist";
+		def.mName = TwistEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "twists";
 		#if 0		
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -259,7 +259,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	{
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
-		def.mName = "sfTemp";
+		def.mName = TempEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "temps";
 		#if 0		
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -272,7 +272,7 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 	{
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
-		def.mName = "sfLCD";
+		def.mName = LCDEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "lcds";
 		#if 0		
 		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
@@ -602,8 +602,7 @@ void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 
 		mDevices.push_back(device);
 
-		// TODO: at the very least hopefully we can remove the duplicated string, eg. a static string in the source class
-		if (!strcmp(sourceName, "sfLCD"))
+		if (!strcmp(sourceName, LCDEventSparkFunScriptDevice::Static_SourceName))
 			mLCDDevice = (LCDEventSparkFunScriptDevice*)device;
 		#endif
 	}
