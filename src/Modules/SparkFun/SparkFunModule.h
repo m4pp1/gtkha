@@ -47,7 +47,7 @@ public:
 
 	// exposed for SparkFunSources
 	static const char* gPythonScriptPath;
-	static std::mutex& Static_GetClientMutex();
+	static std::recursive_mutex& Static_GetClientMutex();
 	SparkFunState& GetMutableState() { return mState; }
 	static bool SetState(const char* type, const int ID, const char* param, const char* value); // TODO: Static_
 

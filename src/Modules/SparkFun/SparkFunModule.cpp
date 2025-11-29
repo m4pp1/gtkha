@@ -74,12 +74,12 @@ public:
 	// but the mutex ensures nothing else is calling it
 	int ClientExec(const char* cmd, bool mute, Exec::TStringArray* outStrings)
 	{
-		std::lock_guard<std::mutex> lock(mClientMutex);
+		std::lock_guard<std::recursive_mutex> lock(mClientMutex);
 
 		return Exec::Run(cmd, mute, outStrings);
 	}
 
-	std::mutex& GetClientMutex()
+	std::recursive_mutex& GetClientMutex()
 	{
 		return mClientMutex;
 	}
@@ -107,7 +107,7 @@ private:
 
 			// now run the callback
 			{
-				std::lock_guard<std::mutex> lock(mClientMutex);
+				std::lock_guard<std::recursive_mutex> lock(mClientMutex);
 				(mCallback)(newState);
 			}
 		}
@@ -125,7 +125,7 @@ private:
 
 	// anything external which needs to interact with the client, should lock this mutex first
 	// ie. mutex is shared by our thread and <the caller thread; in this case MessageWorker>
-	std::mutex mClientMutex;
+	std::recursive_mutex mClientMutex;
 } *gHelper = nullptr;
 
 bool SparkFunModule::SetState(const char* type, const int ID, const char* param, const char* value)
@@ -308,7 +308,7 @@ void SparkFunModule::DestroyMainWindow()
 	RefreshHandler::Static_RemoveRefreshable(this);
 }
 
-std::mutex& SparkFunModule::Static_GetClientMutex()
+std::recursive_mutex& SparkFunModule::Static_GetClientMutex()
 {
 	return gHelper->GetClientMutex();
 }
@@ -373,13 +373,8 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 			std::string output;
 			source->Helper_Format(gThis->mState, output, gThis->mLCDIsLarge, gThis->mLCDWidth);
 
-			// can we reuse SetState() for this?
-			char cmdBuffer[256];
-			sprintf(cmdBuffer, "%s set lcds %d text \"%s\"", 
-				gPythonScriptPath,
-				device->GetSparkFunID(),
-				output.c_str());
-			system(cmdBuffer);
+			std::string quotedOutput = std::string("\"") + output + std::string("\"");
+			SetState("lcds", device->GetSparkFunID(), "text", quotedOutput.c_str());
 		}
 	}
 }

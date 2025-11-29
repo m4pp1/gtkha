@@ -78,9 +78,13 @@ namespace Exec
 		bool inQuotes = false;
 		for(const char* c = cmd; true; ++c)
 		{
+			#if 0
+			// intention was that this lets quoted text through unfiltered, it just loses it :P
+			// as we don't actually need this functionality yet, and several strings already have quoted text, let's bin the code for now
 			if (*c == '"')
 				inQuotes = !inQuotes;
 			else if (!inQuotes)
+			#endif
 			{
 				Part::Operator oper = Part::Operator::None;
 				if (!strncmp(c, "&&", 2))
