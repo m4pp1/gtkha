@@ -108,10 +108,6 @@ private:
 	std::vector<const ConfigFileSection*> mDeviceSections;
 	std::vector<SparkFunScriptDevice*> mDevices;
 
-	void LoadDevices(const std::vector<ConfigFileSection>& sections);
-	void RegisterDevices(RefreshHandler& refresh);
-	void UpdateDevice(Device* sourceDevice);
-
 	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_Get(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_FlippedGet(const char* args, Exec::TStringArray* outStrings);

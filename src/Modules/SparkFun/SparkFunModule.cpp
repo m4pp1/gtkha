@@ -192,11 +192,18 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	gHelper->SetCallback(&SparkFunModule::Helper_ThreadCallback);
 
 	// register bangs
+	Exec::RegisterBang("sf_set", Bang_Set);
+	Exec::RegisterBang("sf_toggle", Bang_Toggle);
+	Exec::RegisterBang("sf_get", Bang_Get);
+	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
+
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
 
-	// TODO: inline the code here
-	LoadDevices(initParams.mModuleReader.GetSections());
+	// gather device sections
+	for(const ConfigFileSection& section : initParams.mModuleReader.GetSections())
+		if (section.m_name == "SparkFun.Device")
+			mDeviceSections.push_back(&section);	
 }
 
 SparkFunModule::~SparkFunModule()
@@ -269,8 +276,31 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 {
 	RefreshHandler& refresh = RefreshHandler::Static_Get();
 
-	// TODO: inline the code here
-	RegisterDevices(refresh);
+	assert(!mDevices.size() && !mLCDDevice);
+
+	for(const ConfigFileSection* section : mDeviceSections)
+	{
+		const char* sourceName = section->GetMandatoryValue("source");
+		const char* deviceName = section->GetMandatoryValue("device");
+
+		SparkFunScriptSource* source = nullptr;
+		for(SparkFunScriptSource* iterSource : mSources)
+			if (!strcmp(iterSource->GetName(), sourceName))
+				source = iterSource;
+		assertm(source, "%s: source name not found in mSources[]", sourceName);
+
+		SparkFunScriptDevice* device = (SparkFunScriptDevice*)source->CreateDevice();
+		source->InitDeviceFromINI(device, *section);
+		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
+
+		mDevices.push_back(device);
+		if (!strcmp(sourceName, LCDEventSparkFunScriptDevice::Static_SourceName))
+			mLCDDevice = (LCDEventSparkFunScriptDevice*)device;
+	}
+
+	for(SparkFunScriptDevice* device : mDevices)
+		if (device->mInitCmd.size())
+			Exec::Run(device->mInitCmd.c_str(), true);
 }
 
 void SparkFunModule::DestroyMainWindow()
@@ -284,7 +314,7 @@ std::mutex& SparkFunModule::Static_GetClientMutex()
 }
 
 //
-//
+// refresh
 //
 
 void SparkFunModule::RefreshStarted()
@@ -302,7 +332,20 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 		// imperfect, but avoids some errors
 	}
 	else
-		UpdateDevice(sourceDevice);
+	{
+		for(SparkFunScriptDevice* device : mDevices)
+		{
+			if (device->IDMatches(sourceDevice))
+			{
+				// copy properties from refresh
+				device->RefreshFrom(*sourceDevice);
+
+				// do 'other stuff' now properties are updated
+				SparkFunScriptSource* source = (SparkFunScriptSource*)device->mOwner;
+				source->RefreshDevice(device);
+			}
+		}
+	}
 }
 
 //
@@ -377,68 +420,6 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 	}
 
 	return 0;
-}
-
-//
-// buttons
-//
-
-void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
-{
-	for(const ConfigFileSection& section : sections)
-		if (section.m_name == "SparkFun.Device")
-			mDeviceSections.push_back(&section);
-}
-
-void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
-{
-	assert(!mDevices.size() && !mLCDDevice);
-
-	for(const ConfigFileSection* section : mDeviceSections)
-	{
-		const char* sourceName = section->GetMandatoryValue("source");
-		const char* deviceName = section->GetMandatoryValue("device");
-
-		SparkFunScriptSource* source = nullptr;
-		for(SparkFunScriptSource* iterSource : mSources)
-			if (!strcmp(iterSource->GetName(), sourceName))
-				source = iterSource;
-		assert(source);
-
-		SparkFunScriptDevice* device = (SparkFunScriptDevice*)source->CreateDevice();
-		source->InitDeviceFromINI(device, *section);
-		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
-
-		mDevices.push_back(device);
-
-		if (!strcmp(sourceName, LCDEventSparkFunScriptDevice::Static_SourceName))
-			mLCDDevice = (LCDEventSparkFunScriptDevice*)device;
-	}
-
-	Exec::RegisterBang("sf_set", Bang_Set);
-	Exec::RegisterBang("sf_toggle", Bang_Toggle);
-	Exec::RegisterBang("sf_get", Bang_Get);
-	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
-
-	for(SparkFunScriptDevice* device : mDevices)
-		if (device->mInitCmd.size())
-			Exec::Run(device->mInitCmd.c_str(), true);
-}
-
-void SparkFunModule::UpdateDevice(Device* sourceDevice)
-{
-	for(SparkFunScriptDevice* device : mDevices)
-	{
-		if (device->IDMatches(sourceDevice))
-		{
-			// copy properties from refresh
-			device->RefreshFrom(*sourceDevice);
-
-			// do 'other stuff' now properties are updated
-			SparkFunScriptSource* source = (SparkFunScriptSource*)device->mOwner;
-			source->RefreshDevice(device);
-		}
-	}
 }
 
 //
