@@ -11,6 +11,7 @@ struct BasicDevice;
 struct Device;
 class  SparkFunScriptSource;
 struct SparkFunScriptDevice;
+struct LCDEventSparkFunScriptDevice;
 class  SparkFunCameraListenServer;
 class  ChildProcess;
 
@@ -62,10 +63,10 @@ protected:
 private:
 	#if 0
 	void UpdateStateTemp(Device* sourceDevice);
+	#endif
 
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
-	#endif
 
 private:
 	bool mLCDIsLarge = false;
@@ -159,5 +160,6 @@ private:
 	SparkFunScriptDevice* mLCDDevice = nullptr;
 	#else
 	std::vector<SparkFunScriptSource*> mSources;
+	LCDEventSparkFunScriptDevice* mLCDDevice = nullptr;
 	#endif
 };

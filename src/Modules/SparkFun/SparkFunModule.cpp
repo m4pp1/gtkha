@@ -20,8 +20,6 @@ REGISTER_MODULE_FACTORY(SparkFun, SparkFunModule, SparkFunModule);
 
 SparkFunModule* SparkFunModule::gThis = nullptr;
 
-LCDEventSparkFunScriptSource* LCDEventSparkFunScriptSource::gThis;
-
 // by exposing this, we can detect it and shortcut it
 const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
 
@@ -197,11 +195,9 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	gHelper = new SparkFunHelper;
 	gHelper->SetCallback(&SparkFunModule::Helper_ThreadCallback);
 
-#if 0
 	// register bangs
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
-#endif
 
 	// TODO: inline the code here
 	LoadDevices(initParams.mModuleReader.GetSections());
@@ -430,7 +426,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
 	// TODO: move all of this code into a LCDEventSparkFunScriptSource method, probably we pass it 'state'
 	// also favour calling SparkFunModule::SetState() over system()ing
-	LCDEventSparkFunScriptDevice* lcdDevice = LCDEventSparkFunScriptSource::Static_GetDevice();
+	LCDEventSparkFunScriptDevice* lcdDevice = gThis->mLCDDevice;
 
 	if (lcdDevice)
 	{
@@ -479,7 +475,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 	}
 }
 
-#if 0
+#if 1
 //
 // lcd: lum
 //
@@ -548,6 +544,8 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 
 void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 {
+	assert(!mDevices.size() && !mLCDDevice);
+
 	#if 0
 	for(LoadedDevice& dev : mLoadedDevices)
 	#else
@@ -576,6 +574,10 @@ void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
 
 		mDevices.push_back(device);
+
+		// TODO: at the very least hopefully we can remove the duplicated string, eg. a static string in the source class
+		if (!strcmp(sourceName, "sfLCD"))
+			mLCDDevice = (LCDEventSparkFunScriptDevice*)device;
 		#endif
 	}
 
