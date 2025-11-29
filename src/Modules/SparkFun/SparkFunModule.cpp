@@ -6,10 +6,6 @@
 #include "Modules/SparkFun/Derived/TwistEventSparkFun.h"
 #include "Modules/SparkFun/Derived/TempSparkFun.h"
 #include "Modules/SparkFun/Derived/LCDSparkFun.h"
-#if 0
-#include "Modules/Media/MediaModule.h"
-#include "Modules/Wheel/WheelModule.h"
-#endif
 #include "Device/Refresh.h"
 #include "Loader/Main.h"
 #include "Util/ChildProcess.h"
@@ -214,14 +210,6 @@ SparkFunModule::~SparkFunModule()
 	gThis = nullptr;
 }
 
-#if 0
-UILayoutNode* SparkFunModule::Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init)
-{
-	SparkFunUILayoutNode::SparkFunLayoutNodeInitData sfInit(init, def.mName);
-	return parentLayoutNode->CreateChild<SparkFunUILayoutNode>(hNode, sfInit);
-}
-#endif
-
 void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
 	// possibly we could load this from modules.ini files, but we lose the ability to specify node factory and derived ScriptSource.
@@ -235,9 +223,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = ButtonEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "buttons";
-		#if 0		
-		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
-		#endif
 		mDefs.push_back(def);
 
 		mSources.push_back(/*mButtonSource = */ScriptSource::Create<ButtonEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -248,9 +233,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = TwistEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "twists";
-		#if 0		
-		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
-		#endif
 		mDefs.push_back(def);		
 
 		mSources.push_back(/*mTwistSource = */ScriptSource::Create<TwistEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -261,9 +243,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = TempEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "temps";
-		#if 0		
-		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
-		#endif
 		mDefs.push_back(def);		
 
 		mSources.push_back(/*mTempSource = */ScriptSource::Create<TempEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -274,9 +253,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = LCDEventSparkFunScriptDevice::Static_SourceName;
 		def.mSuffix = "lcds";
-		#if 0		
-		def.mNodeFactoryFunc = &SparkFunModule::Static_GenericNodeFactoryFunc;
-		#endif
 		mDefs.push_back(def);		
 
 		mSources.push_back(/*mLCDSource = */ScriptSource::Create<LCDEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -288,24 +264,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		sources.push_back(sfSource);
 	}
 }
-
-#if 0
-bool SparkFunModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
-{
-	for(const ScriptDef& def : mDefs)
-	{
-		if (hNode->mName == def.mName)
-		{
-			if (!bTest)
-				*outNode = def.mNodeFactoryFunc(def, hNode, parentLayoutNode, init);
-
-			return true;
-		}
-	}
-
-	return false;
-}
-#endif
 
 void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
@@ -351,137 +309,19 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 // lcd: text
 //
 
-#if 0 // moved to TempEventSparkFunScriptSource::RefreshDevice()
-void SparkFunModule::UpdateStateTemp(Device* sourceDevice)
-{
-	SparkFunScriptDevice* buttonDevice = (SparkFunScriptDevice*)sourceDevice;
-
-	char tempText[256];
-	sprintf(tempText, "%.02fc", buttonDevice->mValue.Get());
-
-	mState.mTempText = tempText;
-}
-#endif
-
 void SparkFunModule::Main_Tick()
 {
-#if 0	
-	{
-		time_t timer = time(NULL);
-		struct tm* tm_info = localtime(&timer);
-		char timeBuffer[64];
-		strftime(timeBuffer, sizeof(timeBuffer), "%H:%M:%S", tm_info);
-
-		#ifdef DEBUG_LCDSPAM
-		static int foo = 0;
-		foo++;
-		timeBuffer[0] = (foo % 26) + 'A';
-		#endif
-
-		mState.mTimeText = timeBuffer;
-	}
-
-	{
-		char mpdText[256] = { 0 };
-		if (mMedia)
-		{
-			const MediaPlayerModule::State& mpdState = mMedia->GetPlayer().GetState();
-
-			unsigned curr = mpdState.mTimeSecsCur;
-			int curr_track = mpdState.mTrackCur;
-			int num_tracks = mpdState.mTrackMax;
-
-			if (mLCDIsLarge)
-				sprintf(mpdText, "%02d/%02d    %s  %4dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-					curr / 60, curr % 60);
-			else
-				sprintf(mpdText, "%02d/%02d %s %4dm%02ds", 
-					curr_track >=0 ? (curr_track + 1) : curr_track, num_tracks,
-					mpdState.mIsPlaying ? ">" : "\\\"", // we can't print quote or pipe for shell reasons
-					curr / 60, curr % 60);
-
-			mState.mMPDText = mpdText;
-			mState.mDetail = mpdState.mDetail;
-		}
-	}
-
-	{
-		mState.mDetail.resize(mLCDWidth, ' ');
-
-		std::string twist;
-		if (WheelModule* wheel = ModuleRegistry::Static_Find<WheelModule>())
-		{
-			twist = wheel->GetText(mLCDWidth);
-			//twist.resize(40);
-		}
-
-		mState.mTwistText = twist;
-	}
-#else
 	if (mLCDDevice)
 	{
 		LCDEventSparkFunScriptSource* source = (LCDEventSparkFunScriptSource*)mLCDDevice->mOwner;
 		source->Main_PopulateState(mState, mMedia, mLCDIsLarge, mLCDWidth);
 	}
-#endif	
+
 	gHelper->SetState(mState);
 }
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
-	#if 0
-	// TODO: move all of this code into a LCDEventSparkFunScriptSource method, probably we pass it 'state'
-	// also favour calling SparkFunModule::SetState() over system()ing
-	LCDEventSparkFunScriptDevice* lcdDevice = gThis->mLCDDevice;
-
-	if (lcdDevice)
-	{
-		int id = lcdDevice->GetSparkFunID();
-
-		// update text
-		char cmdBuffer[256];
-		if (gThis->mLCDIsLarge)
-		{
-			size_t detailWidth = gThis->mLCDWidth;
-			sprintf(cmdBuffer, "%s set lcds %d text \"%s     %7s%s%-.*s%s\"", 
-				gPythonScriptPath,
-				id,
-
-				// 1
-				state.mTimeText.c_str(),
-				state.mTempText.c_str(),
-
-				// 2
-				state.mMPDText.c_str(),
-
-				// 3
-				detailWidth,
-				state.mDetail.c_str(),
-
-				// 4
-				state.mTwistText.c_str());
-		}
-		else
-		{
-			sprintf(cmdBuffer, "%s set lcds %d text \"%s %7s%s\"", 
-				gPythonScriptPath,
-				id,
-
-				// 1
-				state.mTimeText.c_str(),
-				state.mTempText.c_str(),
-
-				// 2
-				state.mMPDText.c_str());
-		}
-
-		//LCDEventSparkFunScriptSource::Static_SetText(cmdBuffer);
-
-		system(cmdBuffer);
-	}
-	#else
 	if (gThis)
 	{
 		if (LCDEventSparkFunScriptDevice* device = gThis->mLCDDevice)
@@ -499,10 +339,8 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 			system(cmdBuffer);
 		}
 	}
-	#endif
 }
 
-#if 1
 //
 // lcd: lum
 //
@@ -540,7 +378,6 @@ int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings
 
 	return 0;
 }
-#endif
 
 //
 // buttons
@@ -550,34 +387,14 @@ void SparkFunModule::LoadDevices(const std::vector<ConfigFileSection>& sections)
 {
 	for(const ConfigFileSection& section : sections)
 		if (section.m_name == "SparkFun.Device")
-		{
-			#if 0
-			LoadedDevice def;
-			def.mSourceName = section.GetMandatoryValue("source");
-			def.mDeviceName = section.GetMandatoryValue("device");
-			if (const char* cmd = section.GetValue("initCmd"))
-				def.mInitCmd = cmd;
-			// #devclass
-			if (const char* cmd = section.GetValue("clickCmd"))
-				def.mClickCmd = cmd;
-			if (const char* cmd = section.GetValue("twistCmd"))
-				def.mTwistCmd = cmd;
-			mLoadedDevices.push_back(def);
-			#else
 			mDeviceSections.push_back(&section);
-			#endif
-		}
 }
 
 void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 {
 	assert(!mDevices.size() && !mLCDDevice);
 
-	#if 0
-	for(LoadedDevice& dev : mLoadedDevices)
-	#else
 	for(const ConfigFileSection* section : mDeviceSections)
-	#endif
 	{
 		const char* sourceName = section->GetMandatoryValue("source");
 		const char* deviceName = section->GetMandatoryValue("device");
@@ -589,14 +406,6 @@ void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 		assert(source);
 
 		SparkFunScriptDevice* device = (SparkFunScriptDevice*)source->CreateDevice();
-		#if 0
-		device->mIniID = dev.mDeviceName;
-		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
-		dev.mDevice = device;
-
-		if (source == mLCDSource)
-			mLCDDevice = device;
-		#else
 		source->InitDeviceFromINI(device, *section);
 		refresh.AddDeviceRefreshable(this, SparkFun_UpdateFrequency, source, device);
 
@@ -604,7 +413,6 @@ void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 
 		if (!strcmp(sourceName, LCDEventSparkFunScriptDevice::Static_SourceName))
 			mLCDDevice = (LCDEventSparkFunScriptDevice*)device;
-		#endif
 	}
 
 	Exec::RegisterBang("sf_set", Bang_Set);
@@ -612,37 +420,13 @@ void SparkFunModule::RegisterDevices(RefreshHandler& refresh)
 	Exec::RegisterBang("sf_get", Bang_Get);
 	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
 
-	#if 0
-	for(LoadedDevice& dev : mLoadedDevices)
-		if (dev.mDevice && dev.mInitCmd.size())
-			Exec::Run(dev.mInitCmd.c_str(), true);
-	#else
 	for(SparkFunScriptDevice* device : mDevices)
 		if (device->mInitCmd.size())
 			Exec::Run(device->mInitCmd.c_str(), true);
-	#endif
 }
 
 void SparkFunModule::UpdateDevice(Device* sourceDevice)
 {
-#if 0
-	for(LoadedDevice& dev : mLoadedDevices)
-		if (dev.mDevice->IDMatches(sourceDevice))
-		{
-			dev.mDevice->RefreshFrom(*sourceDevice);
-
-			// #devclass feels like we should be able to solve this with inheritance (probably: of Source)
-			DeviceFactory* source = dev.mDevice->mOwner;
-			if (source == mButtonSource || source == mTwistSource)
-			{
-				SparkFunUILayoutNode::Static_ParseEvents("plap", dev.mDevice, dev.mClickCmd.c_str(), dev.mTwistCmd.c_str());
-			}
-			else if (source == mTempSource)
-			{
-				UpdateStateTemp(sourceDevice);
-			}
-		}
-#else
 	for(SparkFunScriptDevice* device : mDevices)
 	{
 		if (device->IDMatches(sourceDevice))
@@ -655,7 +439,6 @@ void SparkFunModule::UpdateDevice(Device* sourceDevice)
 			source->RefreshDevice(device);
 		}
 	}
-#endif
 }
 
 //
@@ -705,24 +488,6 @@ int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool f
 	if (!strcmp(deviceType, "buttons"))
 		deviceType = "sfButton";
 
-#if 0
-	for(LoadedDevice& dev : mLoadedDevices)
-	{
-		if (dev.mSourceName == deviceType && dev.mDeviceName == deviceID)
-		{
-			SparkFunScriptDevice* device = dev.mDevice;
-			// TODO: iterate with reflection, with awareness of non-string types
-			if (!strcmp(param, "flag"))
-			{
-				bool state = device->mFlag.Get();
-				if (flip)
-					state = !state;
-				// follow exit code rules, 0=continue execution, anything else=error
-				return (state) ? 0 : 1;
-			}
-		}
-	}
-#else
 	for(SparkFunScriptDevice* device : mDevices)
 	{
 		if (device->mIniID == deviceID)
@@ -743,7 +508,6 @@ int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool f
 			}
 		}
 	}
-#endif
 
 	return 0;
 }

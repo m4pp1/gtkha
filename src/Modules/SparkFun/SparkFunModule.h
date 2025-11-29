@@ -32,9 +32,6 @@ public:
 
 	// Module
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
-	#if 0		
-	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
-	#endif
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void DestroyMainWindow() override;
@@ -61,10 +58,6 @@ protected:
 	static void Helper_ThreadCallback(const SparkFunState& state);
 	
 private:
-	#if 0
-	void UpdateStateTemp(Device* sourceDevice);
-	#endif
-
 	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
@@ -86,9 +79,6 @@ private:
 		std::string mScriptPath; // path to script to run
 		std::string mSuffix;     // suffix string to pass to script
 		std::string mName;       // 'alias' value for Source and type name for UILayoutNode
-		#if 0
-		UILayoutNode* (*mNodeFactoryFunc)(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
-		#endif
 
 		ConfigFileSection CreateSection()
 		{
@@ -115,28 +105,9 @@ private:
 	};
 	std::vector<ScriptDef> mDefs;
 
-	#if 0
-	static UILayoutNode* Static_GenericNodeFactoryFunc(const ScriptDef& def, const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init);
-	#endif
-
-	// dynamic
-	#if 0
-	struct LoadedDevice
-	{
-		std::string mSourceName;
-		std::string mDeviceName;
-
-		std::string mInitCmd;
-		std::string mClickCmd;
-		std::string mTwistCmd;
-
-		SparkFunScriptDevice* mDevice = nullptr;
-	};
-	std::vector<LoadedDevice> mLoadedDevices;
-	#else
 	std::vector<const ConfigFileSection*> mDeviceSections;
 	std::vector<SparkFunScriptDevice*> mDevices;
-	#endif
+
 	void LoadDevices(const std::vector<ConfigFileSection>& sections);
 	void RegisterDevices(RefreshHandler& refresh);
 	void UpdateDevice(Device* sourceDevice);
@@ -147,19 +118,6 @@ private:
 	static int Bang_Toggle(const char* args, Exec::TStringArray* outStrings);
 	int Get(const char* args, Exec::TStringArray* outStrings, bool flip);
 
-	#if 0
-	// buttons
-	SparkFunScriptSource* mButtonSource = nullptr;
-	SparkFunScriptSource* mTwistSource = nullptr;
-
-	// temp
-	SparkFunScriptSource* mTempSource = nullptr;
-
-	// lcd
-	SparkFunScriptSource* mLCDSource = nullptr;
-	SparkFunScriptDevice* mLCDDevice = nullptr;
-	#else
 	std::vector<SparkFunScriptSource*> mSources;
 	LCDEventSparkFunScriptDevice* mLCDDevice = nullptr;
-	#endif
 };
