@@ -7,12 +7,10 @@
 #include <mutex>
 
 class  MediaModule;
-struct BasicDevice;
 struct Device;
 class  SparkFunScriptSource;
 struct SparkFunScriptDevice;
 struct LCDEventSparkFunScriptDevice;
-class  SparkFunCameraListenServer;
 class  ChildProcess;
 
 struct SparkFunState
@@ -58,10 +56,6 @@ protected:
 	static void Helper_ThreadCallback(const SparkFunState& state);
 	
 private:
-	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
-
-private:
 	bool mLCDIsLarge = false;
 	int mLCDWidth;
 	int mLCDHeight;
@@ -74,6 +68,7 @@ private:
 
 	SparkFunState mState;
 
+	// Source setup
 	struct ScriptDef
 	{
 		std::string mScriptPath; // path to script to run
@@ -105,15 +100,20 @@ private:
 	};
 	std::vector<ScriptDef> mDefs;
 
+	// data required during loading
 	std::vector<const ConfigFileSection*> mDeviceSections;
+
+	// dynamic
+	std::vector<SparkFunScriptSource*> mSources;
 	std::vector<SparkFunScriptDevice*> mDevices;
+	LCDEventSparkFunScriptDevice* mLCDDevice = nullptr;
+
+	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_Get(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_FlippedGet(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_Toggle(const char* args, Exec::TStringArray* outStrings);
 	int Get(const char* args, Exec::TStringArray* outStrings, bool flip);
-
-	std::vector<SparkFunScriptSource*> mSources;
-	LCDEventSparkFunScriptDevice* mLCDDevice = nullptr;
 };
