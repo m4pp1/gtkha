@@ -112,8 +112,8 @@ private:
 	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
 
 	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_Get(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_FlippedGet(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_Toggle(const char* args, Exec::TStringArray* outStrings);
-	int Get(const char* args, Exec::TStringArray* outStrings, bool flip);
+	static int Bang_GetBool(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_FlippedGetBool(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_ToggleBool(const char* args, Exec::TStringArray* outStrings);
+	int GetBool(const char* args, Exec::TStringArray* outStrings, bool flip);
 };

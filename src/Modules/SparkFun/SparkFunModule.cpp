@@ -193,9 +193,9 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 	// register bangs
 	Exec::RegisterBang("sf_set", Bang_Set);
-	Exec::RegisterBang("sf_toggle", Bang_Toggle);
-	Exec::RegisterBang("sf_get", Bang_Get);
-	Exec::RegisterBang("sf_flipped_get", Bang_FlippedGet);
+	Exec::RegisterBang("sf_toggle_bool", Bang_ToggleBool);
+	Exec::RegisterBang("sf_get_bool", Bang_GetBool);
+	Exec::RegisterBang("sf_flipped_get_bool", Bang_FlippedGetBool);
 
 	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
 	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
@@ -442,19 +442,9 @@ int SparkFunModule::Bang_Set(const char* args, Exec::TStringArray* outStrings)
 	return 0;
 }
 
-// TODO: less heavily based around the assumption it's dealing with a flag!
-int SparkFunModule::Bang_Toggle(const char* args, Exec::TStringArray* outStrings)
-{
-	int ret = gThis->Get(args, outStrings, false);
-
-	std::string newArgs(args);
-	newArgs += " ";
-	newArgs += std::to_string(ret); // we'd expect to flip this, but because it's an exit code we pass it through as is
-
-	return Bang_Set(newArgs.c_str(), nullptr);
-}
-
-int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool flip)
+// since we're returning a value, rather than setting something in outStrings
+// i'm explicitly marking all these method names with 'bool'
+int SparkFunModule::GetBool(const char* args, Exec::TStringArray* outStrings, bool flip)
 {
 	std::string tmpArgs(args);
 	char* cArgs = const_cast<char*>(tmpArgs.c_str());
@@ -471,7 +461,9 @@ int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool f
 
 	for(SparkFunScriptDevice* device : mDevices)
 	{
-		if (device->mIniID == deviceID)
+		DeviceFactory* source = device->mOwner;
+
+		if (!strcmp(source->GetName(), deviceType) && device->mIniID == deviceID)
 		{
 			const Reflectable::Data& data = device->GetReflectionData();
 			const PropertyDef* def = data.Find(param);
@@ -493,12 +485,23 @@ int SparkFunModule::Get(const char* args, Exec::TStringArray* outStrings, bool f
 	return 0;
 }
 
-int SparkFunModule::Bang_Get(const char* args, Exec::TStringArray* outStrings)
+int SparkFunModule::Bang_GetBool(const char* args, Exec::TStringArray* outStrings)
 {
-	return gThis->Get(args, outStrings, false);
+	return gThis->GetBool(args, outStrings, false);
 }
 
-int SparkFunModule::Bang_FlippedGet(const char* args, Exec::TStringArray* outStrings)
+int SparkFunModule::Bang_FlippedGetBool(const char* args, Exec::TStringArray* outStrings)
 {
-	return gThis->Get(args, outStrings, true);
+	return gThis->GetBool(args, outStrings, true);
+}
+
+int SparkFunModule::Bang_ToggleBool(const char* args, Exec::TStringArray* outStrings)
+{
+	int ret = gThis->GetBool(args, outStrings, false);
+
+	std::string newArgs(args);
+	newArgs += " ";
+	newArgs += std::to_string(ret); // we'd expect to flip this, but because it's an exit code we pass it through as is
+
+	return Bang_Set(newArgs.c_str(), nullptr);
 }
