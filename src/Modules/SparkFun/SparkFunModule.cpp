@@ -6,8 +6,10 @@
 #include "Modules/SparkFun/Derived/TwistEventSparkFun.h"
 #include "Modules/SparkFun/Derived/TempSparkFun.h"
 #include "Modules/SparkFun/Derived/LCDSparkFun.h"
+#if 0
 #include "Modules/Media/MediaModule.h"
 #include "Modules/Wheel/WheelModule.h"
+#endif
 #include "Device/Refresh.h"
 #include "Loader/Main.h"
 #include "Util/ChildProcess.h"
@@ -22,8 +24,6 @@ SparkFunModule* SparkFunModule::gThis = nullptr;
 
 // by exposing this, we can detect it and shortcut it
 const char* SparkFunModule::gPythonScriptPath = "./scripts/sparkfun/client.py";
-
-//#define DEBUG_LCDSPAM
 
 //
 // SparkFunHelper
@@ -365,6 +365,7 @@ void SparkFunModule::UpdateStateTemp(Device* sourceDevice)
 
 void SparkFunModule::Main_Tick()
 {
+#if 0	
 	{
 		time_t timer = time(NULL);
 		struct tm* tm_info = localtime(&timer);
@@ -418,12 +419,19 @@ void SparkFunModule::Main_Tick()
 
 		mState.mTwistText = twist;
 	}
-
+#else
+	if (mLCDDevice)
+	{
+		LCDEventSparkFunScriptSource* source = (LCDEventSparkFunScriptSource*)mLCDDevice->mOwner;
+		source->Main_PopulateState(mState, mMedia, mLCDIsLarge, mLCDWidth);
+	}
+#endif	
 	gHelper->SetState(mState);
 }
 
 void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 {
+	#if 0
 	// TODO: move all of this code into a LCDEventSparkFunScriptSource method, probably we pass it 'state'
 	// also favour calling SparkFunModule::SetState() over system()ing
 	LCDEventSparkFunScriptDevice* lcdDevice = gThis->mLCDDevice;
@@ -473,6 +481,25 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 
 		system(cmdBuffer);
 	}
+	#else
+	if (gThis)
+	{
+		if (LCDEventSparkFunScriptDevice* device = gThis->mLCDDevice)
+		{
+			LCDEventSparkFunScriptSource* source = (LCDEventSparkFunScriptSource*)device->mOwner;
+			std::string output;
+			source->Helper_Format(gThis->mState, output, gThis->mLCDIsLarge, gThis->mLCDWidth);
+
+			// can we reuse SetState() for this?
+			char cmdBuffer[256];
+			sprintf(cmdBuffer, "%s set lcds %d text \"%s\"", 
+				gPythonScriptPath,
+				device->GetSparkFunID(),
+				output.c_str());
+			system(cmdBuffer);
+		}
+	}
+	#endif
 }
 
 #if 1
