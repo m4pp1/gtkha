@@ -27,7 +27,7 @@ public:
 		if (def.mName == "filter")
 		{
 			// radios need a filter, unless they are an else
-			if (mInRadioGroup && mElse.Get())
+			if (!mInRadioGroup || mElse.Get())
 				return false;
 		}
 		else if (def.mName == "checkCmd")

@@ -40,6 +40,9 @@ void RadioButtonUILayoutNode::Worker_InternalRefresh()
 		assertm(lastSibling == this, "%s: else radio button was not the last radio in its parent", mID.c_str()); // not strictly a requirement, but is sane
 
 		mPressed.Set(!anySelected);
+
+		// abort, otherwise we risk running an empty command and setting mPressed
+		return;
 	}
 
 	// if we're in a radio group, that group will update our mPressed flag (instead of us running mCheckCmd), so early out
