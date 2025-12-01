@@ -75,16 +75,12 @@ namespace Exec
 	{
 		bool allShell = true;
 		const char* last = cmd;
-		bool inQuotes = false;
+		bool inQuotes = false, lastWasEscape = false;
 		for(const char* c = cmd; true; ++c)
 		{
-			#if 0
-			// intention was that this lets quoted text through unfiltered, it just loses it :P
-			// as we don't actually need this functionality yet, and several strings already have quoted text, let's bin the code for now
-			if (*c == '"')
+			if (*c == '"' && !lastWasEscape)
 				inQuotes = !inQuotes;
 			else if (!inQuotes)
-			#endif
 			{
 				Part::Operator oper = Part::Operator::None;
 				if (!strncmp(c, "&&", 2))
@@ -124,7 +120,12 @@ namespace Exec
 			}
 
 			if (!*c)
+			{
+				assertm(!inQuotes, "%s: Exec::Parse() reached end of string while still inside quotes. some parts will be lost", cmd);
 				break;
+			}
+
+			lastWasEscape = (*c == '\\');
 		}
 
 		return allShell;
