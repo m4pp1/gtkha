@@ -68,8 +68,7 @@ private:
 	struct ScriptDef
 	{
 		std::string mScriptPath; // path to script to run
-		std::string mSuffix;     // suffix string to pass to script
-		std::string mName;       // 'alias' value for Source and type name for UILayoutNode
+		std::string mName;       // see below
 
 		ConfigFileSection CreateSection()
 		{
@@ -77,14 +76,15 @@ private:
 			scriptKeyValue.m_key = "script";
 			scriptKeyValue.m_value = mScriptPath;
 
-			// i don't think we need to set this
+			// Source will return this from GetName()
 			ConfigFileKeyValue aliasKeyValue;
 			aliasKeyValue.m_key = "alias";
 			aliasKeyValue.m_value = mName;
 
+			// suffix string to pass to script
 			ConfigFileKeyValue suffixKeyValue;
 			suffixKeyValue.m_key = "suffix";
-			suffixKeyValue.m_value = mSuffix;
+			suffixKeyValue.m_value = mName;
 
 			ConfigFileSection section;
 			section.m_keys.push_back(scriptKeyValue);

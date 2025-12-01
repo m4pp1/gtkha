@@ -416,10 +416,10 @@ LCDs.MAX_LEN = LCDs.MAX_WIDTH * LCDs.MAX_LINES
 
 # instantiate
 modules = {}
-modules["buttons"] = Buttons()
-modules["twists"] = Twists()
-modules["lcds"] = LCDs()
-modules["temps"] = Temps()
+modules["sfButton"] = Buttons()
+modules["sfTwist"] = Twists()
+modules["sfLCD"] = LCDs()
+modules["sfTemp"] = Temps()
 sfPrint("finished creating devices")
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example

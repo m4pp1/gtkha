@@ -463,28 +463,3 @@ linear:
     label: Blank\nnow
     sizex: 64
     clickCmd: !ss_blanknow
-
-linear:
-  .ifModule: SparkFun
-  .if: false
-
-  # what we check for in SparkFunModule::CreateUINode()
-  sfButton:
-    id: 111
-    #clickCmd: echo hi
-    clickCmd: !redClicked
-  sfButton:
-    id: 112
-    #clickCmd: echo woo
-    clickCmd: !greenClicked
-  sfTwist:
-    id: 63
-    #clickCmd: echo yay
-    #clickCmd: !twistClicked # legacy testing
-    #clickCmd: !mediahost_debuglog
-    clickCmd: !wheel_click
-    twistCmd: !wheel_scroll
-  #sfTemp:
-  #  id: 119
-  #sfLCD:
-  #  id: 114

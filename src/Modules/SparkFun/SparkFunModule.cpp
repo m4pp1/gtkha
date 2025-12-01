@@ -201,9 +201,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 SparkFunModule::~SparkFunModule()
 {
-	assert(gHelper);
-	delete gHelper;
-	gHelper = nullptr;
+	// gHelper deleted elsewhere
 
 	delete mServer;
 
@@ -222,7 +220,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = ButtonEventSparkFunScriptDevice::Static_SourceName;
-		def.mSuffix = "buttons";
 		mDefs.push_back(def);
 
 		mSources.push_back(ScriptSource::Create<ButtonEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -232,7 +229,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = TwistEventSparkFunScriptDevice::Static_SourceName;
-		def.mSuffix = "twists";
 		mDefs.push_back(def);		
 
 		mSources.push_back(ScriptSource::Create<TwistEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -242,7 +238,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = TempEventSparkFunScriptDevice::Static_SourceName;
-		def.mSuffix = "temps";
 		mDefs.push_back(def);		
 
 		mSources.push_back(ScriptSource::Create<TempEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -252,7 +247,6 @@ void SparkFunModule::AddSources(const SecretsReader& secretsConfig, std::vector<
 		ScriptDef def;
 		def.mScriptPath = gPythonScriptPath;
 		def.mName = LCDEventSparkFunScriptDevice::Static_SourceName;
-		def.mSuffix = "lcds";
 		mDefs.push_back(def);		
 
 		mSources.push_back(ScriptSource::Create<LCDEventSparkFunScriptSource>(secretsConfig, def.CreateSection()));
@@ -299,6 +293,27 @@ void SparkFunModule::InitMainWindow(const InitMainWindowState& initMainWindowSta
 void SparkFunModule::DestroyMainWindow()
 {
 	RefreshHandler::Static_RemoveRefreshable(this);
+
+	// cleanup early, due to flow
+	// - GtkWindowDestroyed called as UI shuts down, this calls *Module::DestroyMainWindow()
+	// - as we leave the scope of the main source file, we call FreeSources()
+	// - *Module dtors are called
+	// unless we delete the (devices and) helper early, the helper's callback will fire and deref the deleted Source.
+	// if we later still need the helper for shutdown, consider the above issue when refactoring
+
+	// remove devices
+	{
+		std::lock_guard<std::recursive_mutex> lock(gHelper->GetClientMutex());
+		for(Device* device : mDevices)
+			delete device;
+		mDevices.clear();
+		mLCDDevice = nullptr;
+	}
+
+	// delete helper
+	assert(gHelper);
+	delete gHelper;
+	gHelper = nullptr;
 }
 
 std::recursive_mutex& SparkFunModule::Static_GetClientMutex()
@@ -368,7 +383,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 			source->Helper_Format(gThis->mState, output);
 
 			std::string quotedOutput = std::string("\"") + output + std::string("\"");
-			SetState("lcds", device->GetSparkFunID(), "text", quotedOutput.c_str());
+			SetState(device->mOwner->GetName(), device->GetSparkFunID(), "text", quotedOutput.c_str());
 		}
 	}
 }
@@ -397,15 +412,17 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
 {
 	// update cached value
-	if (gThis && gThis->mLCDDevice)
+	if (gThis)
 	{
-		float value = atof(args);
-		gThis->mLCDDevice->mValue.Set(value);
+		if (LCDEventSparkFunScriptDevice* device = gThis->mLCDDevice)
+		{
+			float value = atof(args);
+			device->mValue.Set(value);
 
-		int id = gThis->mLCDDevice->GetSparkFunID();
-		// should Script have something like 'send event'? or maybe we bind our property somehow?
-		bool ret = SetState("lcds", id, "value", args);
-		return ret;
+			// should Script have something like 'send event'? or maybe we bind our property somehow?
+			bool ret = SetState(device->mOwner->GetName(), device->GetSparkFunID(), "value", args);
+			return ret;
+		}
 	}
 
 	return 0;
@@ -442,11 +459,6 @@ int SparkFunModule::GetBool(const char* args, Exec::TStringArray* outStrings, bo
 	const char* deviceType = strtok(cArgs, delimit);
 	const char* deviceID = strtok(nullptr, delimit);
 	const char* param = strtok(nullptr, delimit);
-
-	// TODO: horrible workaround for disparity between ScriptDef.mName and ScriptDef.mSuffix
-	// which iirc largely exists because i wasn't sure 'buttons' was unique enough, maybe from pre UILayoutNode
-	if (!strcmp(deviceType, "buttons"))
-		deviceType = "sfButton";
 
 	for(SparkFunScriptDevice* device : mDevices)
 	{

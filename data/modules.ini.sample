@@ -59,7 +59,7 @@ mpdvolume/MPD=MP3
 
 [SocketListen]
 # check red clear, if it is continue command chain
-60069=!sf_flipped_get_bool buttons 111 flag && !stack_setpage Camera && !ss_unblanknow && !sf_set buttons 112 flag 1
+60069=!sf_flipped_get_bool sfButton 111 flag && !stack_setpage Camera && !ss_unblanknow && !sf_set sfButton 112 flag 1
 
 [SparkFun]
 largelcd=1
@@ -69,16 +69,16 @@ source=sfButton
 device=111
 # reduce brightness to something less invasive
 # default was 100, aka 0.4
-initCmd=!sf_set buttons 111 bri 0.005
+initCmd=!sf_set sfButton 111 bri 0.005
 # toggle red (mute)
 # clear green
-clickCmd=!sf_toggle_bool buttons 111 flag && !sf_set buttons 112 flag 0
+clickCmd=!sf_toggle_bool sfButton 111 flag && !sf_set sfButton 112 flag 0
 
 [SparkFun.Device]
 source=sfButton
 device=112
 # clear green
-clickCmd=!sf_set buttons 112 flag 0
+clickCmd=!sf_set sfButton 112 flag 0
 
 [SparkFun.Device]
 source=sfTwist
