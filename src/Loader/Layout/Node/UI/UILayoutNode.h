@@ -112,6 +112,9 @@ protected:
 	// when we don't want to update state from a RefreshComplete(), as we consider the locally changed state to be more accurate
 	int mLockCount = 0;
 
+	// nodes which are managed by other nodes need to have a consistent lock order for their mutexes
+	virtual std::recursive_mutex* GetParentDataMutex() { return nullptr; }
+
 	//
 	// Tickable
 	//

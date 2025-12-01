@@ -48,6 +48,8 @@ public:
 	virtual int Layout_GetType() const { return Layout_NodeType; }	
 
 protected:
+	virtual std::recursive_mutex* GetParentDataMutex() override;
+	virtual void UIEvent(UIControl* control, UINodeMessage& outMessage) override;
 	virtual bool Worker_Message(const UINodeMessage& message) override;
 	virtual void Worker_InternalRefresh() override;
 
@@ -62,5 +64,7 @@ protected:
 	BoolPropertyData mElse = BoolPropertyData(false);
 
 private:
+	void ModifyRelatedLockCounts(int delta);
+
 	bool mInRadioGroup = false;
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
+#include <mutex>
 
 class RadioGroupLinearContainerLayoutNode : public LinearContainerLayoutNode
 {
@@ -14,6 +15,9 @@ public:
 	static constexpr int Layout_NodeType = 'LGRP';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+	std::recursive_mutex& GetLockMutex() { return mDataMutex; }
+	void ModifyLockCount(int delta) { mLockCount += delta; }
+
 protected:
 	// Refreshable
 	virtual void RefreshStarted() { }
@@ -22,4 +26,7 @@ protected:
 
 private:
 	std::string mGetCmd;
+
+	int mLockCount = 0;
+	std::recursive_mutex mDataMutex;
 };

@@ -36,6 +36,14 @@ RadioGroupLinearContainerLayoutNode::~RadioGroupLinearContainerLayoutNode()
 
 void RadioGroupLinearContainerLayoutNode::Worker_Refresh()
 {
+	std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+
+	if (mLockCount)
+	{
+		// one of our child radio buttons has a command queued, disable refreshing
+		return;
+	}
+
 	Exec::TStringArray lines;
 	int ret = Exec::Run(mGetCmd.c_str(), false, &lines);
 	if (ret == 0)

@@ -191,6 +191,12 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 {
 	UILayoutNode* uiNode = (UILayoutNode*)param;
 
+	// if the node has a parent mutex, lock that first.
+	// this may cause us to block (eg. if a refresh is in progress), but it's preferable to breaking
+	std::recursive_mutex* parentMutex = uiNode->GetParentDataMutex();
+	if (parentMutex)
+		parentMutex->lock();
+
 	// mutex lock for the scope of this method
 	// - the queueing doesn't need it
 	// - but everything else does
@@ -230,6 +236,9 @@ void UILayoutNode::Static_Control_Callback(void* param, UIControl* control)
 		// message was not queued, delete it
 		delete message;
 	}
+
+	if (parentMutex)
+		parentMutex->unlock();
 }
 
 //

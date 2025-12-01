@@ -49,6 +49,26 @@ void RadioButtonUILayoutNode::Worker_InternalRefresh()
 	ToggleButtonUILayoutNode::Worker_InternalRefresh();
 }
 
+std::recursive_mutex* RadioButtonUILayoutNode::GetParentDataMutex()
+{
+	if (mInRadioGroup)
+	{
+		RadioGroupLinearContainerLayoutNode* parent = (RadioGroupLinearContainerLayoutNode*)mParentNode;
+		return &parent->GetLockMutex();
+	}
+
+	return nullptr;
+}
+
+void RadioButtonUILayoutNode::UIEvent(UIControl* control, UINodeMessage& outMessage)
+{
+	ToggleButtonUILayoutNode::UIEvent(control, outMessage);
+
+	// prevent refreshes while our 'set' runs
+	// - note this isn't filtered by "pressed" because the equivalent decrease in Worker_Message() isn't either
+	ModifyRelatedLockCounts(1);
+}
+
 bool RadioButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
 	bool pressed;
@@ -57,9 +77,43 @@ bool RadioButtonUILayoutNode::Worker_Message(const UINodeMessage& message)
 		pressed = mPressed.Get();
 	}
 
-	// ignore 'unpressed' events
-	if (pressed == false)
-		return true;
+	bool processed = true;
 
-	return ToggleButtonUILayoutNode::Worker_Message(message);
+	// only run logic for 'pressed' events (ignore 'released' events)
+	if (pressed)
+		processed = ToggleButtonUILayoutNode::Worker_Message(message);
+
+	// restore refreshes
+	ModifyRelatedLockCounts(-1);
+
+	return processed;
+}
+
+void RadioButtonUILayoutNode::ModifyRelatedLockCounts(int delta)
+{
+	RadioGroupLinearContainerLayoutNode* parent = nullptr;
+
+	// if we are grouped, modify the parent
+	// - note: we lock the parent mutex for the duration of this change
+	//   which is consistent with the mutex locking scheme of RadioGroupLinearContainerLayoutNode::Worker_Refresh() itself
+	//   ie. { lock parent; foreach(child) lock; unlock parent }
+	if (mInRadioGroup)
+	{
+		parent = (RadioGroupLinearContainerLayoutNode*)mParentNode;
+		parent->GetLockMutex().lock();
+		parent->ModifyLockCount(delta);
+	}
+
+	// modify our siblings (due to our callers this will cause us to get double bumped: all that matters is overall lock vs unlock changes are consistent)
+	for(LayoutNode* sibling : GetSiblings())
+		if (sibling->Layout_GetType() == RadioButtonUILayoutNode::Layout_NodeType)
+		{
+			RadioButtonUILayoutNode* radioSibling = (RadioButtonUILayoutNode*)sibling;
+
+			std::lock_guard<std::recursive_mutex> lock(radioSibling->mDataMutex);
+			radioSibling->mLockCount += delta;
+		}
+
+	if (parent)
+		parent->GetLockMutex().unlock();
 }
