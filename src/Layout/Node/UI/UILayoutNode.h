@@ -9,7 +9,7 @@
 #pragma once
 #include "common.h"
 #include "Message/Message.h"
-#include "Property/PropertyReflect.h"
+#include "Property/Reflectable.h"
 #include "UI/UIFactory.h"
 #include "Layout/Node/LayoutNode.h"
 #include <mutex>

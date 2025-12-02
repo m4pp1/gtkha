@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Property/PropertyReflect.h"
+#include "Property/Reflectable.h"
 
 struct DeviceMessage;
 class  DeviceFactory;
