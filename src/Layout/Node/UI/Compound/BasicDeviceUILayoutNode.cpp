@@ -2,7 +2,7 @@
 #include "Device/BaseClasses/DeviceFactory.h"
 #include "Device/Derived/Sources/BasicDeviceUI.h"
 #include "Device/Refresh.h"
-#include "Loader/Main.h"
+#include "Device/SourceMain.h"
 
 BasicDeviceUILayoutNode::BasicDeviceUILayoutNode()
 	: UILayoutNode()

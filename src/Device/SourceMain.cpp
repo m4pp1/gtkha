@@ -1,10 +1,10 @@
-#include "Main.h"
-#include "Layout/Layout.h"
+#include "Device/SourceMain.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
+#include "Util/Config/HNode.h"
 
 //#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 #define USE_SCRIPTS // use builtin hue when disabled

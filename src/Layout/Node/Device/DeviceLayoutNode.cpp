@@ -1,5 +1,5 @@
 #include "Layout/Node/Device/DeviceLayoutNode.h"
-#include "Loader/Main.h"
+#include "Device/SourceMain.h"
 #include "Device/BaseClasses/Device.h"
 #include "Device/BaseClasses/DeviceUI.h"
 #include "Device/Derived/Sources/Source.h" // probably only need factory, parent class

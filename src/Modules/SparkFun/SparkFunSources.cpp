@@ -1,6 +1,5 @@
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/SparkFun/SparkFunModule.h"
-#include "Loader/Main.h"
 #include "Device/Refresh.h"
 #include "Util/Profile.h"
 

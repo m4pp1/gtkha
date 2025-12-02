@@ -7,7 +7,6 @@
 #include "Modules/SparkFun/Derived/TempSparkFun.h"
 #include "Modules/SparkFun/Derived/LCDSparkFun.h"
 #include "Device/Refresh.h"
-#include "Loader/Main.h"
 #include "Util/ChildProcess.h"
 #include "Util/Profile.h"
 #include <time.h>

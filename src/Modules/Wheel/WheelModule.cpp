@@ -13,7 +13,7 @@
 #include "Device/Derived/Sources/BasicDevice.h"
 #include "Device/DeviceMessage.h"
 #include "Device/Refresh.h"
-#include "Loader/Main.h"
+#include "Device/SourceMain.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/HNode.h"
 #include "Util/Exec.h"
