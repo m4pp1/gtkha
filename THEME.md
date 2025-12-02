@@ -10,8 +10,12 @@ on a limited size display:
 - use cursor keys to select section
 - use mouse wheel to browse icons
 
-# configuring themes
+# configuring themes in gtkha
+- see theme.ini
+
+# configuring themes globally under wayland
 general notes
+- the below specifically refers to Wayland
 - below, 'reset' refers to default pi light theme in trixie
 - you can change these while apps are running, it's dynamic (though run.sh forces the GTK_THEME)
 

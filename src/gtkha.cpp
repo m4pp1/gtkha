@@ -70,6 +70,7 @@ struct GtkState
 	GtkApplication* mApp = nullptr;
 	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
+	ConfigFile* mThemeConfig = nullptr;
 } gApplicatonState;
 
 constexpr guint gTimerIntervalS = 1;
@@ -109,6 +110,33 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 		}
 	}
 	#endif
+
+	// apply theme config
+	// - desktop themes
+	//   - GTK_THEME env works for main theming, and applies under both x11 and wayland backends
+	// - icon themes
+	//   - under wayland via gsettings (see THEME.md), but those settings are not used under x11 backend
+	//   - "~/.config/gtk-3.0/settings.ini" also seemed to be ignored under x11 backend
+	//   - we can see some theme loading if we run via strace, but not where the theme is chosen from
+	//   - with GTK_DEBUG=interactive env, on the 'visual' tab we can see "Icon Theme" (and change it)
+	//     this hits in the gtk source and leads us back to "gtk-icon-theme-name"
+	//     - gdk/wayland/gdkscreen-wayland.c reads it from org.gnome.desktop.interface
+	//     - gdk/x11/gdksettings.c reads it from "Net/IconThemeName" which can seemingly 
+	//       be configured with xfconf-query, but pi doesn't seem to have any values set
+	//   - a simpler approach seem to just write to the gtk settings directly, as follows:
+	assert(gApplicatonState.mThemeConfig);
+	if (const ConfigFileSection* themeConfig = gApplicatonState.mThemeConfig->GetSection("theme"))
+	{
+		GtkSettings* settings = gtk_settings_get_default();
+
+		if (const char* theme = themeConfig->GetValue("Theme"))
+			g_object_set(settings, "gtk-theme-name", theme, nullptr);
+
+		if (const char* theme = themeConfig->GetValue("IconTheme"))
+			g_object_set(settings, "gtk-icon-theme-name", theme, nullptr);
+
+		// CursorTheme -> "gtk-cursor-theme-name" ?
+	}
 	
 	// create window to fill workspace
 	// note: workarea is just fullscreen area under wayland
@@ -389,10 +417,14 @@ int main(int argc,char** argv)
 		std::string   secretsFileName = std::string(DataPath) + "/" + "secrets.ini";
 		std::string   modulesFileName = std::string(DataPath) + "/" + "modules.ini";
 		std::string transientFileName = std::string(DataPath) + "/" + "transient.ini";
+		std::string     themeFileName = std::string(DataPath) + "/" + "theme.ini";
 
 		SecretsReader secretsConfig(secretsFileName.c_str());
 		ModulesReader modulesConfig(modulesFileName.c_str());
+		ConfigFile themeConfig(themeFileName.c_str());
 		gTransientConfig.Init(transientFileName.c_str());
+
+		gApplicatonState.mThemeConfig = &themeConfig;
 
 		#ifdef USE_UNIT_TESTS
 		{
