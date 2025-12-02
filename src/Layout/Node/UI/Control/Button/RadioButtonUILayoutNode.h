@@ -11,7 +11,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LRAD'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		ToggleButtonUILayoutNode::Reflect(data);
 

@@ -465,7 +465,7 @@ int SparkFunModule::GetBool(const char* args, Exec::TStringArray* outStrings, bo
 
 		if (!strcmp(source->GetName(), deviceType) && device->mIniID == deviceID)
 		{
-			const Reflectable::Data& data = device->GetReflectionData();
+			const Reflectable::TypeInfo& data = device->GetReflectionData();
 			const PropertyDef* def = data.Find(param);
 			assert(def);
 			if (def->mType == PropertyType::Bool)

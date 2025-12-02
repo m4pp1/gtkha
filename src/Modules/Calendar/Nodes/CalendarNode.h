@@ -6,7 +6,7 @@ class CalendarUILayoutNode : public UILayoutNode
 {
 public:
 	virtual THash GetType() const override { return 'LCAL'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
 	CalendarUILayoutNode();
 

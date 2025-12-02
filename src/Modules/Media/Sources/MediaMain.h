@@ -8,7 +8,7 @@ class MediaMainUILayoutNode : public UILayoutNode
 {
 public:
 	virtual THash GetType() const override { return 'LMPD'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
 	MediaMainUILayoutNode();
 

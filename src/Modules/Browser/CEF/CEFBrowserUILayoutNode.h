@@ -11,7 +11,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'CBRO'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		// i'm not going to bother with properties, which is sadly inconsistent with the GTK impl
 	}

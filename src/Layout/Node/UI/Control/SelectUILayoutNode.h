@@ -14,7 +14,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LSEL'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		#ifdef SELECT_HAS_LABEL
 		_Add(data, "label",    &mText,     PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label

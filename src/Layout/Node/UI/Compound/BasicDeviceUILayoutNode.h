@@ -16,7 +16,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LDEV'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 	}
 

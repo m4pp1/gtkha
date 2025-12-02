@@ -1,24 +1,24 @@
 #include "Property/Reflectable.h"
 
-typedef std::map<THash, Reflectable::Data*> TReflectionMap;
+typedef std::map<THash, Reflectable::TypeInfo*> TReflectionMap;
 TReflectionMap gReflectionMap;
 
 void Reflectable::Static_Done()
 {
-	for(const std::pair<THash, Reflectable::Data*>& pair : gReflectionMap)
+	for(const std::pair<THash, Reflectable::TypeInfo*>& pair : gReflectionMap)
 		delete pair.second;
 
 	gReflectionMap.clear();
 }
 
-const Reflectable::Data& Reflectable::GetReflectionData() const
+const Reflectable::TypeInfo& Reflectable::GetReflectionData() const
 {
 	THash type = GetType();
 	TReflectionMap::const_iterator iter = gReflectionMap.find(type);
 
 	if (iter == gReflectionMap.end())
 	{
-		Reflectable::Data* data = new Reflectable::Data;
+		Reflectable::TypeInfo* data = new Reflectable::TypeInfo;
 
 		Reflect(*data);
 		gReflectionMap.emplace(type, data);
@@ -29,7 +29,7 @@ const Reflectable::Data& Reflectable::GetReflectionData() const
 
 const PropertyDef* Reflectable::GetPropDefFor(const PropertyData* propBase) const
 {
-	const Reflectable::Data& data = GetReflectionData();
+	const Reflectable::TypeInfo& data = GetReflectionData();
 	std::string debugType = FourCC(GetType()); // concession towards terrible assert()
 	int propOffset = GetPropOffset(propBase);
 

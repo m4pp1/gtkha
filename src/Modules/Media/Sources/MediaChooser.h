@@ -10,7 +10,7 @@ public:
 	// - generally Reflectable means we can do binding, so it feels like this isn't wasted, we just don't currently use it
 	// - also deriving UINode directly would mean no UINodeMessage handler
 	virtual THash GetType() const override { return 'LMED'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 	// strictly we should implement LayoutNode::Layout_GetType() but almost nothing uses it now
 
 	MediaChooserUILayoutNode();

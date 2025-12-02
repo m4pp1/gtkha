@@ -40,7 +40,7 @@ void AddSource(Source* newSource)
 #endif	
 	if (Device* dummy = newSource->CreateDevice())
 	{
-		const Reflectable::Data& reflectionData = dummy->GetReflectionData();
+		const Reflectable::TypeInfo& reflectionData = dummy->GetReflectionData();
 		if (reflectionData.Find("enabled", false) && 
 			reflectionData.Find("value",   false))
 		{

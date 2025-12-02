@@ -12,7 +12,7 @@ public:
 	FloatPropertyData mValue   = FloatPropertyData(0.0f);
 
 	virtual THash GetType() const override { return 'DBAS'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "enabled", &mEnabled, PropertyDef::Flag_Script | PropertyDef::Flag_ScriptMandatory);

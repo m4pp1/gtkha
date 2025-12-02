@@ -10,7 +10,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LWEB'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		_Add(data, "url", &mURL, PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText);
 	}

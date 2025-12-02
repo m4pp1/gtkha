@@ -13,7 +13,7 @@ class MediaHostUILayoutNode : public UILayoutNode
 {
 public:
 	virtual THash GetType() const override { return 'LMHO'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
 	MediaHostUILayoutNode();
 

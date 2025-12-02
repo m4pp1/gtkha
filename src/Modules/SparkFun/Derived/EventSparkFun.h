@@ -7,7 +7,7 @@ struct EventSparkFunScriptDevice : public SparkFunScriptDevice
 {
 	EventSparkFunScriptDevice(DeviceFactory* owner) : SparkFunScriptDevice(owner) {}
 
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		SparkFunScriptDevice::Reflect(data);
 		_Add(data, "events", &mEvents, PropertyDef::Flag_Script);

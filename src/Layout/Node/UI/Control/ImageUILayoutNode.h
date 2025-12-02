@@ -12,7 +12,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LIMG'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		_Add(data, "url",    &mURL,    PropertyDef::Flag_ConfigMandatory);
 		_Add(data, "width",  &mWidth);

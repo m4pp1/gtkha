@@ -9,7 +9,7 @@ struct ButtonEventSparkFunScriptDevice : public EventSparkFunScriptDevice
 	ButtonEventSparkFunScriptDevice(DeviceFactory* owner) : EventSparkFunScriptDevice(owner) {}
 
 	virtual THash GetType() const override { return 'sfBU'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		EventSparkFunScriptDevice::Reflect(data);
 		_Add(data, "bri",    &mBri,    PropertyDef::Flag_Script); 

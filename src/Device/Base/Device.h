@@ -31,7 +31,7 @@ struct Device : Reflectable
 	#if 0 // don't implement GetType() to keep us pure virtual
 	virtual THash GetType() const override { return 'DDEV'; }
 	#endif
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		const int labelFlags = 
 			PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText |
@@ -96,7 +96,7 @@ struct Device : Reflectable
 		mSourceID = srcDevice.mSourceID;
 		mValid = true;
 
-		const Reflectable::Data& data = GetReflectionData(); // cache this?
+		const Reflectable::TypeInfo& data = GetReflectionData(); // cache this?
 		for(const PropertyDef& def : data.mDefs)
 		{
 			if (def.mFlags & PropertyDef::Flag_DontRefreshCopy)

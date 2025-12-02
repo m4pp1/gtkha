@@ -39,7 +39,7 @@ class OpenMeteoSimpleUILayoutNode : public OpenMeteoBaseUILayoutNode
 {
 public:
 	virtual THash GetType() const override { return 'LOMS'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
 	OpenMeteoSimpleUILayoutNode() : OpenMeteoBaseUILayoutNode() {}
 
@@ -55,7 +55,7 @@ class OpenMeteoLargeUILayoutNode : public OpenMeteoBaseUILayoutNode
 {
 public:
 	virtual THash GetType() const override { return 'LOML'; }
-	virtual void Reflect(Reflectable::Data& data) const override {}
+	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
 	OpenMeteoLargeUILayoutNode();
 

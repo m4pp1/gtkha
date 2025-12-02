@@ -11,7 +11,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LSLI'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		_Add(data, "value",   &mValue,  PropertyDef::Flag_ConfigIgnore   );
 		_Add(data, "getCmd",  &mGetCmd, PropertyDef::Flag_ConfigMandatory);

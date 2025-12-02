@@ -12,7 +12,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LTOG'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		BaseButtonUILayoutNode::Reflect(data);
 

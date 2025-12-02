@@ -25,7 +25,7 @@ struct NestDevice : BasicDevice
 	FixedStringPropertyData mSuffix; //v2:
 
 	virtual THash GetType() const override { return 'DNES'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		BasicDevice::Reflect(data);
 		_Add(data, "current", &mCurrent);

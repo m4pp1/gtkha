@@ -7,7 +7,7 @@ class BaseButtonUILayoutNode : public UILayoutNode
 {
 public:
 	// Reflectable
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		_Add(data, "label", &mText,  PropertyDef::Flag_ConfigMandatory | PropertyDef::Flag_ConfigParseText); // TODO: text is 'label' for legacy reasons. decide on either Name or label
 		_Add(data, "sizex", &mSizeX);

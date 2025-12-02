@@ -24,7 +24,7 @@ inline std::string FourCC(THash type)
 //   while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
 struct Reflectable
 {
-	struct Data;
+	struct TypeInfo;
 
 	virtual ~Reflectable() {}
 	static void Static_Done();
@@ -32,7 +32,7 @@ struct Reflectable
 
 	// derived classes must implement these (rename GetType() to GetReflectableType()?)
 	virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
-	virtual void Reflect(Data& reflect) const = 0; // call _Add() for members you want reflected. for dynamic rules, see DynamicIsMandatoryPropertyStillMandatory()
+	virtual void Reflect(TypeInfo& reflect) const = 0; // call _Add() for members you want reflected. for dynamic rules, see DynamicIsMandatoryPropertyStillMandatory()
 
 	// derived classes may implement these
 	// - when parsing a reflectables properties (using *cached* reflection data), 
@@ -46,7 +46,7 @@ struct Reflectable
 	// - _Add(data, "label", &mName, labelFlags);
 	// untested with multiple inheritance where we aren't the first parent, and subsequent 'this' offsetting
 	template<typename T>
-	void _Add(Data& reflectData, const char* name, const T* propertyData, int flags = 0) const
+	void _Add(TypeInfo& reflectData, const char* name, const T* propertyData, int flags = 0) const
 	{
 		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
 		int offset = GetPropOffset(propertyData);
@@ -55,7 +55,7 @@ struct Reflectable
 
 	// reflection data accessor
 	// caches data using a static map with 'type' as the key
-	const Data& GetReflectionData() const;
+	const TypeInfo& GetReflectionData() const;
 
 	// property definition lookup
 	// required for bindings
@@ -92,7 +92,7 @@ struct Reflectable
 	}
 
 	// per-class (ie. per fourcc returned by GetType(), not per-instance) reflection data
-	struct Data
+	struct TypeInfo
 	{
 		typedef std::vector<PropertyDef> TDefArray;
 		TDefArray mDefs;
@@ -108,7 +108,7 @@ struct Reflectable
 
 		PropertyDef* Find(const char* name)
 		{
-			const Data* constThis = (const Data*)this;
+			const TypeInfo* constThis = (const TypeInfo*)this;
 			const PropertyDef* constResult = constThis->Find(name);
 			return const_cast<PropertyDef*>(constResult);
 		}

@@ -93,7 +93,7 @@ void ScriptSource::Load(const ConfigFileSection& scriptConfig)
 		mDeviceReflectData.mDefs.clear();
 		{
 			Device* templateDevice = CreateDevice();
-			Reflectable::Data templateReflectData;
+			Reflectable::TypeInfo templateReflectData;
 			templateDevice->Reflect(templateReflectData);
 
 			for(const PropertyDef& def : templateReflectData.mDefs)

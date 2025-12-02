@@ -32,7 +32,7 @@ struct SparkFunScriptDevice : public Device
 	FixedStringPropertyData mEvents;
 
 	virtual THash GetType() const override { return 'Dsfb'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeData& data) const override
 	{
 		Device::Reflect(data);
 		_Add(data, "flag",   &mFlag,   PropertyDef::Flag_Script); 

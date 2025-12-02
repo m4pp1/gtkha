@@ -12,7 +12,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LLSL'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		SliderUILayoutNode::Reflect(data);
 

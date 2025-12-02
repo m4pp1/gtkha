@@ -20,7 +20,7 @@ struct ScriptDevice : BasicDevice
 	BoolPropertyData mHasValue = BoolPropertyData(true);
 
 	virtual THash GetType() const override { return 'DSCR'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		BasicDevice::Reflect(data);
 		_Add(data, "hasValue", &mHasValue, PropertyDef::Flag_Script);
@@ -61,7 +61,7 @@ private:
 
 	// likely we could move a lot of this data and logic into a helper class
 	// would allow Reader to support similar data
-	Reflectable::Data mDeviceReflectData;
+	Reflectable::TypeInfo mDeviceReflectData;
 	static constexpr int def_not_found = -1;
 	static constexpr int def_id = -2;
 	std::vector<int> mDeviceToScriptIndex;

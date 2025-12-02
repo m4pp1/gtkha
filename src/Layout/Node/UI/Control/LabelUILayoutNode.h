@@ -9,7 +9,7 @@ public:
 
 	// Reflectable
 	virtual THash GetType() const override { return 'LLAB'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		_Add(data, "text",   &mText,   PropertyDef::Flag_ConfigParseText);
 		_Add(data, "getCmd", &mGetCmd, 0); // Labels used PropertyDef::Flag_ConfigMandatory, seems unncecessary

@@ -10,7 +10,7 @@ struct TempEventSparkFunScriptDevice : public SparkFunScriptDevice
 	TempEventSparkFunScriptDevice(DeviceFactory* owner) : SparkFunScriptDevice(owner) {}
 
 	virtual THash GetType() const override { return 'sfTE'; }
-	virtual void Reflect(Reflectable::Data& data) const override
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
 		SparkFunScriptDevice::Reflect(data);
 		_Add(data, "value",  &mValue,  PropertyDef::Flag_Script); 
