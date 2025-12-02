@@ -1,6 +1,5 @@
 #include "Modules/SparkFun/SparkFunSources.h"
 #include "Modules/SparkFun/SparkFunModule.h"
-#include "Device/Refresh.h"
 #include "Util/Profile.h"
 
 #include <sys/socket.h>

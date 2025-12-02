@@ -24,7 +24,7 @@
 #include "Util/atoi_safe.h"
 #include "Util/Profile.h"
 #include "Device/SourceMain.h"
-#include "Device/Refresh.h"
+#include "Refresh/Refresh.h"
 #include "Layout/Layout.h"
 #include "Layout/Node/Device/DeviceLayoutNode.h"
 #include "Property/PropertyBinding.h"

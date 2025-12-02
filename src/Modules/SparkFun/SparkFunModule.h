@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Modules/Module.h"
-#include "Device/Refreshable.h"
+#include "Refresh/Refreshable.h"
 #include "Util/Exec.h" // Exec::TStringArray
 #include "Util/Config/ConfigFile.h"
 #include <mutex>

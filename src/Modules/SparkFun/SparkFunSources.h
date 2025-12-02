@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/Derived/Sources/Script/Script.h"
+#include "Device/Source/Script/Script.h"
 #include "Layout/Node/UI/UILayoutNode.h"
 #include "Util/Config/ConfigFile.h"
 

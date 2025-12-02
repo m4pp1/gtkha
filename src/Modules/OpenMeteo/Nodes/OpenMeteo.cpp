@@ -2,8 +2,8 @@
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
 #include "Modules/OpenMeteo/Weather.h"
 #include "Modules/OpenMeteo/WeatherDescriptions.h"
-#include "Device/DeviceMessage.h"
-#include "Device/DeviceMessageWorkerData.h"
+#include "Device/Message/DeviceMessage.h"
+#include "Device/Message/DeviceMessageWorkerData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable

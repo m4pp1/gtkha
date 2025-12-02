@@ -36,7 +36,7 @@
 // https://www.alsa-project.org/alsa-doc/alsa-lib/group___h_control.html#ga13c9ad52c57ab7db06065a7f806b2369
 
 #include "Modules/Alsa/Sources/Alsa.h"
-#include "Device/DeviceMessage.h"
+#include "Device/Message/DeviceMessage.h"
 #include <alsa/asoundlib.h>
 
 const bool MixerDebug = false;

@@ -1,8 +1,8 @@
 #include "Layout/Node/UI/Compound/BasicDeviceUILayoutNode.h"
-#include "Device/BaseClasses/DeviceFactory.h"
-#include "Device/Derived/Sources/BasicDeviceUI.h"
-#include "Device/Refresh.h"
+#include "Device/Base/DeviceFactory.h"
+#include "Device/Basic/BasicDeviceUI.h"
 #include "Device/SourceMain.h"
+#include "Refresh/Refresh.h"
 
 BasicDeviceUILayoutNode::BasicDeviceUILayoutNode()
 	: UILayoutNode()

@@ -1,7 +1,7 @@
 #pragma once
-#include "Device/BaseClasses/DeviceUI.h"
-#include "Device/Derived/Sources/BasicDevice.h" // BasicDevice::mEnabled etc
-#include "Device/DeviceMessage.h"
+#include "Device/Base/DeviceUI.h"
+#include "Device/Basic/BasicDevice.h" // BasicDevice::mEnabled etc
+#include "Device/Message/DeviceMessage.h"
 
 // It's not strictly necessary for Source to use BasicDeviceUI, nor for BasicDeviceUI to be used by a Source, but that generally is the case
 class BasicDeviceUI : public DeviceUI

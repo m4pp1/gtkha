@@ -2,7 +2,7 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "Device/SourceMain.h"
-#include "Device/Refresh.h" // not ideal
+#include "Refresh/Refresh.h" // not ideal
 #include "Message/MessageHandler.h"
 #include "Message/MessageWorker.h"
 #include "Layout/Node/UI/Control/LabelUILayoutNode.h"

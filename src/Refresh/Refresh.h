@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
-#include "Device/Refreshable.h"
-#include "Device/Tickable.h"
+#include "Refresh/Refreshable.h"
+#include "Refresh/Tickable.h"
 #include "Message/Message.h"
 
 struct Device;

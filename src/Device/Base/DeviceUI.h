@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Device/BaseClasses/Device.h"
+#include "Device/Base/Device.h"
 #include "UI/UIFactory.h"
 #include "Property/PropertyBinding.h"
 

@@ -5,7 +5,7 @@
 #include "Util/Config/ModulesReader.h" // for ModuleSection
 #include "Util/Config/TransientData.h"
 #include "Util/Defines.h"
-#include "Device/Tickable.h"
+#include "Refresh/Tickable.h"
 
 class  ConfigFile;
 class  Source;

@@ -4,8 +4,8 @@
 // - console: https://gist.github.com/wido/4e9ea46c628a1c84f049d77c27e37848
 
 #include "Modules/Hue/Sources/Hue.h"
-#include "Device/DeviceMessage.h"
-#include "Device/DeviceMessageWorkerData.h"
+#include "Device/Message/DeviceMessage.h"
+#include "Device/Message/DeviceMessageWorkerData.h"
 #include "Util/JsonBuf.h"
 #include "Util/Curl.h"
 

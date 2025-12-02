@@ -1,5 +1,5 @@
-#include "Device/Derived/Sources/Source.h"
-#include "Device/BaseClasses/Device.h"
+#include "Device/Source/Source.h"
+#include "Device/Base/Device.h"
 #include "Util/Config/HNode.h"
 
 Source::Source(const char* name, const SecretsReader& secretsConfig)

@@ -1,10 +1,10 @@
 #include "Layout/Node/Device/DeviceLayoutNode.h"
 #include "Device/SourceMain.h"
-#include "Device/BaseClasses/Device.h"
-#include "Device/BaseClasses/DeviceUI.h"
-#include "Device/Derived/Sources/Source.h" // probably only need factory, parent class
-#include "Device/DeviceMessage.h"
-#include "Device/Refresh.h"
+#include "Device/Base/Device.h"
+#include "Device/Base/DeviceUI.h"
+#include "Device/Source/Source.h" // probably only need factory, parent class
+#include "Device/Message/DeviceMessage.h"
+#include "Refresh/Refresh.h"
 
 int DeviceLayoutNode::gBadID = 0;
 

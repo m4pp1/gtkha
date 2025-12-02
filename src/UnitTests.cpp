@@ -1,7 +1,7 @@
 #include "UnitTests.h"
 //#include "Modules/Alsa/Sources/Alsa.h"
 #include "Modules/Hue/Sources/Hue.h"
-#include "Device/DeviceMessageWorkerData.h"
+#include "Device/Message/DeviceMessageWorkerData.h"
 
 void UnitTests::Run()
 {

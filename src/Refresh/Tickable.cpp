@@ -1,5 +1,5 @@
-#include "Device/Tickable.h"
-#include "Device/Refresh.h"
+#include "Refresh/Tickable.h"
+#include "Refresh/Refresh.h"
 
 void Tickable::RegisterForTick(RefreshHandler& refreshHandler, float updateFrequency)
 {

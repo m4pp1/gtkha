@@ -1,5 +1,5 @@
 #include "Layout/Node/LayoutNode.h"
-#include "Device/Refresh.h"
+#include "Refresh/Refresh.h"
 #include "Util/Log.h"
 
 UIMain* LayoutNode::gUIMain;

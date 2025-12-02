@@ -13,8 +13,8 @@
 #include "Util/Config/HNode.h"
 #include "UI/UIMain.h"
 #include "UI/UIFactory.h"
-#include "Device/Refreshable.h"
-#include "Device/Tickable.h"
+#include "Refresh/Refreshable.h"
+#include "Refresh/Tickable.h"
 
 class  RefreshHandler;
 class  UIMain;

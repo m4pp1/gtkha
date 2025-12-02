@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
-#include "Device/Derived/Sources/Source.h"
-#include "Device/Derived/Sources/BasicDeviceUI.h"
+#include "Device/Source/Source.h"
+#include "Device/Basic/BasicDeviceUI.h"
 
 class MediaModule;
 

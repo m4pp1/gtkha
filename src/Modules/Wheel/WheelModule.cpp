@@ -9,11 +9,11 @@
  * this is tolerably generic in that it can control a source/device pair
  */
 #include "Modules/Wheel/WheelModule.h"
-#include "Device/BaseClasses/DeviceFactory.h"
-#include "Device/Derived/Sources/BasicDevice.h"
-#include "Device/DeviceMessage.h"
-#include "Device/Refresh.h"
+#include "Device/Base/DeviceFactory.h"
+#include "Device/Basic/BasicDevice.h"
+#include "Device/Message/DeviceMessage.h"
 #include "Device/SourceMain.h"
+#include "Refresh/Refresh.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Config/HNode.h"
 #include "Util/Exec.h"

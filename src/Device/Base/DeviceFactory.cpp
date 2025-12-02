@@ -1,6 +1,6 @@
-#include "Device/BaseClasses/DeviceFactory.h"
-#include "Device/BaseClasses/Device.h"
-#include "Device/DeviceMessageWorkerData.h"
+#include "Device/Base/DeviceFactory.h"
+#include "Device/Base/Device.h"
+#include "Device/Message/DeviceMessageWorkerData.h"
 
 void DeviceFactory::QueueWorkerMessage(Message* message)
 {

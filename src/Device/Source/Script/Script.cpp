@@ -1,5 +1,5 @@
-#include "Device/Derived/Sources/Script/Script.h"
-#include "Device/DeviceMessage.h"
+#include "Device/Source/Script/Script.h"
+#include "Device/Message/DeviceMessage.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Curl.h"
 #include "Util/JsonBuf.h"
