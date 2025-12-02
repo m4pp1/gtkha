@@ -10,16 +10,10 @@ class  MessageWorker;
 struct UILayoutNode;
 class  RefreshThread;
 
-struct RefreshMessage : Message
-{
-	RefreshMessage(MessageHandler* handler) : Message(handler) {}
-	RefreshMessage() = delete;
-
-	virtual bool ContentsCompatible(const Message& other) const override { return true; }
-	virtual size_t GetSize() const override { return sizeof(*this); }
-	virtual std::string Describe() const override { return "refresh"; }
-};
-
+// per 'updateFrequency' RefreshThread, each holds
+// - list of 'Refreshable's and 'Tickable's
+// - Sources to populate, gathering Devices to update those 'Refreshable's with
+// - a MessageWorker
 class RefreshHandler
 {
 public:

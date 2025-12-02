@@ -25,6 +25,20 @@ RefreshHandler* RefreshHandler::gRefreshHandler;
 //
 //
 
+struct RefreshMessage : Message
+{
+	RefreshMessage(MessageHandler* handler) : Message(handler) {}
+	RefreshMessage() = delete;
+
+	virtual bool ContentsCompatible(const Message& other) const override { return true; }
+	virtual size_t GetSize() const override { return sizeof(*this); }
+	virtual std::string Describe() const override { return "refresh"; }
+};
+
+//
+//
+//
+
 class RefreshThread : public MessageHandler
 {
 public:
