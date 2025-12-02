@@ -1,7 +1,7 @@
 #include "Modules/Browser/CEF/CEFBrowserModule.h"
 #include "Modules/Browser/CEF/CEFBrowserUILayoutNode.h"
 #include "Modules/Browser/CEF/CEFConnect.h"
-#include "Loader/Main.h"
+#include "Loader/Layout/Layout.h"
 #include "Util/ChildProcess.h"
 #include "Util/Config/ConfigFile.h"
 
@@ -22,9 +22,9 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	mUIMain = initMainWindowState.mUIMain;
 	mWindow = initMainWindowState.mWindow;
 
-	mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
+	mStackLayoutNode = (StackContainerLayoutNode*)Layout_Search("stack");
 	mStackLayoutNode->RegisterPageChangedCallback(this);
-	mHostLayoutNode = Main_Search("browserhost");
+	mHostLayoutNode = Layout_Search("browserhost");
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
 }
 

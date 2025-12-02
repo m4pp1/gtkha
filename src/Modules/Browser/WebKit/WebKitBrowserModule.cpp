@@ -1,7 +1,7 @@
 #include "Modules/Browser/WebKit/WebKitBrowserModule.h"
 #include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
 #include "Loader/Layout/Node/UI/UILayoutNode.h"
-#include "Loader/Main.h"
+#include "Loader/Layout/Layout.h"
 //#include <gdk/gdkkeysyms.h> // TODO: de-filth
 
 REGISTER_MODULE_FACTORY(WebKitBrowser, BrowserModule, WebKitBrowserModule);
@@ -16,7 +16,7 @@ void WebKitBrowserModule::InitMainWindow(const InitMainWindowState& initMainWind
 {
 	BrowserModule::InitMainWindow(initMainWindowState);
 
-	mHostLayoutNode = (WebKitUILayoutNode*)Main_Search("browserhost");
+	mHostLayoutNode = (WebKitUILayoutNode*)Layout_Search("browserhost");
 	assert(mHostLayoutNode);
 }
 

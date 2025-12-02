@@ -1,6 +1,6 @@
 #include "Modules/Media/Impl/MPVPlayer/MPVPlayerModule.h"
 #include "Modules/Media/Sources/MediaHost.h"
-#include "Loader/Main.h"
+#include "Loader/Layout/Layout.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/Defines.h"
 #include "Util/Log.h"
@@ -208,9 +208,9 @@ void MPVPlayerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 		SetPropertyBool("border", false);
 		#endif
 
-		mStackLayoutNode = (StackContainerLayoutNode*)Main_Search("stack");
+		mStackLayoutNode = (StackContainerLayoutNode*)Layout_Search("stack");
 		mStackLayoutNode->RegisterPageChangedCallback(this);
-		mMediahostLayoutNode = (MediaHostUILayoutNode*)Main_Search("mediahost");
+		mMediahostLayoutNode = (MediaHostUILayoutNode*)Layout_Search("mediahost");
 		printf("%p, %p\n", mStackLayoutNode, mMediahostLayoutNode);
 	}
 

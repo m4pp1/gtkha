@@ -7,8 +7,8 @@ class  UIMain;
 
 void Layout_UIInit(UIMain* uiMain);
 
-// phase 1: create tree of 'LayoutNode's from 'HNode's. recursively calls functions to simulate a schema
-void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init);
+// phase 1: load yaml. create tree of 'LayoutNode's from 'HNode's. recursively calls functions to simulate a schema
+void Layout_Load(const char* DataPath, RefreshHandler& refresh);
 
 // phase 2: traverse tree, populating each LayoutNode with 'UIControl's
 UIControl* Layout_Populate(UIMain* uiMain);

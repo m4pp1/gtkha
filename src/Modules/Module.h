@@ -230,3 +230,5 @@ private:
 	typedef std::map<int, Module*> TModuleMap;
 	TModuleMap mModules;
 };
+
+void Modules_Init(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler);

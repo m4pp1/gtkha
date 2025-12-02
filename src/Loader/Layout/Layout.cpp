@@ -1,6 +1,8 @@
 #include "Loader/Layout/Layout.h"
-#include "Loader/Layout/Node/Container/ContainerLayoutNode.h"
+#include "Loader/Layout/LoadYaml.h"
+#include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
 #include "Loader/Main.h"
+#include "Modules/Module.h"
 
 #include "UI/UIMain.h"
 
@@ -11,7 +13,7 @@ void Layout_UIInit(UIMain* uiMain)
 	LayoutNode::Static_SetUIMain(uiMain);
 }
 
-void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init)
+static void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData& init)
 {
 	gRoot = lNode;
 
@@ -22,6 +24,75 @@ void Layout_Init(const HNode* hNode, LayoutNode* lNode, const LayoutNodeInitData
 		else
 			LayoutLoad_Fail(hNodeChild);
 	}
+}
+
+static void PruneLayout(HNode* node)
+{
+	std::vector<HNode*>::iterator childIter = node->mChildren.begin();
+	while(childIter != node->mChildren.end())
+	{
+		HNode* child = *childIter;
+		bool removeChild = false;
+
+		if (const char* moduleName = child->GetValue(".ifModule"))
+		{
+			if (!ModuleRegistry::Static_IsModuleCreated(moduleName))
+				removeChild = true;
+		}
+		
+		if (const char* define = child->GetValue(".ifDef"))
+			removeChild = (Defines::IfDef(define) == false);
+		
+		if (const char* flag = child->GetValue(".if"))
+		{
+			if (!strcasecmp(flag, "true"))
+				;
+			else
+				removeChild = true;
+		}
+
+		if (removeChild)
+		{
+			childIter = node->mChildren.erase(childIter);
+			delete child;
+		}
+		else
+		{
+			PruneLayout(child);
+			++childIter;
+		}
+	}
+}
+
+void Layout_Load(const char* DataPath, RefreshHandler& refresh)
+{
+	const HNode* rootNode = LoadAllLayout(DataPath);
+	assertm(rootNode, "no root node. missing layout yaml?\n"); // see build.sh
+
+	PruneLayout((HNode*)rootNode);
+
+	LayoutNodeInitData init(refresh);
+
+	#if 0
+	LayoutNode* lNode = new LayoutNode(nullptr, init);
+	#else
+	// we can't create an abstract LayoutNode any more, and tbh it was always a bit weird anyway
+	// so let's try creating a LinearContainerLayoutNode, which feels more expected
+	HNode dummy;
+	dummy.mName = "root";
+	dummy.AddKeyValue("orient", "vertical");
+	dummy.AddKeyValue("spacing", "3");
+	//dummy.AddKeyValue("fill", "0");
+	LinearContainerLayoutNode* lNode = new LinearContainerLayoutNode();
+	bool ok = lNode->Load(&dummy, init);
+	assert(ok);
+	#endif
+
+	Layout_Init(rootNode, lNode, init);
+
+	// probably should be a better way to manage this
+	// we can't kill it when the loader goes out of scope
+	delete rootNode;
 }
 
 UIControl* Layout_Populate(UIMain* uiMain)

@@ -1,51 +1,16 @@
 #include "Loader/Main.h"
 #include "Loader/Layout/Layout.h"
-#include "Loader/Layout/Node/Container/LinearContainerLayoutNode.h"
-#include "Loader/Yaml.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"
 #include "Modules/Module.h"
 #include "Util/Config/ConfigFile.h"
-#include "Util/Defines.h"
 
 //#define DEBUG_ASSERT_ON_MISSING_DEVICE_FACTORY
 #define USE_SCRIPTS // use builtin hue when disabled
 
 std::vector<Source*> gSources;
 std::vector<std::string> gBasicSourceNames;
-
-void AddModules(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler)
-{
-	ModuleRegistry::Static_Init();
-
-	// ini based setup (any modules from cpp files we link against, will have registered themselves via statics)
-	std::vector<std::string> moduleNames;
-	config.PopulateModules(moduleNames);
-
-	const std::vector<ConfigFileSection>& moduleSections = config.GetSections();
-
-	for(const std::string& stlModuleName : moduleNames)
-	{
-		const char* moduleName = stlModuleName.c_str();
-
-		ModuleSection emptySection;
-		emptySection.m_name = moduleName;
-		const ModuleSection* moduleSection = &emptySection;
-
-		for(const ModuleSection& section : config.GetSections())
-			if (section.m_name == stlModuleName)
-				moduleSection = &section;
-
-		Module::InitParams initParams(config, *moduleSection, transientConfig, secretsConfig, refreshHandler, stlModuleName);
-		Module* module = ModuleRegistry::Static_Create(moduleName, initParams);
-		if (!module)
-		{
-			printf("%s: failed to create module\n", moduleName);
-			assert(false);
-		}
-	}
-}
 
 void AddSource(Source* newSource)
 {
@@ -137,75 +102,6 @@ void FreeSources()
 	gSources.clear();
 }
 
-void PruneLayout(HNode* node)
-{
-	std::vector<HNode*>::iterator childIter = node->mChildren.begin();
-	while(childIter != node->mChildren.end())
-	{
-		HNode* child = *childIter;
-		bool removeChild = false;
-
-		if (const char* moduleName = child->GetValue(".ifModule"))
-		{
-			if (!ModuleRegistry::Static_IsModuleCreated(moduleName))
-				removeChild = true;
-		}
-		
-		if (const char* define = child->GetValue(".ifDef"))
-			removeChild = (Defines::IfDef(define) == false);
-		
-		if (const char* flag = child->GetValue(".if"))
-		{
-			if (!strcasecmp(flag, "true"))
-				;
-			else
-				removeChild = true;
-		}
-
-		if (removeChild)
-		{
-			childIter = node->mChildren.erase(childIter);
-			delete child;
-		}
-		else
-		{
-			PruneLayout(child);
-			++childIter;
-		}
-	}
-}
-
-void CreateDevicesAndUI(const char* DataPath, RefreshHandler& refresh)
-{
-	const HNode* rootNode = LoadAllLayout(DataPath);
-	assertm(rootNode, "no root node. missing layout yaml?\n"); // see build.sh
-
-	PruneLayout((HNode*)rootNode);
-
-	LayoutNodeInitData init(refresh);
-
-	#if 0
-	LayoutNode* lNode = new LayoutNode(nullptr, init);
-	#else
-	// we can't create an abstract LayoutNode any more, and tbh it was always a bit weird anyway
-	// so let's try creating a LinearContainerLayoutNode, which feels more expected
-	HNode dummy;
-	dummy.mName = "root";
-	dummy.AddKeyValue("orient", "vertical");
-	dummy.AddKeyValue("spacing", "3");
-	//dummy.AddKeyValue("fill", "0");
-	LinearContainerLayoutNode* lNode = new LinearContainerLayoutNode();
-	bool ok = lNode->Load(&dummy, init);
-	assert(ok);
-	#endif
-
-	Layout_Init(rootNode, lNode, init);
-
-	// probably should be a better way to manage this
-	// we can't kill it when the loader goes out of scope
-	delete rootNode;
-}
-
 // probably replacement for CreateDevice() below, though tbh is a bit of a messy clone
 Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& factoryName, const HNode* deviceNode, RefreshHandler& refresh, const float forcedUpdateFrequency)
 {
@@ -241,36 +137,6 @@ Device* CreateRefreshableDevice(Refreshable* refreshable, const std::string& fac
 	#endif
 
 	return nullptr;
-}
-
-void Main_UIInit(UIMain* uiMain)
-{
-	Layout_UIInit(uiMain);
-}
-
-UIControl* Main_Populate(UIMain* uiMain)
-{
-	return Layout_Populate(uiMain);
-}
-
-void Main_PostAttach()
-{
-	Layout_PostAttach();
-}
-
-LayoutNode* Main_Search(const std::string& alias)
-{
-	return Layout_Search(alias);
-}
-
-void Main_Tick()
-{
-	Layout_Tick();
-}
-
-void Main_FreeLayout()
-{
-	Layout_Free();
 }
 
 void ListDevicesFromPopulate()

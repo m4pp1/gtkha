@@ -24,6 +24,7 @@
 #include "Util/atoi_safe.h"
 #include "Util/Profile.h"
 #include "Loader/Main.h"
+#include "Loader/Layout/Layout.h"
 #include "Device/Refresh.h"
 #include "Loader/Layout/Node/Device/DeviceLayoutNode.h"
 #include "Property/PropertyBinding.h"
@@ -191,14 +192,14 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	state.mProvider = gApplicatonState.mProvider;
 	uiMain->GetFactory()->SetState(state);
 
-	UIControl* rootControl = Main_Populate(uiMain);
+	UIControl* rootControl = Layout_Populate(uiMain);
 	{
 		GtkUIControl* gtkRoot = (GtkUIControl*)rootControl->mImpl; // possibly use some kind of helper
 		GtkWidget* rootWidget = gtkRoot->GetWidget();
 
 		gtk_box_pack_start(GTK_BOX(vbox), rootWidget, true, true, 0);
 	}
-	Main_PostAttach();
+	Layout_PostAttach();
 
 	// show
 	// - beware: this will set everything visible, so stomps on anything we've set UIControl::mVisible in CreateControls
@@ -289,7 +290,7 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 		}
 		#endif
 
-		Main_Tick();
+		Layout_Tick();
 
 		#ifdef DEBUG_MEMORY
 		{
@@ -389,10 +390,6 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 //
 //
 
-void HookModules()
-{
-}
-
 int main(int argc,char** argv)
 {
 	#if 0
@@ -438,9 +435,8 @@ int main(int argc,char** argv)
 		RefreshHandler refresh;
 		UIMain* uiMain = CreateUIMain();
 
-		AddModules(modulesConfig, gTransientConfig, secretsConfig, refresh);
-		HookModules();
-		Main_UIInit(uiMain);
+		Modules_Init(modulesConfig, gTransientConfig, secretsConfig, refresh);
+		Layout_UIInit(uiMain);
 		AddSources(secretsConfig, modulesConfig);
 
 		enum class Mode
@@ -459,7 +455,7 @@ int main(int argc,char** argv)
 		}
 		else
 		{
-			CreateDevicesAndUI(DataPath, refresh);
+			Layout_Load(DataPath, refresh);
 
 			const char* display = getenv("DISPLAY");
 			const char* waylandDisplay = getenv("WAYLAND_DISPLAY");
@@ -505,7 +501,7 @@ int main(int argc,char** argv)
 		refresh.Static_StopWorkers();
 
 		// run remaining cleanup
-		Main_FreeLayout();
+		Layout_Free();
 
 		// RefreshHandler is leaving scope: unregister from it (Modules will be destructed later)
 		ModuleRegistry::Static_UnregisterForTick();
