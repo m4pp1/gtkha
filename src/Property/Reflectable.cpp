@@ -11,7 +11,7 @@ void Reflectable::Static_Done()
 	gReflectionMap.clear();
 }
 
-const Reflectable::TypeInfo& Reflectable::GetReflectionData() const
+const Reflectable::TypeInfo& Reflectable::GetTypeInfo() const
 {
 	THash type = GetType();
 	TReflectionMap::const_iterator iter = gReflectionMap.find(type);
@@ -29,7 +29,7 @@ const Reflectable::TypeInfo& Reflectable::GetReflectionData() const
 
 const PropertyDef* Reflectable::GetPropDefFor(const PropertyData* propBase) const
 {
-	const Reflectable::TypeInfo& data = GetReflectionData();
+	const Reflectable::TypeInfo& data = GetTypeInfo();
 	std::string debugType = FourCC(GetType()); // concession towards terrible assert()
 	int propOffset = GetPropOffset(propBase);
 

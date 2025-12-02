@@ -46,16 +46,16 @@ struct Reflectable
 	// - _Add(data, "label", &mName, labelFlags);
 	// untested with multiple inheritance where we aren't the first parent, and subsequent 'this' offsetting
 	template<typename T>
-	void _Add(TypeInfo& reflectData, const char* name, const T* propertyData, int flags = 0) const
+	void _Add(TypeInfo& typeInfo, const char* name, const T* propertyData, int flags = 0) const
 	{
 		static_assert(std::is_base_of<PropertyData, T>()); // only support PropertyData derived types (but not PropertyData itself)
 		int offset = GetPropOffset(propertyData);
-		reflectData.mDefs.push_back(PropertyDef(name, T::Type, offset, flags));
+		typeInfo.mDefs.push_back(PropertyDef(name, T::Type, offset, flags));
 	}
 
 	// reflection data accessor
-	// caches data using a static map with 'type' as the key
-	const TypeInfo& GetReflectionData() const;
+	// - internally caches data using a static map with 'GetType()' return value used as the key
+	const TypeInfo& GetTypeInfo() const;
 
 	// property definition lookup
 	// required for bindings

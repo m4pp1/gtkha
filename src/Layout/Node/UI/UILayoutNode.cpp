@@ -31,7 +31,7 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	// pass 1: standard parsing and gather mandatoryViolations
 	std::vector<PropertyDef> mandatoryViolations;
 	const char* label = nullptr;
-	const Reflectable::TypeInfo& reflectionData = GetReflectionData(); // cache this? [per Device::RefreshFrom()]
+	const Reflectable::TypeInfo& reflectionData = GetTypeInfo();
 	for(const PropertyDef& def : reflectionData.mDefs)
 	{
 		const char* defName = def.mName;

@@ -96,7 +96,7 @@ struct Device : Reflectable
 		mSourceID = srcDevice.mSourceID;
 		mValid = true;
 
-		const Reflectable::TypeInfo& data = GetReflectionData(); // cache this?
+		const Reflectable::TypeInfo& data = GetTypeInfo();
 		for(const PropertyDef& def : data.mDefs)
 		{
 			if (def.mFlags & PropertyDef::Flag_DontRefreshCopy)
