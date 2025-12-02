@@ -1,5 +1,3 @@
-// main entry point
-
 #pragma once
 #include "common.h"
 
