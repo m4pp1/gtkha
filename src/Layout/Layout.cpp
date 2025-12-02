@@ -64,18 +64,17 @@ static void PruneLayout(HNode* node)
 
 void Layout_Load(const char* DataPath, RefreshHandler& refresh)
 {
+	// load HNode hierarchy from .yaml
 	const HNode* rootNode = LoadAllLayout(DataPath);
 	assertm(rootNode, "no root node. missing layout yaml?\n"); // see build.sh
 
+	// prune based on conditional nodes
 	PruneLayout((HNode*)rootNode);
 
+	// create LayoutNode hierachy from HNode hierarchy
+	// - recursively calls functions to simulate a schema
 	LayoutNodeInitData init(refresh);
 
-	#if 0
-	LayoutNode* lNode = new LayoutNode(nullptr, init);
-	#else
-	// we can't create an abstract LayoutNode any more, and tbh it was always a bit weird anyway
-	// so let's try creating a LinearContainerLayoutNode, which feels more expected
 	HNode dummy;
 	dummy.mName = "root";
 	dummy.AddKeyValue("orient", "vertical");
@@ -84,12 +83,12 @@ void Layout_Load(const char* DataPath, RefreshHandler& refresh)
 	LinearContainerLayoutNode* lNode = new LinearContainerLayoutNode();
 	bool ok = lNode->Load(&dummy, init);
 	assert(ok);
-	#endif
 
 	Layout_Init(rootNode, lNode, init);
 
-	// probably should be a better way to manage this
-	// we can't kill it when the loader goes out of scope
+	// delete HNode hierarchy
+	// - probably should be a better way to manage this
+	// - we can't kill it when the loader goes out of scope
 	delete rootNode;
 }
 
@@ -110,6 +109,7 @@ LayoutNode* Layout_Search(const std::string& alias)
 
 void Layout_Tick()
 {
+	// currently a legacy concept, since LayoutNode's are Tickable and can RegisterForTick() if they need to
 }
 
 void Layout_Free()
