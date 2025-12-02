@@ -1,7 +1,7 @@
 #include "Modules/Browser/WebKit/WebKitBrowserModule.h"
 #include "Modules/Browser/WebKit/WebKitUILayoutNode.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
-#include "Loader/Layout/Layout.h"
+#include "Layout/Node/UI/UILayoutNode.h"
+#include "Layout/Layout.h"
 //#include <gdk/gdkkeysyms.h> // TODO: de-filth
 
 REGISTER_MODULE_FACTORY(WebKitBrowser, BrowserModule, WebKitBrowserModule);

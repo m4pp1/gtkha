@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "Loader/Layout/Node/UI/UILayoutNode.h"
+#include "Layout/Node/UI/UILayoutNode.h"
 #include "Modules/Media/MediaModule.h"
 
 class MediaChooserUILayoutNode : public UILayoutNode

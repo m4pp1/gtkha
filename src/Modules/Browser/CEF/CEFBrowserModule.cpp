@@ -1,7 +1,7 @@
 #include "Modules/Browser/CEF/CEFBrowserModule.h"
 #include "Modules/Browser/CEF/CEFBrowserUILayoutNode.h"
 #include "Modules/Browser/CEF/CEFConnect.h"
-#include "Loader/Layout/Layout.h"
+#include "Layout/Layout.h"
 #include "Util/ChildProcess.h"
 #include "Util/Config/ConfigFile.h"
 

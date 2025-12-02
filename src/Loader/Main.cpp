@@ -1,5 +1,5 @@
-#include "Loader/Main.h"
-#include "Loader/Layout/Layout.h"
+#include "Main.h"
+#include "Layout/Layout.h"
 #include "Device/Derived/Sources/Script/Script.h"
 #include "Device/Refresh.h"
 #include "Device/DeviceMessageWorkerData.h"

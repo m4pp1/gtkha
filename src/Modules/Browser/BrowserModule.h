@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Modules/Module.h"
-#include "Loader/Layout/Node/Container/StackContainerLayoutNode.h"
+#include "Layout/Node/Container/StackContainerLayoutNode.h"
 #include "Util/Exec.h"
 
 class BrowserModule : public Module
