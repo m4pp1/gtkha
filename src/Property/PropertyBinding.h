@@ -7,6 +7,7 @@ struct PropertyData;
 #define USE_BINDING
 #define USE_BINDING_BIDIRECTIONAL true
 
+// properties with bindings to other data, will update also that data when updated
 namespace PropertyBinding
 {
 	void Done();

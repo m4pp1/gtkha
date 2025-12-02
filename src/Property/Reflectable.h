@@ -16,45 +16,31 @@ inline std::string FourCC(THash type)
 	return std::string(text);
 }
 
-// class which can be reflected
-// - container for properties, this does implement virtual methods (so has a vtable overhead), there are fewer of these than there are properties.
-// - while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
+// struct which can be reflected
+// - per-instance data can be stored in 'PropertyData' members in derived classes
+// - per-class 'def'initions of those members are _Add()ed in derived Reflect() implementations
+// note
+// - we implement virtual methods (so has a vtable overhead), as there are fewer Reflectable derived classes than there are instantiations of Reflectable.
+//   while this could be accomplished without the requirement that reflectable things derive this, it's not that restrictive and is convenient to use.
 struct Reflectable
 {
+	struct Data;
+
 	virtual ~Reflectable() {}
 	static void Static_Done();
 
-	struct Data
-	{
-		typedef std::vector<PropertyDef> TDefArray;
-		TDefArray mDefs;
 
-		const PropertyDef* Find(const char* name, const bool bAssert = true) const
-		{
-			for(const PropertyDef& def : mDefs)
-				if (!strcmp(def.mName, name))
-					return &def;
-			assertm(!bAssert, "Find() failed");
-			return nullptr;
-		}
-
-		PropertyDef* Find(const char* name)
-		{
-			const Data* constThis = (const Data*)this;
-			const PropertyDef* constResult = constThis->Find(name);
-			return const_cast<PropertyDef*>(constResult);
-		}
-
-		void Log() const
-		{
-			for(const PropertyDef& def : mDefs)
-				printf("%s %d\n", def.mName, def.mOffset);
-		}
-	};
-
-	// derived classes implement these (rename GetType() to GetReflectableType()?)
+	// derived classes must implement these (rename GetType() to GetReflectableType()?)
 	virtual THash GetType() const = 0; // reflectable types are extensible. return a unique FourCCs (will trigger -Wmultichar)
 	virtual void Reflect(Data& reflect) const = 0; // call _Add() for members you want reflected. for dynamic rules, see DynamicIsMandatoryPropertyStillMandatory()
+
+	// derived classes may implement these
+	// - when parsing a reflectables properties (using *cached* reflection data), 
+	//   it's sometimes useful to have control over whether properties are still mandatory
+	//   after the main parsing has completed (eg. if one property is set, another is no longer mandatory).
+	// - it is the responsibility of the caller of this function to check it was mandatory in the first place.
+	virtual bool DynamicIsMandatoryPropertyStillMandatory(const PropertyDef& def) const { return true; }
+
 
 	// Reflect() implementations can call [conceptually: protected]
 	// - _Add(data, "label", &mName, labelFlags);
@@ -70,12 +56,6 @@ struct Reflectable
 	// reflection data accessor
 	// caches data using a static map with 'type' as the key
 	const Data& GetReflectionData() const;
-
-	// when parsing a reflectables properties (using *cached* reflection data), 
-	// it's sometimes useful to have control over whether properties are still mandatory
-	// after the main parsing has completed (eg. if one property is set, another is no longer mandatory).
-	// it is the responsibility of the caller to check it was mandatory in the first place.
-	virtual bool DynamicIsMandatoryPropertyStillMandatory(const PropertyDef& def) const { return true; }
 
 	// property definition lookup
 	// required for bindings
@@ -110,4 +90,33 @@ struct Reflectable
 		assertm(false, "GetPropDataFor(%s) requested type %d but def.mType %d\n", def.mName, T::Type, def.mType);
 		return nullptr;
 	}
+
+	// per-class (ie. per fourcc returned by GetType(), not per-instance) reflection data
+	struct Data
+	{
+		typedef std::vector<PropertyDef> TDefArray;
+		TDefArray mDefs;
+
+		const PropertyDef* Find(const char* name, const bool bAssert = true) const
+		{
+			for(const PropertyDef& def : mDefs)
+				if (!strcmp(def.mName, name))
+					return &def;
+			assertm(!bAssert, "Find() failed");
+			return nullptr;
+		}
+
+		PropertyDef* Find(const char* name)
+		{
+			const Data* constThis = (const Data*)this;
+			const PropertyDef* constResult = constThis->Find(name);
+			return const_cast<PropertyDef*>(constResult);
+		}
+
+		void Log() const
+		{
+			for(const PropertyDef& def : mDefs)
+				printf("%s %d\n", def.mName, def.mOffset);
+		}
+	};
 };

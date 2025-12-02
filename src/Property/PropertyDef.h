@@ -4,6 +4,7 @@
 
 constexpr bool LogProperty = false;
 
+// per-class definition of a single property
 struct PropertyDef
 {
 	static constexpr int Flag_ConfigIgnore    = 0x0001; // if we're loading from config, don't attempt to read this

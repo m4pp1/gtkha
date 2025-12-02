@@ -12,8 +12,12 @@ enum class PropertyType
 	FixedString,
 };
 
-// we want to avoid having virtual methods in PropBase as it bloats them with a vtable pointer
-// derived implementations expose Set()ters, really only so they can trigger binding updates
+// baseclass for per-instance data for a single property
+// all derived types must be implemented here (see PropertyType above) and
+// - store *only* the specific data
+// - expose Set()ters, really only so they can trigger binding updates
+// note
+// - we want to avoid having virtual methods as it bloats each property with a vtable pointer
 struct PropertyData // fka PropertyData
 {
 	~PropertyData()
