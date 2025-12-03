@@ -285,7 +285,8 @@ void MPVPlayerModule::ReadINI()
 
 		// presumptuously assume this isn't video: and kill the window
 		// - tbh this may be wrong
-		// - but otherwise we won't hide the window until we switch to the tab
+		// - but the window we need to dock mpv into literally isn't created by gtk
+		//   until we switch to that tab
 		// by having the code here, rather than in tick, we ensure that even if playlist pos is -1 we will hide the window
 		EnableVideo(false);
 
