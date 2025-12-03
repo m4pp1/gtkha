@@ -204,6 +204,7 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const InitParams& initParam
 	Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
+	Exec::RegisterBang("ss_unblanknow", Bang_UnblankNow);        
 
 	bool enabled = false;
 	const char* value = mTransientConfig.ReadValue("screensaver", "enabled");
@@ -272,6 +273,41 @@ void SwayIdleScreenSaverModule::ForceBlank()
 	printf("ForceBlank()\n");
 	mPauseToggled = true;
 	BlankNow();
+}
+
+void SwayIdleScreenSaverModule::UnblankNow()
+{
+#if 0 // simplest version without dependencies, works ok afaics
+	// unconditionally: kill dpms
+	system("wlopm --on  \\*");
+
+	// something requested an unblank
+	// if screen saver is enabled: 
+	if (mEnabled)
+	{
+		// kill and restart it (which unblanks, then blanks on timeout)
+		Run(ScreenTimeout); 
+	}
+	// if we were manually blanked
+	else if (mManualBlanked)
+	{
+		// just kill it (which unblanks, and user can manually blank it if they want to)
+		Kill();
+	}
+
+	// unconditionally: wake input eater
+	CallBlankedHandler(false);
+#elif 0
+	// ydotool is also an option, but requires a server instance as virtual pointer service is slow to start
+	// you also need to build it from source as it's not in apt
+	// - server: WAYLAND_DISPLAY=wayland-0 sudo ./ydotoold
+	// - client: YDOTOOL_SOCKET=/tmp/.ydotool_socket sudo ./ydotool mousemove -x -100 -y 100
+	// we'd either have to 
+	// - persistently run the server. then we can trigger the client quickly (fiddly: another process to manage)
+	// - run the serer in the background each time, wait for startup, send client message, kill server (laggy)
+#else // this feels best to me. needs: sudo apt-get install wlrctl
+	system("wlrctl pointer move 50 -70");
+#endif
 }
 
 void SwayIdleScreenSaverModule::SetEnabled(bool enabled)
