@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Modules/SparkFun/SparkFunSources.h"
+#include "Modules/SparkFun/SparkFunModule.h" // SparkFunState
 #include "Modules/Media/MediaModule.h"
 #include "Modules/Wheel/WheelModule.h"
 
