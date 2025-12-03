@@ -283,6 +283,12 @@ void MPVPlayerModule::ReadINI()
 				return;
 		}
 
+		// presumptuously assume this isn't video: and kill the window
+		// - tbh this may be wrong
+		// - but otherwise we won't hide the window until we switch to the tab
+		// by having the code here, rather than in tick, we ensure that even if playlist pos is -1 we will hide the window
+		EnableVideo(false);
+
 		// queue some stuff for once we've started up and have hopefully completed some loading
 		mSetPlaylistPosQueued = playlistPos;
 		
@@ -441,9 +447,11 @@ void MPVPlayerModule::Main_Tick()
 		}
 	}
 
-	// probalby ideally we'd wait for MPV_EVENT_START_FILE or similar
+	// probably ideally we'd wait for MPV_EVENT_START_FILE or similar
 	if (mSetPlaylistPosQueued != -1)
 	{
+		printf("queue: trying to set playlist-pos\n");
+
 		if (!SetPropertyInt("playlist-pos", mSetPlaylistPosQueued))
 			return;
 
@@ -451,10 +459,47 @@ void MPVPlayerModule::Main_Tick()
 	}
 	else if (mSetTimePosQueued != -1)
 	{
-		if (!SetPropertyInt("time-pos", mSetTimePosQueued))
-			return;
+		// log something as various situations will get us stuck here 
+		// and we're re-setting a lot of state which could cause side-issues
+		printf("queue: trying to set time-pos\n");
 
+		// a track was in progress when we quit
+		// - we'd like to restore the seek position
+		// - but not blast out audio
+
+		// even though we've probably just set playlist-pos
+		// trying to set time-pos will fail, as will clearing pause, because
+		// - no track is currently playing
+		// - we're in "idle-active" mode
+		// we instead need to jump through some hoops
+
+		// - mute
+		SetPropertyBool("mute", true);
+
+		// - first confirm we are idle-active. this should only happen the first time we get here
+		if (bool idleActive = false; Ok(GetPropertyBool("idle-active", idleActive)) && idleActive)
+		{
+			// start playback
+			const char *cmd[] = {"playlist-play-index", "current", nullptr};
+			Ok(mpv_command(mContext, cmd));
+
+			// since playback doesn't start immediately, we won't be able to set time-pos
+			// so we'll continue next frame (when we should no longer be idle-active)
+			return;
+		}
+
+		// - set the time
+		if (!SetPropertyInt("time-pos", mSetTimePosQueued))
+		{
+			printf("failed to set time-pos for unknown reason\n");
+			return;
+		}
+
+		// - pause
 		SetPlaying(false);
+
+		// - unmute
+		SetPropertyBool("mute", false);
 
 		mSetTimePosQueued = -1;
 	}
@@ -546,14 +591,27 @@ void MPVPlayerModule::SetPlaying(bool playing)
 {
 	printf("SetPlaying(%d)\n", playing);
 
-	// if stopped: restart from start of playlist
-	__int64_t playlistPos;
-	if (GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
+	if (playing)
 	{
-		playlistPos = 0;
-		SetPropertyInt("playlist-pos", playlistPos);
+		// if stopped: restart from start of playlist
+		__int64_t playlistPos;
+		if (GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
+		{
+			playlistPos = 0;
+			SetPropertyInt("playlist-pos", playlistPos);
 
-		return;
+			return;
+		}
+
+		// if idle-active (search elsewhere for meaning)
+		bool idleActive = false;
+		if (Ok(GetPropertyBool("idle-active", idleActive)) && idleActive)
+		{
+			const char *cmd[] = {"playlist-play-index", "current", nullptr};
+			Ok(mpv_command(mContext, cmd));
+
+			// don't "return": we still need to unpause
+		}
 	}
 
 	int paused = !playing;
@@ -568,6 +626,9 @@ void MPVPlayerModule::TogglePause()
 		// - if we are stopped, paused==false so we set playing(false) which would do nothing
 		// - so instead, consider stopped also to be paused, so we'll set playing
 		if (__int64_t playlistPos; GetPropertyInt("playlist-pos", playlistPos) && playlistPos == -1)
+			paused = true;
+		// another stopped case
+		if (bool idleActive = false; Ok(GetPropertyBool("idle-active", idleActive)) && idleActive)
 			paused = true;
 
 		SetPlaying(paused);
