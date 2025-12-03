@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <thread>
 #include <mutex>
+#include <stdarg.h>
 
 class BaseListenServer
 {
@@ -38,7 +39,7 @@ public:
 			int bind_result = bind(mListenSocket, (sockaddr*)&listen_addr, sizeof(listen_addr));
 			if (bind_result >= 0)
 			{
-				printf("%s: server listening on port %d\n", mName, listenPort);
+				ListenLog("server listening on port %d\n", listenPort);
 
 				InitSocket(sock);
 
@@ -47,7 +48,7 @@ public:
 				if (listen_result < 0)
 				{
 					Close();
-					printf("%s: listen() failed\n", mName);
+					ListenLog("listen() failed\n");
 				}
 				else
 				{
@@ -57,11 +58,11 @@ public:
 			else
 			{
 				Close();
-				printf("%s: bind() failed\n", mName);
+				ListenLog("bind() failed\n");
 			}
 		}
 		else
-			printf("%s: socket() failed\n", mName);
+			ListenLog("socket() failed\n");
 
 		return ok;
 	}
@@ -84,7 +85,7 @@ protected:
 
 		int result = select(mListenSocket + 1, &rdfs, 0, 0, &tv);
 		if (result == -1)
-			printf("%s: select() failed\n", mName);
+			ListenLog("select() failed\n");
 		else if (result > 0)
 			Accept();
 	}
@@ -93,7 +94,7 @@ private:
 	void Accept()
 	{
 		if (DebugIdle)
-			printf("%s: got connection\n", mName);
+			ListenLog("got connection\n");
 
 		// ultimately we could persist the connection, doesn't seem worth it
 		sockaddr_in client_addr;
@@ -114,7 +115,20 @@ protected:
 	// user derived classes implement this
 	virtual void HandleAccept(int socket) = 0;
 
-	const char* mName;
+	void ListenLog(const char* format, ...)
+	{
+		va_list args;
+		va_start(args, format);
+
+		char szBuffer[2048];
+		vsnprintf(szBuffer, sizeof(szBuffer), format, args);
+
+		printf("%s: %s", mName.c_str(), szBuffer);
+
+		va_end(args);
+	}
+
+	std::string mName;
 
 private:
 	void Close()
@@ -144,10 +158,10 @@ public:
 
 	~ThreadedListenServer()
 	{
-		printf("%s: waiting for thread to finish\n", mName);
+		ListenLog("waiting for thread to finish\n");
 		mQuit = true;
 		mThread.join();
-		printf("%s: thread finished\n", mName);
+		ListenLog("thread finished\n");
 	}
 
 protected:
@@ -157,11 +171,11 @@ protected:
 
 	void ThreadFunc()
 	{
-		pthread_setname_np(pthread_self(), mName);
+		pthread_setname_np(pthread_self(), mName.c_str());
 		while(!mQuit)
 		{
 			if (DebugIdle)
-				printf("%s: tick\n", mName);
+				ListenLog("tick\n");
 
 			Poll(0, 100);
 		}
