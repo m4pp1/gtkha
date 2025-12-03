@@ -375,6 +375,7 @@ std::string SubsonicDatabaseModule::StreamingURIFromID(const char* id) const
 	return url;
 }
 
+// note: this function called with both startScan and getScanStatus verbs
 bool SubsonicDatabaseModule::Scan(const char* verb, int* outCount)
 {
 	Helper helper;
@@ -382,26 +383,35 @@ bool SubsonicDatabaseModule::Scan(const char* verb, int* outCount)
 		if (const tinyxml2::XMLElement* scanStatus = response->FirstChildElement("scanStatus"))
 			if (scanStatus->BoolAttribute("scanning"))
 			{
+				mScanning = true;
+
 				int count = scanStatus->IntAttribute("count");
 				//printf("Subsonic: scanning %d\n", count);
 				if (outCount) *outCount = count;
 				return true;
 			}
 
+	mScanning = false;
 	return false;
 }
 
 // Scan() replies quickly (<50ms), but that's way too much to work to do on the main thread if we want a 20fps camera camera feed elsewhere
 bool SubsonicDatabaseModule::Worker_GetStatus(std::string& outStatus)
 {
-	int numScanned;
-	if (Scan("getScanStatus", &numScanned))
+	// keep code inside 'mScanning' check, as server writes to journalctl log each getScanStatus
+	if (mScanning || mFirstTick)
 	{
-		char cstr[64];
-		snprintf(cstr, sizeof(cstr), "scan: %d", numScanned);
-		outStatus = cstr;
+		mFirstTick = false;
 
-		return true;
+		// note: Scan() will clear 'mScanning' when the scan has completed
+		int numScanned;
+		if (Scan("getScanStatus", &numScanned))
+		{
+			char cstr[64];
+			snprintf(cstr, sizeof(cstr), "scan: %d", numScanned);
+			outStatus = mScanText;
+			return true;
+		}
 	}
 
 	return false;

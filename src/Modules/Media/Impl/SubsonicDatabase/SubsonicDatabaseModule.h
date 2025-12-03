@@ -11,6 +11,7 @@ public:
 	SubsonicDatabaseModule(const InitParams& initParams);
 	virtual ~SubsonicDatabaseModule();
 
+	// MediaDatabaseModule
 	virtual void LoadSecrets(const SecretsReader& secretsConfig) override;
 	virtual void ReadDirectory(const char* dir, std::vector<DirEntry>& outItems) override;
 	virtual void Rescan(std::string& dirname) override;
@@ -28,4 +29,7 @@ private:
 	bool Scan(const char* verb, int* outCount);
 
 	std::string mServer, mUser, mPassword;
+	
+	bool mScanning = false, mFirstTick = true;
+	std::string mScanText;
 };
