@@ -41,7 +41,7 @@ public:
 		gLCDHeight = gLCDIsLarge ? 4 : 2;
 	}
 
-	static void Static_AppendServerCmdline(std::vector<const char*> args)
+	static void Static_AppendServerCmdline(std::vector<const char*>& args)
 	{
 		static char sw[32], sh[32]; // since we're passed a char* array, the data needs to be static
 		sprintf(sw, "%d", gLCDWidth);

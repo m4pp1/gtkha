@@ -287,30 +287,37 @@ class LCDs(Module):
         oldText = self.curText
         newText = value[0:self.MAX_LEN].ljust(self.MAX_LEN)
         maxLen = self.MAX_LEN
+        #sfPrint("[" + oldText + "] -> [" + newText + "]")
 
-        index = 0
-        while index < maxLen:
-            # count characters to skip
-            while index < maxLen and newText[index] == oldText[index]:
-                index = index + 1
+        if True:
+            # incremental change
+            index = 0
+            while index < maxLen:
+                # count characters to skip
+                while index < maxLen and newText[index] == oldText[index]:
+                    index = index + 1
 
-            # count characters to write
-            start = index
-            while index < maxLen and newText[index] != oldText[index]:
-                index = index + 1
-            run = index - start
+                # count characters to write
+                start = index
+                while index < maxLen and newText[index] != oldText[index]:
+                    index = index + 1
+                run = index - start
 
-            # output any characters
-            if run:
-                x = int(start % 20)
-                y = int(start / 20)
-                text = newText[start:start+run]
-                if False: # debugs
-                    sfPrint(str(x) + "," + str(y) + "[" + text + "]")
-                #time.sleep(0.5)
-                device.setCursor(x, y)
-                time.sleep(0.01) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
-                device.print(text)
+                # output any characters
+                if run:
+                    x = int(start % self.MAX_WIDTH)
+                    y = int(start / self.MAX_WIDTH)
+                    text = newText[start:start+run]
+                    if False: # debugs
+                        sfPrint(str(x) + "," + str(y) + "[" + text + "]")
+                    #time.sleep(0.5)
+                    device.setCursor(x, y)
+                    time.sleep(0.01) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
+                    device.print(text)
+        else:
+            # full write (slow)
+            device.setCursor(0, 0)
+            device.print(newText)
 
         self.curText = newText
 
