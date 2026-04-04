@@ -13,6 +13,7 @@
 #include "Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Layout/Node/UI/Control/ImageUILayoutNode.h"
 #include "Layout/Node/UI/Compound/LabelSliderUILayoutNode.h"
+#include "Layout/Node/UI/Compound/ToggleSliderUILayoutNode.h"
 #include "Layout/Node/UI/Compound/BasicDeviceUILayoutNode.h"
 #include "Modules/Module.h"
 #include "Util/ParseText.h"
@@ -424,6 +425,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
 	else if (hNode->mName == LabelSliderUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelSliderUILayoutNode>(hNode, *init);
+	else if (hNode->mName == ToggleSliderUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ToggleSliderUILayoutNode>(hNode, *init);
 	else if (ModuleRegistry::Static_CreateFromNodeFactory(hNode, parentLayoutNode, *init, bTest, &ret))
 		;
 	else if (hNode->mName == BasicDeviceUILayoutNode::Static_GetNodeName() || IsBasicSourceName(hNode->mName.c_str()))

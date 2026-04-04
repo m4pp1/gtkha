@@ -30,11 +30,16 @@ stack:
         #  getCmd: ./scripts/backlight.py get DSI-1
         #  setCmd: ./scripts/backlight.py set DSI-1
 
-        labelslider:
+        toggleslider:
           .ifDef: SparkFunModule
           label: LCD
+          # slider
           getCmd: "!sparkfun_getlcdlum"
           setCmd: "!sparkfun_setlcdlum"
+          # toggle
+          checkCmd: "!sparkfun_getlcdenabled"
+          pressedCmd: "!sparkfun_setlcdenabled 1"
+          releasedCmd: "!sparkfun_setlcdenabled 0"
 
     linear:
       orient: horizontal
@@ -49,13 +54,6 @@ stack:
       label:
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.35/rpc | jq '.result."switch:0".apower'
-
-      toggle:
-        label: LCD Enable
-        sizex: 64
-        checkCmd: "!sparkfun_getlcdenabled"
-        pressedCmd: "!sparkfun_setlcdenabled 1"
-        releasedCmd: "!sparkfun_setlcdenabled 0"
 
   linear:
     pageName: Audio

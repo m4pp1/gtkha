@@ -46,6 +46,8 @@ void SliderUILayoutNode::Worker_InternalRefresh()
 
 bool SliderUILayoutNode::Worker_Message(const UINodeMessage& message)
 {
+	assert(message.mChangedControl == mSlider);
+
 	float value;
 	{
 		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
