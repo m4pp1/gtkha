@@ -17,14 +17,9 @@ from abc import abstractmethod
 
 noisy = False
 port = 60242
-lum = 0.1 # there is no api for getitng the current luminance, so this will have to do
 
 def sfPrint(str):
 	print("[sparkfun-server] " + str)
-
-def setLum(lcd, flum):
-    ilum = int( flum * 255.0 )
-    lcd.setBacklight(ilum, ilum, ilum)
 
 def formatEvents(events):
     text = ""
@@ -42,6 +37,7 @@ LED_BRIGHT = 100
 # config
 CONFIG_FILENAME = str(Path.home()) + '/mappy-sparkfun.ini'
 BRI_CONFIG_SECTION = 'lcd-bri'
+ENABLED_CONFIG_SECTION = 'lcd-enabled'
 config = ConfigParser()
 config.read(CONFIG_FILENAME)
 
@@ -219,6 +215,7 @@ class LCDs(Module):
     MAX_WIDTH = 20
     MAX_LINES = 4
     MAX_LEN = MAX_WIDTH * MAX_LINES
+    DEFAULT_LUM = 0.1
 
     def __init__(self):
         sfPrint("iterating LCDs devices (MAX_LEN=" + str(self.MAX_LEN) + ")")
@@ -235,8 +232,8 @@ class LCDs(Module):
                 device.disableSystemMessages()
                 # hack for cursor issues elsewhere
                 device.clearScreen()
-                # apply the default
-                setLum(device, lum)
+                # apply from config
+                self.__updateLum(device)
 
         self.devices = devices
 
@@ -244,27 +241,33 @@ class LCDs(Module):
             self.__resetText(device)
 
     def list(self):
-        events = "#id:string,name:string,value:float,text:string\n"
+        events = "#id:string,name:string,value:float,flag:bool,text:string\n"
         for device in self.devices:
             events += self.__getEvents(device)
         return events
 
     def __getEvents(self, device):
-        # we can't read this, so have to get it from ini
-        value = config.getfloat(BRI_CONFIG_SECTION, str(device.address), fallback=0.1)
+        # we can't read these, so have to get them from ini
+        value = config.getfloat(BRI_CONFIG_SECTION, str(device.address), fallback=self.DEFAULT_LUM)
+        flag = config.getboolean(ENABLED_CONFIG_SECTION, str(device.address), fallback=True)
         # we can't read this either, but meh
         text = ""
-        return str(device.address) + "," + str(device.address) + "," + str(value) + "," + text + "\n"
+        return str(device.address) + "," + str(device.address) + "," + str(value) + "," + str(flag) + "," + text + "\n"
     
     def set(self, id, param, value):
         for device in self.devices:
             if str(device.address) == id:
                 #sfPrint("setting id:" + id + " param:" + param + " value:" + value)
                 if param == "value":
-                    # setting brightness can corrupt text, idk why
                     sfPrint("setting value to " + str(value))
-                    setLum(device, float(value))
                     configWrite(BRI_CONFIG_SECTION, id, value)
+                    self.__updateLum(device)
+                    # fudge: setting the luminance corrupts the text for some reason
+                    self.__resetText(device)
+                elif param == "flag":
+                    sfPrint("setting flag to " + str(value))
+                    configWrite(ENABLED_CONFIG_SECTION, id, value)
+                    self.__updateLum(device)
                     # fudge: setting the luminance corrupts the text for some reason
                     self.__resetText(device)
                 elif param == "text":
@@ -280,6 +283,17 @@ class LCDs(Module):
                 return
         sfPrint("LCDs.set() unrecognised id: " + id)
         
+    def __updateLum(self, device):
+        value = config.getfloat(BRI_CONFIG_SECTION, str(device.address), fallback=0.1)
+        flag = config.getboolean(ENABLED_CONFIG_SECTION, str(device.address), fallback=True)
+        if not flag:
+            value = 0
+        self.__setLum(device, value)
+
+    def __setLum(self, device, flum):
+        ilum = int( flum * 255.0 )
+        device.setBacklight(ilum, ilum, ilum)
+
     def __resetText(self, device):
         self.curText  = "`" * self.MAX_LEN
 
@@ -362,14 +376,21 @@ def run(modules, command, params):
         case "list":
             events = ""
 
+            dumpModules = False
             if len(params) == 0:
                 sfPrint("no module specified")
+                dumpModules = True
             else:
                 module = params
                 if module in modules:
                     events = modules[module].list()
                 else:
-                    sfPrint("unrecognised module: " + module)
+                    sfPrint("unrecognised module: '" + module + "'")
+                    dumpModules = True
+
+            if dumpModules:
+                for module in modules:
+                    sfPrint("module: " + module)
 
             # returning zero length strings confuses the server
             if len(events) == 0:
@@ -431,6 +452,7 @@ modules["sfTwist"] = Twists()
 modules["sfLCD"] = LCDs()
 modules["sfTemp"] = Temps()
 sfPrint("finished creating devices")
+sfPrint("")
 
 # https://stackoverflow.com/questions/7749341/basic-python-client-socket-example
 serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
