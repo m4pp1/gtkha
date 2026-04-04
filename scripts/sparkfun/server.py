@@ -356,17 +356,20 @@ def run(modules, command, params):
     global lum
     if noisy:
         sfPrint("command:" + command)
-        sfPrint("params:" + params)
+        sfPrint("params:" + str(params))
         sfPrint("executing command:" + str(command) + " params:" + str(params))
     match command:
         case "list":
             events = ""
 
-            module = params
-            if module in modules:
-                events = modules[module].list()
+            if len(params) == 0:
+                sfPrint("no module specified")
             else:
-                sfPrint("unrecognised module: " + module)
+                module = params
+                if module in modules:
+                    events = modules[module].list()
+                else:
+                    sfPrint("unrecognised module: " + module)
 
             # returning zero length strings confuses the server
             if len(events) == 0:
