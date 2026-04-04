@@ -104,8 +104,8 @@ private:
 	std::vector<SparkFunScriptDevice*> mDevices;
 	LCDEventSparkFunScriptDevice* mLCDDevice = nullptr;
 
-	static int Bang_GetLum(const char* args, Exec::TStringArray* outStrings);
-	static int Bang_SetLum(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_GetLCDLum(const char* args, Exec::TStringArray* outStrings);
+	static int Bang_SetLCDLum(const char* args, Exec::TStringArray* outStrings);
 
 	static int Bang_Set(const char* args, Exec::TStringArray* outStrings);
 	static int Bang_GetBool(const char* args, Exec::TStringArray* outStrings);

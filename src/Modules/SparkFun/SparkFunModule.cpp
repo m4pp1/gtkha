@@ -189,8 +189,8 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	Exec::RegisterBang("sf_get_bool", Bang_GetBool);
 	Exec::RegisterBang("sf_flipped_get_bool", Bang_FlippedGetBool);
 
-	Exec::RegisterBang("sparkfun_getlum", Bang_GetLum);
-	Exec::RegisterBang("sparkfun_setlum", Bang_SetLum);
+	Exec::RegisterBang("sparkfun_getlcdlum", Bang_GetLCDLum);
+	Exec::RegisterBang("sparkfun_setlcdlum", Bang_SetLCDLum);
 
 	// gather device sections
 	for(const ConfigFileSection& section : initParams.mModuleReader.GetSections())
@@ -392,7 +392,7 @@ void SparkFunModule::Helper_ThreadCallback(const SparkFunState& state)
 //
 
 // called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_HandleMessage)
-int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings)
+int SparkFunModule::Bang_GetLCDLum(const char* args, Exec::TStringArray* outStrings)
 {
 	// read value cached in our 'Device*' (no attempt has been made to ensure it's "valid" yet, caller doesn't handle that anyway)
 	float lum = 0;
@@ -408,7 +408,7 @@ int SparkFunModule::Bang_GetLum(const char* args, Exec::TStringArray* outStrings
 
 // *generally* called from MessageWorker (MessageWorker::ServiceQueue -> RefreshHandler:::Worker_HandleMessage -> Sliders::Worker_UpdateState)
 // there also a call on startup
-int SparkFunModule::Bang_SetLum(const char* args, Exec::TStringArray* outStrings)
+int SparkFunModule::Bang_SetLCDLum(const char* args, Exec::TStringArray* outStrings)
 {
 	// update cached value
 	if (gThis)
