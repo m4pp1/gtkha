@@ -15,7 +15,7 @@ TWITCH_STREAM_API_ENDPOINT_V5 = "https://api.twitch.tv/helix/streams?user_login=
 API_HEADERS = {
     'Client-ID' : 'fyfewqh2l95zvwnsmesnmjjjynfvpb',
     'Accept' : 'application/vnd.twitchtv.v5+json',
-    'Authorization' : 'Bearer iw7lpnrtju3xta6r58i5f64ler2d86', # see twitch_get_bearer.py
+    'Authorization' : 'Bearer 5hfv4haqumar9flq0aqokg7wa6g0nj', # see twitch_get_bearer.py
 }
 
 reqSession = requests.Session()
