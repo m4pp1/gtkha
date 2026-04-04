@@ -18,11 +18,13 @@ struct LCDEventSparkFunScriptDevice : public SparkFunScriptDevice
 	{
 		SparkFunScriptDevice::Reflect(data);
 		_Add(data, "value",  &mValue,  PropertyDef::Flag_Script); 
+		_Add(data, "flag",   &mFlag,   PropertyDef::Flag_Script); 
 		_Add(data, "text",   &mText,   PropertyDef::Flag_Script); 
 	}
 
 	// properties
 	FloatPropertyData mValue; // tbh 'bri' would be more sensible
+	BoolPropertyData mFlag;
 	FixedStringPropertyData mText;
 };
 

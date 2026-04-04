@@ -50,6 +50,13 @@ stack:
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.35/rpc | jq '.result."switch:0".apower'
 
+      toggle:
+        label: LCD Enable
+        sizex: 64
+        checkCmd: "!sparkfun_getlcdenabled"
+        pressedCmd: "!sparkfun_setlcdenabled 1"
+        releasedCmd: "!sparkfun_setlcdenabled 0"
+
   linear:
     pageName: Audio
     pageIcon: audio-headphones

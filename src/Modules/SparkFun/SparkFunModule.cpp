@@ -192,6 +192,9 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	Exec::RegisterBang("sparkfun_getlcdlum", Bang_GetLCDLum);
 	Exec::RegisterBang("sparkfun_setlcdlum", Bang_SetLCDLum);
 
+	Exec::RegisterBang("sparkfun_getlcdenabled", Bang_GetLCDEnabled);
+	Exec::RegisterBang("sparkfun_setlcdenabled", Bang_SetLCDEnabled);
+
 	// gather device sections
 	for(const ConfigFileSection& section : initParams.mModuleReader.GetSections())
 		if (section.m_name == "SparkFun.Device")
@@ -420,6 +423,34 @@ int SparkFunModule::Bang_SetLCDLum(const char* args, Exec::TStringArray* outStri
 
 			// should Script have something like 'send event'? or maybe we bind our property somehow?
 			bool ret = SetState(device->mOwner->GetName(), device->GetSparkFunID(), "value", args);
+			return ret;
+		}
+	}
+
+	return 0;
+}
+
+// see comments in SparkFunModule::Bang_GetLCDLum()
+int SparkFunModule::Bang_GetLCDEnabled(const char* args, Exec::TStringArray* outStrings)
+{
+	bool flag = 0;
+	if (gThis && gThis->mLCDDevice)
+		flag = gThis->mLCDDevice->mFlag.Get();
+
+	return flag ? 0 : 1;
+}
+
+// see comments in SparkFunModule::Bang_SetLCDLum()
+int SparkFunModule::Bang_SetLCDEnabled(const char* args, Exec::TStringArray* outStrings)
+{
+	if (gThis)
+	{
+		if (LCDEventSparkFunScriptDevice* device = gThis->mLCDDevice)
+		{
+			bool value = atoi(args);
+			device->mFlag.Set(value);
+
+			bool ret = SetState(device->mOwner->GetName(), device->GetSparkFunID(), "flag", args);
 			return ret;
 		}
 	}
