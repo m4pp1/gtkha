@@ -45,4 +45,5 @@ private:
 	GdkPixbuf* mPixBuf = nullptr; // TODO: #pixbuf obviously not very portable
 	std::mutex mPixBufMutex;
 	mutable bool mReportedDimensions = false;
+	int mNumFramesWithoutImage = 0;
 };

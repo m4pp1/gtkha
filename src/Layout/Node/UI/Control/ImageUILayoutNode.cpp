@@ -3,6 +3,8 @@
 #include "Util/Profile.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 
+constexpr bool DebugCamera = true;
+
 ImageUILayoutNode::ImageUILayoutNode()
 	: UILayoutNode()
 {
@@ -109,6 +111,7 @@ void ImageUILayoutNode::Worker_InternalRefresh()
 
 					//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
 
+					mNumFramesWithoutImage = 0;
 					gotImage = true;
 				}
 			}
@@ -117,7 +120,17 @@ void ImageUILayoutNode::Worker_InternalRefresh()
 	}
 
 	if (!gotImage)
-		gdk_pixbuf_fill(mPixBuf, 0xff00ffff);
+	{
+		// connect is not perfect, so wait a few frames before we show pink
+		++mNumFramesWithoutImage;
+		if (mNumFramesWithoutImage < 10)
+		{
+			if (DebugCamera)
+				printf("%s: no image from camera for %d ticks\n", mURL.Get(), mNumFramesWithoutImage);
+		}
+		else
+			gdk_pixbuf_fill(mPixBuf, 0xff00ffff);
+	}
 }
 
 void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
