@@ -61,6 +61,7 @@ void ImageUILayoutNode::Worker_InternalRefresh()
 		mStreamer->Update(processAllPendingFrames);
 	}
 	size_t numBytes = 0;
+	bool gotImage = false;
 	if (const char* jpeg = mStreamer->GetFrame(numBytes))
 	{
 		if (GdkPixbufLoader* loader = gdk_pixbuf_loader_new())
@@ -107,11 +108,16 @@ void ImageUILayoutNode::Worker_InternalRefresh()
 						GDK_INTERP_BILINEAR);
 
 					//g_object_unref(pixbuf); // don't free the pixbuf, the loader owns it. free the loader instead
+
+					gotImage = true;
 				}
 			}
 			g_object_unref(loader);
 		}
 	}
+
+	if (!gotImage)
+		gdk_pixbuf_fill(mPixBuf, 0xff00ffff);
 }
 
 void ImageUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
