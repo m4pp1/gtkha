@@ -168,24 +168,24 @@ stack:
             label: Bluetooth\nspeaker
             filter: bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
-            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
-            #pressedCmd: ./scripts/audio_output.py set bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+            #pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 7C:96:D2:FA:14:65 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
+            pressedCmd: ./scripts/audio_output.py set bluez_sink.7C_96_D2_FA_14_65.a2dp_sink
             autosize: true
 
           radio:
             label: XM4\n(small)
             filter: bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-            #pressedCmd: ./scripts/audio_output.py set bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+            #pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect AC:80:0A:1F:54:85 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+            pressedCmd: ./scripts/audio_output.py set bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
             autosize: true
 
           radio:
             label: XM3\n(large)
             filter: bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             #checkCmd: ./scripts/audio_output.py isSelected bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
-            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
-            #pressedCmd: ./scripts/audio_output.py set bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+            #pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service && sleep 5 && bluetoothctl connect 38:18:4C:F8:E7:36 && echo "set default" && sleep 5 && pactl set-default-sink bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
+            pressedCmd: ./scripts/audio_output.py set bluez_sink.38_18_4C_F8_E7_36.a2dp_sink
             autosize: true
 
           radio:
@@ -198,7 +198,8 @@ stack:
           radio:
             label: ERROR
             else: true
-            pressedCmd: echo "don't do && that" && !plop && echo "no really"
+            #pressedCmd: echo "don't do && that" && !plop && echo "no really"
+            pressedCmd: echo "reset bt" && sudo systemctl restart bluetooth.service
             autosize: true
 
     linear:
