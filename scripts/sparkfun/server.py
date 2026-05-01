@@ -34,6 +34,9 @@ def formatEvents(events):
 # led (not too bright please!)
 LED_BRIGHT = 100
 
+# workaround
+resetLCD = False
+
 # config
 CONFIG_FILENAME = str(Path.home()) + '/mappy-sparkfun.ini'
 BRI_CONFIG_SECTION = 'lcd-bri'
@@ -278,6 +281,9 @@ class LCDs(Module):
                         device.setCursor(0,0) #lcd.clearScreen()
                         time.sleep(0.1) # https://github.com/sparkfun/qwiic_serlcd_py/issues/11
                         device.print(value)
+                elif param =="reset":
+                    global resetLCD
+                    resetLCD = True
                 else:
                     sfPrint("LCDs.set() invalid param: " + param)
                 return
@@ -303,7 +309,17 @@ class LCDs(Module):
         maxLen = self.MAX_LEN
         #sfPrint("[" + oldText + "] -> [" + newText + "]")
 
-        if True:
+        # we almost always want to run this path,
+        # but when have an i2c error we get display corruption
+        incremental = True
+
+        global resetLCD
+        if resetLCD:
+            sfPrint("resetLCD triggered. sending full text") # debug log, as this path is bad
+            incremental = False
+            resetLCD = False
+
+        if incremental:
             # incremental change
             index = 0
             while index < maxLen:
@@ -483,4 +499,5 @@ while True:
                 connection.send(reply.encode('utf8'))
         except Exception as error:
             sfPrint(traceback.format_exc())
+            resetLCD = True
     connection.close()

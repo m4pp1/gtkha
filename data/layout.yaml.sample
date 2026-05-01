@@ -42,6 +42,13 @@ stack:
           releasedCmd: "!sparkfun_setlcdenabled 0"
 
     linear:
+      button:
+        label: Fix LCD
+        sizex: 80
+        sizey: 50
+        clickCmd: ./scripts/sparkfun/client.py set sfLCD 114 reset 1 # bad: hardcoded device id, should use one from modules.ini
+
+    linear:
       orient: horizontal
       label:
         text: "Cupboard: "
