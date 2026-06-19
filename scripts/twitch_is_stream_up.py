@@ -7,45 +7,138 @@
 #   there is a button to generate a secret where you create your app.
 #   then follow 'Get an OAuth token' here: https://dev.twitch.tv/docs/api/get-started/
 # - the way we count streams has also changed
+import configparser
 import sys
 import requests
 
 TWITCH_STREAM_API_ENDPOINT_V5 = "https://api.twitch.tv/helix/streams?user_login={}"
 
-API_HEADERS = {
-    'Client-ID' : 'fyfewqh2l95zvwnsmesnmjjjynfvpb',
-    'Accept' : 'application/vnd.twitchtv.v5+json',
-    'Authorization' : 'Bearer 5hfv4haqumar9flq0aqokg7wa6g0nj', # see twitch_get_bearer.py
-}
+TRANSIENTS_FILENAME = 'data/transient_twitch.ini'
+TRANSIENTS_SECTION = 'twitch'
+TRANSIENTS_KEY = 'bearer'
 
-reqSession = requests.Session()
+SECRETS_FILENAME = 'data/secrets.ini'
+SECRETS_SECTION = 'twitch'
+SECRETS_KEY = 'secret'
+CLIENT_ID = 'fyfewqh2l95zvwnsmesnmjjjynfvpb' # possibly this should come from the ini
 
-def checkUser(userID): #returns true if online, false if not
+# https://stackoverflow.com/a/14981125
+def log(*args, **kwargs):
+    print(*args, file=sys.stderr, **kwargs)
+
+def getCachedBearer():
+    config = configparser.ConfigParser(strict = False)
+    config.read(TRANSIENTS_FILENAME)
+    try:
+        section = config[TRANSIENTS_SECTION]
+        return section[TRANSIENTS_KEY]
+    except Exception as e:
+        return None
+
+def writeCachedBearer(token):
+    config = configparser.ConfigParser()
+    config.read(TRANSIENTS_FILENAME)
+
+    if not config.has_section(TRANSIENTS_SECTION):
+        config.add_section(TRANSIENTS_SECTION)
+    config.set(TRANSIENTS_SECTION, TRANSIENTS_KEY, token)
+
+    with open(TRANSIENTS_FILENAME, 'w+') as configfile:
+        config.write(configfile)
+
+# see https://dev.twitch.tv/docs/api/get-started/
+def updateBearer():
+    log("refreshing bearer token")
+
+    # get secret
+    config = configparser.ConfigParser(strict = False)
+    config.read(SECRETS_FILENAME)
+    section = config[SECRETS_SECTION]
+    secret = section[SECRETS_KEY] # missing error handling
+
+    # request bearer
+    url = 'https://id.twitch.tv/oauth2/token'
+    headers = {
+        'Content-Type' : 'application/x-www-form-urlencoded',
+    }
+    data = 'client_id=' + CLIENT_ID + '&client_secret=' + secret + '&grant_type=client_credentials'
+    #log(data)
+
+    r = requests.post(url, headers = headers, data=data)
+    #log(r)
+
+    jsondata = r.json()
+    #log(jsondata)
+
+    if 'access_token' not in jsondata:
+        log("no token returned\n")
+        return None
+
+    # 'expires_in': 5629765 (note 3600=1h) = 1564d = 4.2y
+    # possibly we should write this to transients.ini
+    token = jsondata['access_token']
+    log("token: " + token)
+
+    writeCachedBearer(token)
+    return token
+
+def login(url, bearer):
+    reqSession = requests.Session()
+
+    API_HEADERS = {
+        'Client-ID' : 'fyfewqh2l95zvwnsmesnmjjjynfvpb',
+        'Accept' : 'application/vnd.twitchtv.v5+json',
+        'Authorization' : 'Bearer ' + bearer
+    }
+
+    req = reqSession.get(url, headers=API_HEADERS)
+    return req.json()
+
+def checkUser(userID, bearer): #returns true if online, false if not
     url = TWITCH_STREAM_API_ENDPOINT_V5.format(userID)
-    #print(url)
+    #log(url)
 
     try:
-        # annoyingly it doesn't tell you if the auth expired, you just also get no 'data'
-        req = reqSession.get(url, headers=API_HEADERS)
-        jsondata = req.json()
-        #print(jsondata)
-        #print(len(jsondata['data']))
-        if 'data' in jsondata:
-            if len(jsondata['data']): #stream is online
+        # first attempt
+        json = login(url, bearer)
+        if 'error' in json:
+            errorText = json['error']
+            status = json['status']
+            if status == 401:
+                # need to refresh
+                bearer = updateBearer()
+                if bearer == None:
+                    return False
+
+                log("retry login")
+                json = login(url, bearer)
+            else:
+                log("unknown error: " + errorText)
+                return False
+
+        #log(json)
+        #log(len(json['data']))
+        if 'data' in json:
+            if len(json['data']): #stream is online
                 return True
             else:
                 return False
+
     except Exception as e:
-        print("Error checking user: ", e)
+        log("Error checking user: ", e)
         return False
 
 args = sys.argv[1:]
 if len(args) == 0:
-    sys.stderr.write("no stream name supplied\n")
+    log("no stream name supplied\n")
     exit(1)
 
+bearer = getCachedBearer()
+if bearer == None:
+    bearer = updateBearer()
+
 streamName = args[0]
-if checkUser(streamName):
+if bearer != None and checkUser(streamName, bearer):
     print("1")
 else:
     print("0")
