@@ -19,7 +19,7 @@ gtkha
 
 gtka
 *.o
-*.ini
+#*.ini
 mountodroid.sh
 tmp/
 scrap.txt
@@ -40,7 +40,7 @@ data/modules.ini
 # this file shouldn't be commited as it has keys in
 data/secrets.ini
 # this only contains transient data, so isn't useful to submit
-data/transient.ini
+data/transient*.ini
 # these are grabbed by scripts/setupWeather.py and are from openweathermap.org, i doubt we're allowed to redistribute them
 data/weather/*.png
 
