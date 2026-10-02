@@ -1,5 +1,6 @@
 #
-# stuff which should strictly be in the layout files
+# modules to load
+# (arguably should strictly be in the layout files, as layout will instantiate devices created by sources, created by modules)
 #
 
 [modules]
@@ -29,6 +30,10 @@ SwayIdleScreenSaver=
 WebKitBrowser=
 #CEFBrowser=
 
+#
+# per-module config sections
+#
+
 # comment out this 'script' section if Hue is defined above
 [script]
 script=./scripts/hue.py
@@ -54,7 +59,7 @@ path=./ext/cef/build/cefsimple/Debug/cefsimple
 
 [Wheel]
 alsa/Master-PulseAudio-playback=Master volume
-alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.1-1, full speed-capture=Play PC In
+alsa/Line-ICUSBAUDIO7D at usb-xhci-hcd.0-2, full speed-capture=Play PC In
 mpdvolume/MPD=MP3
 
 [SocketListen]
