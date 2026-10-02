@@ -30,7 +30,12 @@ public:
 	}
 
 	// Refreshable
-	virtual std::string Worker_DescribeRefreshable() const override { return "plap"; }
+	virtual std::string Worker_DescribeRefreshable() const override
+	{
+		// in an ideal world, WheelModule ctor would have been able to get the config file and line we were created from
+		// as we managed to do in UILayoutNode::Worker_DescribeRefreshable(), but that information was lost by that point
+		return std::string("WheelModule-") + mDef.mLabel;
+	}
 	virtual void RefreshStarted() override
 	{
 		mValid = false;

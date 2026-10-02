@@ -335,7 +335,10 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 {
 	if (sourceDevice == nullptr)
 	{
-		printf("this shouldn't happen\n");
+		// when we AddDeviceRefreshable() we specify a Device* so we can uniquely identify them here.
+		// when called with null, it implies Refresh::Tick() knows it needs to call the callback, 
+		// but the filter lookup failed. Also added logging there.
+		printf("SparkFunModule::RefreshComplete() called with null sourceDevice (likely cause: filter lookup failed)\n");
 	}
 	else if (!applyResults)
 	{

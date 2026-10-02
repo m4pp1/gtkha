@@ -151,4 +151,6 @@ private:
 
 	// handles 'greying' of controls which are still fetching their state
 	void SetControlsEnabled(bool enabled);
+
+	std::string mFileAndLine;
 };

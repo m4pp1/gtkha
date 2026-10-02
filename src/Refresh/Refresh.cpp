@@ -105,12 +105,20 @@ public:
 				if (reg.mOptionalFilter == nullptr)
 					pass = true;
 				else
+				{
 					for(Device* testDevice : mData.mNewDevices)
 						if (reg.mOptionalFilter->IDMatches(testDevice))
 						{
 							sourceDevice = testDevice;
 							pass = true;
 						}
+
+					if (!sourceDevice)
+						printf("refreshable id \'%s\' was registered with a filter device \'%s\' (Source \'%s\'), but no matching device appeared in refresh data\n", 
+							reg.mRefreshable->Worker_DescribeRefreshable().c_str(), // calling Worker_DescribeRefreshable() from the main thread is strictly wrong
+							reg.mOptionalFilter->mIniID.c_str(),
+							reg.mSource->GetName());
+				}
 
 				if (sourceDevice)
 					sourceDevice->PreRefresh();
@@ -206,6 +214,7 @@ public:
 	struct RegisteredRefreshable
 	{
 		Refreshable* mRefreshable;
+		Source* mSource;
 		Device* mOptionalFilter = nullptr;
 	};
 
@@ -355,6 +364,7 @@ void RefreshHandler::AddDeviceRefreshable(Refreshable* refreshable, const float 
 
 	RefreshThread::RegisteredRefreshable reg;
 	reg.mRefreshable = refreshable;
+	reg.mSource = source;
 	reg.mOptionalFilter = device;
 	targetThread->AddRefreshable(reg);
 }

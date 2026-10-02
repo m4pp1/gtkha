@@ -29,6 +29,9 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 	if (!LayoutNode::Load(hNode, init))
 		return false;
 
+	// store an identifiable origin of where this node was created
+	mFileAndLine = hNode->GetID();
+
 	// pass 1: standard parsing and gather mandatoryViolations
 	std::vector<PropertyDef> mandatoryViolations;
 	const char* label = nullptr;
@@ -89,8 +92,7 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 
 std::string UILayoutNode::Worker_DescribeRefreshable() const
 {
-	std::string reflectableType = FourCC(GetType());
-	return std::string("LN:") + reflectableType;
+	return mFileAndLine + "-" + LayoutNode::Worker_DescribeRefreshable();
 }
 
 void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
