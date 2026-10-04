@@ -99,6 +99,11 @@ public:
 
 				state.mMPDText = mpdText;
 				state.mDetail = mpdState.mDetail;
+
+				const char* invalid = "\"\'";
+				for(char* c = (char*)state.mDetail.c_str(); *c; c++)
+					if (strchr(invalid, *c))
+						*c='?';
 			}
 		}
 
