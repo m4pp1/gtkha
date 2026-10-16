@@ -31,6 +31,11 @@ public:
 		{
 			mListenSocket = sock;
 
+			// stops sockets getting stuck in TIME_WAIT in "netstat -putan"
+			const int enable = 1;
+			if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
+				printf("setsockopt(SO_REUSEADDR) failed");
+			
 			sockaddr_in listen_addr = { 0 };
 			listen_addr.sin_family = AF_INET;
 			listen_addr.sin_addr.s_addr = /*htonl*/(INADDR_ANY);

@@ -30,6 +30,8 @@ SwayIdleScreenSaver=
 WebKitBrowser=
 #CEFBrowser=
 
+WebServer=
+
 #
 # per-module config sections
 #
@@ -98,3 +100,6 @@ device=119
 [SparkFun.Device]
 source=sfLCD
 device=114
+
+[WebServer]
+port=6900
