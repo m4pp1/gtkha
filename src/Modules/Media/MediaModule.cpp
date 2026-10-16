@@ -167,6 +167,7 @@ bool MediaModule::Respond(const char* url)
 				entry.mInDatabase = false;
 				entry.mURIType = MediaDatabaseModule::DirEntry::EURIType::StreamURI;
 				entry.mURI = data;
+				entry.mIsVideo = true; // hacky guess
 				
 				std::vector<MediaDatabaseModule::DirEntry> entries;
 				entries.push_back(entry);

@@ -16,6 +16,7 @@ public:
 		std::string mName;
 		bool mIsDir;
 		bool mInDatabase = true;
+		bool mIsVideo = false;
 		int mTrack = INT32_MAX; // defaulting to MAX means files with track numbers are listed first
 		std::string mID; // identifier from enumerator. may only have meaning to the DB which produced it
 		enum class EURIType

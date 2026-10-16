@@ -707,6 +707,13 @@ void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 			printf("MPVPlayerModule::PlayFiles() unsupported mURIType %d\n", entry.mURIType);
 			break;
 		}
+
+		if (entry.mIsVideo)
+		{
+			// per Bang_PlayFile()
+			EnableVideo(true);
+			mPlayingVideo = true;
+		}
 	}
 
 	// inconsistent with mpd: shim a play in
