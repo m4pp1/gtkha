@@ -269,13 +269,29 @@ stack:
           isEnabledCmd: ./scripts/twitch_is_stream_up.py mst3k
           sizex: 64
           sizey: 60
-        # yt doesn't seem to work well: live streams stop, recorded streams struggle to seek outside initial cached window
+        # OLD: yt doesn't seem to work well: live streams stop, recorded streams struggle to seek outside initial cached window
+        # NEW: mpv's youtube support with stock yt-dlp is now broken in current apt repo on pi
+        # ^ implication is you need to https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide#po-token-provider-plugins
+        #   turns out if you just manually install yt-dlp instead, that is avoidable
+        #   - cd /src
+        #   - mkdir yt-dlp_venv
+        #   - python3 -m venv ~/src/yt-dlp_venv # create a python venv (i'm assuming your pip was installed via apt)
+        #   - ~/src/yt-dlp_venv/python3 -m pip install -U "yt-dlp[default]" # install yt-dlp into it
+        #   - sudo ln -s ~/src/yt-dlp_venv/bin/yt-dlp /usr/bin/yt-dlp # symlink the venv version into /usr/bin
+        #   - yt-dlp_venv/bin/yt-dlp http://www.youtube.com/watch?v=LUcz8_H2P-I # (example) test in yt-dlp
+        #   - mpv http://www.youtube.com/watch?v=LUcz8_H2P-I # (example) test mpv can see your yt-dlp
         #button:
         #  label: smurph
         #  clickCmd: !mpv_play https://www.youtube.com/watch?v=SkB8W2rRsjE
         #  frequency: 60.0
         #  sizex: 64
-        #  sizey: 60
+        #  sizey: 60        
+        button:
+          label: lih_bl
+          clickCmd: !mpv_play https://www.youtube.com/watch?v=LUcz8_H2P-I
+          frequency: 60.0
+          sizex: 64
+          sizey: 60
 
       # host
       # - note: wrapping in a scrollable is a clunky way of ensuring our mediahost window gets its own GdkWindow
