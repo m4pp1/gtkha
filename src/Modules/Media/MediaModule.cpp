@@ -5,6 +5,7 @@
 #include "Modules/Media/Sources/MediaHost.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
+#include "Util/URLDecode.h"
 
 #include <sys/stat.h>
 #include <dirent.h>
@@ -118,9 +119,23 @@ void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDataba
 std::string MediaModule::Inject() const
 {
 	std::string html;
-	html += "<a href='play'>play</a> | ";
-	html += "<a href='pause'>pause</a>";
+
+	html = "MediaModule: ";
+
+	html += "<a href='play'>unpause</a> | ";
+	html += "<a href='pause'>pause</a> | ";
+
+	html += "play: ";
+
+	// forms give us free urlencode()
+	// inline prevents the line break
+	html += "<form name='input' action='/url' method='get' style='display: inline'>\n"; // target='_blank' to open new page
+	html += "  <input type='text' value='" + mLastWebHookURL + "' name='data' size='30' />\n";
+	html += "  <input type='submit' value='Submit' />\n";
+	html += "</form>\n";
+
 	html += "<br>\n";
+
 	return html;
 }
 
@@ -137,6 +152,34 @@ bool MediaModule::Respond(const char* url)
 		GetPlayer().SetPlaying(false);
 		printf("pause\n");
 		return true;
+	}
+	else
+	{
+		const char* urlHead = "url?data=";
+		if (!strncmp(url, urlHead, strlen(urlHead)))
+		{
+			char* data = (char*)url + strlen(urlHead);
+			if (*data && URLDecodeInplace(data))
+			{
+				printf("playing %s\n", data);
+
+				MediaDatabaseModule::DirEntry entry;
+				entry.mInDatabase = false;
+				entry.mURIType = MediaDatabaseModule::DirEntry::EURIType::StreamURI;
+				entry.mURI = data;
+				
+				std::vector<MediaDatabaseModule::DirEntry> entries;
+				entries.push_back(entry);
+
+				mPlayer->PlayFiles(entries);
+
+				mLastWebHookURL = data;
+			}
+			else
+				printf("null or url decode failed: %s\n", data);
+
+			return true;
+		}
 	}
 
 	return false;

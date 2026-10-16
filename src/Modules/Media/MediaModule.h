@@ -132,4 +132,6 @@ private:
 
 	TransientConfig& mTransientConfig;
 	std::string mLastFolder;
+
+	std::string mLastWebHookURL;
 };
