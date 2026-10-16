@@ -4,6 +4,8 @@
 #
 
 [modules]
+WebServer=
+
 #Media=MPDPlayer,MPDDatabase
 Media=MPVPlayer,SubsonicDatabase
 
@@ -29,8 +31,6 @@ SwayIdleScreenSaver=
 
 WebKitBrowser=
 #CEFBrowser=
-
-WebServer=
 
 #
 # per-module config sections

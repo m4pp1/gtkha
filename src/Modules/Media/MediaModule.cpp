@@ -31,7 +31,16 @@ MediaModule::MediaModule(const InitParams& initParams)
 
 	mDatabase = ModuleRegistry::Static_Find<MediaDatabaseModule>();
 	assertm(mDatabase, "MediaModule: no MediaDatabaseModule loaded");
+
+	if ((mWebServer = ModuleRegistry::Static_Find<WebServerModule>()) != nullptr)
+		mWebServer->RegisterHook(this);
 }
+
+/* removed for now, see WebServerModule::UnregisterHook()
+MediaModule::~MediaModule()
+{
+	mWebServer->UnregisterHook(this);
+}*/
 
 void MediaModule::ReadINI()
 {
@@ -104,4 +113,31 @@ void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDataba
 	mDatabase->ReadDirectory(dirname, outDirEntries);
 
 	mLastFolder = path;
+}
+
+std::string MediaModule::Inject() const
+{
+	std::string html;
+	html += "<a href='play'>play</a> | ";
+	html += "<a href='pause'>pause</a>";
+	html += "<br>\n";
+	return html;
+}
+
+bool MediaModule::Respond(const char* url)
+{
+	if (!strcmp(url, "play"))
+	{
+		GetPlayer().SetPlaying(true);
+		printf("play\n");
+		return true;
+	}
+	else if (!strcmp(url, "pause"))
+	{
+		GetPlayer().SetPlaying(false);
+		printf("pause\n");
+		return true;
+	}
+
+	return false;
 }

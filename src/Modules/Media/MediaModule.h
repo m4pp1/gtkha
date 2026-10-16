@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include "Modules/Module.h"
+#include "Modules/WebServer/WebServerModule.h"
 
 class MediaDatabaseModule : public Module
 {
@@ -93,7 +94,7 @@ protected:
 	State mState;
 };
 
-class MediaModule : public Module
+class MediaModule : public Module, WebHook
 {
 public:
 	MediaModule(const InitParams& initParams);
@@ -113,12 +114,17 @@ public:
 	void ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries);
 	void ConfigChanged() { WriteINI(); }
 
+	// WebHook
+	virtual std::string Inject() const override;
+	virtual bool Respond(const char* url) override;
+
 private:
 	void ReadINI();
 	void WriteINI();
 
 	MediaPlayerModule* mPlayer = nullptr;
 	MediaDatabaseModule* mDatabase = nullptr;
+	WebServerModule* mWebServer = nullptr;
 
 	std::string mRoot;
 
