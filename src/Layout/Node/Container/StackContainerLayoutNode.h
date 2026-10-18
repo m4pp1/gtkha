@@ -14,6 +14,9 @@ public:
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
 
+	void SetPage(const char* args);
+	void SetPageContainingLayoutNode(LayoutNode* searchNode);
+
 	class PageChangedCallback
 	{
 	public:
@@ -36,6 +39,7 @@ private:
 	{
 		std::string mPageName;
 		std::string mPageIcon;
+		LayoutNode* mLayoutNode = nullptr;
 	};
 	std::vector<PageData> mPageData;
 
@@ -51,5 +55,4 @@ private:
 			gThis->SetPage(args);
 		return 0;
 	}
-	void SetPage(const char* args);
 };

@@ -100,6 +100,8 @@ class MediaModule : public Module, WebHook
 public:
 	MediaModule(const InitParams& initParams);
 
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+
 	virtual void AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources) override;
 	virtual bool CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode) override;
 
@@ -123,6 +125,8 @@ private:
 	void ReadINI();
 	void WriteINI();
 
+	class StackContainerLayoutNode* mStackLayoutNode = nullptr;
+	class MediaHostUILayoutNode* mMediaHostUILayoutNode = nullptr;
 	MediaPlayerModule* mPlayer = nullptr;
 	MediaDatabaseModule* mDatabase = nullptr;
 	WebServerModule* mWebServer = nullptr;

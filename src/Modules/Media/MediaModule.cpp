@@ -3,6 +3,8 @@
 #include "Modules/Media/Sources/MediaVolume.h"
 #include "Modules/Media/Sources/MediaChooser.h"
 #include "Modules/Media/Sources/MediaHost.h"
+#include "Layout/Node/Container/StackContainerLayoutNode.h"
+#include "Layout/Layout.h"
 #include "Util/Config/ModulesReader.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/URLDecode.h"
@@ -54,6 +56,11 @@ void MediaModule::WriteINI()
 	mTransientConfig.SetValue("mpd", "folder", mLastFolder.c_str());
 }
 
+void MediaModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	mStackLayoutNode = (StackContainerLayoutNode*)Layout_Search("stack");
+}
+
 void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
 	mDatabase->LoadSecrets(secretsConfig);
@@ -75,7 +82,11 @@ bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 	}
 	else if (hNode->mName == "mediahost")
 	{
-		if (!bTest) *outNode = parentLayoutNode->CreateChild<MediaHostUILayoutNode>(hNode, init);
+		if (!bTest)
+		{
+			mMediaHostUILayoutNode = parentLayoutNode->CreateChild<MediaHostUILayoutNode>(hNode, init);
+			*outNode = mMediaHostUILayoutNode;
+		}
 		return true;
 	}
 
@@ -167,14 +178,21 @@ bool MediaModule::Respond(const char* url)
 				entry.mInDatabase = false;
 				entry.mURIType = MediaDatabaseModule::DirEntry::EURIType::StreamURI;
 				entry.mURI = data;
-				entry.mIsVideo = true; // hacky guess
+				entry.mIsVideo = true; // hacky guess for now. TODO: we could use a series of url regex to decide this (eg. youtube, twitch vs soundcloud)
 				
 				std::vector<MediaDatabaseModule::DirEntry> entries;
 				entries.push_back(entry);
 
 				mPlayer->PlayFiles(entries);
 
-				mLastWebHookURL = data;
+				if (entry.mIsVideo)
+				{
+					assert(mStackLayoutNode);
+					assert(mMediaHostUILayoutNode);
+					mStackLayoutNode->SetPageContainingLayoutNode(mMediaHostUILayoutNode);
+				}
+
+				mLastWebHookURL = data; // TODO: write to transients?
 			}
 			else
 				printf("null or url decode failed: %s\n", data);

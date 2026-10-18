@@ -82,7 +82,10 @@ void StackContainerLayoutNode::Container_AddChild(UIMain* uiMain, UIContainer::S
 	{
 		if (searchChild == childNode)
 		{
-			childRoot->mDebugName = mPageData[searchIndex].mPageName; // overwrite yaml node name with page name
+			PageData& pageData = mPageData[searchIndex];
+			pageData.mLayoutNode = childNode; // cache this to minimize places we assume 1:1 mChildNodes:mPageData relationship
+
+			childRoot->mDebugName = pageData.mPageName; // overwrite yaml node name with page name
 			//printf("%p stomping name %s\n", childRoot->mImpl, childRoot->mDebugName.c_str());
 
 			containerSetup->AddChild(childRoot, searchIndex);
@@ -150,4 +153,18 @@ void StackContainerLayoutNode::SetPage(const char* args)
 		gUIMain->StackSetPageIndex(*stackControl, pageIndex); // indirectly updates UIStackContainer::mSelection via callback
 	else
 		printf("StackContainerLayoutNode::SetPage(%s): unknown page\n", args);
+}
+
+void StackContainerLayoutNode::SetPageContainingLayoutNode(LayoutNode* searchNode)
+{
+	for(const PageData& pageData : mPageData)
+	{
+		if (pageData.mLayoutNode->ContainsChild(searchNode))
+		{
+			SetPage(pageData.mPageName.c_str());
+			return;
+		}
+	}
+
+	assert(false);
 }
