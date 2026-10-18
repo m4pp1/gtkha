@@ -39,11 +39,10 @@ MediaModule::MediaModule(const InitParams& initParams)
 		mWebServer->RegisterHook(this);
 }
 
-/* removed for now, see WebServerModule::UnregisterHook()
 MediaModule::~MediaModule()
 {
 	mWebServer->UnregisterHook(this);
-}*/
+}
 
 void MediaModule::ReadINI()
 {

@@ -27,8 +27,13 @@ void ModuleRegistry::Static_Done()
 {
 	if (gThis)
 	{
-		for(std::pair<int, Module*> pair : gThis->mModules)
-			delete pair.second;
+		// maybe we come to adding automatic module order loading, either 
+		// - figure out the loading order initially by describing module dependencies as part of the module
+		// - allow modules to create their dependencies on-demand as they look them up
+		// maybe the teardown mechanism differs then, but we do basically need to teardown in reverse setup order
+		std::vector<Module*>& constructionOrderedModules = gThis->mConstructionOrder; 
+		for(std::vector<Module*>::reverse_iterator iter = constructionOrderedModules.rbegin(); iter != constructionOrderedModules.rend(); ++iter)
+			delete *iter;
 
 		gThis->mModules.clear();
 

@@ -217,7 +217,6 @@ void WebServerModule::RegisterHook(WebHook* hook)
 		assert(false);
 }
 
-/* we don't have good destruction order yet
 void WebServerModule::UnregisterHook(WebHook* hook)
 {
 	std::vector<WebHook*>::iterator iter = std::find(mHooks.begin(), mHooks.end(), hook);
@@ -225,4 +224,4 @@ void WebServerModule::UnregisterHook(WebHook* hook)
 		assert(false);
 	else
 		mHooks.erase(iter);
-}*/
+}

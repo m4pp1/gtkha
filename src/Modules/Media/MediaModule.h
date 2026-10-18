@@ -99,6 +99,7 @@ class MediaModule : public Module, WebHook
 {
 public:
 	MediaModule(const InitParams& initParams);
+	~MediaModule();
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 

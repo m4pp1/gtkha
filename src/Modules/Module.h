@@ -119,8 +119,11 @@ public:
 		if (iter != gThis->mFactory.end())
 		{
 			ModuleFactory* factory = iter->second;
+			Module* module = factory->Create(initParams);
 
-			return factory->Create(initParams);
+			gThis->mConstructionOrder.push_back(module);
+
+			return module;
 		}
 
 		return nullptr;
@@ -229,6 +232,8 @@ private:
 
 	typedef std::map<int, Module*> TModuleMap;
 	TModuleMap mModules;
+
+	std::vector<Module*> mConstructionOrder;
 };
 
 void Modules_Init(const ModulesReader& config, TransientConfig& transientConfig, const SecretsReader& secretsConfig, RefreshHandler& refreshHandler);

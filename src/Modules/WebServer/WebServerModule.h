@@ -22,7 +22,7 @@ public:
 	virtual void Main_Tick() override;
 
 	void RegisterHook(WebHook* hook);
-	//void UnregisterHook(WebHook* hook);
+	void UnregisterHook(WebHook* hook);
 
 private:
 	class WebListenServer* mListen;
