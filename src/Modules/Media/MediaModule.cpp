@@ -49,11 +49,15 @@ void MediaModule::ReadINI()
 {
 	if (const char* value = mTransientConfig.ReadValue("mpd", "folder"))
 		mLastFolder = value;
+
+	if (const char* value = mTransientConfig.ReadValue("mpd", "lastWebHookURL"))
+		mLastWebHookURL = value;
 }
 
 void MediaModule::WriteINI()
 {
 	mTransientConfig.SetValue("mpd", "folder", mLastFolder.c_str());
+	mTransientConfig.SetValue("mpd", "lastWebHookURL", mLastWebHookURL.c_str());
 }
 
 void MediaModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
@@ -192,7 +196,8 @@ bool MediaModule::Respond(const char* url)
 					mStackLayoutNode->SetPageContainingLayoutNode(mMediaHostUILayoutNode);
 				}
 
-				mLastWebHookURL = data; // TODO: write to transients?
+				mLastWebHookURL = data;
+				ConfigChanged();
 			}
 			else
 				printf("null or url decode failed: %s\n", data);
