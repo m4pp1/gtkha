@@ -17,7 +17,9 @@ public:
 
 	bool ListenOnPort()
 	{
-		return Listen(mPort);
+		bool ok = Listen(mPort);
+		assertm(ok, "SocketListenModule: ListenOnPort() for port %d failed", mPort);
+		return ok;
 	}
 
 protected:
@@ -61,7 +63,6 @@ void SocketListenModule::InitMainWindow(const InitMainWindowState& initMainWindo
 	for(ListenServer* listen : mListens)
 	{
 		bool ok = listen->ListenOnPort();
-		assert(ok);
 	}
 }
 
