@@ -40,7 +40,7 @@ void GtkUIControl::CopyUIControlToNative(const UIControl& control) // copy (cons
 //   ie. if you want screen space you have to add on the title bar height and the pi's taskbar height.
 //   the best i have is to work this out by eye. detail of attempts:
 //   - i didn't bother trying to work out the title bar height as the taskbar height was hellish enough.
-//   - if you call gtk_widget_get_toplevel() you get the same as 'gApplicatonState.mWindow'
+//   - if you call gtk_widget_get_toplevel() you get the same as 'gApplicationState.mWindow'
 //     and while we can iterate gdk_screen_get_toplevel_windows(), we get two, 
 //     and their gdk_window_get_position() has a y of 0.
 //     there is also the concept of the 'gdk_get_default_root_window' but this was also at y=0
@@ -51,7 +51,7 @@ void GtkUIControl::CopyUIControlToNative(const UIControl& control) // copy (cons
 void GtkUIControl::DebugLogDimensions()
 {
 	GtkWidget* testWidget = mWidget;
-	GtkWidget* rootWidget = gtk_widget_get_toplevel(testWidget); // matches 'gApplicatonState.mWindow'
+	GtkWidget* rootWidget = gtk_widget_get_toplevel(testWidget); // matches 'gApplicationState.mWindow'
 
 	gint width, height;
 	GtkAllocation* alloc = g_new(GtkAllocation, 1);

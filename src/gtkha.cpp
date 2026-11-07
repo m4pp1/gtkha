@@ -72,7 +72,8 @@ struct GtkState
 	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
 	ConfigFile* mThemeConfig = nullptr;
-} gApplicatonState;
+	bool mWindowed = false;
+} gApplicationState;
 
 constexpr guint gTimerIntervalS = 1;
 constexpr bool  gTimerDebugExceedTimer = false;
@@ -125,8 +126,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	//     - gdk/x11/gdksettings.c reads it from "Net/IconThemeName" which can seemingly 
 	//       be configured with xfconf-query, but pi doesn't seem to have any values set
 	//   - a simpler approach seem to just write to the gtk settings directly, as follows:
-	assert(gApplicatonState.mThemeConfig);
-	if (const ConfigFileSection* themeConfig = gApplicatonState.mThemeConfig->GetSection("theme"))
+	assert(gApplicationState.mThemeConfig);
+	if (const ConfigFileSection* themeConfig = gApplicationState.mThemeConfig->GetSection("theme"))
 	{
 		GtkSettings* settings = gtk_settings_get_default();
 
@@ -151,21 +152,23 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 			monitor = gdk_display_get_monitor(display, i);
 	}
 
-	if (monitor)
+	/*if (monitor)
 	{
 		GdkRectangle rect;
 		gdk_monitor_get_geometry(monitor, &rect);
 
 		if (rect.width == 800 && rect.height == 480)
 			fullscreen = true;
-	}
+	}*/
+	if (!gApplicationState.mWindowed)
+		fullscreen = true;
 
 	#ifdef DEBUG_NARROW_WINDOW
 	width -= 400;
 	#endif
 
 	GtkWidget* window = gtk_application_window_new(app);
-	gApplicatonState.mWindow = GTK_WINDOW(window);
+	gApplicationState.mWindow = GTK_WINDOW(window);
 	gtk_window_set_title(GTK_WINDOW(window), WindowTitle);
 	if (fullscreen)
 		gtk_window_maximize(GTK_WINDOW(window));
@@ -179,8 +182,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	// css
 	{
 		const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
-		gApplicatonState.mProvider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
-		gboolean ok = gtk_css_provider_load_from_data(gApplicatonState.mProvider, css, strlen(css), nullptr);
+		gApplicationState.mProvider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);
+		gboolean ok = gtk_css_provider_load_from_data(gApplicationState.mProvider, css, strlen(css), nullptr);
 	}
 
 	// create outer vertical box
@@ -189,7 +192,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	// create main layout
 	GtkUIFactoryState state;
-	state.mProvider = gApplicatonState.mProvider;
+	state.mProvider = gApplicationState.mProvider;
 	uiMain->GetFactory()->SetState(state);
 
 	UIControl* rootControl = Layout_Populate(uiMain);
@@ -221,13 +224,13 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	//
 	InitMainWindowState initMainWindowState;
 	initMainWindowState.mUIMain = uiMain;
-	initMainWindowState.mWindow = gApplicatonState.mWindow;
+	initMainWindowState.mWindow = gApplicationState.mWindow;
 	initMainWindowState.mVBox = vbox; // pass vbox, rather than window ('window' causes slow 'animation' of show/hide)
 	initMainWindowState.mWidth = width;
 	initMainWindowState.mHeight = height;
 	initMainWindowState.mFullScreen = fullscreen;
 
-	ModuleRegistry::Static_InitMainWindow(initMainWindowState);//ScreenSaver::Static_Init(gApplicatonState.mWindow);
+	ModuleRegistry::Static_InitMainWindow(initMainWindowState);//ScreenSaver::Static_Init(gApplicationState.mWindow);
 
 	printf("end of GtkActivate\n");
 }
@@ -273,7 +276,7 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 		#endif
 
 		#ifdef DEBUG_QUIT_FROM_TIMER
-		g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+		g_application_quit(G_APPLICATION(gApplicationState.mApp));
 		return false;
 		#endif
 
@@ -315,8 +318,8 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 
 		#if 0
 		gint wx, wy, ww, wh;
-		gtk_window_get_position(gApplicatonState.mWindow, &wx, &wy);
-		gtk_window_get_size(gApplicatonState.mWindow, &ww, &wh);
+		gtk_window_get_position(gApplicationState.mWindow, &wx, &wy);
+		gtk_window_get_size(gApplicationState.mWindow, &ww, &wh);
 		printf("window: x:%d y:%d w:%d h:%d\n", wx, wy, ww, wh);
 		#endif
 
@@ -328,7 +331,7 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 		#ifdef QUIT_AFTER_N_TICKS
 		static int timer = 0;
 		if (++timer > 10)
-			g_application_quit(G_APPLICATION(gApplicatonState.mApp));
+			g_application_quit(G_APPLICATION(gApplicationState.mApp));
 		#endif
 
 		#ifdef MANUAL_REQUEUE_TIMER
@@ -421,7 +424,7 @@ int main(int argc,char** argv)
 		ConfigFile themeConfig(themeFileName.c_str());
 		gTransientConfig.Init(transientFileName.c_str());
 
-		gApplicatonState.mThemeConfig = &themeConfig;
+		gApplicationState.mThemeConfig = &themeConfig;
 
 		#ifdef USE_UNIT_TESTS
 		{
@@ -448,6 +451,8 @@ int main(int argc,char** argv)
 		for(int i = 1; i < argc; ++i)
 			if (!strcmp(argv[i], "-list"))
 				mode = Mode::List;
+			else if (!strcmp(argv[i], "-windowed"))
+				gApplicationState.mWindowed = true; // mainly for developing on non-pi machines, but keeping pi for reference
 
 		if (mode == Mode::List)
 		{
@@ -472,25 +477,25 @@ int main(int argc,char** argv)
 			//flags = GApplicationFlags(flags | G_APPLICATION_IS_SERVICE);
 
 			GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
-			gApplicatonState.mApp = app;
+			gApplicationState.mApp = app;
 			g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
 
 			status = g_application_run(G_APPLICATION(app), argc, argv);
 			printf("g_application_run() returned %d\n", status);
 
 			// afaics this isn't leaking, despite a refcount of 1
-			//printf("ref = %d\n", G_OBJECT(gApplicatonState.mWindow)->ref_count);
-			//g_object_unref(gApplicatonState.mWindow);
-			//gApplicatonState.mWindow = nullptr;
+			//printf("ref = %d\n", G_OBJECT(gApplicationState.mWindow)->ref_count);
+			//g_object_unref(gApplicationState.mWindow);
+			//gApplicationState.mWindow = nullptr;
 
-			if (gApplicatonState.mProvider) // if GtkActivate() ran
+			if (gApplicationState.mProvider) // if GtkActivate() ran
 			{
-				g_object_unref(gApplicatonState.mProvider);
-				gApplicatonState.mProvider = nullptr;
+				g_object_unref(gApplicationState.mProvider);
+				gApplicationState.mProvider = nullptr;
 			}
 
 			g_object_unref(app);
-			gApplicatonState.mApp = nullptr;
+			gApplicationState.mApp = nullptr;
 			#endif
 
 			delete uiMain;
