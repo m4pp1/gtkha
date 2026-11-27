@@ -491,4 +491,5 @@ linear:
   button:
     label: Blank\nnow
     sizex: 64
-    clickCmd: !ss_blanknow
+    #clickCmd: !ss_blanknow
+    clickCmd: !voice_request

@@ -4,6 +4,7 @@
 #
 
 [modules]
+VoiceInput=
 WebServer=
 
 #Media=MPDPlayer,MPDDatabase
