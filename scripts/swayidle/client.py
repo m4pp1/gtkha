@@ -22,5 +22,6 @@ for i in range(1, len(sys.argv)):
     text += arg
 
 clientsocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+clientsocket.settimeout(5) # preferable than None, at least if we lose connection it will hopefully now die
 clientsocket.connect(('localhost', port))
 clientsocket.send(text.encode('utf8'))
