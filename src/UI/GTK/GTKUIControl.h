@@ -23,7 +23,13 @@ public:
 	virtual bool IsContainer() const { return false; }
 	void SetNeedsAdd(bool needsAdd) { mNeedsAdd = needsAdd; }
 	bool GetNeedsAdd() const { return mNeedsAdd; }
-	virtual void PostAttach() {}
+	virtual void PostAttach()
+	{
+		// ensure widgets are realized
+		// fixes crash in MPVPlayerModule::OnPageChanged() -> MediaHostUILayoutNode::GetWindowID() -> GtkUIMain::GetWindowID() -> gtk_widget_get_realized() assert
+		// when mpv was focussed by a web request triggered via MediaModule::Respond() before the page had been visited and while the screen was blanked.
+		gtk_widget_realize(mWidget);
+	}
 
 	// copy (our const) gtk state to the (non-const) UIControl
 	virtual void CopyNativeToUIControl(UIControl& control) const;

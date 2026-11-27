@@ -34,6 +34,8 @@ public:
 	#ifdef GTK3_FIX_COMBO
 	virtual void PostAttach() override
 	{
+		GtkUIControl::PostAttach();
+
 		// gtk3 combobox doesn't work well on touchscreens, apparently any slight movement breaks it.
 		// - gtk patches have been proposed (clunky), but this seems a tolerable workaround:
 		//   https://mail.gnome.org/archives/gtk-app-devel-list/2017-June/msg00056.html
