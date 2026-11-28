@@ -71,8 +71,8 @@ void VoiceInputModule::Request(VoiceCallback callback)
 	mDialog = dialog;
 	mLabel = label;
 
-	// https://stackoverflow.com/a/1736861
-	const char* cmd = "~/vosk/bin/test.sh";
+	// popen: https://stackoverflow.com/a/1736861
+	const char* cmd = "./scripts/speech_to_text.sh";
 	mPipe = popen(cmd, "r");
 	if (mPipe != nullptr)
 	{
@@ -170,9 +170,9 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 	if (ret)
 		success = false;
 
-	// script specific workaround for "parsing didn't fail, but we also didn't produce any output"
+	// vaguely script specific workaround for "parsing didn't fail, but we also didn't produce any output"
 	const char* result = mResult.mBuf;
-	if (success && !strcmp(result, "output"))
+	if (success && !strlen(result))
 	{
 		success = false;
 		result = "";
