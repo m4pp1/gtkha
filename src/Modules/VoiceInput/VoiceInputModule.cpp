@@ -55,7 +55,9 @@ void VoiceInputModule::Request(VoiceCallback callback)
 	GtkWidget* content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
 
 	GtkWidget* label = gtk_label_new("Text");
-	gtk_widget_set_size_request(label, 500, 100); // wide enough for the process output
+	gtk_widget_set_size_request(label, 
+		500,  // wide enough for the process output
+		300); // we should calculate MaxLines * text height
 
 	g_signal_connect_swapped(dialog, "response", G_CALLBACK(Static_Response), dialog);
 
@@ -77,14 +79,16 @@ void VoiceInputModule::Request(VoiceCallback callback)
 		mFileNo = fileno(mPipe);
 		fcntl(mFileNo, F_SETFL, O_NONBLOCK);	
 	}
-	strcpy(mLineBuf, "");
+	ResetLines();
 }
 
 void VoiceInputModule::Main_Tick()
 {
 	if (mPipe)
 	{
-		ssize_t r = read(mFileNo, mLineBuf, BufferSize);
+		char buf[LineBufferChars + 1];
+
+		ssize_t r = read(mFileNo, buf, LineBufferChars);
 		if (r == -1 && errno == EAGAIN)
 		{
 			// no data
@@ -93,11 +97,11 @@ void VoiceInputModule::Main_Tick()
 		else if (r > 0)
 		{
 			// data
-			mLineBuf[r] = 0;
-			printf("voice: {%s}\n", mLineBuf);
+			buf[r] = 0;
 
-			// ideally we'd handle multi-line stuff better
-			gtk_label_set_text(GTK_LABEL(mLabel), mLineBuf);
+			printf("voice: {%s}\n", buf);
+			AddText(buf);
+			UpdateLabel();
 		}
 		else
 		{
@@ -106,6 +110,49 @@ void VoiceInputModule::Main_Tick()
 			CallbackAndCleanUp(true);
 		}
 	}
+}
+
+void VoiceInputModule::AddText(const char* buffer)
+{
+	Line& lastLine = mLines[MaxLines - 1];
+	for(const char* c = buffer; *c; c++)
+	{
+		switch(*c)
+		{
+		case '\n':
+			ScrollUp();
+			break;
+		case '\r':
+			lastLine.mWrite = 0;
+			break;
+		default:
+			if (lastLine.mWrite == LineBufferChars)
+				ScrollUp();
+			lastLine.mBuf[lastLine.mWrite++] = *c;
+			break;			
+		}
+	}
+}
+
+void VoiceInputModule::ScrollUp()
+{
+	Line& lastLine = mLines[MaxLines - 1];
+	mResult = lastLine;
+
+	for(int inLine = 1; inLine < MaxLines; ++inLine)
+		mLines[inLine - 1] = mLines[inLine];
+	lastLine.Reset();
+}
+
+void VoiceInputModule::UpdateLabel()
+{
+	std::string buf; // dynamic allocation to avoid fixed buffer size: kiss
+	for(const Line& line : mLines)
+	{
+		buf.append(line.mBuf);
+		buf.append("\r\n");
+	}
+	gtk_label_set_text(GTK_LABEL(mLabel), buf.c_str());
 }
 
 void VoiceInputModule::Response(GtkWidget* widget)
@@ -119,10 +166,22 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 	printf("voice: pclose() return code %d\n", ret);
 	mPipe = nullptr;
 
+	// 0: ok, else: error code
+	if (ret)
+		success = false;
+
+	// script specific workaround for "parsing didn't fail, but we also didn't produce any output"
+	const char* result = mResult.mBuf;
+	if (success && !strcmp(result, "output"))
+	{
+		success = false;
+		result = "";
+	}
+
 	gtk_widget_destroy(mDialog);
 	mDialog = nullptr;
 
 	assert(mCallback);
-	(*mCallback)(success, mLineBuf);
+	(*mCallback)(success, result);
 	mCallback = nullptr;
 }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "Modules/Module.h"
 #include "Util/Exec.h"
+#include <array>
 
 typedef void (*VoiceCallback)(bool success, const char* text);
 
@@ -26,8 +27,31 @@ private:
 	FILE* mPipe = nullptr;
 	int mFileNo;
 
-	static constexpr size_t BufferSize = 256;
-	char mLineBuf[BufferSize + 1];
+	static constexpr size_t MaxLines = 4;
+	static constexpr size_t LineBufferChars = 256;
+	struct Line
+	{
+		Line() { Reset(); }
+		void Reset()
+		{
+			memset(mBuf, 0, sizeof(mBuf));
+			mWrite = 0;
+		};
+
+		char mBuf[LineBufferChars + 1];
+		int mWrite;
+	};
+	std::array<Line, MaxLines> mLines; // flat array with inline buffer: kiss
+	Line mResult;
+	void ResetLines()
+	{
+		for(Line& line : mLines)
+			line.Reset();
+		mResult.Reset();
+	}
+	void AddText(const char* buffer);
+	void ScrollUp();
+	void UpdateLabel();
 
 	static int Static_Bang_Request(const char* args, Exec::TStringArray* outStrings) { return mThis->Bang_Request(args, outStrings); }
 	int Bang_Request(const char* args, Exec::TStringArray* outStrings);
