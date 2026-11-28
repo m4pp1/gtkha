@@ -48,7 +48,7 @@ void VoiceInputModule::Request(VoiceCallback callback)
 
 	// https://docs.gtk.org/gtk3/class.Dialog.html
 	GtkWidget* dialog = gtk_dialog_new_with_buttons(
-		"Title", 
+		"Listening...", 
 		parent, 
 		GTK_DIALOG_DESTROY_WITH_PARENT,
 		("_CANCEL"), // first_button_text
@@ -57,10 +57,9 @@ void VoiceInputModule::Request(VoiceCallback callback)
 
 	GtkWidget* content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
 
-	GtkWidget* label = gtk_label_new("Text");
-	gtk_widget_set_size_request(label, 
-		500,  // wide enough for the process output
-		300); // we should calculate MaxLines * text height
+	GtkWidget* label = gtk_label_new("");
+	gtk_widget_set_size_request(label, 500, -1);  // wide enough for the process output. gtk_label_set_width_chars() exists, but feels more fiddly
+	gtk_label_set_lines(GTK_LABEL(label), MaxLines);
 
 	g_signal_connect_swapped(dialog, "response", G_CALLBACK(Static_Response), dialog);
 
@@ -87,6 +86,7 @@ void VoiceInputModule::Request(VoiceCallback callback)
 		fcntl(mFileNo, F_SETFL, O_NONBLOCK);	
 	}
 	ResetLines();
+	UpdateLabel();
 }
 
 void VoiceInputModule::Main_Tick()
