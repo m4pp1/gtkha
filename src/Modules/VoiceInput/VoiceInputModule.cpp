@@ -155,9 +155,11 @@ void VoiceInputModule::UpdateLabel()
 	gtk_label_set_text(GTK_LABEL(mLabel), buf.c_str());
 }
 
-void VoiceInputModule::Response(GtkWidget* widget)
+void VoiceInputModule::Response()
 {
-	CallbackAndCleanUp(false); //gtk_widget_destroy(widget);
+	// called by cancel: note that pclose() doesn't actually kill the task (but will prevent output)
+	// see https://stackoverflow.com/questions/548063/kill-a-process-started-with-popen
+	CallbackAndCleanUp(false);
 }
 
 void VoiceInputModule::CallbackAndCleanUp(bool success)

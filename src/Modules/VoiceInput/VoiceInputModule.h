@@ -56,8 +56,8 @@ private:
 	static int Static_Bang_Request(const char* args, Exec::TStringArray* outStrings) { return mThis->Bang_Request(args, outStrings); }
 	int Bang_Request(const char* args, Exec::TStringArray* outStrings);
 
-	static void Static_Response(GtkWidget* widget) { mThis->Response(widget); }
-	void Response(GtkWidget* widget);
+	static void Static_Response() { mThis->Response(); }
+	void Response();
 
 	void CallbackAndCleanUp(bool success);
 };
