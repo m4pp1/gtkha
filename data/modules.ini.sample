@@ -104,3 +104,7 @@ device=114
 
 [WebServer]
 port=6900
+
+[VoiceInput]
+# list card ids: aplay -L
+device=plughw:CARD=S3,DEV=0

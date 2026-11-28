@@ -1,6 +1,15 @@
 #!/bin/bash
 cd "$(dirname "$0")"
 
+# check device specified
+if [ -n "$1" ]; then
+	DEVICE=$1
+else
+	# card ids: aplay -L
+	echo "no device specified, eg. plughw:CARD=S3,DEV=0"
+	exit 1
+fi
+
 OUT_WAV=/tmp/output.wav
 OUT_TXT=/tmp/output.txt
 
@@ -8,9 +17,6 @@ OUT_TXT=/tmp/output.txt
 rm ${OUT_TXT}
 
 echo "recording"
-# TODO: read card id from modules.ini and pass into this script
-# card ids: aplay -L
-DEVICE=plughw:CARD=S3,DEV=0
 # https://digitalcardboard.com/blog/2009/08/25/the-sox-of-silence/comment-page-2/
 # silence [-l] above-periods [duration threshold[d|%] [below-periods duration threshold[d|%]]
 sox -t alsa ${DEVICE} ${OUT_WAV} silence 0 1 2.0 1% 2>&1

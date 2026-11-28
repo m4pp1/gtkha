@@ -1,4 +1,5 @@
 #include "Modules/VoiceInput/VoiceInputModule.h"
+#include "Util/Config/ConfigFile.h"
 #include <gtk/gtk.h> // bad: we should use the ui abstraction
 #include <fcntl.h>
 
@@ -10,6 +11,8 @@ VoiceInputModule::VoiceInputModule(const InitParams& initParams)
 	: Module(initParams)
 {
 	mThis = this;
+
+	mDevice = initParams.mModuleConfig.GetMandatoryValue("device");
 
 	// not super suitable as a bang, as the result text won't come back immediately
 	// but it's a convenient trigger mechanism for now
@@ -71,9 +74,13 @@ void VoiceInputModule::Request(VoiceCallback callback)
 	mDialog = dialog;
 	mLabel = label;
 
+	// build command
+	std::string cmd = "./scripts/speech_to_text.sh";
+	cmd.append(" ");
+	cmd.append(mDevice);
+	
 	// popen: https://stackoverflow.com/a/1736861
-	const char* cmd = "./scripts/speech_to_text.sh";
-	mPipe = popen(cmd, "r");
+	mPipe = popen(cmd.c_str(), "r");
 	if (mPipe != nullptr)
 	{
 		mFileNo = fileno(mPipe);

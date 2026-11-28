@@ -20,6 +20,8 @@ public:
 
 private:
 	static VoiceInputModule* mThis;
+	std::string mDevice;
+
 	VoiceCallback mCallback = nullptr;
 	GtkWidget* mDialog;
 	GtkWidget* mLabel;
