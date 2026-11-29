@@ -130,7 +130,7 @@ private:
 			if (row)
 			{
 				int index = gtk_list_box_row_get_index(row);
-				printf("scroll: %d\n", index);
+				//printf("scroll: %d\n", index);
 				scrollIndex = index;
 			}
 		}

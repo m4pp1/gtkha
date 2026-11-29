@@ -26,10 +26,7 @@ public:
 	{
 		if (success)
 		{
-			Item item;
-			item.mName = text;
-			item.mChecked = false;
-			mItems.insert(mItems.begin(), item);
+			ItemAdd(text);
 
 			ManuallyCopyNonPropertyDataToUIControls();
 
@@ -92,8 +89,7 @@ protected:
 			{
 				int itemIndex = mListbox->mRows[rowIndex].mID;
 
-				Item& item = mItems[itemIndex];
-				item.mChecked = !item.mChecked;
+				ItemToggleCheck(itemIndex);
 
 				FillListbox();
 			}
@@ -109,6 +105,8 @@ protected:
 	}
 
 private:
+	const char* RunCmd = "~/keep/bin/python3 ./scripts/keep/run.py";
+
 	// this is slow, but it's running on a low-frequency background thread
 	// so hopefully this is ok
 	void LoadItems()
@@ -116,7 +114,8 @@ private:
 		mItems.clear();
 
 		// you must set this up first, see header comment in python script
-		std::string cmd = "~/keep/bin/python3 ./scripts/keep/run.py";
+		std::string cmd = RunCmd;
+		cmd.append(" list");
 		if (FILE* pipe = popen(cmd.c_str(), "r"))
 		{
 			char buf[256];
@@ -165,6 +164,36 @@ private:
 				mListbox->mRows.push_back(listRow);
 			}
 		}
+	}
+
+	void ItemToggleCheck(int itemIndex)
+	{
+		Item& item = mItems[itemIndex];
+		item.mChecked = !item.mChecked;
+
+		// note: mDataMutex prevents us from running at the same time as the refresh
+		std::string cmd = RunCmd;
+		cmd.append(" set \"");
+		cmd.append(item.mName);
+		cmd.append("\" ");
+		cmd.append(item.mChecked ? "1" : "0");
+
+		system(cmd.c_str());
+	}
+
+	void ItemAdd(const char* text)
+	{
+		Item item;
+		item.mName = text;
+		item.mChecked = false;
+		mItems.insert(mItems.begin(), item);
+
+		std::string cmd = RunCmd;
+		cmd.append(" add \"");
+		cmd.append(item.mName);
+		cmd.append("\"");
+
+		system(cmd.c_str());
 	}
 
 private:

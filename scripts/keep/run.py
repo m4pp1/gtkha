@@ -41,23 +41,74 @@ def eprint(*args, **kwargs):
 eprint("startup")
 keep = gkeepapi.Keep()
 
+# load cache if available
 if os.path.isfile(cache_name):
 	fh = open(cache_name, 'r')
 	state = json.load(fh)
 	keep.restore(state)
 
+# auth and sync
 eprint("auth & sync")
 success = keep.authenticate(email, master_token)
 eprint("post-auth sync")
-keep.sync()
+keep.sync() # i think this is probably redundant, even if we had cache contents
 eprint("sync complete")
 
+# TODO: bad hardcode, pass this in
+note = keep.get('1-R07REu0uS1vQHzJqxZFGrIjqQRgJbXmAUQjLUniTuiqaDKL0cfY2YnoVIkAvsQ')
+if note == None:
+	eprint("failed to find shopping list")
+	sys.exit(1)
+
+# process commands
+args = sys.argv[1:]
+dirty = False
+if len(args) >= 1:
+	cmd = args[0]
+	if cmd == "list":
+		for n in note.items:
+			int_checked = "1" if n.checked else "0"
+			print(n.text + "\t" + int_checked)
+	elif cmd == "set":
+		if len(args) >= 3:
+			itemName = args[1]
+			newState = args[2]
+
+			found = False
+			for n in note.items:
+				if n.text == itemName:
+					found = True
+					n.checked = (newState == "1")
+
+					eprint("new checked state: " + str(n.checked))
+					dirty = True
+					break
+
+			if not found:
+				eprint(itemName + ": not found")
+
+		else:
+			eprint("insufficient parameters")
+	elif cmd == "add":
+		if len(args) >= 2:
+			itemName = args[1]
+
+			item = note.add(itemName, False, gkeepapi.node.NewListItemPlacementValue.Top)
+
+			dirty = True
+		else:
+			eprint("insufficient parameters")
+
+	else:
+		eprint("unrecognised command")
+
+else:
+	eprint("no params")
+
+if dirty:
+	keep.sync()
+
+# write state
 state = keep.dump()
 fh = open(cache_name, 'w')
 json.dump(state, fh)
-
-note = keep.get('1-R07REu0uS1vQHzJqxZFGrIjqQRgJbXmAUQjLUniTuiqaDKL0cfY2YnoVIkAvsQ')
-if note != None:
-	for n in note.items:
-		int_checked = "1" if n.checked else "0"
-		print(n.text + "\t" + int_checked)
