@@ -237,6 +237,7 @@ struct UIListbox : UIControl
 	typedef std::vector<Row> TRowVector;
 	TRowVector mRows;
 	int mScrollIndex = -1;
+	bool mAttemptPreserveScrollPositionOnDirty = false;
 	mutable bool mDirty = false;
 };
 

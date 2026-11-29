@@ -436,6 +436,7 @@ stack:
     pageIcon: "task-due" # looks vaguely like google keep icon
 
     keep:
+      frequency: 60.0 # just needs rare periodic updates
 
 separator:
   orient: vertical

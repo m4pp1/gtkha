@@ -51,6 +51,10 @@ public:
 		// we can't connect row-selected here, **as mListbox is recreated every time the contents changes**
 		// so we'll just save off the pointer
 		mCallbackData = callbackData;
+
+		/* mScroll is not recreated, so we can hook it here
+		GtkAdjustment* vadj = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(mScroll));
+	    g_signal_connect(vadj, "value-changed", G_CALLBACK(Static_OnVAdjustmentValueChanged), this);*/
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override
@@ -114,6 +118,23 @@ private:
 			}
 		};
 
+		int scrollIndex = uiState.mScrollIndex;
+		if (uiState.mAttemptPreserveScrollPositionOnDirty && mListbox && mRows.size() && scrollIndex == -1)
+		{
+			// clunky attempt to preserve scroll position (to index resolution)
+			// - possibly we can instead preserve the adj value, but we still need to defer-set this
+			// - google implies if we hook size-allocate we can avoid the frame of flicker
+			GtkAdjustment* vadj = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(mScroll));
+			gint y = (gint)gtk_adjustment_get_value(vadj);
+			GtkListBoxRow* row = gtk_list_box_get_row_at_y(GTK_LIST_BOX(mListbox), y + 1);
+			if (row)
+			{
+				int index = gtk_list_box_row_get_index(row);
+				printf("scroll: %d\n", index);
+				scrollIndex = index;
+			}
+		}
+
 		// remove old listbox
 		// listbox generates gtk errors if you remove all its contents from a callback
 		// - you can do some cool things with model, 
@@ -159,7 +180,7 @@ private:
 		for(const UIListbox::Row& rowIn : uiState.mRows)
 		{
 			GtkWidget* newRow = AddRow(rowIn.mText.c_str(), rowIn.mFlags);
-			if (index == uiState.mScrollIndex)
+			if (index == scrollIndex)
 				scrollRow = newRow;
 
 			index++;

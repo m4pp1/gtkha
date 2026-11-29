@@ -5,13 +5,18 @@
 
 REGISTER_MODULE_FACTORY(Keep, KeepModule, KeepModule);
 
+constexpr bool DynamicUpdate = true;
+
 class KeepUILayoutNode : public UILayoutNode, VoiceInputCallback
 {
 public:
 	KeepUILayoutNode()
 		: UILayoutNode()
 	{
-		LoadItems();
+		if (DynamicUpdate)
+			mIsDynamic = true;
+		else
+			LoadItems();
 	}
 
 	virtual THash GetType() const override { return 'LKEP'; }
@@ -39,6 +44,7 @@ protected:
 	void InternalCreateControls(UIFactory* uiFactory)
 	{
 		mListbox = uiFactory->CreateListbox();
+		mListbox->mAttemptPreserveScrollPositionOnDirty = true;
 		
 		mAddButton = uiFactory->CreateButton();
 		mAddButton->mLabel = "Add";
@@ -52,6 +58,17 @@ protected:
 		mPackingForParent.mFill = true;
 
 		FillListbox();
+	}
+
+	// the caller of this refresh hook locks mDataMutex
+	// it is also locked in by UIEvent's caller
+	// so this can be considered threadsafe
+	virtual void Worker_InternalRefresh() override
+	{
+		if (DynamicUpdate)
+			LoadItems();
+
+		// note that ManuallyCopyNonPropertyDataToUIControls() is called from RefreshComplete()
 	}
 
 	void UIEvent(UIControl* control, UINodeMessage& outMessage)
@@ -81,6 +98,8 @@ protected:
 	}
 
 private:
+	// this is slow, but it's running on a low-frequency background thread
+	// so hopefully this is ok
 	void LoadItems()
 	{
 		mItems.clear();
