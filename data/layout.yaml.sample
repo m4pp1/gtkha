@@ -431,6 +431,12 @@ stack:
         alias: browserhost
         url: https://www.google.com # default url, only WebKitBrowser implements this
 
+  linear:
+    pageName: Keep
+    pageIcon: "task-due" # looks vaguely like google keep icon
+
+    keep:
+
 separator:
   orient: vertical
 
