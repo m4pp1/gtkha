@@ -16,14 +16,39 @@ public:
 	virtual THash GetType() const override { return 'LKEP'; }
 	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
 
+protected:
 	void InternalCreateControls(UIFactory* uiFactory)
 	{
 		mListbox = uiFactory->CreateListbox();
 		
+		mAddButton = uiFactory->CreateButton();
+		mAddButton->mLabel = "Add";
+
+		UIBoxContainer::Setup boxSetup;
+		boxSetup.AddChild(mListbox,   true,  true, 5);
+		boxSetup.AddChild(mAddButton, false, false);
+		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
+		vbox->mParentFill = true;
+		
 		mPackingForParent.mFill = true;
-		mListbox->mParentFill = true;
 
 		FillListbox();
+	}
+
+	void UIEvent(UIControl* control, UINodeMessage& outMessage)
+	{
+		if (control == mAddButton)
+		{
+			printf("keep: row add clicked\n");
+		}
+		else if (control == mListbox)
+		{
+			const int rowIndex = mListbox->mSelected;
+			printf("keep: row clicked %d\n", rowIndex);
+		}
+
+		// don't call Worker_HandleMessage()
+		outMessage.mChangedControl = nullptr;
 	}
 
 private:
@@ -96,6 +121,7 @@ private:
 	std::vector<Item> mItems;
 
 	UIListbox* mListbox;
+	UIButton* mAddButton;
 };
 
 KeepModule::KeepModule(const InitParams& initParams)
