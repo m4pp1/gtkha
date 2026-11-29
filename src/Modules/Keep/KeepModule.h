@@ -9,6 +9,4 @@ public:
 	KeepModule(const InitParams& initParams);
 
 private:
-	std::string mEMail;
-	std::string mMasterToken;
 };

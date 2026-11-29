@@ -2,31 +2,16 @@
 #
 # https://github.com/kiwiz/gkeepapi/
 # docs: https://gkeepapi.readthedocs.io/en/latest/#id4
-import gkeepapi, json, os.path, sys
+import gkeepapi, json, os.path, sys, configparser
 
-master_token = None
-email = None
+config = configparser.ConfigParser(strict = False)
+config.read('data/secrets.ini')
+section = config['keep']
+master_token = section['MasterToken'] # dictionary test: if 'server' in section:
+email = section['EMail']
 
 note_name = '1-R07REu0uS1vQHzJqxZFGrIjqQRgJbXmAUQjLUniTuiqaDKL0cfY2YnoVIkAvsQ'
 cache_name = "data/transient_keep.json"
-
-args = sys.argv[1:]
-cmd = None
-while len(args):
-	arg = args.pop(0)
-	#eprint("got arg: " + arg)
-	if arg == "--token":
-		master_token = args.pop(0)
-		#eprint("got token: " + master_token)
-	elif arg == "--email":
-		email = args.pop(0)
-		#eprint("got email: " + email)
-	else:
-		cmd = arg
-
-if master_token == None or email == None:
-	print("either -token and -email were not specified")
-	sys.exit(1)
 
 def eprint(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
