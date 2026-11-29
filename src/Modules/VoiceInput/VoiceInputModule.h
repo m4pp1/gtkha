@@ -4,9 +4,13 @@
 #include "Util/Exec.h"
 #include <array>
 
-typedef void (*VoiceCallback)(bool success, const char* text);
-
 typedef struct _GtkWidget GtkWidget; // from GtkUIFactory.h
+
+class VoiceInputCallback
+{
+public:
+	virtual void VoiceCallback(bool success, const char* text) = 0;
+};
 
 class VoiceInputModule : public Module
 {
@@ -14,7 +18,7 @@ public:
 	VoiceInputModule(const InitParams& initParams);
 	virtual ~VoiceInputModule();
 
-	void Request(VoiceCallback callback);
+	void Request(VoiceInputCallback* callback);
 
 	virtual void Main_Tick() override;
 
@@ -22,7 +26,7 @@ private:
 	static VoiceInputModule* mThis;
 	std::string mDevice;
 
-	VoiceCallback mCallback = nullptr;
+	VoiceInputCallback* mCallback = nullptr;
 	GtkWidget* mDialog;
 	GtkWidget* mLabel;
 	

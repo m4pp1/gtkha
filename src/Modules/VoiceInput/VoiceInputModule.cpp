@@ -5,6 +5,15 @@
 
 REGISTER_MODULE_FACTORY(VoiceInput, VoiceInputModule, VoiceInputModule);
 
+class StaticVoiceInputCallback : public VoiceInputCallback
+{
+public:
+	virtual void VoiceCallback(bool success, const char* text) override
+	{
+		printf("success:%d text: %s\n", success, text);
+	}
+} gStaticVoiceInputCallback;
+
 VoiceInputModule* VoiceInputModule::mThis;
 
 VoiceInputModule::VoiceInputModule(const InitParams& initParams)
@@ -27,18 +36,13 @@ VoiceInputModule::~VoiceInputModule()
 	mThis = nullptr;
 }
 
-static void DummyCallback(bool success, const char* text)
-{
-	printf("success:%d text: %s\n", success, text);
-}
-
 int VoiceInputModule::Bang_Request(const char* args, Exec::TStringArray* outStrings)
 {
-	Request(&DummyCallback);
+	Request(&gStaticVoiceInputCallback);
 	return 0;
 }
 
-void VoiceInputModule::Request(VoiceCallback callback)
+void VoiceInputModule::Request(VoiceInputCallback* callback)
 {
 	assert(!mCallback);
 	mCallback = callback;
@@ -191,6 +195,6 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 	mDialog = nullptr;
 
 	assert(mCallback);
-	(*mCallback)(success, result);
+	mCallback->VoiceCallback(success, result);
 	mCallback = nullptr;
 }

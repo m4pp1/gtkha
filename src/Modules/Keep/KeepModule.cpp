@@ -1,10 +1,11 @@
 #include "Modules/Keep/KeepModule.h"
+#include "Modules/VoiceInput/VoiceInputModule.h"
 #include "Layout/Node/UI/UILayoutNode.h"
 #include "Util/Config/ConfigFile.h"
 
 REGISTER_MODULE_FACTORY(Keep, KeepModule, KeepModule);
 
-class KeepUILayoutNode : public UILayoutNode
+class KeepUILayoutNode : public UILayoutNode, VoiceInputCallback
 {
 public:
 	KeepUILayoutNode()
@@ -15,6 +16,24 @@ public:
 
 	virtual THash GetType() const override { return 'LKEP'; }
 	virtual void Reflect(Reflectable::TypeInfo& data) const override {}
+
+	virtual void VoiceCallback(bool success, const char* text) override
+	{
+		if (success)
+		{
+			Item item;
+			item.mName = text;
+			item.mChecked = false;
+			mItems.insert(mItems.begin(), item);
+
+			ManuallyCopyNonPropertyDataToUIControls();
+
+			// clunk: something other than a ui callback is modifying data
+			CopyUIControlToNative();
+		}
+		else
+			printf("keep: failed getting voice input\n", success, text);
+	}
 
 protected:
 	void InternalCreateControls(UIFactory* uiFactory)
@@ -39,7 +58,12 @@ protected:
 	{
 		if (control == mAddButton)
 		{
-			printf("keep: row add clicked\n");
+			if (VoiceInputModule* module = ModuleRegistry::Static_Find<VoiceInputModule>())
+			{
+				// TODO: probably we should have a mechanism of cancelling this, called from our dtor
+				// possibly we should also pass in a window title
+				module->Request(this);
+			}
 		}
 		else if (control == mListbox)
 		{
@@ -49,6 +73,11 @@ protected:
 
 		// don't call Worker_HandleMessage()
 		outMessage.mChangedControl = nullptr;
+	}
+
+	virtual void ManuallyCopyNonPropertyDataToUIControls() override
+	{
+		FillListbox();	
 	}
 
 private:
