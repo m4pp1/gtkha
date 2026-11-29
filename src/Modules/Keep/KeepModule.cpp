@@ -6,6 +6,7 @@ REGISTER_MODULE_FACTORY(Keep, KeepModule, KeepModule);
 KeepModule::KeepModule(const InitParams& initParams)
 	: Module(initParams)
 {
-	std::string cmd = "~/keep/bin/python3 ./scripts/keep.py";
+	// you must set this up first, see header comment in python script
+	std::string cmd = "~/keep/bin/python3 ./scripts/keep/run.py";
 	system(cmd.c_str());
 }
