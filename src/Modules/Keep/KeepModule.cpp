@@ -86,6 +86,17 @@ protected:
 		{
 			const int rowIndex = mListbox->mSelected;
 			printf("keep: row clicked %d\n", rowIndex);
+
+			// toggle checked
+			if (rowIndex < mListbox->mRows.size())
+			{
+				int itemIndex = mListbox->mRows[rowIndex].mID;
+
+				Item& item = mItems[itemIndex];
+				item.mChecked = !item.mChecked;
+
+				FillListbox();
+			}
 		}
 
 		// don't call Worker_HandleMessage()
@@ -137,6 +148,7 @@ private:
 
 		for(int pass = 0; pass < 2; ++pass)
 		{
+			int itemIndex = 0;
 			for(const Item& item : mItems)
 			{
 				if ((int)item.mChecked != pass)
@@ -145,6 +157,7 @@ private:
 				UIListbox::Row listRow;
 
 				listRow.mText = item.mName;
+				listRow.mID = itemIndex++;
 				listRow.mFlags |= UIListbox::Row::Flag_Large;
 				if (item.mChecked)
 					listRow.mFlags |= UIListbox::Row::Flag_Italic;

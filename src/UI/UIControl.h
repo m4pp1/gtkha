@@ -232,6 +232,7 @@ struct UIListbox : UIControl
 
 		std::string mText;
 		int mFlags = 0;
+		int mID = -1;
 	};
 	int mSelected = -1;
 	typedef std::vector<Row> TRowVector;
