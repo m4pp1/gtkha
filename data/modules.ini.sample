@@ -33,6 +33,8 @@ SwayIdleScreenSaver=
 WebKitBrowser=
 #CEFBrowser=
 
+Keep=
+
 #
 # per-module config sections
 #
