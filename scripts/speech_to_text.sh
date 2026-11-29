@@ -19,7 +19,8 @@ rm ${OUT_TXT}
 echo "recording"
 # https://digitalcardboard.com/blog/2009/08/25/the-sox-of-silence/comment-page-2/
 # silence [-l] above-periods [duration threshold[d|%] [below-periods duration threshold[d|%]]
-sox -t alsa ${DEVICE} ${OUT_WAV} silence 0 1 2.0 1% 2>&1
+#sox -t alsa ${DEVICE} ${OUT_WAV} silence 0 1 2.0 1% 2>&1
+sox -t alsa ${DEVICE} ${OUT_WAV} trim 0 5 2>&1
 
 echo "transcribing"
 # create a venv: python3 -m venv /home/mappy/vosk
