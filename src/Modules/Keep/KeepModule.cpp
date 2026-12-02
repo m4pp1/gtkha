@@ -2,10 +2,19 @@
 #include "Modules/VoiceInput/VoiceInputModule.h"
 #include "Layout/Node/UI/UILayoutNode.h"
 #include "Util/Config/ConfigFile.h"
+#include "Util/ChildProcess.h"
 
 REGISTER_MODULE_FACTORY(Keep, KeepModule, KeepModule);
 
 constexpr bool DynamicUpdate = true;
+
+// note: if we run the script via 'blah/python3 foo.py', we can't killall it by 'foo.py'
+// - which is frustrating as i can't figure out a way to put ~ into the shebang
+// - if the killall fails then we asserts inside the ui in some weird way
+const char* PythonScriptPath = "./scripts/keep/";
+const char* PythonScriptName = "run.py";
+const char* ServerCmd = "server";
+const char* ClientCmd = "client";
 
 class KeepUILayoutNode : public UILayoutNode, VoiceInputCallback
 {
@@ -105,7 +114,10 @@ protected:
 	}
 
 private:
-	const char* RunCmd = "~/keep/bin/python3 ./scripts/keep/run.py";
+	std::string BuildClientCmd()
+	{
+		return std::string(PythonScriptPath) + PythonScriptName + " " + ClientCmd + " ";
+	}
 
 	// this is slow, but it's running on a low-frequency background thread
 	// so hopefully this is ok
@@ -114,8 +126,8 @@ private:
 		mItems.clear();
 
 		// you must set this up first, see header comment in python script
-		std::string cmd = RunCmd;
-		cmd.append(" list");
+		std::string cmd = BuildClientCmd();
+		cmd.append("list");
 		if (FILE* pipe = popen(cmd.c_str(), "r"))
 		{
 			char buf[256];
@@ -172,8 +184,8 @@ private:
 		item.mChecked = !item.mChecked;
 
 		// note: mDataMutex prevents us from running at the same time as the refresh
-		std::string cmd = RunCmd;
-		cmd.append(" set \"");
+		std::string cmd = BuildClientCmd();
+		cmd.append("set \"");
 		cmd.append(item.mName);
 		cmd.append("\" ");
 		cmd.append(item.mChecked ? "1" : "0");
@@ -188,8 +200,8 @@ private:
 		item.mChecked = false;
 		mItems.insert(mItems.begin(), item);
 
-		std::string cmd = RunCmd;
-		cmd.append(" add \"");
+		std::string cmd = BuildClientCmd();
+		cmd.append("add \"");
 		cmd.append(item.mName);
 		cmd.append("\"");
 
@@ -217,6 +229,24 @@ private:
 KeepModule::KeepModule(const InitParams& initParams)
 	: Module(initParams)
 {
+	std::string PythonScriptPathAndName;
+	PythonScriptPathAndName.append(PythonScriptPath);
+	PythonScriptPathAndName.append(PythonScriptName);
+
+	std::vector<const char*> childArgs;
+	childArgs.push_back(PythonScriptPathAndName.c_str());
+	childArgs.push_back(ServerCmd);
+	childArgs.push_back(nullptr);
+
+	std::string killCmd("killall ");
+	killCmd.append(PythonScriptName);
+
+	mServer = new ChildProcess(childArgs.data(), killCmd.c_str());
+}
+
+KeepModule::~KeepModule()
+{
+	delete mServer;
 }
 
 bool KeepModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
