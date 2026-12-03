@@ -1,12 +1,15 @@
 #include "Util/ChildProcess.h"
 #include <unistd.h>
 #include <signal.h>
+#include <wordexp.h>
+#include <dirent.h>
 #include <sys/wait.h>
 
 ChildProcess::ChildProcess(const char** childArgs, const char* killCmd)
 {
 	if (killCmd)
 	{
+		printf("[FORK] attempting kill\n");
 		system(killCmd);
 	}
 
@@ -18,14 +21,32 @@ ChildProcess::ChildProcess(const char** childArgs, const char* killCmd)
 	}
 	else if (mPID == 0)
 	{
+		wordexp_t p = { 0 };
+		// ~ is a per-shell feature: the os doesn't resolve it, so we must
+		const char* firstArg = childArgs[0];
+		if (*firstArg == '~')
+		{
+			printf("[FORK] resolving ~ in %s\n", firstArg);
+
+			wordexp(firstArg, &p, 0);
+
+			childArgs[0] = p.we_wordv[0];
+		}
+
 		// child process
 		printf("[FORK] running as child: ");
-
 		for(const char** arg = childArgs; *arg; ++arg)
 			printf("%s ", *arg);
 		printf("\n");
 
 		execvp(childArgs[0], (char**)childArgs);
+
+		// should only get here if error
+		wordfree(&p);
+		perror("[FORK] execvp failed");
+
+		// exit the forked thread or it will continue running main()
+		_exit(1);
 	}
 }
 
