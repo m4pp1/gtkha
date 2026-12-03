@@ -5,12 +5,14 @@
 #include <dirent.h>
 #include <sys/wait.h>
 
-ChildProcess::ChildProcess(const char** childArgs, const char* killCmd)
+ChildProcess::ChildProcess(const char** childArgs, const char* killChildName)
 {
-	if (killCmd)
+	if (killChildName)
 	{
-		printf("[FORK] attempting kill\n");
-		system(killCmd);
+		printf("[FORK] attempting kill of %s\n", killChildName);
+		pid_t pid = FindPID(killChildName);
+		if (pid != -1)
+			kill(pid, SIGKILL);
 	}
 
 	mPID = fork();
@@ -77,4 +79,49 @@ bool ChildProcess::IsRunning() const
 	}
 
 	return false;
+}
+
+pid_t ChildProcess::FindPID(const char* findName) const
+{
+	pid_t pid = -1;
+	if (DIR* dir = opendir("/proc"))
+	{
+		char buf[1024]; // arbitrarily large buffer probably enough to hold a command line
+
+		while (struct dirent* entry = readdir(dir))
+		{
+			const char* entryName = entry->d_name;
+			if (isdigit(entryName[0]))
+			{
+				bool found = false;
+
+				char path[256];
+				snprintf(path, sizeof(path), "/proc/%s/cmdline", entry->d_name);
+				
+				// note:
+				// - cmdline is a virtual file, you can't fseek(SEEK_END) & ftell() it
+				// - it contains every parameter, delimited by a \0
+				if (FILE* fin = fopen(path, "r"))
+				{
+					size_t size = fread(buf, 1, sizeof(buf), fin);
+					char* bufend = buf + size;
+					for(char* c = buf; c < bufend; c += strlen(c) + 1)
+					{
+						// if *any* parameter matches our search, we call that a success
+						if (!strcmp(c, findName))
+						{
+							pid = (pid_t)atoi(entryName);
+							found = true;
+						}
+					}
+					fclose(fin);
+				}
+
+				if (found)
+					break;
+			}
+		}
+		closedir(dir);
+	}
+	return pid;
 }

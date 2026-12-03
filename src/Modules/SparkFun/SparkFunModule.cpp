@@ -151,14 +151,14 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 
 	// TODO: some way of indicating the child task should be killed with the parent task
 	// atexit() wasn't triggered when we are killed from the debugger
-	static const char* killCmd = "killall server.py"; // not ideal being unpathed
+	static const char* pythonScript = "./scripts/sparkfun/server.py";
 
 	std::vector<const char*> childArgs;
-	childArgs.push_back("./scripts/sparkfun/server.py");
+	childArgs.push_back(pythonScript);
 	LCDEventSparkFunScriptSource::Static_AppendServerCmdline(childArgs);
 	childArgs.push_back(nullptr);
 
-	mServer = new ChildProcess(childArgs.data(), killCmd);
+	mServer = new ChildProcess(childArgs.data(), pythonScript);
 
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 

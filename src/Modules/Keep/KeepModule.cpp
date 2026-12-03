@@ -11,6 +11,7 @@ constexpr bool DynamicUpdate = true;
 // note: if we run the script via 'blah/python3 foo.py', we can't killall it by 'foo.py'
 // - which is frustrating as i can't figure out a way to put ~ into the shebang
 // - if the killall fails then we asserts inside the ui in some weird way
+const char* PythonExecutable = "~/keep/bin/python3";
 const char* PythonScriptPath = "./scripts/keep/";
 const char* PythonScriptName = "run.py";
 const char* ServerCmd = "server";
@@ -116,7 +117,7 @@ protected:
 private:
 	std::string BuildClientCmd()
 	{
-		return std::string(PythonScriptPath) + PythonScriptName + " " + ClientCmd + " ";
+		return std::string(PythonExecutable) + " " + PythonScriptPath + PythonScriptName + " " + ClientCmd + " ";
 	}
 
 	// this is slow, but it's running on a low-frequency background thread
@@ -234,14 +235,12 @@ KeepModule::KeepModule(const InitParams& initParams)
 	PythonScriptPathAndName.append(PythonScriptName);
 
 	std::vector<const char*> childArgs;
+	childArgs.push_back(PythonExecutable);
 	childArgs.push_back(PythonScriptPathAndName.c_str());
 	childArgs.push_back(ServerCmd);
 	childArgs.push_back(nullptr);
 
-	std::string killCmd("killall ");
-	killCmd.append(PythonScriptName);
-
-	mServer = new ChildProcess(childArgs.data(), killCmd.c_str());
+	mServer = new ChildProcess(childArgs.data(), PythonScriptPathAndName.c_str());
 }
 
 KeepModule::~KeepModule()
