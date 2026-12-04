@@ -20,11 +20,17 @@ public:
 
 	void Request(VoiceInputCallback* callback);
 
+	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
+	virtual void DestroyMainWindow() override;
+
 	virtual void Main_Tick() override;
 
 private:
 	static VoiceInputModule* mThis;
 	std::string mDevice;
+
+	UIMain* mUIMain = nullptr;
+	GtkWindow* mMainWindow = nullptr;
 
 	VoiceInputCallback* mCallback = nullptr;
 	GtkWidget* mDialog;

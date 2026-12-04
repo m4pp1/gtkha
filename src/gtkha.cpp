@@ -393,11 +393,6 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data)
 //
 //
 
-GtkWindow* GetMainWindow()
-{
-	return gApplicationState.mWindow;
-}
-
 int main(int argc,char** argv)
 {
 	#if 0

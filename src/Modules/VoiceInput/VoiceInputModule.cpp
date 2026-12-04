@@ -36,6 +36,18 @@ VoiceInputModule::~VoiceInputModule()
 	mThis = nullptr;
 }
 
+void VoiceInputModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	mUIMain = initMainWindowState.mUIMain;
+	mMainWindow = initMainWindowState.mWindow;
+}
+
+void VoiceInputModule::DestroyMainWindow()
+{
+	mUIMain = nullptr;
+	mMainWindow = nullptr;
+}
+
 int VoiceInputModule::Bang_Request(const char* args, Exec::TStringArray* outStrings)
 {
 	Request(&gStaticVoiceInputCallback);
@@ -47,8 +59,7 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	assert(!mCallback);
 	mCallback = callback;
 
-	extern GtkWindow* GetMainWindow(); // bad
-	GtkWindow* parent = GetMainWindow();
+	GtkWindow* parent = mMainWindow;
 
 	// https://docs.gtk.org/gtk3/class.Dialog.html
 	GtkWidget* dialog = gtk_dialog_new_with_buttons(
