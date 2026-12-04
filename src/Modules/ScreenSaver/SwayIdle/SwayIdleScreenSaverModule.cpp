@@ -50,7 +50,7 @@ public:
 			// see BaseListenServer::Listen()
 			const int enable = 1;
 			if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
-				printf("setsockopt(SO_REUSEADDR) failed");
+				perror("SwayIdle: setsockopt(SO_REUSEADDR) failed");
 
 			sockaddr_in listen_addr = { 0 };
 			listen_addr.sin_family = AF_INET;
@@ -70,17 +70,17 @@ public:
 				if (listen_result < 0)
 				{
 					Close();
-					printf("SwayIdle: listen() failed\n");
+					perror("SwayIdle: listen() failed");
 				}
-			}			
+			}
 			else
 			{
 				Close();
-				printf("SwayIdle: bind() failed\n"); // if this fails 'ps aux | grep swayidle' and cleanup mess (or wait for them to timeout)
-			}				
+				perror("SwayIdle: bind() failed"); // if this fails 'ps aux | grep swayidle' and cleanup mess (or wait for them to timeout)
+			}
 		}
 		else
-			printf("SwayIdle: socket() failed\n");
+			perror("SwayIdle: socket() failed");
 	}
 	~Server()
 	{
