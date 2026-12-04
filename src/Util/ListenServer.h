@@ -26,7 +26,7 @@ public:
 		bool ok = false;
 
 		constexpr int protocol = 0;
-		int sock = socket(AF_INET, SOCK_STREAM, protocol);
+		int sock = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, protocol);
 		if (sock > 0)
 		{
 			mListenSocket = sock;

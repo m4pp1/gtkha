@@ -42,7 +42,7 @@ public:
 		, mThread(&Server::ThreadFunc, this)
 		#endif
 	{
-		int sock = socket(AF_INET, SOCK_STREAM, /*protocol*/0);
+		int sock = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, /*protocol*/0);
 		if (sock > 0)
 		{
 			mListenSocket = sock;
@@ -51,6 +51,8 @@ public:
 			const int enable = 1;
 			if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
 				perror("SwayIdle: setsockopt(SO_REUSEADDR) failed");
+
+			// debug for socket in use: system("ss -tanp | grep 60001");
 
 			sockaddr_in listen_addr = { 0 };
 			listen_addr.sin_family = AF_INET;
