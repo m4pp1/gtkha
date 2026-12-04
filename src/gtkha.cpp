@@ -163,6 +163,17 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	if (!gApplicationState.mWindowed)
 		fullscreen = true;
 
+	// force wake the display, this has dual benefits for starting up when blanked
+	// bugs:
+	// - the first 'touch' to unblank never worked anyway, and we had to wait for it
+	//   to blank before touch would wake the display
+	// - maximize doesn't work properly and positions the window in a weird place,
+	//   despite gtk thinking the window is maximized (afaics due to labwc fakery)
+	// implementation:
+	// - !ss_unblanknow here now can work, but doesn't reliably
+	// - this is probably a bit screen-saver specific, but avoids having it in each
+	system("wlopm --on \\*");
+
 	#ifdef DEBUG_NARROW_WINDOW
 	width -= 400;
 	#endif
