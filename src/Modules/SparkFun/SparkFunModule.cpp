@@ -158,7 +158,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	LCDEventSparkFunScriptSource::Static_AppendServerCmdline(childArgs);
 	childArgs.push_back(nullptr);
 
-	mServer = new ChildProcess(childArgs.data(), pythonScript);
+	mServer = new ChildProcess("sparkfun", childArgs.data(), pythonScript);
 
 	RegisterForTick(initParams.mRefreshHandler, SparkFun_UpdateFrequency);
 
@@ -166,8 +166,7 @@ SparkFunModule::SparkFunModule(const InitParams& initParams)
 	mMedia = ModuleRegistry::Static_Find<MediaModule>();
 
 	printf("SparkFun: waiting for server\n");
-	sleep(1);
-	if (!mServer->IsRunning())
+	if (!mServer->WaitForRunning())
 	{
 		printf("SparkFun: failed to start server\n");
 		exit(1);

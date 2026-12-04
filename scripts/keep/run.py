@@ -181,7 +181,8 @@ def client(args):
 
 	file.close() # we aren't using 'with' so need to manually close
 
-	log("done")
+	if noisy:
+		log("done")
 
 # main
 args = sys.argv[1:]

@@ -381,11 +381,10 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 		nullptr
 	};
 
-	mSwayIdle = new ChildProcess(args, nullptr);
+	mSwayIdle = new ChildProcess("swayidle", args, nullptr);
 	if (mSwayIdle)
 	{
-		sleep(1);
-		if (mSwayIdle && !mSwayIdle->IsRunning())
+		if (mSwayIdle && !mSwayIdle->WaitForRunning())
 		{
 			printf("failed to start swayidle: !IsRunning()\n");
 			exit(1);

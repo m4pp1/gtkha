@@ -5,38 +5,102 @@
 #include <dirent.h>
 #include <sys/wait.h>
 
-ChildProcess::ChildProcess(const char** childArgs, const char* killChildName)
+ChildProcess::ChildProcess(const char* id, const char** childArgs, const char* killChildName)
+	: mID(id)
 {
 	if (killChildName)
 	{
-		printf("[FORK] attempting kill of %s\n", killChildName);
-		pid_t pid = FindPID(killChildName);
-		if (pid != -1)
-			kill(pid, SIGKILL);
+		printf("[FORK-%s] attempting kill of %s\n", id, killChildName);
+		while(true)
+		{
+			pid_t pid = FindPID(killChildName);
+			if (pid != -1)
+			{
+				printf("[FORK-%s] killing pid %d\n", id, pid);
+				while(true) 
+				{
+					int ret = kill(pid, SIGKILL);
+
+					constexpr useconds_t sleepMS = 100;
+					usleep(sleepMS * 1000);
+
+					if (errno == ESRCH)
+					{
+						printf("[FORK-%s] killed\n", id);
+						break;
+					}
+
+					if (ret != 0)
+					{
+						printf("[FORK-%s] kill() failed with %d: abort\n", id, ret);
+						break;
+					}
+
+					printf("[FORK-%s] retry\n", id);
+				}
+			}
+			else
+			{
+				printf("[FORK-%s] no pid found\n", id, pid);
+				break;
+			}
+		}
 	}
 
+	// we can run all python instances with -u, or just set this and it will propogate
+	setenv("PYTHONUNBUFFERED", "1", 1);
+
+	ForkChild(id, childArgs);
+	sleep(1);
+}
+
+void ChildProcess::ForkChild(const char* id, const char** childArgs)
+{
 	mPID = fork();
 	if (mPID > 0)
 	{
 		// anything we want to do in this process
-		printf("[FORK] parent launched child with pid %d\n", mPID);
+		printf("[FORK-%s] parent launched child with pid %d\n", id, mPID);
 	}
 	else if (mPID == 0)
 	{
+		printf("[FORK-%s] running as child, initial args: ", id);
+		for(const char** arg = childArgs; *arg; ++arg)
+			printf("%s ", *arg);
+		printf("\n");
+
 		wordexp_t p = { 0 };
 		// ~ is a per-shell feature: the os doesn't resolve it, so we must
 		const char* firstArg = childArgs[0];
 		if (*firstArg == '~')
 		{
-			printf("[FORK] resolving ~ in %s\n", firstArg);
+			printf("[FORK-%s] resolving ~ in %s\n", id, firstArg);
 
 			wordexp(firstArg, &p, 0);
 
 			childArgs[0] = p.we_wordv[0];
 		}
 
+#if 1
+		// wrap through prefixed_run
+		printf("[FORK-%s] building new args...\n", id);
+		std::vector<const char*> newChildArgs;
+		newChildArgs.push_back("./scripts/prefixed_run.py");
+		char childName[256];
+		sprintf(childName, "%s-%d", id, getpid());
+		newChildArgs.push_back(childName);
+		for(const char** arg = childArgs; *arg; ++arg)
+		{
+			//printf("[FORK-%s] add %s\n", id, *arg);
+			newChildArgs.push_back(*arg);
+		}
+		newChildArgs.push_back(nullptr);
+		childArgs = newChildArgs.data();
+		printf("[FORK-%s] done\n", id);
+#endif
+		
 		// child process
-		printf("[FORK] running as child: ");
+		printf("[FORK-%s] launching: ", id);
 		for(const char** arg = childArgs; *arg; ++arg)
 			printf("%s ", *arg);
 		printf("\n");
@@ -45,7 +109,9 @@ ChildProcess::ChildProcess(const char** childArgs, const char* killChildName)
 
 		// should only get here if error
 		wordfree(&p);
-		perror("[FORK] execvp failed");
+		char err[256];
+		sprintf(err, "[FORK-%s] execvp failed", id);
+		perror(err);
 
 		// exit the forked thread or it will continue running main()
 		_exit(1);
@@ -56,9 +122,22 @@ ChildProcess::~ChildProcess()
 {
 	if (mPID > 0)
 	{
-		printf("[FORK] killing child\n");
+		printf("[FORK-%s] killing child\n", mID);
 		kill(mPID, SIGKILL);
 	}
+}
+
+bool ChildProcess::WaitForRunning() const
+{
+	for(int i = 0; i < 3; i++)
+	{
+		printf("[FORK-%s]: WaitForRunning %d\n", mID, i);
+		sleep(1);
+		if (IsRunning())
+			return true;
+	}
+
+	return false;
 }
 
 bool ChildProcess::IsRunning() const
@@ -114,6 +193,15 @@ pid_t ChildProcess::FindPID(const char* findName) const
 							found = true;
 						}
 					}
+
+					if (found)
+					{
+						printf("found pid %d, string:", pid);
+						for(char* c = buf; c < bufend; c += strlen(c) + 1)
+							printf("%s ", c);
+						printf("\n");
+					}
+
 					fclose(fin);
 				}
 

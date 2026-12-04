@@ -96,7 +96,7 @@ void CEFBrowserModule::Bang_LoadURL(const char* url)
 			urlParam.c_str(),
 			nullptr
 		};
-		mChildProcess = new ChildProcess(args, nullptr);
+		mChildProcess = new ChildProcess("cef", args, nullptr);
 		mWaitingForServer = true;
 	}
 }

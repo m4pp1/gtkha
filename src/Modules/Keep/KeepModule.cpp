@@ -235,7 +235,7 @@ KeepModule::KeepModule(const InitParams& initParams)
 	childArgs.push_back(ServerCmd);
 	childArgs.push_back(nullptr);
 
-	mServer = new ChildProcess(childArgs.data(), PythonScript);
+	mServer = new ChildProcess("keep", childArgs.data(), PythonScript);
 }
 
 KeepModule::~KeepModule()
