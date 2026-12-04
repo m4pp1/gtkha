@@ -108,5 +108,5 @@ device=114
 port=6900
 
 [VoiceInput]
-# list card ids: aplay -L
-device=plughw:CARD=S3,DEV=0
+# list card ids: pactl list short sources
+device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
