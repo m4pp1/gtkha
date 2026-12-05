@@ -1,10 +1,9 @@
 #pragma once
 #include "common.h"
+#include "UI/UIDialog.h"
 #include "Modules/Module.h"
 #include "Util/Exec.h"
 #include <array>
-
-typedef struct _GtkWidget GtkWidget; // from GtkUIFactory.h
 
 class VoiceInputCallback
 {
@@ -12,7 +11,7 @@ public:
 	virtual void VoiceCallback(bool success, const char* text) = 0;
 };
 
-class VoiceInputModule : public Module
+class VoiceInputModule : public Module, public UIDialog::Callback
 {
 public:
 	VoiceInputModule(const InitParams& initParams);
@@ -33,8 +32,7 @@ private:
 	GtkWindow* mMainWindow = nullptr;
 
 	VoiceInputCallback* mCallback = nullptr;
-	GtkWidget* mDialog;
-	GtkWidget* mLabel;
+	UIDialog* mDialog = nullptr;
 	
 	FILE* mPipe = nullptr;
 	int mFileNo;
@@ -68,8 +66,6 @@ private:
 	static int Static_Bang_Request(const char* args, Exec::TStringArray* outStrings) { return mThis->Bang_Request(args, outStrings); }
 	int Bang_Request(const char* args, Exec::TStringArray* outStrings);
 
-	static void Static_Response() { mThis->Response(); }
-	void Response();
-
+	virtual void DialogCallback(int button) override;
 	void CallbackAndCleanUp(bool success);
 };

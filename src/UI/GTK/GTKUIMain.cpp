@@ -1,6 +1,7 @@
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIFactory.h"
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIDialog.h"
 #include "UI/GTK/Controls/Container/GTKUIGridContainer.h"
 #include "UI/GTK/Controls/Container/GTKUIBoxContainer.h"
 #include "UI/GTK/Controls/Container/GTKUIStackContainer.h"
@@ -173,6 +174,35 @@ public:
 		gtk_window_present(window);
 	}
 
+	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup, GtkWindow* mainWindow) override
+	{
+		assert(mainWindow);
+
+		if (mModalDialog == nullptr)
+		{
+			mModalDialog = new GTKUIDialog(setup, mainWindow, this);
+			return mModalDialog;
+		}
+
+		return nullptr;
+	}
+
+	virtual void SetDialogLabel(UIDialog* dialog, const char* text) override
+	{
+		dialog->SetLabel(text);
+	}
+
+	virtual void CloseDialog(UIDialog* dialog) override
+	{
+		assert(dialog);
+		assert(dialog == mModalDialog);
+
+		dialog->Closed();
+		delete dialog;
+
+		mModalDialog = nullptr;
+	}
+
 	virtual UIFactory* GetFactory() override
 	{
 		return mFactory;
@@ -246,6 +276,7 @@ private:
 
 private:
 	UIFactory* mFactory;
+	UIDialog* mModalDialog = nullptr;
 };
 
 UIMain* CreateUIMain()

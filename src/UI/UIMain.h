@@ -1,13 +1,13 @@
 #pragma once
 #include "common.h"
 #include "UI/UIControl.h"
+#include "UI/UIDialog.h"
 
 struct UIImage;
 class  UIFactory;
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 typedef struct _GtkWindow GtkWindow; // not ideal, but it's a step forward for SetFocus()
-
 
 class UIMain
 {
@@ -38,6 +38,11 @@ public:
 	virtual unsigned long GetWindowID(UIControl* control) = 0;
 	virtual void SendKey(UIControl* control, uint keyval) = 0;
 	virtual void SetFocus(GtkWindow* window) = 0;
+
+	// dialog interface, no queueing is implemented so call from main thread
+	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup, GtkWindow* mainWindow) = 0;
+	virtual void SetDialogLabel(UIDialog* dialog, const char* text) = 0;
+	virtual void CloseDialog(UIDialog* dialog) = 0;
 
 	virtual UIFactory* GetFactory() = 0;
 };

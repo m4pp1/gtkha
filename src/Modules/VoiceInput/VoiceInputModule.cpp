@@ -1,7 +1,8 @@
 #include "Modules/VoiceInput/VoiceInputModule.h"
+#include "UI/UIMain.h"
 #include "Util/Config/ConfigFile.h"
-#include <gtk/gtk.h> // bad: we should use the ui abstraction
 #include <fcntl.h>
+#include <unistd.h>
 
 REGISTER_MODULE_FACTORY(VoiceInput, VoiceInputModule, VoiceInputModule);
 
@@ -59,34 +60,16 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	assert(!mCallback);
 	mCallback = callback;
 
-	GtkWindow* parent = mMainWindow;
+	assert(mUIMain);
+	assert(mMainWindow);
 
-	// https://docs.gtk.org/gtk3/class.Dialog.html
-	GtkWidget* dialog = gtk_dialog_new_with_buttons(
-		"Listening...", 
-		parent, 
-		GTK_DIALOG_DESTROY_WITH_PARENT,
-		("_CANCEL"), // first_button_text
-		GTK_RESPONSE_NONE,
-		NULL);
+	UIDialog::Setup setup;
+	setup.mTitle = "Listening...";
+	setup.mButtons = UIDialog::Button_Cancel;
+	setup.mCallback = this;
+	setup.mNumLines = MaxLines;
 
-	GtkWidget* content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-
-	GtkWidget* label = gtk_label_new("");
-	gtk_widget_set_size_request(label, 500, -1);  // wide enough for the process output. gtk_label_set_width_chars() exists, but feels more fiddly
-	gtk_label_set_lines(GTK_LABEL(label), MaxLines);
-
-	g_signal_connect_swapped(dialog, "response", G_CALLBACK(Static_Response), dialog);
-
-	gtk_container_add(GTK_CONTAINER(content_area), label);
-	gtk_widget_show_all(dialog);
-
-	// prevent interaction without anything else
-	gtk_window_set_modal(GTK_WINDOW(dialog), true);
-
-	//
-	mDialog = dialog;
-	mLabel = label;
+	mDialog = mUIMain->CreateModalDialog(setup, mMainWindow);
 
 	// build command
 	std::string cmd = "./scripts/speech_to_text.sh";
@@ -174,11 +157,17 @@ void VoiceInputModule::UpdateLabel()
 		buf.append(line.mBuf);
 		buf.append("\r\n");
 	}
-	gtk_label_set_text(GTK_LABEL(mLabel), buf.c_str());
+
+	assert(mUIMain);
+	assert(mDialog);
+	mUIMain->SetDialogLabel(mDialog, buf.c_str());
 }
 
-void VoiceInputModule::Response()
+void VoiceInputModule::DialogCallback(int button)
 {
+	// caller will have deleted mDialog, clear our pointer
+	mDialog = nullptr;
+
 	// called by cancel: note that pclose() doesn't actually kill the task (but will prevent output)
 	// see https://stackoverflow.com/questions/548063/kill-a-process-started-with-popen
 	CallbackAndCleanUp(false);
@@ -202,8 +191,12 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 		result = "";
 	}
 
-	gtk_widget_destroy(mDialog);
-	mDialog = nullptr;
+	// a non-null pointer implies we are requesting close
+	if (mDialog)
+	{
+		mUIMain->CloseDialog(mDialog);
+		mDialog = nullptr;
+	}
 
 	assert(mCallback);
 	mCallback->VoiceCallback(success, result);
