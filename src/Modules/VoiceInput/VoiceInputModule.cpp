@@ -67,7 +67,7 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	setup.mTitle = "Listening...";
 	setup.mButtons = UIDialog::Button_Cancel;
 	setup.mCallback = this;
-	setup.mNumLines = MaxLines;
+	setup.mNumLines = HistoryBuffer::MaxLines;
 
 	mDialog = mUIMain->CreateModalDialog(setup, mMainWindow);
 
@@ -83,7 +83,7 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 		mFileNo = fileno(mPipe);
 		fcntl(mFileNo, F_SETFL, O_NONBLOCK);	
 	}
-	ResetLines();
+	mHistory.Reset();
 	UpdateLabel();
 }
 
@@ -91,9 +91,9 @@ void VoiceInputModule::Main_Tick()
 {
 	if (mPipe)
 	{
-		char buf[LineBufferChars + 1];
+		char buf[HistoryBuffer::LineBufferChars + 1];
 
-		ssize_t r = read(mFileNo, buf, LineBufferChars);
+		ssize_t r = read(mFileNo, buf, HistoryBuffer::LineBufferChars);
 		if (r == -1 && errno == EAGAIN)
 		{
 			// no data
@@ -105,7 +105,7 @@ void VoiceInputModule::Main_Tick()
 			buf[r] = 0;
 
 			printf("voice: {%s}\n", buf);
-			AddText(buf);
+			mHistory.Add(buf);
 			UpdateLabel();
 		}
 		else
@@ -117,46 +117,9 @@ void VoiceInputModule::Main_Tick()
 	}
 }
 
-void VoiceInputModule::AddText(const char* buffer)
-{
-	Line& lastLine = mLines[MaxLines - 1];
-	for(const char* c = buffer; *c; c++)
-	{
-		switch(*c)
-		{
-		case '\n':
-			ScrollUp();
-			break;
-		case '\r':
-			lastLine.mWrite = 0;
-			break;
-		default:
-			if (lastLine.mWrite == LineBufferChars)
-				ScrollUp();
-			lastLine.mBuf[lastLine.mWrite++] = *c;
-			break;			
-		}
-	}
-}
-
-void VoiceInputModule::ScrollUp()
-{
-	Line& lastLine = mLines[MaxLines - 1];
-	mResult = lastLine;
-
-	for(int inLine = 1; inLine < MaxLines; ++inLine)
-		mLines[inLine - 1] = mLines[inLine];
-	lastLine.Reset();
-}
-
 void VoiceInputModule::UpdateLabel()
 {
-	std::string buf; // dynamic allocation to avoid fixed buffer size: kiss
-	for(const Line& line : mLines)
-	{
-		buf.append(line.mBuf);
-		buf.append("\r\n");
-	}
+	std::string buf = mHistory.GetAll();
 
 	assert(mUIMain);
 	assert(mDialog);
@@ -184,8 +147,8 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 		success = false;
 
 	// vaguely script specific workaround for "parsing didn't fail, but we also didn't produce any output"
-	const char* result = mResult.mBuf;
-	if (success && !strlen(result))
+	std::string result = mHistory.GetLastLine();
+	if (success && !result.length())
 	{
 		success = false;
 		result = "";
@@ -199,6 +162,6 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 	}
 
 	assert(mCallback);
-	mCallback->VoiceCallback(success, result);
+	mCallback->VoiceCallback(success, result.c_str());
 	mCallback = nullptr;
 }

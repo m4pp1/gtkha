@@ -1,5 +1,6 @@
 #include "Util/Exec.h"
 #include "Util/Log.h"
+#include "Util/HistoryBuffer.h"
 #include "UI/UIMain.h"
 #include <fcntl.h>
 #include <stdlib.h>
@@ -44,6 +45,7 @@ namespace Exec
 			setup.mTitle = title;
 			setup.mButtons = UIDialog::Button_Cancel;
 			setup.mCallback = this;
+			setup.mNumLines = HistoryBuffer::MaxLines;
 
 			assert(g_uiMain);
 			assert(g_mainWindow);
@@ -85,7 +87,10 @@ namespace Exec
 						if (log)
 							printf("exec-%d: got {%s}\n", mRunContext, buf);
 						if (mDialog)
-							g_uiMain->SetDialogLabel(mDialog, buf);
+						{
+							mHistory.Add(buf);
+							g_uiMain->SetDialogLabel(mDialog, mHistory.GetAll().c_str());
+						}
 						if (outLines)
 							outLines->push_back(buf);
 					}
@@ -114,12 +119,14 @@ namespace Exec
 	private:
 		virtual void DialogCallback(int button) override
 		{
+			assert(button == UIDialog::Button_Cancel);
 			mCancelled = true;
 		}
 
 		bool mCancelled = false;
 		UIDialog* mDialog = nullptr;
 		int mRunContext;
+		HistoryBuffer mHistory;
 	};
 
 	struct Part

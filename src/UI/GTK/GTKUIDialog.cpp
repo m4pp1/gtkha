@@ -30,11 +30,22 @@ GTKUIDialog::GTKUIDialog(const Setup& setup, GtkWindow* mainWindow, UIMain* owne
 	GtkWidget* label = gtk_label_new(setup.mLabel ? setup.mLabel : "");
 	gtk_widget_set_size_request(label, setup.mLabelWidth, -1);
 	if (setup.mNumLines != -1)
+	{
+		gtk_widget_set_hexpand(label, true);
+		gtk_widget_set_vexpand(label, true);
+
+		gtk_widget_set_halign(label, GTK_ALIGN_FILL);
+		gtk_widget_set_valign(label, GTK_ALIGN_FILL);
+
+		gtk_label_set_xalign(GTK_LABEL(label), 0.0f);
+		gtk_label_set_yalign(GTK_LABEL(label), 0.0f);
+
 		gtk_label_set_lines(GTK_LABEL(label), setup.mNumLines);
+	}
 
 	g_signal_connect(dialog, "response", G_CALLBACK(Static_Response), this);
 
-	gtk_container_add(GTK_CONTAINER(content_area), label);
+	gtk_box_pack_start(GTK_BOX(content_area), label, true, true, 5);
 	gtk_widget_show_all(dialog);
 
 	// prevent interaction with anything else
