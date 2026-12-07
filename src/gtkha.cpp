@@ -33,6 +33,7 @@
 #include "Message/MessageWorker.h"
 #include "UI/GTK/GTKUIMain.h"
 #include "UI/GTK/GTKUIControl.h"
+#include "Util/Exec.h"
 #include "UnitTests.h"
 
 
@@ -231,6 +232,9 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 #else	
 	gTimerHandle = g_timeout_add_seconds(gTimerIntervalS, GtkTimerUpdate, nullptr);
 #endif
+
+	//
+	Exec::Init(uiMain, gApplicationState.mWindow);
 
 	//
 	InitMainWindowState initMainWindowState;

@@ -1,6 +1,10 @@
 #include "Util/Exec.h"
 #include "Util/Log.h"
+#include "UI/UIMain.h"
+#include <fcntl.h>
 #include <stdlib.h>
+#include <unistd.h>
+#include <atomic>
 
 // private
 namespace Exec
@@ -10,58 +14,113 @@ namespace Exec
 
 	TMap m_bangs;
 
-	int ExecToBuffer(const char* cmd, char** outBytes, size_t& outSize)
+	UIMain*         g_uiMain;
+	GtkWindow*      g_mainWindow;
+	std::atomic_int g_runContext;
+
+	void Init(UIMain* uiMain, GtkWindow* mainWindow)
 	{
-		int ret = -1;
-		*outBytes = nullptr;
-		outSize = 0;
+		g_uiMain = uiMain;
+		g_mainWindow = mainWindow;
+	}
 
-		if (FILE* pipe = popen(cmd, "r"))
+	class RunWrapper : public UIDialog::Callback
+	{
+	public:
+		RunWrapper()
 		{
-			const size_t DefaultSize = 8192;
+			mRunContext = g_runContext++;
+		}
+		~RunWrapper()
+		{
+			if (mDialog && !mCancelled)
+				g_uiMain->CloseDialog(mDialog);
+		}
 
-			char* buffer = (char*)malloc(DefaultSize);
-			size_t bufferSize = DefaultSize;
+		void OpenDialog(const char* title)
+		{
+			UIDialog::Setup setup;
 
-			size_t readSize = 0;
-			while(size_t read = fread(buffer + readSize, 1, DefaultSize, pipe))
+			setup.mTitle = title;
+			setup.mButtons = UIDialog::Button_Cancel;
+			setup.mCallback = this;
+
+			assert(g_uiMain);
+			assert(g_mainWindow);
+			mDialog = g_uiMain->CreateModalDialog(setup, g_mainWindow);
+		}
+
+		bool HasDialog() const { return mDialog != nullptr; }
+
+		int ExecToStringArray(const char* cmd, TStringArray* outLines, bool& outCancelled)
+		{
+			int ret = -1;
+			bool log = (mDialog != nullptr) || false;
+
+			if (log)
+				printf("exec-%d: running %s\n", mRunContext, cmd);
+
+			// note: elsewhere PYTHONUNBUFFERED is setenv()d
+			if (FILE* pipe = popen(cmd, "r"))
 			{
-				readSize += read;
-				if (read == DefaultSize)
+				int fileNo = fileno(pipe);
+				fcntl(fileNo, F_SETFL, O_NONBLOCK);
+
+				while(true)
 				{
-					bufferSize += DefaultSize;
-					buffer = (char*)realloc(buffer, bufferSize);
+					static constexpr size_t LineBufferChars = 256;
+					char buf[LineBufferChars + 1];
+
+					ssize_t r = read(fileNo, buf, LineBufferChars);
+					if (r == -1 && errno == EAGAIN)
+					{
+						// no data
+						//if (mDialog) printf("exec: no data\n");
+					}
+					else if (r > 0)
+					{
+						// data
+						buf[r] = 0;
+
+						if (log)
+							printf("exec-%d: got {%s}\n", mRunContext, buf);
+						if (mDialog)
+							g_uiMain->SetDialogLabel(mDialog, buf);
+						if (outLines)
+							outLines->push_back(buf);
+					}
+					else
+					{
+						// pipe closed
+						if (log)
+							printf("exec-%d: pipe closed\n", mRunContext);
+						break;
+					}
+
+					if (mCancelled)
+					{
+						outCancelled = true;
+						break;
+					}
 				}
+
+				ret = WEXITSTATUS(pclose(pipe));
 			}
+			//else printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
 
-			*outBytes = buffer;
-			outSize = readSize;
-
-			ret = WEXITSTATUS(pclose(pipe));
+			return ret;
 		}
-		//else printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
 
-		return ret;
-	}
-
-	void BufferToStringArray(const char* bytes, size_t numBytes, TStringArray& outLines)
-	{
-		const char* buf = bytes;
-		const char* bufEnd = bytes + numBytes;
-
-		while(buf < bufEnd)
+	private:
+		virtual void DialogCallback(int button) override
 		{
-			const char* end = strchr(buf, '\n');
-			if (!end)
-				end = bufEnd;
-
-			const size_t len = end - buf;
-			std::string line = std::string(buf, len);
-			outLines.push_back(line);
-
-			buf += len + 1;
+			mCancelled = true;
 		}
-	}
+
+		bool mCancelled = false;
+		UIDialog* mDialog = nullptr;
+		int mRunContext;
+	};
 
 	struct Part
 	{
@@ -141,10 +200,24 @@ void Exec::RegisterBang(const char* name, Exec::Bang bang)
 int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 {
 	int ret = 0;
-
+	
 	// split command into parts
 	std::vector<Part> parts;
 	bool allShell = Parse(cmd, parts);
+
+	// check for "!dialog title" in first part
+	RunWrapper runWrapper;
+	static std::string dialogStr = "dialog";
+	if (parts.size() && parts[0].mBang && !parts[0].mCmd.compare(0, dialogStr.length(), dialogStr))
+	{
+		const char* title = parts[0].mCmd.c_str() + dialogStr.length();
+		assert(*title == ' ');
+		title++;
+
+		runWrapper.OpenDialog(title);
+
+		parts.erase(parts.begin());
+	}
 
 	// if it's all shell, we can re-merge it back into one, to reduce our shell calls
 	if (parts.size() > 1 && allShell)
@@ -195,27 +268,16 @@ int Exec::Run(const char* cmd, bool mute, TStringArray* output)
 		}
 		else
 		{
-			if (output)
-			{
-				char* buffer;
-				size_t numRead;
-				int ret = ExecToBuffer(cmd, &buffer, numRead);
+			std::string stlcmd(cmd);
 
-				output->clear();
-				if (numRead)
-					BufferToStringArray(buffer, numRead, *output);
+			if (mute && !runWrapper.HasDialog())
+				stlcmd += " > /dev/null";
 
-				free(buffer);
-			}
-			else
-			{
-				std::string stlcmd(cmd);
+			bool cancelled = false;
+			ret = runWrapper.ExecToStringArray(stlcmd.c_str(), output, cancelled);
 
-				if (mute)
-					stlcmd += " > /dev/null";
-
-				ret = system(stlcmd.c_str());
-			}
+			if (cancelled)
+				break;
 		}
 
 		if (Noisy)
