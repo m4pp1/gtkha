@@ -98,12 +98,44 @@ public:
 						curr / 60, curr % 60);
 
 				state.mMPDText = mpdText;
-				state.mDetail = mpdState.mDetail;
 
 				const char* invalid = "\"\'";
-				for(char* c = (char*)state.mDetail.c_str(); *c; c++)
-					if (strchr(invalid, *c))
-						*c='?';
+				// both mpv and mpd return utf8
+				// - if nothing else this breaks the length calculation we do in the "%-.*s" formatting we do below
+				// - but we also get incorrect characters, because the sparkfun can't trivially render them
+				// there doesn't seem to be a simple conversion solution for all c++ versions, 
+				// (and i don't really need this to be perfect)
+				// so we'll go with the dumb option of just skipping anything outside the 7bit ascii range.
+				state.mDetail.reserve(strlen(mpdState.mDetail) + 1);
+				state.mDetail.clear();
+
+				for (const unsigned char* c = (const unsigned char*)mpdState.mDetail; *c; c++)
+				{
+					// if top bit is set, we need to parse a utf8 sequence
+					// see http://en.wikipedia.org/wiki/Utf-8#Description
+					if (*c & 0x80)
+					{
+						// skip until we get 0x80 in the top two bits
+						while(*c)
+							if (((*c & 0xc0) != 0x80))
+								c++;
+							else
+								break;
+						// note: the data in 'c' isn't going to be useful either, so skip it
+						if (*c)
+							c++;
+						// output a single '?'
+						state.mDetail.push_back('?');
+					}
+					else
+					{
+						// further processing for things we can't easily pass through via the shell
+						if (strchr(invalid, *c))
+							state.mDetail.push_back('?');
+						else
+							state.mDetail.push_back(*c);
+					}
+				}
 			}
 		}
 
