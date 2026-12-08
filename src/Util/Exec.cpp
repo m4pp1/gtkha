@@ -4,6 +4,7 @@
 #include "Util/POpenWrapper.h"
 #include "UI/UIMain.h"
 #include <atomic>
+#include <algorithm>
 
 // private
 namespace Exec
@@ -21,6 +22,69 @@ namespace Exec
 	{
 		g_uiMain = uiMain;
 		g_mainWindow = mainWindow;
+	}
+
+	// standalone class to remove buffer management from an already complicated function
+	class ExpandingBuffer
+	{
+	public:
+		ExpandingBuffer()
+			: mBufferSize(DefaultSize)
+			, mBuffer((char*)malloc(mBufferSize))
+			, mNumRead(0)
+		{
+			assert(mBuffer);
+		}
+
+		~ExpandingBuffer()
+		{
+			free(mBuffer); // note: we free the buffer, use it before we are called
+		}
+
+		void Add(const char* bytes, const size_t bytesSize)
+		{
+			if (mNumRead + bytesSize > mBufferSize)
+			{
+				mBufferSize = std::max(mBufferSize * (size_t)2, mBufferSize + bytesSize);
+				mBuffer = (char*)realloc(mBuffer, mBufferSize);
+				assert(mBuffer);
+			}
+			memcpy(mBuffer + mNumRead, bytes, bytesSize);
+			mNumRead += bytesSize;
+		}
+
+		char* GetBuffer(size_t& outSize) const
+		{
+			outSize = mNumRead;
+			return mBuffer;
+		}
+
+	private:
+		static constexpr size_t DefaultSize = 8192;
+
+		size_t mBufferSize;
+		char* mBuffer;
+		size_t mNumRead;
+	};
+
+	// note: this also strips '\n's
+	void BufferToStringArray(const char* bytes, size_t numBytes, TStringArray& outLines)
+	{
+		const char* buf = bytes;
+		const char* bufEnd = bytes + numBytes;
+
+		while(buf < bufEnd)
+		{
+			const char* end = strchr(buf, '\n');
+			if (!end)
+				end = bufEnd;
+
+			const size_t len = end - buf;
+			std::string line = std::string(buf, len);
+			outLines.push_back(line);
+
+			buf += len + 1;
+		}
 	}
 
 	class RunWrapper : public UIDialog::Callback
@@ -63,6 +127,8 @@ namespace Exec
 			// note: elsewhere PYTHONUNBUFFERED is setenv()d
 			if (POpenWrapper* openWrapper = POpenWrapper::Open(cmd))
 			{
+				ExpandingBuffer buffer;
+
 				while(true)
 				{
 					std::string strBuf;
@@ -83,7 +149,7 @@ namespace Exec
 								g_uiMain->SetDialogLabel(mDialog, mHistory.GetAll().c_str());
 							}
 							if (outLines)
-								outLines->push_back(strBuf);
+								buffer.Add(buf, strlen(buf));
 						}
 					}
 					else
@@ -100,12 +166,20 @@ namespace Exec
 					}
 				}
 				
+				if (outLines)
+				{
+					size_t size;
+					const char* bytes = buffer.GetBuffer(size);
+					BufferToStringArray(bytes, size, *outLines);
+				}
+
 				ret = openWrapper->CloseAndGetReturnCode();
 				delete openWrapper;
 			}
 
 			return ret;
 		}
+
 
 	private:
 		virtual void DialogCallback(int button) override
