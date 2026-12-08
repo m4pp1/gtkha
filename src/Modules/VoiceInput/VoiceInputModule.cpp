@@ -1,8 +1,7 @@
 #include "Modules/VoiceInput/VoiceInputModule.h"
 #include "UI/UIMain.h"
 #include "Util/Config/ConfigFile.h"
-#include <fcntl.h>
-#include <unistd.h>
+#include "Util/POpenWrapper.h"
 
 REGISTER_MODULE_FACTORY(VoiceInput, VoiceInputModule, VoiceInputModule);
 
@@ -75,43 +74,30 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	std::string cmd = "./scripts/speech_to_text.sh";
 	cmd.append(" ");
 	cmd.append(mDevice);
-	
-	// popen: https://stackoverflow.com/a/1736861
-	mPipe = popen(cmd.c_str(), "r");
-	if (mPipe != nullptr)
-	{
-		mFileNo = fileno(mPipe);
-		fcntl(mFileNo, F_SETFL, O_NONBLOCK);	
-	}
+
+	mOpenWrapper = POpenWrapper::Open(cmd.c_str());
+
 	mHistory.Reset();
 	UpdateLabel();
 }
 
 void VoiceInputModule::Main_Tick()
 {
-	if (mPipe)
+	if (mOpenWrapper)
 	{
-		char buf[HistoryBuffer::LineBufferChars + 1];
-
-		ssize_t r = read(mFileNo, buf, HistoryBuffer::LineBufferChars);
-		if (r == -1 && errno == EAGAIN)
+		std::string strBuf;
+		if (mOpenWrapper->Read(strBuf))
 		{
-			// no data
-			//printf("voice: no data\n");
-		}
-		else if (r > 0)
-		{
-			// data
-			buf[r] = 0;
-
-			printf("voice: {%s}\n", buf);
-			mHistory.Add(buf);
-			UpdateLabel();
+			if (strBuf.length())
+			{
+				const char* buf = strBuf.c_str();
+				printf("voice: {%s}\n", buf);
+				mHistory.Add(buf);
+				UpdateLabel();
+			}
 		}
 		else
 		{
-			// pipe closed
-			printf("voice: closed\n");
 			CallbackAndCleanUp(true);
 		}
 	}
@@ -138,9 +124,9 @@ void VoiceInputModule::DialogCallback(int button)
 
 void VoiceInputModule::CallbackAndCleanUp(bool success)
 {
-	int ret = WEXITSTATUS(pclose(mPipe));
-	printf("voice: pclose() return code %d\n", ret);
-	mPipe = nullptr;
+	int ret = mOpenWrapper->CloseAndGetReturnCode();
+	delete mOpenWrapper;
+	mOpenWrapper = nullptr;
 
 	// 0: ok, else: error code
 	if (ret)

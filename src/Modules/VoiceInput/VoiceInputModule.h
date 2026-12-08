@@ -5,6 +5,8 @@
 #include "Util/Exec.h"
 #include "Util/HistoryBuffer.h"
 
+class POpenWrapper;
+
 class VoiceInputCallback
 {
 public:
@@ -34,9 +36,7 @@ private:
 	VoiceInputCallback* mCallback = nullptr;
 	UIDialog* mDialog = nullptr;
 	
-	FILE* mPipe = nullptr;
-	int mFileNo;
-
+	POpenWrapper* mOpenWrapper = nullptr;
 	HistoryBuffer mHistory;
 
 	void UpdateLabel();

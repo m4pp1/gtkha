@@ -1,10 +1,8 @@
 #include "Util/Exec.h"
 #include "Util/Log.h"
 #include "Util/HistoryBuffer.h"
+#include "Util/POpenWrapper.h"
 #include "UI/UIMain.h"
-#include <fcntl.h>
-#include <stdlib.h>
-#include <unistd.h>
 #include <atomic>
 
 // private
@@ -63,40 +61,33 @@ namespace Exec
 				printf("exec-%d: running %s\n", mRunContext, cmd);
 
 			// note: elsewhere PYTHONUNBUFFERED is setenv()d
-			if (FILE* pipe = popen(cmd, "r"))
+			if (POpenWrapper* openWrapper = POpenWrapper::Open(cmd))
 			{
-				int fileNo = fileno(pipe);
-				fcntl(fileNo, F_SETFL, O_NONBLOCK);
-
 				while(true)
 				{
-					static constexpr size_t LineBufferChars = 256;
-					char buf[LineBufferChars + 1];
-
-					ssize_t r = read(fileNo, buf, LineBufferChars);
-					if (r == -1 && errno == EAGAIN)
+					std::string strBuf;
+					//if (log)
+					//	printf("break\n");
+					bool ok = openWrapper->Read(strBuf);
+					
+					const char* buf = strBuf.c_str();
+					if (ok)
 					{
-						// no data
-						//if (mDialog) printf("exec: no data\n");
-					}
-					else if (r > 0)
-					{
-						// data
-						buf[r] = 0;
-
-						if (log)
-							printf("exec-%d: got {%s}\n", mRunContext, buf);
-						if (mDialog)
+						if (strlen(buf))
 						{
-							mHistory.Add(buf);
-							g_uiMain->SetDialogLabel(mDialog, mHistory.GetAll().c_str());
+							if (log)
+								printf("exec-%d: got {%s}\n", mRunContext, buf);
+							if (mDialog)
+							{
+								mHistory.Add(buf);
+								g_uiMain->SetDialogLabel(mDialog, mHistory.GetAll().c_str());
+							}
+							if (outLines)
+								outLines->push_back(strBuf);
 						}
-						if (outLines)
-							outLines->push_back(buf);
 					}
 					else
 					{
-						// pipe closed
 						if (log)
 							printf("exec-%d: pipe closed\n", mRunContext);
 						break;
@@ -108,10 +99,10 @@ namespace Exec
 						break;
 					}
 				}
-
-				ret = WEXITSTATUS(pclose(pipe));
+				
+				ret = openWrapper->CloseAndGetReturnCode();
+				delete openWrapper;
 			}
-			//else printf("popen(%s) failed with %s\n", cmd.c_str(), strerror(errno));
 
 			return ret;
 		}
