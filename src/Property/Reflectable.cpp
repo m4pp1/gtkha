@@ -30,13 +30,14 @@ const Reflectable::TypeInfo& Reflectable::GetTypeInfo() const
 const PropertyDef* Reflectable::GetPropDefFor(const PropertyData* propBase) const
 {
 	const Reflectable::TypeInfo& data = GetTypeInfo();
-	std::string debugType = FourCC(GetType()); // concession towards terrible assert()
+	std::string debugType = FourCC(GetType());
 	int propOffset = GetPropOffset(propBase);
 
 	for(const PropertyDef& def : data.mDefs)
 		if (def.mOffset == propOffset)
 			return &def;
 
-	assert(false);
+	// check further up the callstack to determine what we're trying to bind as we don't have a name here
+	assertm(false, "attempt to bind a property of %s which has not been reflected in its (or an ancestors) Reflect() function\n", debugType.c_str());
 	return nullptr;
 }

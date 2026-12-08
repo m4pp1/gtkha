@@ -74,7 +74,7 @@ struct UIControl : Reflectable
 	bool IsA(const EControlType type) const;
 
 	bool mVisible = true;
-	bool mEnabled = true; // strictly, this means 'interactive'
+	BoolPropertyData mEnabled = BoolPropertyData(true); // strictly, this means 'interactive'
 	std::string mDebugName;
 
 	// original comment:
@@ -97,8 +97,9 @@ struct UIControl : Reflectable
 	//virtual THash GetType() const override { return 'CBAS'; } << avoid creating to keep class abstract
 	virtual void Reflect(Reflectable::TypeInfo& data) const override
 	{
-		_Add(data, "sizex", &mSizeX);
-		_Add(data, "sizey", &mSizeY);
+		_Add(data, "enabled", &mEnabled);
+		_Add(data, "sizex",   &mSizeX);
+		_Add(data, "sizey",   &mSizeY);
 	}
 
 	// it's simpler if a UIState can just hold UIControl* pointers, though the implementation may not derive these structs
