@@ -139,6 +139,6 @@ if bearer == None:
 
 streamName = args[0]
 if bearer != None and checkUser(streamName, bearer):
-    print("1")
+    sys.exit(0) # ok
 else:
-    print("0")
+    sys.exit(1) # fail
