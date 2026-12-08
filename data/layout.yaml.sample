@@ -114,10 +114,11 @@ stack:
       fillparent: false
 
       # cubilix does need loopback, as it only supports capture. startech can use playback, which we can mute
+      # i'm using the sound blaster as an actual room mic (not an input) so i don't want loopback on that
       toggle:
         label: Loopback
         checkCmd: pactl list | grep -c module-loopback
-        pressedCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={} && amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
+        pressedCmd: pactl list sources short | awk '{ print $2 }' | grep -v ".monitor" | grep -v "Sound_Blaster_Play__3" | xargs -I {} pactl load-module module-loopback latency_msec=1 source={} && amixer -c ICUSBAUDIO7D cset name="PCM Capture Source" 1
         releasedCmd: pactl unload-module module-loopback
       #button:
       #  label: fix output
