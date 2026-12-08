@@ -2,14 +2,13 @@
 #include "common.h"
 
 class UIMain;
-typedef struct _GtkWindow GtkWindow;
 
 namespace Exec
 {
 	typedef std::vector<std::string> TStringArray;
 	typedef int (*Bang)(const char* args, TStringArray* outStrings);
 
-	void Init(UIMain* uiMain, GtkWindow* mainWindow);
+	void Init(UIMain* uiMain);
 
 	// anyone old enough to remember https://en.wikipedia.org/wiki/LiteStep
 	void RegisterBang(const char* name, Bang bang);

@@ -41,6 +41,11 @@ public:
 		printf("GDK backend: %s\n", name);
 	}
 
+	virtual void SetMainWindow(GtkWindow* mainWindow) override
+	{
+		mMainWindow = mainWindow;
+	}
+
 	virtual bool ControlNeedsContainerAdd(UIControl* control) const override
 	{
 		const GtkUIControl* nativeControl = (const GtkUIControl*)control->mImpl;
@@ -174,13 +179,13 @@ public:
 		gtk_window_present(window);
 	}
 
-	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup, GtkWindow* mainWindow) override
+	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup) override
 	{
-		assert(mainWindow);
+		assert(mMainWindow);
 
 		if (mModalDialog == nullptr)
 		{
-			mModalDialog = new GTKUIDialog(setup, mainWindow, this);
+			mModalDialog = new GTKUIDialog(setup, mMainWindow, this);
 			return mModalDialog;
 		}
 
@@ -276,6 +281,7 @@ private:
 
 private:
 	UIFactory* mFactory;
+	GtkWindow* mMainWindow = nullptr;
 	UIDialog* mModalDialog = nullptr;
 };
 

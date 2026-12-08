@@ -15,13 +15,11 @@ namespace Exec
 	TMap m_bangs;
 
 	UIMain*         g_uiMain;
-	GtkWindow*      g_mainWindow;
 	std::atomic_int g_runContext;
 
-	void Init(UIMain* uiMain, GtkWindow* mainWindow)
+	void Init(UIMain* uiMain)
 	{
 		g_uiMain = uiMain;
-		g_mainWindow = mainWindow;
 	}
 
 	// standalone class to remove buffer management from an already complicated function
@@ -110,8 +108,7 @@ namespace Exec
 			setup.mNumLines = HistoryBuffer::MaxLines;
 
 			assert(g_uiMain);
-			assert(g_mainWindow);
-			mDialog = g_uiMain->CreateModalDialog(setup, g_mainWindow);
+			mDialog = g_uiMain->CreateModalDialog(setup);
 		}
 
 		bool HasDialog() const { return mDialog != nullptr; }

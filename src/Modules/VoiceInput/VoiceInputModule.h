@@ -31,7 +31,6 @@ private:
 	std::string mDevice;
 
 	UIMain* mUIMain = nullptr;
-	GtkWindow* mMainWindow = nullptr;
 
 	VoiceInputCallback* mCallback = nullptr;
 	UIDialog* mDialog = nullptr;

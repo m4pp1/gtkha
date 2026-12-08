@@ -17,6 +17,8 @@ public:
 
 	virtual void DebugLogBackend() = 0; // call from GtkActivate()
 
+	virtual void SetMainWindow(GtkWindow* mainWindow) = 0;
+
 	typedef std::vector<UIControl*> TControlArray;
 
 	virtual bool ControlNeedsContainerAdd(UIControl* control) const = 0;
@@ -40,7 +42,7 @@ public:
 	virtual void SetFocus(GtkWindow* window) = 0;
 
 	// dialog interface, no queueing is implemented so call from main thread
-	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup, GtkWindow* mainWindow) = 0;
+	virtual UIDialog* CreateModalDialog(const UIDialog::Setup& setup) = 0;
 	virtual void SetDialogLabel(UIDialog* dialog, const char* text) = 0;
 	virtual void CloseDialog(UIDialog* dialog) = 0;
 

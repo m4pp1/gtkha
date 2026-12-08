@@ -234,7 +234,8 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 #endif
 
 	//
-	Exec::Init(uiMain, gApplicationState.mWindow);
+	uiMain->SetMainWindow(gApplicationState.mWindow);
+	Exec::Init(uiMain);
 
 	//
 	InitMainWindowState initMainWindowState;

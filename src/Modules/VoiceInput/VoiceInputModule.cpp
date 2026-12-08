@@ -39,13 +39,11 @@ VoiceInputModule::~VoiceInputModule()
 void VoiceInputModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
 	mUIMain = initMainWindowState.mUIMain;
-	mMainWindow = initMainWindowState.mWindow;
 }
 
 void VoiceInputModule::DestroyMainWindow()
 {
 	mUIMain = nullptr;
-	mMainWindow = nullptr;
 }
 
 int VoiceInputModule::Bang_Request(const char* args, Exec::TStringArray* outStrings)
@@ -60,7 +58,6 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	mCallback = callback;
 
 	assert(mUIMain);
-	assert(mMainWindow);
 
 	UIDialog::Setup setup;
 	setup.mTitle = "Listening...";
@@ -68,7 +65,7 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	setup.mCallback = this;
 	setup.mNumLines = HistoryBuffer::MaxLines;
 
-	mDialog = mUIMain->CreateModalDialog(setup, mMainWindow);
+	mDialog = mUIMain->CreateModalDialog(setup);
 
 	// build command
 	std::string cmd = "./scripts/speech_to_text.sh";
