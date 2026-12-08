@@ -26,6 +26,7 @@ protected:
 
 private:
 	std::string mGetCmd;
+	bool mDebug = false;
 
 	int mLockCount = 0;
 	std::recursive_mutex mDataMutex;

@@ -171,6 +171,7 @@ stack:
           spacing: 3 # select has some extra padding/margin i can't explain
           homogenous: true
           getCmd: ./scripts/audio_output.py list
+          #debug: 1
 
           radio:
             label: Bluetooth\nspeaker
