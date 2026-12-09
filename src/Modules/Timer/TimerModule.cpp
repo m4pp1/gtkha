@@ -8,7 +8,15 @@ class TimerUILayoutNode : public UILayoutNode
 public:
 	TimerUILayoutNode()
 		: UILayoutNode()
+		, mSeconds(1 * 60)
 	{
+		mSaveSeconds= mSeconds;
+
+		#if 1 // as well as enabling the timer: fixes startup and breaks one-shot SetEnabled(false)
+		mIsTickable = true;
+		mIsDynamic = true;
+		mUpdateFrequency = 1.0f;
+		#endif
 	}
 
 	virtual THash GetType() const override { return 'LTIM'; }
@@ -17,6 +25,47 @@ public:
 protected:
 	void InternalCreateControls(UIFactory* uiFactory)
 	{
+		// Set
+		{
+			mSet.mReset = uiFactory->CreateButton();
+			mSet.mReset->mLabel = "RESET";
+			mSet.mReset->mSizeX = UIControl::Auto;
+			mSet.mReset->mSizeY = UIControl::Auto;
+
+			mSet.mPlus1 = uiFactory->CreateButton();
+			mSet.mPlus1->mLabel = "+1M";
+			mSet.mPlus1->mSizeX = UIControl::Auto;
+			mSet.mPlus1->mSizeY = UIControl::Auto;
+
+			mSet.mPlus5 = uiFactory->CreateButton();
+			mSet.mPlus5->mLabel = "+5M";
+			mSet.mPlus5->mSizeX = UIControl::Auto;
+			mSet.mPlus5->mSizeY = UIControl::Auto;
+
+			mSet.mPlus10 = uiFactory->CreateButton();
+			mSet.mPlus10->mLabel = "+10M";
+			mSet.mPlus10->mSizeX = UIControl::Auto;
+			mSet.mPlus10->mSizeY = UIControl::Auto;
+
+			UIBoxContainer::Setup setup;
+			setup.AddChild(mSet.mReset,  true,  true, 5);
+			setup.AddChild(mSet.mPlus1,  true,  true, 5);
+			setup.AddChild(mSet.mPlus5,  true,  true, 5);
+			setup.AddChild(mSet.mPlus10, true,  true, 0);
+			mSet.mFrame = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &setup);
+		}
+
+		// Run
+		{
+			mRun.mProgress = uiFactory->CreateLabel();
+			mRun.mProgress->mLabel = "PROGRESS BAR";
+
+			UIBoxContainer::Setup setup;
+			setup.AddChild(mRun.mProgress, true, true);
+			mRun.mFrame = uiFactory->CreateBoxContainer(EOrientation::Vertical, &setup);
+		}
+
+		// Main
 		mActionLabel = uiFactory->CreateLabel();
 		mText = uiFactory->CreateLabel();
 		mButton = uiFactory->CreateButton();
@@ -24,12 +73,16 @@ protected:
 		UIBoxContainer::Setup boxSetup;
 		boxSetup.AddChild(mActionLabel, true,  true,  5);
 		boxSetup.AddChild(mText,        true,  true,  5);
-		boxSetup.AddChild(mButton,      false, false);
+		boxSetup.AddChild(mSet.mFrame,  true,  true,  5);
+		boxSetup.AddChild(mRun.mFrame,  true,  true,  0);
+		boxSetup.AddChild(mButton,      true,  true);
 		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
 		vbox->mParentFill = true;
 		mPackingForParent.mFill = true;
 
 		SetMode(Mode::Set);
+		SetText();
+		SetEnabled();
 	}
 
 	void UIEvent(UIControl* control, UINodeMessage& outMessage)
@@ -39,9 +92,42 @@ protected:
 			Mode nextMode = (mMode == Mode::Set) ? Mode::Run : Mode::Set;
 			SetMode(nextMode);
 		}
+		else
+		{
+			if (control == mSet.mReset)
+				mSeconds = 0;
+			else if (control == mSet.mPlus1)
+				mSeconds += 1 * 60;
+			else if (control == mSet.mPlus5)
+				mSeconds += 5 * 60;
+			else if (control == mSet.mPlus10)
+				mSeconds += 10 * 60;
+		}
+
+		SetText();
+		SetEnabled();
 
 		// don't call Worker_HandleMessage()
 		outMessage.mChangedControl = nullptr;
+	}
+
+	virtual void Main_Tick() override
+	{
+		if (mMode == Mode::Run)
+		{
+			if (mSeconds)
+			{
+				// TODO: we can't rely on this literally being called every second
+				// we should just recalculate the timer from now - start time
+				mSeconds--;
+
+				if (mSeconds == 0)
+					Alarm();
+			}
+
+			SetText();
+			CopyUIControlToNative();
+		}
 	}
 
 private:
@@ -53,25 +139,74 @@ private:
 
 	void SetMode(Mode nextMode)
 	{
-		if (nextMode == Mode::Set)
+		bool isSet = nextMode == Mode::Set;
+		if (isSet)
 		{
-			mActionLabel->mLabel = "SET";
+			mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">SET</span>";
 			mButton->mLabel = "START";
+
+			// cancelling timer: restore saved seconds
+			mSeconds = mSaveSeconds;
 		}
 		else
 		{
-			mActionLabel->mLabel = "REMAINING";
+			mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">REMAINING</span>";
 			mButton->mLabel = "CANCEL";
+
+			// starting timer: save off mSeconds
+			mSaveSeconds = mSeconds;
 		}
 
-		mText->mLabel = "HH:MM:SS";
+		mSet.mFrame->mVisible = isSet;
+		mRun.mFrame->mVisible = !isSet;
 
 		mMode = nextMode;
 	}
 
+	void SetEnabled()
+	{
+		mButton->mEnabled.Set((mMode == Mode::Run) || (mSeconds != 0));
+	}
+
+	void SetText()
+	{
+		int s = mSeconds % 60;
+		int m = (mSeconds / 60) % 60;
+		int h = (mSeconds / 60) / 60;
+
+		char text[256];
+		sprintf(text, "<span font=\"Nimbus Sans Narrow 40\">%02d:%02d:%02d</span>", h, m, s);
+		mText->mLabel = text;
+	}
+
+	void Alarm()
+	{
+		printf("there's an alarm going on\n");
+	}
+
 	UILabel*  mActionLabel;
 	UILabel*  mText;
+
+	struct SetUI
+	{
+		UIBoxContainer* mFrame;
+
+		UIButton* mReset;
+		UIButton* mPlus1;
+		UIButton* mPlus5;
+		UIButton* mPlus10;
+	} mSet;
+
+	struct RunUI
+	{
+		UIBoxContainer* mFrame;
+
+		UILabel* mProgress;
+	} mRun;
+
 	UIButton* mButton;
+	int mSeconds;
+	int mSaveSeconds;
 
 	Mode mMode;
 };
