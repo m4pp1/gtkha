@@ -440,6 +440,19 @@ stack:
     keep:
       frequency: 60.0 # just needs rare periodic updates
 
+  linear:
+    pageName: Timer
+    pageIcon: preferences-system-time # alarm-symbolic
+    orient: horizontal
+    spacing: 10
+
+    timer:
+      # first timer
+    separator:
+      orient: horizontal
+    timer:
+      # second timer
+
 separator:
   orient: vertical
 
