@@ -297,7 +297,10 @@ struct UIContainer : UIControl
 				delete child.mPacking;
 		}
 
-		struct Packing {};
+		struct Packing
+		{
+			virtual ~Packing() = default;
+		};
 
 		struct Child
 		{

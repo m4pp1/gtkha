@@ -202,10 +202,17 @@ public:
 		assert(dialog);
 		assert(dialog == mModalDialog);
 
+		// note: delete of 'dialog' is queued inside here, so we mustn't do it here
 		dialog->Closed();
-		delete dialog;
 
+		// note: for similar reasons, clearing the pointer is technically wrong:
+		// the dialog still exists until the dialog has ticked.
 		mModalDialog = nullptr;
+	}
+
+	virtual void Tick() override
+	{
+		GTKUIDialog::Static_Tick();
 	}
 
 	virtual UIFactory* GetFactory() override

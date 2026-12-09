@@ -69,6 +69,7 @@ gboolean GtkKeyPressed(GtkWidget* self, GdkEventKey* event, gpointer user_data);
 
 struct GtkState
 {
+	UIMain* mUIMain = nullptr;
 	GtkApplication* mApp = nullptr;
 	GtkWindow* mWindow = nullptr;
 	GtkCssProvider* mProvider = nullptr;
@@ -310,6 +311,7 @@ TIMER_FUNCTION_RETURN_TYPE GtkTimerUpdate(gpointer data)
 		#endif
 
 		Layout_Tick();
+		gApplicationState.mUIMain->Tick();
 
 		#ifdef DEBUG_MEMORY
 		{
@@ -494,6 +496,7 @@ int main(int argc,char** argv)
 
 			GtkApplication* app = gtk_application_new ("org.gtk.example", flags);
 			gApplicationState.mApp = app;
+			gApplicationState.mUIMain = uiMain;
 			g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
 
 			status = g_application_run(G_APPLICATION(app), argc, argv);

@@ -46,5 +46,7 @@ public:
 	virtual void SetDialogLabel(UIDialog* dialog, const char* text) = 0;
 	virtual void CloseDialog(UIDialog* dialog) = 0;
 
+	virtual void Tick() = 0;
+
 	virtual UIFactory* GetFactory() = 0;
 };

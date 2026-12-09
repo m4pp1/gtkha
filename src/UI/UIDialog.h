@@ -22,16 +22,16 @@ public:
 
 	struct Setup
 	{
-		const char* mTitle = nullptr;    // mandatory
+		std::string mTitle;              // mandatory
 		uint        mButtons = 0;        // mandatory
 		Callback*   mCallback = nullptr;
 
-		const char* mLabel = nullptr;
 		int         mLabelWidth = 500;   // wide enough for the process output. gtk_label_set_width_chars() exists, but feels more fiddly
 		int         mNumLines = -1;
 	};
 
 	UIDialog(const Setup& setup, GtkWindow* mainWindow) {}
+	virtual ~UIDialog() = default;
 
 protected:
 	// remaining interface is only intended to be used by classes deriving UIMain
