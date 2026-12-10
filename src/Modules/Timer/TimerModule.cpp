@@ -164,6 +164,8 @@ private:
 
 			// starting timer: save off mSeconds
 			mSaveSeconds = mSeconds;
+
+			mFlash = true;
 		}
 
 		mSet.mFrame->mVisible = isSet;
@@ -194,7 +196,12 @@ private:
 		{
 			float progress = (float)mSeconds / (float)mSaveSeconds;
 			mRun.mProgress->mValue = progress;
-			mRun.mProgress->mLabel = text;
+
+			bool visible = (mSeconds > 0) || mFlash;
+			mRun.mProgress->mLabel = visible ? text : "";
+
+			if (!mSeconds)
+				mFlash = !mFlash;
 		}
 	}
 
@@ -226,6 +233,7 @@ private:
 	UIButton* mButton;
 	int mSeconds;
 	int mSaveSeconds;
+	bool mFlash;
 
 	Mode mMode;
 };
