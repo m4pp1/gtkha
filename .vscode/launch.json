@@ -57,11 +57,12 @@
                     "name": "WAYLAND_DISPLAY",
                     "value": "wayland-0"
                 },
+                // enable debug ui
                 /*{
                     "name": "GTK_DEBUG",
                     "value": "interactive"
                 },*/
-				{
+                {
                     // i think this disables acceleration, but stops corruption
                     "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
                     "value": "1"
