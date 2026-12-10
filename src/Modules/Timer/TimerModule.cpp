@@ -68,23 +68,25 @@ protected:
 		// Run
 		{
 			mRun.mProgress = uiFactory->CreateProgressBar();
-			//mRun.mProgress->mLabel = "PROGRESS BAR";
 			mRun.mProgress->mValue = 1.0f;
+			mRun.mProgress->mParentFill = true;
 
 			UIBoxContainer::Setup setup;
-			setup.AddChild(mRun.mProgress, false, false); // avoid 'expand' because gtk only fills bar in specified area
+			setup.AddChild(mRun.mProgress, true, false); // packing setup best suits progress (hell)
 			mRun.mFrame = uiFactory->CreateBoxContainer(EOrientation::Vertical, &setup);
 		}
 
 		// Main
 		mActionLabel = uiFactory->CreateLabel();
+		mActionLabel->mSizeY = ButtonHeight;
+
 		mButton = uiFactory->CreateButton();
 
 		UIBoxContainer::Setup boxSetup;
-		boxSetup.AddChild(mActionLabel, true,  true,  5);
+		boxSetup.AddChild(mActionLabel, false, false, 0);
 		boxSetup.AddChild(mSet.mFrame,  true,  true,  5);
-		boxSetup.AddChild(mRun.mFrame,  false, false, 0); // see 'expand' comment above
-		boxSetup.AddChild(mButton,      true,  true);
+		boxSetup.AddChild(mRun.mFrame,  true,  true,  5);
+		boxSetup.AddChild(mButton,      false, false);
 		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
 		vbox->mParentFill = true;
 		mPackingForParent.mFill = true;
