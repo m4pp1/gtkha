@@ -27,38 +27,48 @@ protected:
 	{
 		// Set
 		{
-			mSet.mReset = uiFactory->CreateButton();
-			mSet.mReset->mLabel = "RESET";
-			mSet.mReset->mSizeX = UIControl::Auto;
-			mSet.mReset->mSizeY = UIControl::Auto;
+			mSet.mTime = uiFactory->CreateLabel();
 
-			mSet.mPlus1 = uiFactory->CreateButton();
-			mSet.mPlus1->mLabel = "+1M";
-			mSet.mPlus1->mSizeX = UIControl::Auto;
-			mSet.mPlus1->mSizeY = UIControl::Auto;
+			UIBoxContainer* hBox;
+			{
+				mSet.mReset = uiFactory->CreateButton();
+				mSet.mReset->mLabel = "RESET";
+				mSet.mReset->mSizeX = UIControl::Auto;
+				mSet.mReset->mSizeY = UIControl::Auto;
 
-			mSet.mPlus5 = uiFactory->CreateButton();
-			mSet.mPlus5->mLabel = "+5M";
-			mSet.mPlus5->mSizeX = UIControl::Auto;
-			mSet.mPlus5->mSizeY = UIControl::Auto;
+				mSet.mPlus1 = uiFactory->CreateButton();
+				mSet.mPlus1->mLabel = "+1M";
+				mSet.mPlus1->mSizeX = UIControl::Auto;
+				mSet.mPlus1->mSizeY = UIControl::Auto;
 
-			mSet.mPlus10 = uiFactory->CreateButton();
-			mSet.mPlus10->mLabel = "+10M";
-			mSet.mPlus10->mSizeX = UIControl::Auto;
-			mSet.mPlus10->mSizeY = UIControl::Auto;
+				mSet.mPlus5 = uiFactory->CreateButton();
+				mSet.mPlus5->mLabel = "+5M";
+				mSet.mPlus5->mSizeX = UIControl::Auto;
+				mSet.mPlus5->mSizeY = UIControl::Auto;
 
-			UIBoxContainer::Setup setup;
-			setup.AddChild(mSet.mReset,  true,  true, 5);
-			setup.AddChild(mSet.mPlus1,  true,  true, 5);
-			setup.AddChild(mSet.mPlus5,  true,  true, 5);
-			setup.AddChild(mSet.mPlus10, true,  true, 0);
-			mSet.mFrame = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &setup);
+				mSet.mPlus10 = uiFactory->CreateButton();
+				mSet.mPlus10->mLabel = "+10M";
+				mSet.mPlus10->mSizeX = UIControl::Auto;
+				mSet.mPlus10->mSizeY = UIControl::Auto;
+
+				UIBoxContainer::Setup hSetup;
+				hSetup.AddChild(mSet.mReset,  true,  true, 5);
+				hSetup.AddChild(mSet.mPlus1,  true,  true, 5);
+				hSetup.AddChild(mSet.mPlus5,  true,  true, 5);
+				hSetup.AddChild(mSet.mPlus10, true,  true, 0);
+				hBox = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
+			}
+
+			UIBoxContainer::Setup vSetup;
+			vSetup.AddChild(mSet.mTime, true, true, 5);
+			vSetup.AddChild(hBox, true, true, 5);
+			mSet.mFrame = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vSetup);
 		}
 
 		// Run
 		{
 			mRun.mProgress = uiFactory->CreateProgressBar();
-			mRun.mProgress->mLabel = "PROGRESS BAR";
+			//mRun.mProgress->mLabel = "PROGRESS BAR";
 			mRun.mProgress->mValue = 1.0f;
 
 			UIBoxContainer::Setup setup;
@@ -68,12 +78,10 @@ protected:
 
 		// Main
 		mActionLabel = uiFactory->CreateLabel();
-		mText = uiFactory->CreateLabel();
 		mButton = uiFactory->CreateButton();
 
 		UIBoxContainer::Setup boxSetup;
 		boxSetup.AddChild(mActionLabel, true,  true,  5);
-		boxSetup.AddChild(mText,        true,  true,  5);
 		boxSetup.AddChild(mSet.mFrame,  true,  true,  5);
 		boxSetup.AddChild(mRun.mFrame,  false, false, 0); // see 'expand' comment above
 		boxSetup.AddChild(mButton,      true,  true);
@@ -177,12 +185,16 @@ private:
 
 		char text[256];
 		sprintf(text, "<span font=\"Nimbus Sans Narrow 40\">%02d:%02d:%02d</span>", h, m, s);
-		mText->mLabel = text;
 
-		if (mMode == Mode::Run)
+		if (mMode == Mode::Set)
+		{
+			mSet.mTime->mLabel = text;
+		}
+		else if (mMode == Mode::Run)
 		{
 			float progress = (float)mSeconds / (float)mSaveSeconds;
 			mRun.mProgress->mValue = progress;
+			mRun.mProgress->mLabel = text;
 		}
 	}
 
@@ -192,11 +204,11 @@ private:
 	}
 
 	UILabel*  mActionLabel;
-	UILabel*  mText;
 
 	struct SetUI
 	{
 		UIBoxContainer* mFrame;
+		UILabel*  mTime;
 
 		UIButton* mReset;
 		UIButton* mPlus1;

@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIHelpers.h"
 
 class GtkUILabel : public GtkUIControl
 {
@@ -45,13 +46,6 @@ public:
 
 		GtkUIControl::CopyUIControlToNative(label);
 
-		bool usePango = false;
-		if (strchr(text, '<')) 
-			usePango = true; // TODO: probably we should use a property. needs a change to Labels to read it
-
-		if (usePango) 
-			gtk_label_set_markup(GTK_LABEL(mWidget), text); // https://docs.gtk.org/Pango/pango_markup.html
-		else
-			gtk_label_set_label(GTK_LABEL(mWidget), text);
+		GTKUIHelpers::SetLabel(mWidget, text);
 	}
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIHelpers.h"
 
 // gtk also supports text, might be nicer to put the progress there
 class GtkUIProgressBar : public GtkUIControl
@@ -67,7 +68,7 @@ public:
 
 		gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(mProgressBar), uiProgressBar.mValue.Get());
 		gtk_progress_bar_set_text(GTK_PROGRESS_BAR(mProgressBar), text);
-		gtk_label_set_text(GTK_LABEL(mLabel), text);
+		GTKUIHelpers::SetLabel(mLabel, text);
 	}
 
 private:
