@@ -14,4 +14,15 @@ namespace GTKUIHelpers
 		else
 			gtk_label_set_label(GTK_LABEL(label), text);
 	}
+
+	inline GtkCssProvider* CreateAndApplyProvider(GtkWidget* widget, const char* css)
+	{
+		GtkCssProvider* provider = gtk_css_provider_new();
+
+		if (gboolean ok = gtk_css_provider_load_from_data(provider, css, strlen(css), nullptr))
+			if (GtkStyleContext* context = gtk_widget_get_style_context(widget))
+				gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+
+		return provider;
+	}
 }

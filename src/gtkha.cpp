@@ -192,7 +192,7 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 
 	g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(GtkKeyPressed), NULL);
 
-	// css
+	// global css
 	{
 		const char* css = "scale slider { min-width: 40px; min-height: 40px; }";
 		gApplicationState.mProvider = gtk_css_provider_new();//gtk_css_provider_load_from_path(provider, "gtktut01.css", NULL);

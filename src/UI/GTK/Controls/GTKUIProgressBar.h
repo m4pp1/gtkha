@@ -42,13 +42,9 @@ public:
 		// so we'll rely on the user to do this, possibly having a default, like ButtonHeight might be preferable.
 		// see also GtkUIListbox, which explicitly defaults to 80 in its code (instead of using mSizeY).
 		// also a protected helper function to create a provider might be nice
-		mProvider = gtk_css_provider_new();
 		char css[256];
 		sprintf(css, "progress, trough { min-height: %dpx; }", uiControl.mSizeY.Get());
-
-		if (gboolean ok = gtk_css_provider_load_from_data(mProvider, css, strlen(css), nullptr))
-			if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(mProgressBar)))
-				gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+		mProvider = GTKUIHelpers::CreateAndApplyProvider(mProgressBar, css);
 	}
 
 	virtual void CopyNativeToUIControl(UIControl& control) const override

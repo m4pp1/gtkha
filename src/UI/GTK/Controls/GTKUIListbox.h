@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIHelpers.h"
 
 class GtkUIListbox : public GtkUIControl
 {
@@ -29,11 +30,8 @@ public:
 			const char* css = 
 				"slider { min-width: 40px; min-height: 80px; } "\
 				"button.up { min-height: 0px; } "\
-				"button.down { min-height: 0px; } ";			
-			mProvider = gtk_css_provider_new();
-			if (gboolean ok = gtk_css_provider_load_from_data(mProvider, css, strlen(css), nullptr))
-				if (GtkStyleContext* context = gtk_widget_get_style_context(GTK_WIDGET(bar)))
-					gtk_style_context_add_provider(context, GTK_STYLE_PROVIDER(mProvider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+				"button.down { min-height: 0px; } ";	
+			mProvider = GTKUIHelpers::CreateAndApplyProvider(bar, css);
 		}
 
 		PopulateListbox(uiState);
