@@ -25,6 +25,7 @@ enum class EControlType
 	ScrollableContainer,
 	Separator,
 	WebView,
+	ProgressBar,
 };
 
 enum EAlignment
@@ -535,6 +536,25 @@ struct UIWebView : UIControl
 	BoolPropertyData mRefresh = BoolPropertyData(false); // we can't identify URL being dirtied (only changed), so add a backup flag
 };
 
+struct UIProgressBar : UIControl
+{
+	UIProgressBar() : UIControl(EControlType::ProgressBar)
+	{
+		mSizeY.Set(ButtonHeight);
+	}
+
+	virtual THash GetType() const override { return 'CPRO'; }
+	virtual void Reflect(Reflectable::TypeInfo& data) const override
+	{
+		UIControl::Reflect(data);
+		_Add(data, "value", &mValue);
+		_Add(data, "label", &mLabel);
+	}
+
+	FloatPropertyData mValue = FloatPropertyData(0.0f);
+	FixedStringPropertyData mLabel;
+};
+
 // clunky explicit polymorphism. note: IsA() is only called in asserts
 inline bool UIControl::IsA(const EControlType testType) const
 {
@@ -590,6 +610,7 @@ struct UICast
 		DEFINE_CONTROL(FrameContainer)
 		DEFINE_CONTROL(ScrollableContainer)
 		DEFINE_CONTROL(WebView)
+		DEFINE_CONTROL(ProgressBar)
 
 	#undef DEFINE_CONTROL
 	#undef DEFINE_CONTROL_FIDDLY

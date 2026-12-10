@@ -57,11 +57,12 @@ protected:
 
 		// Run
 		{
-			mRun.mProgress = uiFactory->CreateLabel();
+			mRun.mProgress = uiFactory->CreateProgressBar();
 			mRun.mProgress->mLabel = "PROGRESS BAR";
+			mRun.mProgress->mValue = 1.0f;
 
 			UIBoxContainer::Setup setup;
-			setup.AddChild(mRun.mProgress, true, true);
+			setup.AddChild(mRun.mProgress, false, false); // avoid 'expand' because gtk only fills bar in specified area
 			mRun.mFrame = uiFactory->CreateBoxContainer(EOrientation::Vertical, &setup);
 		}
 
@@ -74,7 +75,7 @@ protected:
 		boxSetup.AddChild(mActionLabel, true,  true,  5);
 		boxSetup.AddChild(mText,        true,  true,  5);
 		boxSetup.AddChild(mSet.mFrame,  true,  true,  5);
-		boxSetup.AddChild(mRun.mFrame,  true,  true,  0);
+		boxSetup.AddChild(mRun.mFrame,  false, false, 0); // see 'expand' comment above
 		boxSetup.AddChild(mButton,      true,  true);
 		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
 		vbox->mParentFill = true;
@@ -177,6 +178,12 @@ private:
 		char text[256];
 		sprintf(text, "<span font=\"Nimbus Sans Narrow 40\">%02d:%02d:%02d</span>", h, m, s);
 		mText->mLabel = text;
+
+		if (mMode == Mode::Run)
+		{
+			float progress = (float)mSeconds / (float)mSaveSeconds;
+			mRun.mProgress->mValue = progress;
+		}
 	}
 
 	void Alarm()
@@ -201,7 +208,7 @@ private:
 	{
 		UIBoxContainer* mFrame;
 
-		UILabel* mProgress;
+		UIProgressBar* mProgress;
 	} mRun;
 
 	UIButton* mButton;

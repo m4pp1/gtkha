@@ -14,6 +14,7 @@
 #ifdef USE_WEBKIT
 #include "UI/GTK/Controls/GTKUIWebView.h"
 #endif
+#include "UI/GTK/Controls/GTKUIProgressBar.h"
 
 class GtkUIFactory : public UIFactory
 {
@@ -146,6 +147,13 @@ public:
 		assertm(false, "CreateWebView() impl only exists with USE_WEBKIT");
 		return nullptr;
 	#endif
+	}
+	virtual UIProgressBar* CreateProgressBar() override
+	{
+		UIProgressBar* control = new UIProgressBar;
+		GtkUIProgressBar* native = new GtkUIProgressBar(mGlobals, *control);
+		SetupControl(control, native);
+		return control;
 	}
 
 private:

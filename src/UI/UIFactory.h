@@ -44,6 +44,7 @@ public:
 	virtual UIScrollableContainer* CreateScrollableContainer(const UIScrollableContainer::Setup* setup = nullptr) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
 	virtual UIWebView* CreateWebView() = 0;
+	virtual UIProgressBar* CreateProgressBar() = 0;
 
 protected:
 	// derived implementation are responsible for calling this after each control is created
