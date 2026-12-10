@@ -30,10 +30,10 @@ public:
 	}
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
-	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, EAlignment justify = EAlignment::Left) override
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, EAlignment justify = EAlignment::Left, const char* pangoFontDescription = nullptr) override
 	{
 		UILabel* control = new UILabel;
-		GtkUILabel* native = new GtkUILabel(mGlobals, *control, ellipsize, justify);
+		GtkUILabel* native = new GtkUILabel(mGlobals, *control, ellipsize, justify, pangoFontDescription);
 		SetupControl(control, native);
 		return control;
 	}
@@ -148,10 +148,10 @@ public:
 		return nullptr;
 	#endif
 	}
-	virtual UIProgressBar* CreateProgressBar() override
+	virtual UIProgressBar* CreateProgressBar(const char* pangoFontDescription) override
 	{
 		UIProgressBar* control = new UIProgressBar;
-		GtkUIProgressBar* native = new GtkUIProgressBar(mGlobals, *control);
+		GtkUIProgressBar* native = new GtkUIProgressBar(mGlobals, *control, pangoFontDescription);
 		SetupControl(control, native);
 		return control;
 	}

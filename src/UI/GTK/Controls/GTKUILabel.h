@@ -5,7 +5,7 @@
 class GtkUILabel : public GtkUIControl
 {
 public:
-	GtkUILabel(const GtkUIFactoryState& globals, const UILabel& uiState, UILabel::EEllipsize ellipsize, EAlignment justify = EAlignment::Left)
+	GtkUILabel(const GtkUIFactoryState& globals, const UILabel& uiState, UILabel::EEllipsize ellipsize, EAlignment justify, const char* pangoFontDescription)
 		: GtkUIControl(globals, uiState)
 	{
 		GtkWidget* widget = gtk_label_new("");
@@ -30,6 +30,9 @@ public:
 			break;
 		}
 
+		if (pangoFontDescription)
+			GTKUIHelpers::VCentreLabel(widget, pangoFontDescription);
+		
 		mWidget = widget;
 	}
 

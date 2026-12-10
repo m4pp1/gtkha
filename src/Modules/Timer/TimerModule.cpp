@@ -25,9 +25,11 @@ public:
 protected:
 	void InternalCreateControls(UIFactory* uiFactory)
 	{
+		static const char* timerFontDescription = "Nimbus Sans Narrow 40";
+
 		// Set
 		{
-			mSet.mTime = uiFactory->CreateLabel();
+			mSet.mTime = uiFactory->CreateLabel(UILabel::EEllipsize::None, EAlignment::Left, timerFontDescription);
 
 			UIBoxContainer* hBox;
 			{
@@ -67,7 +69,7 @@ protected:
 
 		// Run
 		{
-			mRun.mProgress = uiFactory->CreateProgressBar();
+			mRun.mProgress = uiFactory->CreateProgressBar(timerFontDescription);
 			mRun.mProgress->mValue = 1.0f;
 			mRun.mProgress->mParentFill = true;
 
@@ -188,11 +190,7 @@ private:
 		int h = (mSeconds / 60) / 60;
 
 		char text[256];
-		#if 1 // nimbus sans narrow has vertical alignment issues
-		sprintf(text, "<span font=\"Nimbus Sans Narrow 40\">%02d:%02d:%02d</span>", h, m, s);
-		#else
-		sprintf(text, "<span size=\"40pt\">%02d:%02d:%02d</span>", h, m, s);
-		#endif
+		sprintf(text, "%02d:%02d:%02d", h, m, s);
 
 		if (mMode == Mode::Set)
 		{

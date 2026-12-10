@@ -29,7 +29,7 @@ public:
 	void SetControlCreatedHandler(ControlCreatedHandler* handler) { mControlCreatedHandler = handler; }
 
 	// possibly we rework parameters into a hierarchy of setup structs to avoid duplication of them in implementations
-	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, EAlignment justify = EAlignment::Left) = 0;
+	virtual UILabel* CreateLabel(UILabel::EEllipsize ellipsize = UILabel::EEllipsize::None, EAlignment justify = EAlignment::Left, const char* pangoFontDescription = nullptr) = 0;
 	virtual UIButton* CreateButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
 	virtual UIToggleButton* CreateToggleButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr) = 0;
 	virtual UIRadioButton* CreateRadioButton(UIButton::EChildType childType = UIButton::EChildType::Text, const char* initial = nullptr, bool dummyInterimParent = false) = 0;
@@ -44,7 +44,7 @@ public:
 	virtual UIScrollableContainer* CreateScrollableContainer(const UIScrollableContainer::Setup* setup = nullptr) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
 	virtual UIWebView* CreateWebView() = 0;
-	virtual UIProgressBar* CreateProgressBar() = 0;
+	virtual UIProgressBar* CreateProgressBar(const char* pangoFontDescription = nullptr) = 0; // pango isn't really portable
 
 protected:
 	// derived implementation are responsible for calling this after each control is created
