@@ -188,7 +188,11 @@ private:
 		int h = (mSeconds / 60) / 60;
 
 		char text[256];
+		#if 0 // nimbus sans narrow has vertical alignment issues
 		sprintf(text, "<span font=\"Nimbus Sans Narrow 40\">%02d:%02d:%02d</span>", h, m, s);
+		#else
+		sprintf(text, "<span size=\"40pt\">%02d:%02d:%02d</span>", h, m, s);
+		#endif
 
 		if (mMode == Mode::Set)
 		{
