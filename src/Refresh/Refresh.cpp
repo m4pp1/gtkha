@@ -87,11 +87,13 @@ public:
 		// create store for this thread
 		gtk_tree_store_append(store, &mProfileIter, &rootIter);
 
+		// create store for each refreshable
 		for (RegisteredRefreshable& reg : mRefreshables)
-		{
-			// create store for refreshable
 			gtk_tree_store_append(store, &reg.mProfileIter, &mProfileIter);
-		}
+
+		// for tickables
+		for (RegisteredTickable& reg : mTickables)
+			gtk_tree_store_append(store, &reg.mProfileIter, &mProfileIter);
 	}
 
 	bool Tick(float deltaSecs)
@@ -150,13 +152,7 @@ public:
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
 
 				if (gProfileTreeStore)
-				{
-					gtk_tree_store_set(gProfileTreeStore, (GtkTreeIter*)&reg.mProfileIter,
-						PROFILE_COLUMNS::NAME, reg.mProfileName.c_str(),
-						PROFILE_COLUMNS::TIME, reg.mProfileTime,
-						-1);
-					totalTime += reg.mProfileTime;
-				}
+					totalTime += reg.Store(gProfileTreeStore);
 			}
 
 			if (gProfileTreeStore)
@@ -164,6 +160,10 @@ public:
 				char nodeName[64];
 				sprintf(nodeName, "%.02f", mFrequency);
 
+				for(RegisteredTickable& reg : mTickables)
+					totalTime += reg.Store(gProfileTreeStore);
+
+				// and a store for the thread
 				gtk_tree_store_set(gProfileTreeStore, &mProfileIter, 
 					PROFILE_COLUMNS::NAME, nodeName,
 					PROFILE_COLUMNS::TIME, totalTime,
@@ -204,8 +204,8 @@ public:
 		{
 			if (log) printf("%.02fsec: timer fired with dt %.02f\n", mFrequency, timeSinceLastMainTick);
 
-			for(Tickable* tickable : mTickables)
-				tickable->Main_Tick(timeSinceLastMainTick);
+			for(RegisteredTickable& reg : mTickables)
+				reg.mTickable->Main_Tick(timeSinceLastMainTick);
 
 			mGlobalLastMainTickTime = mGlobalTimer;
 		}
@@ -245,10 +245,13 @@ public:
 			reg.mProfileName = reg.mRefreshable->Worker_DescribeRefreshable();
 			reg.mProfileTime = inner.ManualEnd();
 		}
-		for(Tickable* tickable : mTickables)
+		for(RegisteredTickable& reg : mTickables)
 		{
-			ProfileBlock inner(std::string("tic:") + tickable->Worker_DescribeTickable(), childProfileFlags, &profile);
-			tickable->Worker_Tick();
+			ProfileBlock inner(std::string("tic:") + reg.mTickable->Worker_DescribeTickable(), childProfileFlags, &profile);
+			reg.mTickable->Worker_Tick();
+
+			reg.mProfileName = reg.mTickable->Worker_DescribeTickable();
+			reg.mProfileTime = inner.ManualEnd();
 		}
 
 		{
@@ -263,15 +266,27 @@ public:
 	}
 	virtual std::string Worker_Describe() const override { return std::string("Refresh_") + std::to_string(mFrequency); }
 
-	struct RegisteredRefreshable
+	struct Profileable
+	{
+		GtkTreeIter mProfileIter;
+		std::string mProfileName;
+		float mProfileTime = 0;
+
+		float Store(GtkTreeStore* store) const
+		{
+			gtk_tree_store_set(store, (GtkTreeIter*)&mProfileIter,
+				PROFILE_COLUMNS::NAME, mProfileName.c_str(),
+				PROFILE_COLUMNS::TIME, mProfileTime,
+				-1);
+			return mProfileTime;
+		}
+	};
+
+	struct RegisteredRefreshable : Profileable
 	{
 		Refreshable* mRefreshable;
 		Source* mSource;
 		Device* mOptionalFilter = nullptr;
-
-		GtkTreeIter mProfileIter;
-		std::string mProfileName;
-		float mProfileTime = 0;
 	};
 
 	void AddRefreshable(const RegisteredRefreshable& newReg)
@@ -286,6 +301,35 @@ public:
 		}
 
 		mRefreshables.push_back(newReg);
+	}
+
+	struct RegisteredTickable : Profileable
+	{
+		Tickable* mTickable;
+	};
+
+	void AddTickable(Tickable* tickable)
+	{
+		RegisteredTickable reg;
+		reg.mTickable = tickable;
+		mTickables.push_back(reg);
+	}
+
+	bool RemoveTickable(Tickable* tickable)
+	{
+		std::vector<RegisteredTickable>::iterator iter = mTickables.begin();
+		bool erased = false;
+		while (iter != mTickables.end())
+		{
+			if (iter->mTickable == tickable)
+			{
+				iter = mTickables.erase(iter);
+				erased = true;
+			}
+			else
+				++iter;
+		}
+		return erased;
 	}
 
 protected:
@@ -327,7 +371,7 @@ protected:
 
 	std::vector<Source*> mSources;
 	std::vector<RegisteredRefreshable> mRefreshables;
-	std::vector<Tickable*> mTickables;
+	std::vector<RegisteredTickable> mTickables;
 	
 	char mThreadName[64];
 	MessageWorker* mWorker;
@@ -444,20 +488,14 @@ void RefreshHandler::RemoveDeviceRefreshable(Refreshable* refreshable)
 void RefreshHandler::AddTickable(Tickable* tickable, const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
-	targetThread->mTickables.push_back(tickable);
+	targetThread->AddTickable(tickable);
 }
 
 void RefreshHandler::RemoveTickable(Tickable* tickable)
 {
 	for(RefreshThread* iterThread : mThreads)
-	{
-		std::vector<Tickable*>::iterator iter = std::find(iterThread->mTickables.begin(), iterThread->mTickables.end(), tickable);
-		if (iter != iterThread->mTickables.end())
-		{
-			iterThread->mTickables.erase(iter);
+		if (iterThread->RemoveTickable(tickable))
 			return;
-		}
-	}
 }
 
 MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
