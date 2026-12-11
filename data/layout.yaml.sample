@@ -53,12 +53,14 @@ stack:
       label:
         text: "Cupboard: "
       label:
+        debugid: Shelly:Cupboard
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.21/rpc | jq '.result."switch:0".apower'
 
       label:
         text: " | Work: "
       label:
+        debugid: Shelly:Work
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.35/rpc | jq '.result."switch:0".apower'
 

@@ -18,7 +18,12 @@ bool LayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	assert(hNode);	
 	mName = hNode->mName;
-	mID = hNode->mID; // for debugging
+	
+	// for debugging
+	mID = hNode->mID;
+	if (const char* debug = hNode->GetValue("debugid"))
+		mID = debug;
+
 	if (const char* alias = hNode->GetValue("alias"))
 		mAlias = alias;
 
@@ -103,7 +108,7 @@ bool LayoutNode::ContainsChild(LayoutNode* searchChild) const
 
 std::string LayoutNode::Worker_DescribeRefreshable() const
 {
-	return std::string("LN:") + FourCC(Layout_GetType());
+	return mID + std::string("-LN:") + FourCC(Layout_GetType());
 }
 
 //
