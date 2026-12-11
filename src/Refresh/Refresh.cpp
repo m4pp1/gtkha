@@ -242,7 +242,7 @@ public:
 			ProfileBlock inner(std::string("ref:") + reg.mRefreshable->Worker_DescribeRefreshable(), childProfileFlags, &profile);
 			reg.mRefreshable->Worker_Refresh();
 
-			reg.mProfileName = reg.mRefreshable->Worker_DescribeRefreshable();
+			reg.mProfileName = reg.mRefreshable->Worker_DescribeRefreshable() + "-REFRESH";
 			reg.mProfileTime = inner.ManualEnd();
 		}
 		for(RegisteredTickable& reg : mTickables)
@@ -250,7 +250,7 @@ public:
 			ProfileBlock inner(std::string("tic:") + reg.mTickable->Worker_DescribeTickable(), childProfileFlags, &profile);
 			reg.mTickable->Worker_Tick();
 
-			reg.mProfileName = reg.mTickable->Worker_DescribeTickable();
+			reg.mProfileName = reg.mTickable->Worker_DescribeTickable() + "-TICK";
 			reg.mProfileTime = inner.ManualEnd();
 		}
 
