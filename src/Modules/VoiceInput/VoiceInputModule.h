@@ -24,7 +24,7 @@ public:
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void DestroyMainWindow() override;
 
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 private:
 	static VoiceInputModule* mThis;

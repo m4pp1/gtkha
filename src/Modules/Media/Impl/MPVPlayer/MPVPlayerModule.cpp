@@ -360,7 +360,7 @@ bool MPVPlayerModule::IsConnected()
 	return (mContext != nullptr); // TODO: and initialised
 }
 
-void MPVPlayerModule::Main_Tick()
+void MPVPlayerModule::Main_Tick(float dt)
 {
 	while(true)
 	{

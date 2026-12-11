@@ -28,7 +28,7 @@ void CEFBrowserModule::InitMainWindow(const InitMainWindowState& initMainWindowS
 	printf("%p, %p\n", mStackLayoutNode, mHostLayoutNode);
 }
 
-void CEFBrowserModule::Main_Tick()
+void CEFBrowserModule::Main_Tick(float dt)
 {
 	if (mWaitingForServer)
 	{

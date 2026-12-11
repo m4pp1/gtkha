@@ -9,7 +9,7 @@ public:
 	SwayIdleScreenSaverModule(const InitParams& initParams);
 	~SwayIdleScreenSaverModule();
 
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 	virtual void HighFrequencyTick() override;
 
 	virtual bool IsBlanked() override;

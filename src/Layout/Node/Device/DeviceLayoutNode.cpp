@@ -282,7 +282,7 @@ void DeviceLayoutNode::RefreshUIFromDevice()
 //
 //
 
-void DeviceLayoutNode::Main_Tick()
+void DeviceLayoutNode::Main_Tick(float dt)
 {
 	if (mDevice->mValid) // don't update until controls have been created
 		RefreshUIFromDevice();

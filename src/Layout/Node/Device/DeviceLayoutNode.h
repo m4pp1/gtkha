@@ -29,7 +29,7 @@ protected:
 	virtual UIControl* CreateRootControl(UIMain* uiMain) override;
 	virtual bool CreateControls(UIMain* uiMain, std::vector<UIControl*>& outControls) override;
 	virtual void PostAttach() override;
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 private:
 	static void Static_DeviceCommon(void* param, UIControl* control);

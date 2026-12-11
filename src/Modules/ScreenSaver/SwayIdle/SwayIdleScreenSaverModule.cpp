@@ -220,9 +220,9 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const InitParams& initParam
 	SetEnabled(enabled);
 }
 
-void SwayIdleScreenSaverModule::Main_Tick()
+void SwayIdleScreenSaverModule::Main_Tick(float dt)
 {
-	ScreenSaverModule::Main_Tick();
+	ScreenSaverModule::Main_Tick(dt);
 
 	#ifndef THREADED_SERVER
 	if (!mTickServerInHighFrequencyTick)

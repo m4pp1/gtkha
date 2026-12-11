@@ -66,7 +66,7 @@ void SocketListenModule::InitMainWindow(const InitMainWindowState& initMainWindo
 	}
 }
 
-void SocketListenModule::Main_Tick()
+void SocketListenModule::Main_Tick(float dt)
 {
 	for(ListenServer* listen : mListens)
 		listen->ManualTick();

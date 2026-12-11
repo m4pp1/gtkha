@@ -141,7 +141,7 @@ void ScreenSaverModule::DestroyMainWindow()
 	InputEater::Done();
 }
 
-void ScreenSaverModule::Main_Tick()
+void ScreenSaverModule::Main_Tick(float dt)
 {
 	mCurInScreenSaver = IsBlanked();
 

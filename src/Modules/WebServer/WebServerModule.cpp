@@ -202,7 +202,7 @@ void WebServerModule::InitMainWindow(const InitMainWindowState& initMainWindowSt
 	}
 }
 
-void WebServerModule::Main_Tick()
+void WebServerModule::Main_Tick(float dt)
 {
 	if (mListen)
 		mListen->ManualTick();

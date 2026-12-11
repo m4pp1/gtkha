@@ -118,7 +118,7 @@ protected:
 	//
 	// Tickable
 	//
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 	//
 	// other

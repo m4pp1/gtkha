@@ -15,7 +15,7 @@ public:
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 	virtual bool IsConnected() override;
 	virtual void UpdateState() override;

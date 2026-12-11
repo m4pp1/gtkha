@@ -11,7 +11,7 @@ public:
 	CEFBrowserModule(const InitParams& initParams);
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 	virtual void DestroyMainWindow() override;
     virtual void PauseToggled() override;
 

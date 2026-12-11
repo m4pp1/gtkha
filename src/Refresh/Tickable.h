@@ -25,8 +25,8 @@ protected:
 	// worker thread: anything slow goes here
 	virtual void Worker_Tick() {}
 
-	// main thread: anything quick, or post-tick work (eg. ui update), goes here
-	virtual void Main_Tick() {}
+	// main thread: anything quick, or post-tick work (eg. ui update), goes here. dt: time since last tick
+	virtual void Main_Tick(float dt) {}
 
 private:
 	bool mRegisteredForTick = false;

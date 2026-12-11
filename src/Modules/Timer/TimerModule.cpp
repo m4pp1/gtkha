@@ -124,19 +124,21 @@ protected:
 		outMessage.mChangedControl = nullptr;
 	}
 
-	virtual void Main_Tick() override
+	virtual void Main_Tick(float dt) override
 	{
 		if (mMode == Mode::Run)
 		{
-			if (mSeconds)
+			// update high resolution value from dt
+			if (mSecondsFloat > 0)
 			{
-				// TODO: we can't rely on this literally being called every second
-				// we should just recalculate the timer from now - start time
-				mSeconds--;
+				mSecondsFloat -= dt;
 
-				if (mSeconds == 0)
+				if (mSecondsFloat <= 0)
 					Alarm();
 			}
+
+			// update value for ui
+			mSeconds = std::max((int)mSecondsFloat, 0);
 
 			SetText();
 			CopyUIControlToNative();
@@ -168,6 +170,7 @@ private:
 
 			// starting timer: save off mSeconds
 			mSaveSeconds = mSeconds;
+			mSecondsFloat = (float)mSeconds;
 
 			mFlash = true;
 		}
@@ -235,6 +238,7 @@ private:
 	} mRun;
 
 	UIButton* mButton;
+	float mSecondsFloat;
 	int mSeconds;
 	int mSaveSeconds;
 	bool mFlash;

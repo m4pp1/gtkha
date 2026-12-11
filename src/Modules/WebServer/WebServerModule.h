@@ -19,7 +19,7 @@ public:
 	virtual ~WebServerModule();
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 	void RegisterHook(WebHook* hook);
 	void UnregisterHook(WebHook* hook);

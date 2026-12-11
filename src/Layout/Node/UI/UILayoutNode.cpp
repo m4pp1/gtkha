@@ -144,7 +144,7 @@ UILayoutNode::~UILayoutNode()
 		RefreshHandler::Static_RemoveRefreshable(this);
 }
 
-void UILayoutNode::Main_Tick()
+void UILayoutNode::Main_Tick(float dt)
 {
 	RefreshComplete(nullptr, false);
 }

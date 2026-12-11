@@ -9,7 +9,7 @@ public:
 	virtual ~SocketListenModule();
 
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 private:
 	std::vector<class ListenServer*> mListens;

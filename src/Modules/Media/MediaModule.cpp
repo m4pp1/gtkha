@@ -97,7 +97,7 @@ bool MediaModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 }
 
 // https://github.com/MusicPlayerDaemon/libmpdclient/blob/master/src/example.c
-void MediaModule::Main_Tick()
+void MediaModule::Main_Tick(float dt)
 {
 	GetPlayer().UpdateState();
 }

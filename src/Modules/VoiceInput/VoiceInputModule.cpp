@@ -78,7 +78,7 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	UpdateLabel();
 }
 
-void VoiceInputModule::Main_Tick()
+void VoiceInputModule::Main_Tick(float dt)
 {
 	if (mOpenWrapper)
 	{

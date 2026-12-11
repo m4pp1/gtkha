@@ -365,7 +365,7 @@ void SparkFunModule::RefreshComplete(Device* sourceDevice, bool applyResults)
 // lcd: text
 //
 
-void SparkFunModule::Main_Tick()
+void SparkFunModule::Main_Tick(float dt)
 {
 	if (mLCDDevice)
 	{

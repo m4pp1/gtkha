@@ -46,7 +46,8 @@ public:
 		: MessageHandler()
 		, mFrequency(updateFrequency)
 		, mSecondsSinceRefresh(1000.0f) // refresh immediately!
-		, mSecondsSinceTick(mSecondsSinceRefresh)
+		, mGlobalTimer(0)
+		, mGlobalLastMainTickTime(0)
 	{
 		sprintf(mThreadName, "refresh-%.02f_secs", updateFrequency);
 		printf("starting new refresh thread: %s\n", mThreadName);
@@ -152,13 +153,18 @@ public:
 			}
 		}
 
-		mSecondsSinceTick += deltaSecs;
-		if (mSecondsSinceTick >= mFrequency)
+		const bool log = false;//(mFrequency == 1.0f);
+		mGlobalTimer += deltaSecs;
+		float timeSinceLastMainTick = (mGlobalTimer - mGlobalLastMainTickTime);
+		if (log) printf("%.02fsec: mGlobalTimer=%.02f dt=%.02f since=%.02f\n", mFrequency, mGlobalTimer, deltaSecs, timeSinceLastMainTick);
+		if (timeSinceLastMainTick >= mFrequency)
 		{
-			mSecondsSinceTick -= mFrequency;
+			if (log) printf("%.02fsec: timer fired with dt %.02f\n", mFrequency, timeSinceLastMainTick);
 
 			for(Tickable* tickable : mTickables)
-				tickable->Main_Tick();
+				tickable->Main_Tick(timeSinceLastMainTick);
+
+			mGlobalLastMainTickTime = mGlobalTimer;
 		}
 
 		return applyRefresh;
@@ -263,9 +269,11 @@ protected:
 	} mData;
 	std::mutex mDataMutex;
 
-	float mFrequency;
+	const float mFrequency;
 	float mSecondsSinceRefresh;
-	float mSecondsSinceTick;
+
+	float mGlobalTimer;
+	float mGlobalLastMainTickTime;
 
 	std::vector<Source*> mSources;
 	std::vector<RegisteredRefreshable> mRefreshables;

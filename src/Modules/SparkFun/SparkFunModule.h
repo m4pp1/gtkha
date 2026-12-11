@@ -34,7 +34,7 @@ public:
 	virtual void InitMainWindow(const InitMainWindowState& initMainWindowState) override;
 	virtual void DestroyMainWindow() override;
 
-	virtual void Main_Tick() override;
+	virtual void Main_Tick(float dt) override;
 
 	// Refreshable
 	virtual std::string Worker_DescribeRefreshable() const override { return "SparkFunModule"; }
