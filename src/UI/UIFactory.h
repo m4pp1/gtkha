@@ -45,6 +45,7 @@ public:
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
 	virtual UIWebView* CreateWebView() = 0;
 	virtual UIProgressBar* CreateProgressBar(const char* pangoFontDescription = nullptr) = 0; // pango isn't really portable
+	virtual UITreeView* CreateTreeView() = 0;
 
 protected:
 	// derived implementation are responsible for calling this after each control is created

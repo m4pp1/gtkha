@@ -5,6 +5,7 @@
 #include "Message/MessageWorker.h"
 #include "Util/JsonBuf.h"
 #include "Util/Profile.h"
+#include <gtk/gtk.h> // PROFILE_ABSTRACTION_BREAK: we'll directly manipulate the gtk model and view here
 
 //
 //
@@ -20,6 +21,15 @@ bool RefreshHandler::Debug_OnlyQueueLogging = false; // managed externally
 //
 
 RefreshHandler* RefreshHandler::gRefreshHandler;
+
+enum class PROFILE_COLUMNS
+{
+	NAME,
+	TIME,
+
+	NUM
+};
+GtkTreeStore* gProfileTreeStore = nullptr;
 
 //
 //
@@ -72,6 +82,18 @@ public:
 		assert(mTickables.size() == 0);
 	}
 
+	void ProfilerInit(GtkTreeStore* store, GtkTreeIter& rootIter)
+	{
+		// create store for this thread
+		gtk_tree_store_append(store, &mProfileIter, &rootIter);
+
+		for (RegisteredRefreshable& reg : mRefreshables)
+		{
+			// create store for refreshable
+			gtk_tree_store_append(store, &reg.mProfileIter, &mProfileIter);
+		}
+	}
+
 	bool Tick(float deltaSecs)
 	{
 		uint profileFlags = ((RefreshHandler::Debug_PerFrameLogging) ? 0 : ProfileBlock::Flag_Mute) | ProfileBlock::Flag_NoLineBreak;
@@ -98,6 +120,7 @@ public:
 			if (RefreshHandler::Debug_OnlyStateChangeLogging)
 				printf("Msg: Refresh %s\n", applyResults ? "applying" : "skip apply - messages pending");
 
+			float totalTime = 0;
 			for (const RegisteredRefreshable& reg : mRefreshables)
 			{
 				Device* sourceDevice = nullptr;
@@ -125,6 +148,26 @@ public:
 					sourceDevice->PreRefresh();
 					
 				reg.mRefreshable->RefreshComplete(sourceDevice, applyResults && pass);
+
+				if (gProfileTreeStore)
+				{
+					gtk_tree_store_set(gProfileTreeStore, (GtkTreeIter*)&reg.mProfileIter,
+						PROFILE_COLUMNS::NAME, reg.mProfileName.c_str(),
+						PROFILE_COLUMNS::TIME, reg.mProfileTime,
+						-1);
+					totalTime += reg.mProfileTime;
+				}
+			}
+
+			if (gProfileTreeStore)
+			{
+				char nodeName[64];
+				sprintf(nodeName, "%.02f", mFrequency);
+
+				gtk_tree_store_set(gProfileTreeStore, &mProfileIter, 
+					PROFILE_COLUMNS::NAME, nodeName,
+					PROFILE_COLUMNS::TIME, totalTime,
+					-1);
 			}
 
 			for(Device* device : mData.mNewDevices)
@@ -198,6 +241,9 @@ public:
 		{
 			ProfileBlock inner(std::string("ref:") + reg.mRefreshable->Worker_DescribeRefreshable(), childProfileFlags, &profile);
 			reg.mRefreshable->Worker_Refresh();
+
+			reg.mProfileName = reg.mRefreshable->Worker_DescribeRefreshable();
+			reg.mProfileTime = inner.ManualEnd();
 		}
 		for(Tickable* tickable : mTickables)
 		{
@@ -222,6 +268,10 @@ public:
 		Refreshable* mRefreshable;
 		Source* mSource;
 		Device* mOptionalFilter = nullptr;
+
+		GtkTreeIter mProfileIter;
+		std::string mProfileName;
+		float mProfileTime = 0;
 	};
 
 	void AddRefreshable(const RegisteredRefreshable& newReg)
@@ -281,6 +331,8 @@ protected:
 	
 	char mThreadName[64];
 	MessageWorker* mWorker;
+
+	GtkTreeIter mProfileIter;
 };
 
 //
@@ -412,6 +464,54 @@ MessageWorker* RefreshHandler::GetWorker(const float updateFrequency)
 {
 	RefreshThread* targetThread = FindOrCreateThreadForUpdateFrequency(updateFrequency);
 	return targetThread->mWorker;
+}
+
+void RefreshHandler::Static_ProfilerInit(GtkWidget* treeViewWidget)
+{
+	// create store (aka model)
+	assert(!gProfileTreeStore);
+	gProfileTreeStore = gtk_tree_store_new(
+		(gint)PROFILE_COLUMNS::NUM,
+		G_TYPE_STRING,  // NAME
+		G_TYPE_FLOAT    // TIME
+	);
+
+	// create root
+	GtkTreeIter rootIter;
+	gtk_tree_store_append(gProfileTreeStore, &rootIter, NULL);
+	gtk_tree_store_set(gProfileTreeStore, &rootIter, 
+		PROFILE_COLUMNS::NAME, "root",
+		PROFILE_COLUMNS::TIME, 0.0f,
+		-1);
+
+	// create threads (and their refreshables) as children of root
+	for(RefreshThread* thread : gRefreshHandler->mThreads)
+		thread->ProfilerInit(gProfileTreeStore, rootIter);
+
+	// create columns
+	GtkCellRenderer* renderer;
+	renderer = gtk_cell_renderer_text_new();
+#if 0	
+	gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(treeViewWidget), -1, "Name", renderer, "text", PROFILE_COLUMNS::NAME, NULL);
+#else
+	GtkTreeViewColumn* column = gtk_tree_view_column_new_with_attributes("Name", renderer, "text", PROFILE_COLUMNS::NAME, NULL);
+	gtk_tree_view_column_set_sizing(column, GTK_TREE_VIEW_COLUMN_GROW_ONLY);
+	gtk_tree_view_insert_column(GTK_TREE_VIEW(treeViewWidget), column, -1);
+#endif
+
+	renderer = gtk_cell_renderer_text_new();
+	gtk_tree_view_insert_column_with_attributes(GTK_TREE_VIEW(treeViewWidget), -1, "Time", renderer, "text", PROFILE_COLUMNS::TIME, NULL);
+
+	// set model
+	gtk_tree_view_set_model(GTK_TREE_VIEW(treeViewWidget), GTK_TREE_MODEL(gProfileTreeStore));
+
+	// just expand root
+	GtkTreePath* path = gtk_tree_path_new_first();
+	gtk_tree_view_expand_row(GTK_TREE_VIEW(treeViewWidget), path, FALSE);
+	gtk_tree_path_free(path);
+
+	// release: treeview holds a reference
+	g_object_unref(gProfileTreeStore);
 }
 
 bool RefreshHandler::Static_Tick(float deltaSecs)

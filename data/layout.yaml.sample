@@ -453,6 +453,14 @@ stack:
     timer:
       # second timer
 
+  linear:
+    .ifDef: profile
+    pageName: Profile
+    pageIcon: dialog-warning
+
+    treeview:
+      alias: profiletreeview
+
 separator:
   orient: vertical
 

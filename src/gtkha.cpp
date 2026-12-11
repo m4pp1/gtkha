@@ -27,6 +27,7 @@
 #include "Refresh/Refresh.h"
 #include "Layout/Layout.h"
 #include "Layout/Node/Device/DeviceLayoutNode.h"
+#include "Layout/Node/UI/Control/TreeViewUILayoutNode.h" // PROFILE_ABSTRACTION_BREAK: node lookup
 #include "Property/PropertyBinding.h"
 #include "Modules/Module.h"
 #include "Message/MessageDebug.h"
@@ -79,7 +80,8 @@ struct GtkState
 
 constexpr guint gTimerIntervalS = 1;
 constexpr bool  gTimerDebugExceedTimer = false;
-constexpr bool  gProfileSpam = false; // our own profiling
+constexpr bool  gProfileSpam = false; // our own profiling: to tty
+constexpr bool  gProfileOSD = true; // our own profiling: to window
 constexpr bool  gTimerSpam = false; // show how frequently we are updated (to debug how stable 'everything else' is)
 constexpr bool  gTimerWarn = true; // imo you'd be mad to turn this off
 
@@ -248,6 +250,16 @@ static void GtkActivate(GtkApplication* app, gpointer user_data)
 	initMainWindowState.mFullScreen = fullscreen;
 
 	ModuleRegistry::Static_InitMainWindow(initMainWindowState);//ScreenSaver::Static_Init(gApplicationState.mWindow);
+
+	// PROFILE_ABSTRACTION_BREAK: hackery to set up the gtk profile window
+	if (gProfileOSD)
+	{
+		TreeViewUILayoutNode* treeViewLayoutNode = (TreeViewUILayoutNode*)Layout_Search("profiletreeview");
+		assert(treeViewLayoutNode);
+		UITreeView* treeViewControl = treeViewLayoutNode->GetTreeViewControl();
+		GtkWidget* treeViewWidget = uiMain->HackGetWidget(treeViewControl);
+		RefreshHandler::Static_ProfilerInit(treeViewWidget);
+	}
 
 	printf("end of GtkActivate\n");
 }
@@ -450,6 +462,7 @@ int main(int argc,char** argv)
 			tests.Run();
 		}
 		#else
+		Defines::Register("profile", gProfileOSD);
 		RefreshHandler::Debug_PerFrameLogging = gProfileSpam;
 		RefreshHandler::Debug_OnlyStateChangeLogging = MessageLoggingEnabled;
 		RefreshHandler::Debug_OnlyQueueLogging = gTimerSpam;
