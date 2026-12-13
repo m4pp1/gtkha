@@ -1,5 +1,7 @@
 #!/bin/bash
-cd "$(dirname "$0")"
+set -x
+REALNAME=$(readlink -f $0) # resolve symlinks
+cd "$(dirname "$REALNAME")"
 
 # to run on desktop startup see https://forums.raspberrypi.com/viewtopic.php?t=314455 (eg. create ~/.config/autostart/gtkha.desktop)
 

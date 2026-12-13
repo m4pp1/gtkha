@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=gtkha
+Comment=Mappy's GTK Home Assistant
+Exec=gtkha.sh
+Categories=Development;
