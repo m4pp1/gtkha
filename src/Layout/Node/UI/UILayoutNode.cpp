@@ -12,6 +12,7 @@
 #include "Layout/Node/UI/Control/SliderUILayoutNode.h"
 #include "Layout/Node/UI/Control/SelectUILayoutNode.h"
 #include "Layout/Node/UI/Control/ImageUILayoutNode.h"
+#include "Layout/Node/UI/Control/TreeViewUILayoutNode.h"
 #include "Layout/Node/UI/Compound/LabelSliderUILayoutNode.h"
 #include "Layout/Node/UI/Compound/ToggleSliderUILayoutNode.h"
 #include "Layout/Node/UI/Compound/BasicDeviceUILayoutNode.h"
@@ -28,9 +29,6 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 {
 	if (!LayoutNode::Load(hNode, init))
 		return false;
-
-	// store an identifiable origin of where this node was created
-	mFileAndLine = hNode->GetID();
 
 	// pass 1: standard parsing and gather mandatoryViolations
 	std::vector<PropertyDef> mandatoryViolations;
@@ -88,11 +86,6 @@ bool UILayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
 		}
 	assert(!error);
 	return (error == false);
-}
-
-std::string UILayoutNode::Worker_DescribeRefreshable() const
-{
-	return mFileAndLine + "-" + LayoutNode::Worker_DescribeRefreshable();
 }
 
 void UILayoutNode::RegisterForRefresh(RefreshHandler& refresh)
@@ -425,6 +418,8 @@ bool UILayoutNode::Static_PrivateCreate(const HNode* hNode, LayoutNode* parentLa
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<SelectUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ImageUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<ImageUILayoutNode>(hNode, *init);
+	else if (hNode->mName == TreeViewUILayoutNode::Static_GetNodeName())
+		ret = bTest ? nullptr : parentLayoutNode->CreateChild<TreeViewUILayoutNode>(hNode, *init);
 	else if (hNode->mName == LabelSliderUILayoutNode::Static_GetNodeName())
 		ret = bTest ? nullptr : parentLayoutNode->CreateChild<LabelSliderUILayoutNode>(hNode, *init);
 	else if (hNode->mName == ToggleSliderUILayoutNode::Static_GetNodeName())

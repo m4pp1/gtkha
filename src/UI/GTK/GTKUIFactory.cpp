@@ -15,6 +15,7 @@
 #include "UI/GTK/Controls/GTKUIWebView.h"
 #endif
 #include "UI/GTK/Controls/GTKUIProgressBar.h"
+#include "UI/GTK/Controls/GTKUITreeView.h"
 
 class GtkUIFactory : public UIFactory
 {
@@ -105,10 +106,10 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) override
+	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup, bool snapTransition = false) override
 	{
 		UIStackContainer* control = new UIStackContainer;
-		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control);
+		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control, snapTransition);
 		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
@@ -152,6 +153,14 @@ public:
 	{
 		UIProgressBar* control = new UIProgressBar;
 		GtkUIProgressBar* native = new GtkUIProgressBar(mGlobals, *control, pangoFontDescription);
+		SetupControl(control, native);
+		return control;
+	}
+
+	virtual UITreeView* CreateTreeView() override
+	{
+		UITreeView* control = new UITreeView;
+		GtkUITreeView* native = new GtkUITreeView(mGlobals, *control);
 		SetupControl(control, native);
 		return control;
 	}

@@ -8,6 +8,7 @@ class  UIFactory;
 
 typedef struct _GdkPixbuf GdkPixbuf; // TODO: #pixbuf obviously not very portable
 typedef struct _GtkWindow GtkWindow; // not ideal, but it's a step forward for SetFocus()
+typedef struct _GtkWidget GtkWidget;
 
 class UIMain
 {
@@ -36,6 +37,9 @@ public:
 	virtual void CopyToImage(UIImage& image, GdkPixbuf* pixBuf) = 0;
 	virtual void StackSetPageIndex(UIStackContainer& stack, int pageIndex) = 0;
 	virtual void DebugLogDimensions(UIControl* control) = 0;
+
+	// pure filth: for violating gtk abstraction
+	virtual GtkWidget* HackGetWidget(UIControl* control) = 0;
 
 	virtual unsigned long GetWindowID(UIControl* control) = 0;
 	virtual void SendKey(UIControl* control, uint keyval) = 0;

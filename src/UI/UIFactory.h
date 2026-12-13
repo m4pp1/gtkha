@@ -39,12 +39,13 @@ public:
 	virtual UIImage* CreateImage() = 0;
 	virtual UIBoxContainer* CreateBoxContainer(EOrientation orientation, const UIBoxContainer::Setup* setup = nullptr) = 0; // note: setup will be deleted once layout is complete
 	virtual UIGridContainer* CreateGridContainer(const UIGridContainer::Setup* setup = nullptr) = 0;
-	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup = nullptr) = 0;
+	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup = nullptr, bool snapTransition = false) = 0;
 	virtual UIFrameContainer* CreateFrameContainer(const UIFrameContainer::Setup* setup = nullptr) = 0;
 	virtual UIScrollableContainer* CreateScrollableContainer(const UIScrollableContainer::Setup* setup = nullptr) = 0;
 	virtual UISeparator* CreateSeparator(EOrientation orientation) = 0;
 	virtual UIWebView* CreateWebView() = 0;
 	virtual UIProgressBar* CreateProgressBar(const char* pangoFontDescription = nullptr) = 0; // pango isn't really portable
+	virtual UITreeView* CreateTreeView() = 0;
 
 protected:
 	// derived implementation are responsible for calling this after each control is created

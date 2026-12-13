@@ -26,6 +26,7 @@ enum class EControlType
 	Separator,
 	WebView,
 	ProgressBar,
+	TreeView,
 };
 
 enum EAlignment
@@ -555,6 +556,14 @@ struct UIProgressBar : UIControl
 	FixedStringPropertyData mLabel;
 };
 
+// for now this is just a shell and we'll manage it externally
+struct UITreeView : UIControl
+{
+	UITreeView() : UIControl(EControlType::TreeView) {}
+
+	virtual THash GetType() const override { return 'CTRE'; }
+};
+
 // clunky explicit polymorphism. note: IsA() is only called in asserts
 inline bool UIControl::IsA(const EControlType testType) const
 {
@@ -611,6 +620,7 @@ struct UICast
 		DEFINE_CONTROL(ScrollableContainer)
 		DEFINE_CONTROL(WebView)
 		DEFINE_CONTROL(ProgressBar)
+		DEFINE_CONTROL(TreeView)
 
 	#undef DEFINE_CONTROL
 	#undef DEFINE_CONTROL_FIDDLY

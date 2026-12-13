@@ -1,0 +1,37 @@
+#
+# modules to load
+# (arguably should strictly be in the layout files, as layout will instantiate devices created by sources, created by modules)
+#
+
+[modules]
+VoiceInput=
+
+#Media=MPDPlayer,MPDDatabase
+Media=MPVPlayer,SubsonicDatabase
+
+OpenMeteo=
+Calendar=
+SocketListen=
+
+SwayIdleScreenSaver=
+
+Keep=
+Timer=
+
+#
+# per-module config sections
+#
+
+[Media]
+root=/mnt/music
+
+[SocketListen]
+# check red clear, if it is continue command chain
+60069=!sf_flipped_get_bool sfButton 111 flag && !stack_setpage Camera && !ss_unblanknow && !sf_set sfButton 112 flag 1
+
+[WebServer]
+port=6900
+
+[VoiceInput]
+# list card ids: pactl list short sources
+device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo

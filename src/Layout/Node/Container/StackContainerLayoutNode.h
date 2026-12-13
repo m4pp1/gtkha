@@ -10,6 +10,7 @@ public:
 
 	StackContainerLayoutNode();
 	~StackContainerLayoutNode();
+	virtual bool Load(const HNode* hNode, const LayoutNodeInitData& init) override;
 
 	static constexpr int Layout_NodeType = 'STAK';
 	virtual int Layout_GetType() const override { return Layout_NodeType; }
@@ -42,6 +43,7 @@ private:
 		LayoutNode* mLayoutNode = nullptr;
 	};
 	std::vector<PageData> mPageData;
+	bool mSnapTransition = false;
 
 	std::vector<PageChangedCallback*> mPageChangedCallbacks;
 

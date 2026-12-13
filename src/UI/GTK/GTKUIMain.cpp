@@ -147,10 +147,15 @@ public:
 		native->DebugLogDimensions();
 	}
 
-	virtual unsigned long GetWindowID(UIControl* control) override
+	GtkWidget* GetWidgetForControl(UIControl* control)
 	{
 		GtkUIControl* native = (GtkUIControl*)control->mImpl;
-		GtkWidget* gtkWidget = native->GetWidget();
+		return native->GetWidget();
+	}
+
+	virtual unsigned long GetWindowID(UIControl* control) override
+	{
+		GtkWidget* gtkWidget = GetWidgetForControl(control);
 
 		// ensure widget is realized before we call gtk_widget_get_window()
 		// otherwise we'll definitely get null
@@ -161,6 +166,11 @@ public:
 			return GDK_WINDOW_XID(gdkWindow);
 
 		return -1;
+	}
+
+	virtual GtkWidget* HackGetWidget(UIControl* control) override
+	{
+		return GetWidgetForControl(control);
 	}
 
 	// when a browser is up this can seems to cause cycles in GtkKeyPressed()
