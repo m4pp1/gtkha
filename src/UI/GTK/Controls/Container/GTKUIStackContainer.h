@@ -5,7 +5,7 @@
 class GtkUIStackContainer : public GtkUIContainer
 {
 public:
-	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState)
+	GtkUIStackContainer(const GtkUIFactoryState& globals, const UIStackContainer& uiState, bool snapTransition)
 		: GtkUIContainer(globals, uiState)
 	{
 		//GtkWidget* attachParent = (GtkWidget*)globals.mAttachParent.mData; // normally attachment would be done in ApplyLayout() - for now, match original code
@@ -17,7 +17,9 @@ public:
 		// stack: afaics one uber high page which the sidebar scrolls to individual pages of
 		mStack = gtk_stack_new();
 		assert(mStack);
-		gtk_stack_set_transition_type(GTK_STACK(mStack), GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN);
+
+		GtkStackTransitionType transition = snapTransition ? GTK_STACK_TRANSITION_TYPE_NONE : GTK_STACK_TRANSITION_TYPE_SLIDE_UP_DOWN;
+		gtk_stack_set_transition_type(GTK_STACK(mStack), transition);
 
 		// the stack selects children, so put it inside a scrollable (it should be a child of rscroll)
 		GtkWidget* rscroll = gtk_scrolled_window_new(nullptr, nullptr);

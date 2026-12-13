@@ -1,5 +1,6 @@
 stack:
   alias: stack
+  #snap: 1
   linear:
     pageName: Lights
     pageIcon: "dialog-information"

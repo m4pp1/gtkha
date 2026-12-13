@@ -41,6 +41,16 @@ StackContainerLayoutNode::~StackContainerLayoutNode()
 	gThis = nullptr;
 }
 
+bool StackContainerLayoutNode::Load(const HNode* hNode, const LayoutNodeInitData& init)
+{
+	if (!LayoutNode::Load(hNode, init))
+		return false;
+
+	hNode->GetBool("snap", mSnapTransition);
+
+	return true;
+}
+
 // provide root control with a callback
 // - this could have been accomplished by deriving UIControl instead, 
 //   but containers behave quite differently to UIControls
@@ -54,7 +64,7 @@ UIControl* StackContainerLayoutNode::CreateRootControl(UIMain* uiMain)
 	UIFactory* uiFactory = gUIMain->GetFactory();
 	uiFactory->PushCallbackData(callbackData);
 
-	UIStackContainer* container = uiMain->GetFactory()->CreateStackContainer();
+	UIStackContainer* container = uiMain->GetFactory()->CreateStackContainer(nullptr, mSnapTransition);
 
 	uiFactory->PopCallbackData();
 

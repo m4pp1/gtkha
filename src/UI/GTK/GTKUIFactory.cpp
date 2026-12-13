@@ -106,10 +106,10 @@ public:
 		SetupControl(control, native);
 		return control;
 	}
-	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup) override
+	virtual UIStackContainer* CreateStackContainer(const UIStackContainer::Setup* setup, bool snapTransition = false) override
 	{
 		UIStackContainer* control = new UIStackContainer;
-		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control);
+		GtkUIStackContainer* native = new GtkUIStackContainer(mGlobals, *control, snapTransition);
 		if (setup) native->ContainerApply(*control, *setup);
 		SetupControl(control, native);
 		return control;
