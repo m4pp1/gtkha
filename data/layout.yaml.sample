@@ -447,12 +447,13 @@ stack:
     pageName: Timer
     pageIcon: preferences-system-time # alarm-symbolic
     orient: horizontal
+    homogenous: true # regardless of any nodes beneath, we want these all children to be the same size
     spacing: 10
 
     timer:
       # first timer
-    separator:
-      orient: horizontal
+    #separator: # just remove this, otherwise it'll expand regardless of what we set (unless we add fancy GtkSizeGroup stuff)
+    #  orient: horizontal
     timer:
       # second timer
 
