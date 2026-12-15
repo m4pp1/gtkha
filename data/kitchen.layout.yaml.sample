@@ -75,3 +75,21 @@ stack:
 
     treeview:
       alias: profiletreeview
+
+    # as this doesn't have a gutter, i'll kludge the screensaver stuff in here for now
+    linear:
+    orient: horizontal
+
+      # https://wiki.archlinux.org/title/Display_Power_Management_Signaling
+      toggle:
+        label: Screen\nsaver
+        sizex: 64
+        checkCmd: "!ss_is_enabled"
+        pressedCmd: "!ss_enable"
+        releasedCmd: "!ss_disable"
+
+      button:
+        label: Blank\nnow
+        sizex: 64
+        clickCmd: !ss_blanknow
+        #clickCmd: !voice_request
