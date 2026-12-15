@@ -1,5 +1,8 @@
 #include "Modules/Timer/TimerModule.h"
 #include "Layout/Node/UI/UILayoutNode.h"
+#include "Util/Config/ConfigFile.h"
+#include "Util/POpenWrapper.h"
+#include <cmath>
 
 REGISTER_MODULE_FACTORY(Timer, TimerModule, TimerModule);
 
@@ -8,6 +11,7 @@ class TimerUILayoutNode : public UILayoutNode
 public:
 	TimerUILayoutNode()
 		: UILayoutNode()
+		//, mSeconds(5)
 		, mSeconds(1 * 60)
 	{
 		mSaveSeconds= mSeconds;
@@ -19,6 +23,15 @@ public:
 		#endif
 
 		mPackingForParent.mFill = true;
+	}
+	~TimerUILayoutNode()
+	{
+		StopAlarm();
+	}
+
+	void SetModule(TimerModule* module)
+	{
+		mModule = module;
 	}
 
 	virtual THash GetType() const override { return 'LTIM'; }
@@ -127,6 +140,11 @@ protected:
 
 	virtual void Main_Tick(float dt) override
 	{
+		// let the alarm expire on its own in the background
+		std::string dummy;
+		if (mAlarm && !mAlarm->Read(dummy))
+			StopAlarm();
+
 		if (mMode == Mode::Run)
 		{
 			// update high resolution value from dt
@@ -135,11 +153,11 @@ protected:
 				mSecondsFloat -= dt;
 
 				if (mSecondsFloat <= 0)
-					Alarm();
+					StartAlarm(false);
 			}
 
 			// update value for ui
-			mSeconds = std::max((int)mSecondsFloat, 0);
+			mSeconds = std::max((int)std::ceil(mSecondsFloat), 0);
 
 			SetText();
 			CopyUIControlToNative();
@@ -147,6 +165,9 @@ protected:
 	}
 
 private:
+	TimerModule* mModule = nullptr;
+	POpenWrapper* mAlarm = nullptr;
+
 	enum class Mode
 	{
 		Set,
@@ -209,13 +230,36 @@ private:
 			mRun.mProgress->mLabel = visible ? text : "";
 
 			if (!mSeconds)
+			{
 				mFlash = !mFlash;
+
+				if (!mFlash)
+					StartAlarm(true);
+			}
 		}
 	}
 
-	void Alarm()
+	void StartAlarm(bool repeating)
 	{
 		printf("there's an alarm going on\n");
+		if (mModule)
+		{
+			std::string& alarm = repeating ? mModule->mRepeatAlarmCmd : mModule->mOnceAlarmCmd;
+			if (alarm.length())
+			{
+				// we don't want to just system() the alarm, or we won't flash nicely
+				// so spawn a child process
+
+				StopAlarm();
+				mAlarm = POpenWrapper::Open(alarm.c_str());
+			}
+		}
+	}
+
+	void StopAlarm()
+	{
+		delete mAlarm;
+		mAlarm = nullptr;
 	}
 
 	UILabel*  mActionLabel;
@@ -250,13 +294,23 @@ private:
 TimerModule::TimerModule(const InitParams& initParams)
 	: Module(initParams)
 {
+	if (const char* alarm = initParams.mModuleConfig.GetValue("onceAlarmCmd"))
+		mOnceAlarmCmd = alarm;
+
+	if (const char* alarm = initParams.mModuleConfig.GetValue("repeatAlarmCmd"))
+		mRepeatAlarmCmd = alarm;
 }
 
 bool TimerModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
 {
 	if (hNode->mName == "timer")
 	{
-		if (!bTest) *outNode = parentLayoutNode->CreateChild<TimerUILayoutNode>(hNode, init);
+		if (!bTest)
+		{
+			TimerUILayoutNode* timer = parentLayoutNode->CreateChild<TimerUILayoutNode>(hNode, init);
+			timer->SetModule(this);
+			*outNode = timer;
+		}
 		return true;
 	}
 
