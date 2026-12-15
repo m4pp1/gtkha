@@ -8,7 +8,7 @@ stack:
 
     # we can wrap this within a linear with orient:horizontal to make it less tall
     label:
-        getCmd: echo "<span font=\"Nimbus Sans Narrow 50\">$(date +%H:%M)</span>"
+        getCmd: echo "<span font=\"Nimbus Sans Narrow 80\">$(date +%H:%M)</span>"
         align: centre
         fillparent: 1
 
