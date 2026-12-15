@@ -30,6 +30,11 @@ org.gnome.desktop.interface icon-theme
 - path:  /usr/share/icons
 - set:   gsettings set org.gnome.desktop.interface icon-theme gnome
 - reset: gsettings set org.gnome.desktop.interface icon-theme PiXtrix
+- caveat
+  - gnome is a bit of an odd theme, if you have apt package gnome-icon-theme
+    (no longer installed by default) you get colour icons, else you get mono ones
+    and you'll find gtk3-icon-browser shows mono ones for both normal and symbolic
+  - in theory you can force icon-theme Adwaita to get the new ones, but this didn't work for me
 
 org.gnome.desktop.wm.preferences theme
 - i ignored this, but it also exists
