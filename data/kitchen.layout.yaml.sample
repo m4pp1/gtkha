@@ -4,7 +4,7 @@ stack:
 
   linear:
     pageName: Overview
-    pageIcon: "help-faq"
+    pageIcon: "go-home"
 
     # we can wrap this within a linear with orient:horizontal to make it less tall
     label:
@@ -58,7 +58,7 @@ stack:
 
   linear:
     pageName: Play
-    pageIcon: media-optical
+    pageIcon: media-playback-start
 
     chooser:
       id: chooser
@@ -71,7 +71,7 @@ stack:
   linear:
     .ifDef: profile
     pageName: Profile
-    pageIcon: dialog-warning
+    pageIcon: document-properties
 
     treeview:
       alias: profiletreeview
