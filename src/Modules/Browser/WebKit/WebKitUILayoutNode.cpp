@@ -27,6 +27,7 @@ WebKitUILayoutNode::WebKitUILayoutNode()
 {
 	// ensures UILayoutNode::Main_Tick() is called, which will copy mURL via CopyUIControlToNative() on main thread
 	mIsTickable = true;
+	mPackingForParent.mFill = true;
 }
 
 void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -44,7 +45,6 @@ void WebKitUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		false);
 	#endif		
 
-	mPackingForParent.mFill = true;
 	mFrame->mParentFill = true;
 }
 

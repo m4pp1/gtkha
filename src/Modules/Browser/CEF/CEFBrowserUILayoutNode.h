@@ -19,6 +19,7 @@ public:
 	CEFBrowserUILayoutNode()
 		: UILayoutNode()
 	{
+		mPackingForParent.mFill = true;
 	}
 
 protected:
@@ -28,7 +29,6 @@ protected:
 		mFrame = uiFactory->CreateFrameContainer(&setup);
 		mFrame->mLabel.Set("Click a link to load browser");
 
-		mPackingForParent.mFill = true;
 		mFrame->mParentFill = true;
 	}
 

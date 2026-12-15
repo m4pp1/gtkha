@@ -9,6 +9,7 @@ CalendarUILayoutNode::CalendarUILayoutNode()
 	: UILayoutNode()
 {
 	mIsDynamic = true;
+	mPackingForParent.mFill = true;
 }
 
 void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -58,7 +59,6 @@ void CalendarUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 
-	mPackingForParent.mFill = true;
 	mHorizontal->mParentFill = true;
 }
 

@@ -8,17 +8,18 @@ stack:
 
     # we can wrap this within a linear with orient:horizontal to make it less tall
     label:
-        getCmd: echo "<span font=\"Nimbus Sans Narrow 80\">$(date +%H:%M)</span>"
-        align: centre
-        fillparent: 1
+      getCmd: echo "<span font=\"Nimbus Sans Narrow 80\">$(date +%H:%M)</span>"
+      align: centre
+      fillparent: 1
 
     label:
-        getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date '+%A %d %B %Y')</span>"
-        align: centre
-        fillparent: 1
+      getCmd: echo "<span font=\"Nimbus Sans Narrow 30\">$(date '+%A %d %B %Y')</span>"
+      align: centre
+      fillparent: 1
 
     openMeteo:
       id: weather
+      fillparent: 0
       frequency: 900.0 # needs refresh when the hour changes, very infrequently. 60*15 seconds = 900
 
     #calendar:
@@ -62,11 +63,11 @@ stack:
 
     chooser:
       id: chooser
-      fillparent: 1
 
     mpdmain:
-        id: mpdmain
-        label: MPD
+      id: mpdmain
+      label: MPD
+      fillparent: 0
 
   linear:
     .ifDef: profile

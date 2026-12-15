@@ -27,6 +27,8 @@ public:
 			mIsDynamic = true;
 		else
 			LoadItems();
+
+		mPackingForParent.mFill = true;
 	}
 
 	virtual THash GetType() const override { return 'LKEP'; }
@@ -62,7 +64,6 @@ protected:
 		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
 		vbox->mParentFill = true;
 		
-		mPackingForParent.mFill = true;
 
 		FillListbox();
 	}

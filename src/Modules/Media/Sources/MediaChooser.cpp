@@ -29,6 +29,7 @@ MediaChooserUILayoutNode::MediaChooserUILayoutNode()
 	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
 {
 	mIsDynamic = true;
+	mPackingForParent.mFill = true;
 }
 
 void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -82,7 +83,6 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		mVertical->mDebugName = "vertical";
 	}
 
-	mPackingForParent.mFill = true;
 	mVertical->mParentFill = true;
 
 	PopulateListbox();

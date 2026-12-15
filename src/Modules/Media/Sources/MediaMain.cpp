@@ -10,6 +10,7 @@ MediaMainUILayoutNode::MediaMainUILayoutNode()
 	, mMedia(ModuleRegistry::Static_FindRef<MediaModule>())
 {
 	mIsTickable = true;
+	mPackingForParent.mFill = true;
 }
 
 void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -18,57 +19,56 @@ void MediaMainUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 	mLabelMain = uiFactory->CreateLabel(UILabel::EEllipsize::Start);
 	mLabelPost = uiFactory->CreateLabel();
 
-    mSeekBar  = uiFactory->CreateSlider(false);
+	mSeekBar  = uiFactory->CreateSlider(false);
 
-    mButtonPrev = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
-    mButtonPlay = uiFactory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
-    mButtonNext = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
-    mButtonStop = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-playback-stop");
+	mButtonPrev = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-backward");
+	mButtonPlay = uiFactory->CreateToggleButton(UIButton::EChildType::Icon, "media-playback-start");
+	mButtonNext = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-skip-forward");
+	mButtonStop = uiFactory->CreateButton(UIButton::EChildType::Icon, "media-playback-stop");
 
-    const int PrePostLabelWidth = 80;
-    mLabelPre ->mSizeX.Set(PrePostLabelWidth);
-    mLabelPost->mSizeX.Set(PrePostLabelWidth);
+	const int PrePostLabelWidth = 80;
+	mLabelPre ->mSizeX.Set(PrePostLabelWidth);
+	mLabelPost->mSizeX.Set(PrePostLabelWidth);
 
-    const int ControlSize = 60;
-    const int ControlGap = 5;
-    UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext, mButtonStop };
-    for(int i = 0; i < sizeof(control) / sizeof(control[0]); ++i)
-    {
-        control[i]->mSizeX.Set(ControlSize);
-        control[i]->mSizeY.Set(ControlSize);
-    }
+	const int ControlSize = 60;
+	const int ControlGap = 5;
+	UIControl* control[] = { mButtonPrev, mButtonPlay, mButtonNext, mButtonStop };
+	for(int i = 0; i < sizeof(control) / sizeof(control[0]); ++i)
+	{
+		control[i]->mSizeX.Set(ControlSize);
+		control[i]->mSizeY.Set(ControlSize);
+	}
 
-    // i suspect technically there's no longer any need to create layout as a deferred process, 
-    // as the newer design means components are created on the fly.
-    // we could probably just create our setup on the stack and pass it in directly.
-    {
+	// i suspect technically there's no longer any need to create layout as a deferred process, 
+	// as the newer design means components are created on the fly.
+	// we could probably just create our setup on the stack and pass it in directly.
+	{
 		UIBoxContainer::Setup vertical;
 
-        {
+		{
 			UIBoxContainer::Setup top;
 
-            top.AddChild(mLabelPre , false, false, 5);
-            top.AddChild(mLabelMain, true,  true,  5);
-            top.AddChild(mLabelPost, false, false, 5);
-            mTopRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &top);
-        }
+			top.AddChild(mLabelPre , false, false, 5);
+			top.AddChild(mLabelMain, true,  true,  5);
+			top.AddChild(mLabelPost, false, false, 5);
+			mTopRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &top);
+		}
 
-        {
+		{
 			UIBoxContainer::Setup bot(ControlGap);
-            bot.AddChild(mSeekBar   , true,  true,  5);
-            bot.AddChild(mButtonPrev, false, false, 0);
-            bot.AddChild(mButtonPlay, false, false, 0);
-            bot.AddChild(mButtonNext, false, false, 0);
-            bot.AddChild(mButtonStop, false, false, 5);
-            mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
-        }
+			bot.AddChild(mSeekBar   , true,  true,  5);
+			bot.AddChild(mButtonPrev, false, false, 0);
+			bot.AddChild(mButtonPlay, false, false, 0);
+			bot.AddChild(mButtonNext, false, false, 0);
+			bot.AddChild(mButtonStop, false, false, 5);
+			mBotRow = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &bot);
+		}
 
-        vertical.AddChild(mTopRow);
-        vertical.AddChild(mBotRow);
-        mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
-    }
+		vertical.AddChild(mTopRow);
+		vertical.AddChild(mBotRow);
+		mVertical = uiFactory->CreateBoxContainer(EOrientation::Vertical, &vertical);
+	}
 
-	mPackingForParent.mFill = true;
 	mVertical->mParentFill = true;
 }
 

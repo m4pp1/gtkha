@@ -17,6 +17,8 @@ public:
 		mIsDynamic = true;
 		mUpdateFrequency = 1.0f;
 		#endif
+
+		mPackingForParent.mFill = true;
 	}
 
 	virtual THash GetType() const override { return 'LTIM'; }
@@ -91,7 +93,6 @@ protected:
 		boxSetup.AddChild(mButton,      false, false);
 		UIBoxContainer* vbox = uiFactory->CreateBoxContainer(EOrientation::Vertical, &boxSetup);
 		vbox->mParentFill = true;
-		mPackingForParent.mFill = true;
 
 		SetMode(Mode::Set);
 		SetText();

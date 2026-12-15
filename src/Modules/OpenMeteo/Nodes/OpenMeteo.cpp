@@ -157,6 +157,7 @@ void OpenMeteoSimpleUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 OpenMeteoLargeUILayoutNode::OpenMeteoLargeUILayoutNode()
 	: OpenMeteoBaseUILayoutNode()
 {
+	mPackingForParent.mFill = true;
 }
 
 void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
@@ -187,7 +188,6 @@ void OpenMeteoLargeUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 	mHorizontal = uiFactory->CreateBoxContainer(EOrientation::Horizontal, &hSetup);
 
-	mPackingForParent.mFill = true;
 	mHorizontal->mParentFill = true;
 }
 
