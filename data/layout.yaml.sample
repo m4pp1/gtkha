@@ -49,6 +49,10 @@ stack:
         sizey: 50
         clickCmd: ./scripts/sparkfun/client.py set sfLCD 114 reset 1 # bad: hardcoded device id, should use one from modules.ini
 
+    # these can stay at the default freqency (1.0), but going from 2 to 6 increased the total time for the 1.0 group from 0.36 to 0.56
+    # while that isn't strictly an issue, even if it worked as expected, that would be quite a large proportion of the time used
+    # as is, we actually requeue after the frequency period (ie. inter-run time is: duration + 'frequency')
+    # with all that in mind, shift everything into the '5' second group, where 0.4 seconds is nothing
     linear:
       orient: horizontal
       label:
@@ -57,6 +61,7 @@ stack:
         debugid: Shelly:Cupboard
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.21/rpc | jq '.result."switch:0".apower'
+        frequency: 5
 
       label:
         text: " | Work: "
@@ -64,6 +69,29 @@ stack:
         debugid: Shelly:Work
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.35/rpc | jq '.result."switch:0".apower'
+        frequency: 5
+
+      # was office tv, but currently it's the fridge
+      label:
+        text: " | Fridge: "
+      label:
+        text: -
+        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.53/rpc | jq '.result."switch:0".apower'
+        frequency: 5
+
+      label:
+        text: " | Lounge: " # techically, the tv. not lights, etc
+      label:
+        text: -
+        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.43/rpc | jq '.result."switch:0".apower'
+        frequency: 5
+
+      label:
+        text: " | Homelab: "
+      label:
+        text: -
+        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.21/rpc | jq '.result."switch:0".apower'
+        frequency: 5
 
   linear:
     pageName: Audio
