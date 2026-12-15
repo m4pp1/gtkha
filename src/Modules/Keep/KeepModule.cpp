@@ -3,6 +3,7 @@
 #include "Layout/Node/UI/UILayoutNode.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/ChildProcess.h"
+#include <unistd.h>
 
 REGISTER_MODULE_FACTORY(Keep, KeepModule, KeepModule);
 
@@ -72,7 +73,23 @@ protected:
 	virtual void Worker_InternalRefresh() override
 	{
 		if (DynamicUpdate)
-			LoadItems();
+		{
+			// on our first refresh, we'll attempt a few retries as on slower machines
+			// the server hasn't finished starting up yet.
+			// note that this will stall the refresh thread, so we should be running
+			// on a low-refresh frequency
+			const int numTry = (mFirstRefresh == true) ? 5 : 1;
+			mFirstRefresh = false;
+
+			for(int i=0; i < numTry; ++i)
+			{
+				if (LoadItems())
+					break;
+
+				printf("keep: no items from server, sleeping before retry\n");
+				sleep(2);
+			}
+		}
 
 		// note that ManuallyCopyNonPropertyDataToUIControls() is called from RefreshComplete()
 	}
@@ -110,7 +127,7 @@ protected:
 
 	virtual void ManuallyCopyNonPropertyDataToUIControls() override
 	{
-		FillListbox();	
+		FillListbox();
 	}
 
 private:
@@ -121,7 +138,7 @@ private:
 
 	// this is slow, but it's running on a low-frequency background thread
 	// so hopefully this is ok
-	void LoadItems()
+	bool LoadItems()
 	{
 		mItems.clear();
 
@@ -149,7 +166,9 @@ private:
 			}
 
 			pclose(pipe);
-		}
+		} else perror("Keep: popen() failed - ");
+
+		return (mItems.size() != 0);
 	}
 
 	void FillListbox()
@@ -221,6 +240,7 @@ private:
 		bool mChecked;
 	};
 	std::vector<Item> mItems;
+	bool mFirstRefresh = true;
 
 	UIListbox* mListbox;
 	UIButton* mAddButton;
