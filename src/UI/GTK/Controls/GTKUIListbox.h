@@ -153,7 +153,8 @@ private:
 		if (mListbox = gtk_list_box_new())
 		{
 			// row-selected will go to gtkha messaging, so userdata should be gtkhas
-			g_signal_connect(mListbox, "row-selected", G_CALLBACK(Static_RowSelected), mCallbackData);
+			// (favour row-activated over row-selected, switching page seemed to trigger that)
+			g_signal_connect(mListbox, "row-activated", G_CALLBACK(Static_RowSelected), mCallbackData);
 
 			// draw will only go here, so just use a local pointer
 			mScrollTo.SetupHandler(mListbox);
