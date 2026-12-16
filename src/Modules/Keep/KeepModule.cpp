@@ -182,18 +182,20 @@ private:
 			int itemIndex = 0;
 			for(const Item& item : mItems)
 			{
-				if ((int)item.mChecked != pass)
-					continue;
+				if ((int)item.mChecked == pass)
+				{
+					UIListbox::Row listRow;
 
-				UIListbox::Row listRow;
+					listRow.mText = item.mName;
+					listRow.mID = itemIndex; // store row's index in mItems[]
+					listRow.mFlags |= UIListbox::Row::Flag_Large;
+					if (item.mChecked)
+						listRow.mFlags |= UIListbox::Row::Flag_Italic;
 
-				listRow.mText = item.mName;
-				listRow.mID = itemIndex++;
-				listRow.mFlags |= UIListbox::Row::Flag_Large;
-				if (item.mChecked)
-					listRow.mFlags |= UIListbox::Row::Flag_Italic;
+					mListbox->mRows.push_back(listRow);
+				}
 
-				mListbox->mRows.push_back(listRow);
+				itemIndex++;
 			}
 		}
 	}
