@@ -84,6 +84,17 @@ class Server:
 				text = file.readline()
 
 				if text:
+					# sync changes to keep (mainly an issue when multiple clients)
+					# - list: needs a sync before (to fetch any stale data, or we lag)
+					# - set/add: need a sync after (to write the data)
+					# this creates command decoding issues, we either
+					# - decode the command first to know which whether to sync before or after,
+					#   which risks duplicating logic
+					# - or we just do the lazy option and sync both before and after
+					# for now i'll go with the latter, as (incremental) syncs seem quite fast
+					log("sync changes: pre")
+					keep.sync()
+
 					text = text.rstrip("\r\n")
 					if len(text) > 0:
 						if noisy:
@@ -96,7 +107,7 @@ class Server:
 						file.flush()
 
 					# sync changes to keep
-					log("sync changes")
+					log("sync changes: post")
 					keep.sync()
 
 				file.close()
