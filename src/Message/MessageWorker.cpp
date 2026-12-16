@@ -115,7 +115,11 @@ bool MessageWorker::HasPendingMessages()
 void MessageWorker::ServiceQueue()
 {
 	if (mThreadName.length())
-		pthread_setname_np(pthread_self(), mThreadName.c_str());
+	{
+		int err = pthread_setname_np(pthread_self(), mThreadName.c_str());
+		if (err)
+			printf("%s: failed to set thread name: code %d\n", mThreadName.c_str(), err);
+	}
 
 	while(true)
 	{

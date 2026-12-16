@@ -59,7 +59,7 @@ public:
 		, mGlobalTimer(0)
 		, mGlobalLastMainTickTime(0)
 	{
-		sprintf(mThreadName, "refresh-%.02f_secs", updateFrequency);
+		sprintf(mThreadName, "refresh-%.02fs", updateFrequency);
 		printf("starting new refresh thread: %s\n", mThreadName);
 		mWorker = new MessageWorker(new DeviceMessageWorkerData, mThreadName);
 	}
