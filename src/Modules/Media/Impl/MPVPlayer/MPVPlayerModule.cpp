@@ -98,6 +98,20 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 		SetPropertyString("stop-screensaver", "no");
 	}
 
+	// for flexibility: allow multiple sections, with multiple keys
+	for(const ConfigFileSection& section : initParams.mModuleReader.GetSections())
+		if (section.m_name == "mpv.pairs")
+		{
+			for(const ConfigFileKeyValue& pair : section.m_keys)
+			{
+				const char* key = pair.m_key.c_str();
+				const char* value = pair.m_value.c_str();
+
+				SetPropertyString(key, value);
+			}
+		}
+
+
 	if (!Ok(mpv_initialize(mContext)))
 		return;
 

@@ -111,3 +111,17 @@ port=6900
 [VoiceInput]
 # list card ids: pactl list short sources
 device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
+
+[mpv.pairs]
+# pi isn't managing to use hardware afaics, despite setting vo=gpu in code
+#
+# my problem was stuttering from twitch
+# - we default to threads "av:h264:df[0-4]" (ie. 5), which are being hit hard
+# - on my pi5b, below plays 1/ smoothly with passable video quality 2/ with ~7%cpu/thread
+# - replacing 480 with 720 also works
+# google implies adding a [twitch] section to mpv.config containing
+#   profile-cond=string.match(path, "twitch%.tv") ~= nil
+#   the above ytdl-format=X pair
+# for now, i'm happy to let these values (and potentially others) live in the module config
+vd-lavc-threads=2
+ytdl-format=bestvideo[height<=480]+bestaudio/best[height<=480]
