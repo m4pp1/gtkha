@@ -44,6 +44,7 @@ stack:
 
     linear:
       button:
+        .ifDef: SparkFunModule
         label: Fix LCD
         sizex: 80
         sizey: 50
