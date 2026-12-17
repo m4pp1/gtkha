@@ -479,11 +479,14 @@ int main(int argc,char** argv)
 			List
 		} mode = Mode::Normal;
 
+		std::vector<char*> gtkArgs;
 		for(int i = 1; i < argc; ++i)
 			if (!strcmp(argv[i], "-list"))
 				mode = Mode::List;
 			else if (!strcmp(argv[i], "-windowed"))
 				gApplicationState.mWindowed = true; // mainly for developing on non-pi machines, but keeping pi for reference
+			else
+				gtkArgs.push_back(argv[i]);
 
 		if (mode == Mode::List)
 		{
@@ -512,7 +515,7 @@ int main(int argc,char** argv)
 			gApplicationState.mUIMain = uiMain;
 			g_signal_connect(app, "activate", G_CALLBACK(GtkActivate), uiMain);
 
-			status = g_application_run(G_APPLICATION(app), argc, argv);
+			status = g_application_run(G_APPLICATION(app), gtkArgs.size(), gtkArgs.data());
 			printf("g_application_run() returned %d\n", status);
 
 			// afaics this isn't leaking, despite a refcount of 1
