@@ -9,11 +9,31 @@ Intended as something quite minimal, definitely not reliant on a web-browser as 
   This is also convenient for binding LayoutNode/Device properties to their UIControls (clearly GTK also supports this)
 - Intention is that anything non-generic goes in Modules (though there is no concept of anything complex like module dependencies - we likely wont use .so)
 
+# Images
+
+You too can have blu-tac covered cack on your desk:
+
+<img src="preview/desk.png" width="320"/>
+
+Hue & Nest:
+
+<img src="preview/page-lights.png" width="320"/>
+
+Alsa:
+
+<img src="preview/page-audio.png" width="320"/>
+
+MPV/MPD library and video:
+
+<img src="preview/page-medialib.png" width="320"/>
+
+<img src="preview/page-video.png" width="320"/>
+
 # Beware
 - This is a pet project, it has a fair amount of filth as it's something I use every day and function often wins
 - See https://github.com/m4pp1/public/blob/main/BEWARE.md
 
 # Setup
-- See ./build.sh
+- See ./build.sh (sorry, this is currently awful, i'll try to improve)
 - Dependencies can be reduced, see defines CMakeLists.txt
 - For data either use symlink.sh, or create your own using the .sample files as reference (these are my working ones)
