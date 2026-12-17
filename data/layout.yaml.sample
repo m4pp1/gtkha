@@ -56,7 +56,7 @@ stack:
     linear:
       orient: horizontal
       label:
-        text: "Cupboard: "
+        text: "Homelab: "
       label:
         debugid: Shelly:Cupboard
         text: -
@@ -84,13 +84,6 @@ stack:
       label:
         text: -
         getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.43/rpc | jq '.result."switch:0".apower'
-        frequency: 5
-
-      label:
-        text: " | Homelab: "
-      label:
-        text: -
-        getCmd: curl -s -X POST -d '{"id":1, "src":"user_1", "method":"Shelly.GetStatus"}' http://192.168.86.21/rpc | jq '.result."switch:0".apower'
         frequency: 5
 
   linear:
