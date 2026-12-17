@@ -104,6 +104,10 @@ scripts/speech_to_text.sh
   sudo systemctl start vosk
   sudo systemctl enable vosk
   ```
+* you can tail it's logs
+  ```
+  journalctl -f -u vosk
+  ```
 * again test on the client
   ```
   ./scripts/speech_to_text.sh alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo ws://bigpi:2700

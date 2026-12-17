@@ -9,9 +9,9 @@ Intended as something quite minimal, definitely not reliant on a web-browser as 
   This is also convenient for binding LayoutNode/Device properties to their UIControls (clearly GTK also supports this)
 - Intention is that anything non-generic goes in Modules (though there is no concept of anything complex like module dependencies - we likely wont use .so)
 
-# Contributions
+# Beware
 - This is a pet project, it has a fair amount of filth as it's something I use every day and function often wins
-- I'm not likely to take contributions
+- See https://github.com/m4pp1/public/blob/main/BEWARE.md
 
 # Setup
 - See ./build.sh
