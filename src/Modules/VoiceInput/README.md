@@ -1,5 +1,7 @@
 # Function
-vosk-backed speech to text interface, see https://alphacephei.com/vosk/
+vosk-backed local speech to text interface, see https://alphacephei.com/vosk/
+
+they also have a better larger model, but i've defaulted to the small one to minimize memory use
 
 # Config
 ## Modules.ini
@@ -25,13 +27,19 @@ scripts/speech_to_text.sh
   ```
 * optionally apply the server setup
 
-# Server-Client
-at time of writing, the version of vosk in debian pip isn't great for use with a server.
-i'm running gktha on a pi3 and as i've got a billion pi's, so i also setup vosk on a server.
-this setup has a few quirks, described below.
+# Optional: Server-Client
+* at time of writing, the version of vosk in debian pip isn't great for use with a server.
+* i'm running gktha on a pi3 and as i've got a billion pi's, so i also setup vosk on a server.
+* this setup has a few quirks, described below.
 
 ## Server
-* setup the venv and populated it as above
+* create a user and switch user to it
+  ```
+  sudo useradd --create-home vosk
+  sudo passwd vosk # enter password twice
+  su - vosk
+  ```
+* setup the venv and populate it as above
 * from vosk...
   ```
   cd ~/vosk
@@ -46,7 +54,7 @@ this setup has a few quirks, described below.
   ~/vosk/bin/vosk-transcriber --input ./websocket/test.wav
   cd ..
   ```
-* fix the server for latest websocksets, edit websocket/asr_server.py
+* fix the server for latest websocksets, edit vosk-server/websocket/asr_server.py
   ```
   #async def recognize(websocket, path):
   async def recognize(websocket):
@@ -58,7 +66,48 @@ this setup has a few quirks, described below.
   # model was gathered by running: ~/vosk/bin/vosk-transcriber --input vosk-server/websocket/test.wav
   VOSK_MODEL_PATH=~/.cache/vosk/vosk-model-small-en-us-0.15 ~/vosk/bin/python3 vosk-server/websocket/asr_server.py
   ```
-* run it
+* permissions
+  ```
+  chmod +x ~/vosk/mappy_server.sh
+  ```
+* run it as a test if you like
+  ```
+  # on server
+  ~/vosk/mappy_server.sh
+  # on client (for example with my device and bigpi server specified)
+  ./scripts/speech_to_text.sh alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo ws://bigpi:2700
+  ```
+* return to your normal user
+  ```
+  exit
+  ```
+* create a service as /etc/systemd/system/vosk.service
+  ```
+  [Unit]
+  Description=vosk service
+  After=network.target
+  
+  [Service]
+  Type=simple
+  User=vosk
+  
+  Restart=on-failure
+  RestartSec=10
+  
+  ExecStart=/home/vosk/vosk/mappy_server.sh
+  
+  [Install]
+  WantedBy=multi-user.target
+  ```
+* start and enable the service
+  ```
+  sudo systemctl start vosk
+  sudo systemctl enable vosk
+  ```
+* again test on the client
+  ```
+  ./scripts/speech_to_text.sh alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo ws://bigpi:2700
+  ```
 
 ## Client
 quirks
