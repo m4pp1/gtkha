@@ -23,6 +23,9 @@ VoiceInputModule::VoiceInputModule(const InitParams& initParams)
 
 	mDevice = initParams.mModuleConfig.GetMandatoryValue("device");
 
+	if (const char* server = initParams.mModuleConfig.GetValue("server"))
+		mServer = server;
+
 	// not super suitable as a bang, as the result text won't come back immediately
 	// but it's a convenient trigger mechanism for now
 	Exec::RegisterBang("voice_request", Static_Bang_Request);
@@ -71,6 +74,8 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	std::string cmd = "./scripts/speech_to_text.sh";
 	cmd.append(" ");
 	cmd.append(mDevice);
+	if (mServer.length())
+		cmd += " " + mServer;
 
 	mOpenWrapper = POpenWrapper::Open(cmd.c_str());
 

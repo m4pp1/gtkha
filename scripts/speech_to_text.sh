@@ -1,13 +1,20 @@
 #!/bin/bash
+# setup, see: src/Modules/VoiceInput/README.md
 cd "$(dirname "$0")"
 
-# check device specified
+# check device specified (mandatory)
 if [ -n "$1" ]; then
 	DEVICE=$1
 else
-	# card ids: aplay -L
-	echo "no device specified, eg. plughw:CARD=S3,DEV=0"
+	# card ids: pactl list short sources | awk '{ print $2 }'
+	echo "no device specified, eg. alsa-input...yada..."
 	exit 1
+fi
+
+# check for server
+SERVER_ARG=
+if [ -n "$2" ]; then
+	SERVER_ARG="--server $2"
 fi
 
 OUT_WAV=/tmp/output.wav
@@ -28,8 +35,8 @@ RET=$?
 if [ -f ${OUT_WAV} ]; then
 	echo "transcribing"
 	# create a venv: python3 -m venv /home/mappy/vosk
-	# popupate it: ~/vosk/bin/pip3 install vosk
-	~/vosk/bin/vosk-transcriber -i ${OUT_WAV} -o ${OUT_TXT}
+	# populate it: ~/vosk/bin/pip3 install vosk
+	~/vosk/bin/vosk-transcriber ${SERVER_ARG} -i ${OUT_WAV} -o ${OUT_TXT}
 	RET=$?
 fi
 

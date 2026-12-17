@@ -29,6 +29,7 @@ public:
 private:
 	static VoiceInputModule* mThis;
 	std::string mDevice;
+	std::string mServer;
 
 	UIMain* mUIMain = nullptr;
 

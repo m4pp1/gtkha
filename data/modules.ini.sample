@@ -108,9 +108,11 @@ device=114
 [WebServer]
 port=6900
 
+# see src/Modules/VoiceInput/README.md
 [VoiceInput]
 # list card ids: pactl list short sources
 device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
+server=ws://bigpi:2700
 
 [mpv.pairs]
 # pi isn't managing to use hardware afaics, despite setting vo=gpu in code
