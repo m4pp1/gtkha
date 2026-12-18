@@ -13,17 +13,13 @@ struct ConfigFileKeyValue
 	std::string m_value;
 };
 
+void ConfigInit();
 void ConfigFatal(const char* fmt, ...);
 
 struct ConfigFileSection
 {
-	const char* GetValue(const char* key) const
-	{
-		for (const ConfigFileKeyValue& pair : m_keys)
-			if (pair.m_key == key)
-				return pair.m_value.c_str();
-		return nullptr;
-	}
+	// all methods below should call this so we can place common code here
+	const char* GetValue(const char* key) const;
 
 	void GetBool(const char* key, bool& flag) const
 	{

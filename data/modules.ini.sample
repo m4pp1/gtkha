@@ -111,7 +111,8 @@ port=6900
 # see src/Modules/VoiceInput/README.md
 [VoiceInput]
 # list card ids: pactl list short sources
-device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
+device?gtkha=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
+device?kitchen=alsa_input.usb-Generic_AIRHUG_28_AIRHUG_28-00.analog-stereo
 server=ws://bigpi:2700
 
 [mpv.pairs]

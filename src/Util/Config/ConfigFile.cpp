@@ -1,4 +1,14 @@
 #include "Util/Config/ConfigFile.h"
+#include <unistd.h>
+
+char gHostName[64] = { 0 };
+
+void ConfigInit()
+{
+	int err = gethostname(gHostName, sizeof(gHostName) - 1);
+	if (err)
+		perror("ConfigInit: gethostname() failed - ");
+}
 
 void ConfigFatal(const char* fmt, ...)
 {
@@ -12,6 +22,34 @@ void ConfigFatal(const char* fmt, ...)
 
 	printf("%s\n", buffer);
 	exit(1);
+}
+
+// this is the base implementation, we'll make it internal use only
+static const char* GetValueFromPairs(const std::vector<ConfigFileKeyValue>& pairs, const char* key)
+{
+	for (const ConfigFileKeyValue& pair : pairs)
+		if (pair.m_key == key)
+			return pair.m_value.c_str();
+	return nullptr;
+}
+
+// public implementation used by all other methods
+const char* ConfigFileSection::GetValue(const char* key) const
+{
+	// first check for keys specific to this machine
+	// if this proves hot during load we can use a fixed buffer we write to the end of, skipping the stl
+	if (gHostName[0])
+	{
+		std::string keyWithMachineName = key;
+		keyWithMachineName.append("?");
+		keyWithMachineName.append(gHostName);
+
+		if (const char* value = GetValueFromPairs(m_keys, keyWithMachineName.c_str()))
+			return value;
+	}
+
+	// general check
+	return GetValueFromPairs(m_keys, key);
 }
 
 void ConfigFile::Load(const char* filename)

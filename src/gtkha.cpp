@@ -440,6 +440,8 @@ int main(int argc,char** argv)
 	return 0;
 	#endif
 
+	ConfigInit();
+
 	int status = 0;
 	{
 		PropertyData_RegisterCopyFuncs();
