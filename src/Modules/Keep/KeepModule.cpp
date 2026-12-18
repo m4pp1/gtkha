@@ -251,6 +251,11 @@ private:
 
 KeepModule::KeepModule(const InitParams& initParams)
 	: Module(initParams)
+	, mServer(nullptr)
+{
+}
+
+void KeepModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
 	std::vector<const char*> childArgs;
 	childArgs.push_back(PythonExecutable);
@@ -258,6 +263,7 @@ KeepModule::KeepModule(const InitParams& initParams)
 	childArgs.push_back(ServerCmd);
 	childArgs.push_back(nullptr);
 
+	assert(!mServer);
 	mServer = new ChildProcess("keep", childArgs.data(), PythonScript);
 }
 

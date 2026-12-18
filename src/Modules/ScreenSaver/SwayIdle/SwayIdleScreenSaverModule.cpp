@@ -202,16 +202,20 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const InitParams& initParam
 {
 	mThis = this;
 
-	printf("SwayIdleScreenSaverModule WAYLAND_DISPLAY=%s\n", getenv("WAYLAND_DISPLAY"));
-
-	Kill();
-	mServer = new Server(this);
-
 	Exec::RegisterBang("ss_enable", Bang_EnableScreenSaver);
 	Exec::RegisterBang("ss_disable", Bang_DisableScreenSaver);        
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 	Exec::RegisterBang("ss_unblanknow", Bang_UnblankNow);        
+}
+
+void SwayIdleScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	printf("SwayIdleScreenSaverModule WAYLAND_DISPLAY=%s\n", getenv("WAYLAND_DISPLAY"));
+
+	Kill();
+	mServer = new Server(this);
+
 
 	bool enabled = false;
 	const char* value = mTransientConfig.ReadValue("screensaver", "enabled");
