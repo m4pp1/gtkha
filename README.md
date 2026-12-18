@@ -34,6 +34,4 @@ MPV/MPD library and video:
 - See https://github.com/m4pp1/public/blob/main/BEWARE.md
 
 # Setup
-- See ./build.sh (sorry, this is currently awful, i'll try to improve)
-- Dependencies can be reduced, see defines CMakeLists.txt
-- For data either use symlink.sh, or create your own using the .sample files as reference (these are my working ones)
+- See ./build.sh (sorry, this is currently awful, it will hopefully gradually improve)
