@@ -35,3 +35,4 @@ MPV/MPD library and video:
 
 # Setup
 - See ./build.sh (sorry, this is currently awful, it will hopefully gradually improve)
+- On Pi, you might want to run ./pi_startup.sh which (with varying degress of success) adds us to autostart and Programming menu
