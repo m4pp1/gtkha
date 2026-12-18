@@ -34,7 +34,8 @@ port=6900
 
 [VoiceInput]
 # list card ids: pactl list short sources
-device=alsa_input.usb-Creative_Technology_Ltd_Sound_Blaster_Play__3_YDSB1730327003785P-00.analog-stereo
+device=alsa_input.usb-Generic_AIRHUG_28_AIRHUG_28-00.analog-stereo
+server=ws://bigpi:2700
 
 [Timer]
 #onceAlarmCmd=paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga
