@@ -6,14 +6,14 @@ project(gtkha C CXX)
 # - x11 vs wayland
 set(USE_X11 FALSE)
 set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverModule does not
-# mpd vs mpv media player (mpd needs a server, mpv can just play from mounts)
+# - mpd vs mpv media player (mpd needs a server, mpv can just play from mounts and supports video)
 set(USE_MPD FALSE)
 set(USE_MPV TRUE)
-# allows sound device enumeration
+# - sound device control
 set(USE_ALSA TRUE)
-# embedded browser flavours
-set(USE_WEBKIT TRUE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
-set(USE_CEF TRUE)
+# - embedded browser flavours
+set(USE_WEBKIT TRUE) # suggested: gtk's webkit is _relatively_ lightweight. see WebViewUILayoutNode.cpp header comment for notes
+set(USE_CEF TRUE) # chrome embedded framework: hefty, i've pretty much abandoned this
 # legacy: force full yaml parser, instead of my hacky one
 set(USE_YAML_CPP FALSE)
 
