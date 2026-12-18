@@ -19,6 +19,7 @@ layout.yaml:
 ```
 alsa:
     # id matching the source name, run gtkha with -list to get a list of available ones
+    # the id is the text between "iniID:" and "/"
     id: Capture-PulseAudio-capture
     # short label
     label: Master Input # master loopback (just leave this on, loudish without clipping)
