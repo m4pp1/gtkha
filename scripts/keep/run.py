@@ -208,9 +208,15 @@ if len(args) >= 1:
 
 		# load cache if available
 		if os.path.isfile(cache_name):
-			fh = open(cache_name, 'r')
-			state = json.load(fh)
-			keep.restore(state)
+			# cache gets corrupted weirdly often, don't break
+			try:
+				log("loading cache")
+				fh = open(cache_name, 'r')
+				state = json.load(fh)
+				keep.restore(state)
+			except:
+				log("cache load failed, deleting cache")
+				os.remove(cache_name)
 
 		# auth and sync
 		log("auth & sync")
