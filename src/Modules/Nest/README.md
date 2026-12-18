@@ -18,7 +18,11 @@ secrets.ini:
 ClientID=<BLAH.apps.googleusercontent.com>
 ClientSecret=<BLAH>
 RefreshToken=<BLAH>
+ProjectID=<BLAH>
 ```
 
 # Setting up
-This also needs Google auth, see README of Calendar
+This also needs Google auth, see README of Calendar.
+AFAICS some if this is described in https://developers.google.com/nest/device-access/get-started
+
+ProjectID will be shown on beneath the project you create, can be seen here: https://console.nest.google.com/device-access/project-list

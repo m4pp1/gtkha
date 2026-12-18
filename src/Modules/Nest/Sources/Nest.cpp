@@ -6,7 +6,11 @@
 #include "Util/CRC32.h"
 
 static const char* Server = "https://smartdevicemanagement.googleapis.com";
-static const char* Path = "/v1/enterprises/67297ad4-7913-43ed-aaa2-04a1252abf24/devices"; // TODO:
+
+static const char* PathPrefix = "/v1/enterprises/";
+// ProjectID goes in the middle
+static const char* PathSuffix = "/devices";
+
 static const char* ExpectedContentType = "application/json";
 
 const float TempMin = 9.0f;
@@ -119,6 +123,7 @@ NestSource::NestSource(const SecretsReader& secretsConfig)
 	mClientID     = secretsConfig.GetValue(mName, "ClientID");
 	mClientSecret = secretsConfig.GetValue(mName, "ClientSecret");
 	mRefreshToken = secretsConfig.GetValue(mName, "RefreshToken");
+	mProjectID    = secretsConfig.GetValue(mName, "ProjectID");
 
 	if (mClientID.size() && mClientSecret.size() && mRefreshToken.size())
 	{
@@ -231,7 +236,7 @@ void NestSource::Worker_Populate(DeviceMessageWorkerData& workerData, std::vecto
 	headers.Add(headerText);
 
 	char url[512];
-	sprintf(url, "%s/%s", Server, Path);
+	sprintf(url, "%s%s%s%s", Server, PathPrefix, mProjectID.c_str(), PathSuffix);
 
 	std::string response = workerData.mCurl.Get(url, &headers, true);
 	std::string unmangledResponse = response;

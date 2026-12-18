@@ -60,5 +60,7 @@ private:
 	std::string mClientID;
 	std::string mClientSecret;
 	std::string mRefreshToken;
+	std::string mProjectID;
+	
 	std::string mBearerToken;
 };
