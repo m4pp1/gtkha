@@ -1,29 +1,5 @@
 #!/home/mappy/keep/bin/python3
-#
-# api:
-# - repo: https://github.com/kiwiz/gkeepapi/
-# - docs: https://gkeepapi.readthedocs.io/en/latest/#id4
-# 
-# as the README.md calls out, you can now use normal google apis (and auth) to access keep, but only if you have an enterprise account (boo).
-# gkeepapi is a nice fallback, but to workaround the restriction you need to get a master token for your google account.
-# be incredibly careful with it as it's literally a master key :(
-#
-# setup (i'm venv focussed because that's how python/pip are setup under debian):
-# first, create a venv and install gpsoauth
-# - python3 -m venv ~/keep
-# - ~/keep/bin/pip3 install gpsoauth
-# follow flow described here https://github.com/simon-weber/gpsoauth#alternative-flow
-# but note
-# - it definitely did hang after clicking "i agree" for me, as it says this is fine
-# - the second way of getting the oauth key worked for me: https://github.com/rukins/gpsoauth-java/blob/b74ebca999d0f5bd38a2eafe3c0d50be552f6385/README.md#second-way
-#   ie. f12 (for developer tools), application tab, from tree: storage -> cookies, https://accounts.google.com, copy value for oath_token
-# - run the one liner, i avoided docker and just used:
-#   ~/keep/bin/python3 -c 'print(__import__("gpsoauth").exchange_token(input("Email: "), input("OAuth Token: "), input("Android ID: ")))'
-#   enter your email, the oath_token value we got above and an android id (which can simply be 0123456789abcdef)
-#   it will dump out a load of json, copy the value for 'Token'
-# - use this as your 'MasterToken' value in secrets.ini, set your 'EMail' in there too
-# now install gkeepapi into the same venv
-# - ~/keep/bin/pip3 install gkeepapi
+# for setup see src/Modules/Keep/README.md
 import gkeepapi, json, os.path, sys, configparser, socket, traceback, signal
 from enum import Enum
 
@@ -32,8 +8,8 @@ config.read('data/secrets.ini')
 section = config['keep']
 master_token = section['MasterToken'] # dictionary test: if 'server' in section:
 email = section['EMail']
+note_name = section['Shopping']
 
-note_name = '1-R07REu0uS1vQHzJqxZFGrIjqQRgJbXmAUQjLUniTuiqaDKL0cfY2YnoVIkAvsQ' # TODO: bad hardcode, pass this in
 cache_name = "data/transient_keep.json"
 port = 60243
 noisy = False
@@ -219,7 +195,7 @@ if len(args) >= 1:
 				os.remove(cache_name)
 
 		# auth and sync
-		log("auth & sync")
+		log("auth & sync (note: first time syncs take a while)")
 		success = keep.authenticate(email, master_token)
 		log("post-auth sync")
 		keep.sync() # i think this is probably redundant, even if we had cache contents

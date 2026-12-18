@@ -35,6 +35,7 @@
 # - in launch.json change WEBKIT_DMABUF_RENDERER_FORCE_SHM to WEBKIT_DISABLE_DMABUF_RENDERER
 # - fix external ping: sudo setcap 'cap_net_raw+p' /bin/ping
 # - fix local ping: https://superuser.com/questions/1449775/windows-wsl-2-cant-ping-host-machine
+# - setup venvs: anywhere i mention venvs be on the lookout for their setup to error, do as it suggests (eg. install python3.11-venv)
 
 # easy early out
 if ! [ -x "$(command -v cmake)" ]; then
