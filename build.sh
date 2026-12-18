@@ -51,7 +51,7 @@ fi
 # prebuild...
 # running a script doesn't change cwd to the folder it is inside
 # and since the script contains paths relative to the script we need this
-if [ ! -f src/Modules/OpenMeteo/WeatherDescriptions.h ]; then
+if [ ! -f data/weather/0d.png ]; then
 	echo "Configuring weather module: due to missing files"
 	pushd scripts > /dev/null
 	./setupWeather.py

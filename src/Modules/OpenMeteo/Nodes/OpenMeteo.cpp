@@ -47,6 +47,7 @@ namespace OpenMeteoIcons
 				offset = -offset;
 
 				GdkPixbuf* input = gdk_pixbuf_new_from_file(name, &error);
+				assertm(input, "%s: failed to load\n", name);
 				GdkPixbuf* output = gdk_pixbuf_new(GDK_COLORSPACE_RGB, true, 8, output_size, output_size);
 
 				int r = 0, g = 173, b = 173, a = 255; // sky-ish colour
