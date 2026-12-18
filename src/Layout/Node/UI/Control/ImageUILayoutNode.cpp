@@ -3,7 +3,7 @@
 #include "Util/Profile.h"
 #include <gdk-pixbuf/gdk-pixbuf.h> // TODO: #pixbuf obviously not very portable
 
-constexpr bool DebugCamera = true;
+constexpr bool DebugCamera = false;
 
 ImageUILayoutNode::ImageUILayoutNode()
 	: UILayoutNode()
