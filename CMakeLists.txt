@@ -3,14 +3,19 @@ cmake_minimum_required(VERSION 3.12)
 project(gtkha C CXX)
 
 # options, set to TRUE or FALSE
+# - x11 vs wayland
 set(USE_X11 FALSE)
 set(USE_WAYFIRE TRUE) # WayfireScreenSaverModule uses this, SwayIdleScreenSaverModule does not
+# mpd vs mpv media player (mpd needs a server, mpv can just play from mounts)
 set(USE_MPD FALSE)
-set(USE_ALSA TRUE)
-set(USE_YAML_CPP FALSE)
 set(USE_MPV TRUE)
+# allows sound device enumeration
+set(USE_ALSA TRUE)
+# embedded browser flavours
 set(USE_WEBKIT TRUE) # experiment, see WebViewUILayoutNode.cpp header comment for notes
 set(USE_CEF TRUE)
+# legacy: force full yaml parser, instead of my hacky one
+set(USE_YAML_CPP FALSE)
 
 macro(SET_FILES ENV PATH)
 	# enjoy cmakes syntax
