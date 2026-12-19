@@ -1,6 +1,7 @@
 #include "Modules/Timer/Nodes/TimerUILayoutNode.h"
 #include "Modules/Timer/TimerModule.h"
 #include "Util/POpenWrapper.h"
+#include "Util/Exec.h"
 #include <cmath>
 
 TimerUILayoutNode::TimerUILayoutNode()
@@ -160,6 +161,8 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 
 		// cancelling timer: restore saved seconds
 		mSeconds = mSaveSeconds;
+
+		DisableScreenSaver(false);
 	}
 	else
 	{
@@ -171,6 +174,8 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 		mSecondsFloat = (float)mSeconds;
 
 		mFlash = true;
+
+		DisableScreenSaver(true);
 	}
 
 	mSet.mFrame->mVisible = isSet;
@@ -236,4 +241,30 @@ void TimerUILayoutNode::StopAlarm()
 {
 	delete mAlarm;
 	mAlarm = nullptr;
+}
+
+// this implementation is a bit weird, as we do the disabling by bangs (as there's no c++ interface),
+// so don't really have any awareness of if there even is a screen saver.
+// consider refactoring the bang hooking to the base class to call public virtual methods.
+void TimerUILayoutNode::DisableScreenSaver(bool disable)
+{
+	if (disable)
+	{
+		// if screen saver is enabled, disable it and note that we disabled it
+		// quirk: if there is no screen saver, afaics we'll think we disabled it, but that's not too bad
+		bool currentlyEnabled = (Exec::Run("!ss_is_enabled", false) == 0); // flipped test: Exec() returns 0 for success
+		if (currentlyEnabled)
+		{
+			Exec::Run("!ss_disable", false);
+			mDisabledScreenSaver = true;
+		}
+	}
+	else
+	{
+		// if we disabled the screen saver, enable it again
+		// (there's an argument we should check if it's currentlyEnabled first, but i'm not convinced right now)
+		if (mDisabledScreenSaver)
+			Exec::Run("!ss_enable", false);
+		mDisabledScreenSaver = false;
+	}
 }

@@ -25,6 +25,8 @@ protected:
 	virtual void Main_Tick(float dt) override;
 
 private:
+	void DisableScreenSaver(bool disable);
+
 	TimerModule* mModule = nullptr;
 	POpenWrapper* mAlarm = nullptr;
 
@@ -68,4 +70,5 @@ private:
 	bool mFlash;
 
 	Mode mMode;
+	bool mDisabledScreenSaver = false;
 };
