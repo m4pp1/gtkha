@@ -45,3 +45,8 @@ const std::vector<ConfigFileSection>& ModulesReader::GetSections() const
 {
 	return mConfig->GetSections();
 }
+
+const ConfigFileSection* ModulesReader::GetSection(const char* name) const
+{
+	return mConfig->GetSection(name);
+}

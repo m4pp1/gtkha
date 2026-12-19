@@ -23,10 +23,9 @@ REGISTER_MODULE_FACTORY(SwayIdleScreenSaver, ScreenSaverModule, SwayIdleScreenSa
 //#define DEBUG_BLANKING
 
 #ifdef DEBUG_BLANKING
-static constexpr int ScreenTimeout = 3;
+// mScreenSaverSeconds will also be overridden below
 static constexpr bool DebugFakeBlanking = true;
 #else
-static constexpr int ScreenTimeout = 10;
 static constexpr bool DebugFakeBlanking = false;
 #endif
 
@@ -207,6 +206,10 @@ SwayIdleScreenSaverModule::SwayIdleScreenSaverModule(const InitParams& initParam
 	Exec::RegisterBang("ss_is_enabled", Bang_IsScreenSaverEnabled);
 	Exec::RegisterBang("ss_blanknow", Bang_BlankNow);        
 	Exec::RegisterBang("ss_unblanknow", Bang_UnblankNow);        
+
+#ifdef DEBUG_BLANKING
+	mScreenSaverSeconds = 3;
+#endif
 }
 
 void SwayIdleScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
@@ -297,7 +300,7 @@ void SwayIdleScreenSaverModule::UnblankNow()
 	if (mEnabled)
 	{
 		// kill and restart it (which unblanks, then blanks on timeout)
-		Run(ScreenTimeout); 
+		Run(mScreenSaverSeconds); 
 	}
 	// if we were manually blanked
 	else if (mManualBlanked)
@@ -324,7 +327,7 @@ void SwayIdleScreenSaverModule::UnblankNow()
 void SwayIdleScreenSaverModule::SetEnabled(bool enabled)
 {
 	if (enabled)
-		Run(ScreenTimeout);
+		Run(mScreenSaverSeconds);
 	else
 		Kill();
 

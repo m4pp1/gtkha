@@ -27,6 +27,7 @@ public:
 protected:
 	void CallBlankedHandler(bool blanked);
 	bool mTickServerInHighFrequencyTick = false;
+	int mScreenSaverSeconds;
 
 private:
 	bool mOldInScreenSaver = false;

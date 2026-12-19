@@ -15,6 +15,7 @@ public:
 
 	void PopulateModules(std::vector<std::string>& outModules) const;
 	const std::vector<ConfigFileSection>& GetSections() const;
+	const ConfigFileSection* GetSection(const char* name) const;
 
 private:
 	ConfigFile* mConfig;

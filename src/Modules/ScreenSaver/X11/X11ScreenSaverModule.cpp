@@ -128,6 +128,8 @@ REGISTER_MODULE_FACTORY(X11ScreenSaver, ScreenSaverModule, X11ScreenSaverModule)
 X11ScreenSaverModule::X11ScreenSaverModule(const InitParams& initParams)
 	: ScreenSaverModule(initParams)
 {
+	// TODO: set timeout from mScreenSaverSeconds
+	// possibly DPMSGetTimeouts() to get defaults, then DPMSSetTimeouts()?
 }
 
 void X11ScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)

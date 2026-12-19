@@ -40,6 +40,9 @@ Timer=
 # per-module config sections
 #
 
+[ScreenSaver]
+#seconds=30
+
 # comment out this 'script' section if Hue is defined above
 [script]
 script=./scripts/hue.py

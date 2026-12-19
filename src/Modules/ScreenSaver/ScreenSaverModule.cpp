@@ -1,5 +1,6 @@
 #include "Modules/ScreenSaver/ScreenSaverModule.h"
 #include <gtk/gtk.h> // bad, but InputEater was gunking up main cpp with ScreenSaver specific code
+#include "Util/Config/ConfigFile.h"
 
 // - on my pi, when clicking the touchscreen to wake, that touch is not 'swallowed'
 //   so gets sent to gtk as a button click, meaning you can easily accidentally click things.
@@ -115,6 +116,7 @@ namespace InputEater
 
 ScreenSaverModule::ScreenSaverModule(const InitParams& initParams)
 	: Module(initParams)
+	, mScreenSaverSeconds(10)
 {
 	RegisterForTick(initParams.mRefreshHandler);
 
@@ -124,6 +126,15 @@ ScreenSaverModule::ScreenSaverModule(const InitParams& initParams)
 		printf("Another screen saver module was already registered\n");
 		exit(1);
 	}
+
+	// initParams.mModuleConfig will be the section for the derived type.
+	// although it's a bit odd, we'd like to have a value which can be reused between screen savers
+	if (const ModuleSection* baseSection = initParams.mModuleReader.GetSection("ScreenSaver"))
+		if (const char* secondsStr = baseSection->GetValue("seconds"))
+			if (int seconds = atoi(secondsStr))
+				mScreenSaverSeconds = atoi(secondsStr);
+			else
+				assertm(seconds, "[ScreenSaver] seconds was 0\n");
 }
 
 void ScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)

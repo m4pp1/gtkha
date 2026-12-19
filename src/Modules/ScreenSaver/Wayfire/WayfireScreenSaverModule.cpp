@@ -134,7 +134,7 @@ namespace Horrible
 		return enabled;        
 	}
 
-	const int Timeout_Default  = 15;
+	int Timeout_Default  = 15;
 	const int Timeout_Insta    = 1;
 	const int Timeout_Disabled = 0;
 	
@@ -489,6 +489,9 @@ WayfireScreenSaverModule::WayfireScreenSaverModule(const InitParams& initParams)
 {
 	//GdkDisplay* gdk_display = gdk_display_get_default();
 	//assert(GDK_IS_WAYLAND_DISPLAY(gdk_display));
+
+	// TODO: further testing. for now we'll just set the global >_<
+	Horrible::Timeout_Default = mScreenSaverSeconds;
 }
 
 void WayfireScreenSaverModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
