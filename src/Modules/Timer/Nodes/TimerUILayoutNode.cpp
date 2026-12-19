@@ -153,18 +153,8 @@ void TimerUILayoutNode::Main_Tick(float dt)
 
 void TimerUILayoutNode::SetMode(Mode nextMode)
 {
-	bool isSet = nextMode == Mode::Set;
-	if (isSet)
-	{
-		mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">SET</span>";
-		mButton->mLabel = "START";
-
-		// cancelling timer: restore saved seconds
-		mSeconds = mSaveSeconds;
-
-		DisableScreenSaver(false);
-	}
-	else
+	bool isRun = nextMode == Mode::Run;
+	if (isRun)
 	{
 		mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">REMAINING</span>";
 		mButton->mLabel = "CANCEL";
@@ -177,9 +167,19 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 
 		DisableScreenSaver(true);
 	}
+	else
+	{
+		mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">SET</span>";
+		mButton->mLabel = "START";
 
-	mSet.mFrame->mVisible = isSet;
-	mRun.mFrame->mVisible = !isSet;
+		// cancelling timer: restore saved seconds
+		mSeconds = mSaveSeconds;
+
+		DisableScreenSaver(false);
+	}
+
+	mRun.mFrame->mVisible = isRun;
+	mSet.mFrame->mVisible = !isRun;
 
 	mMode = nextMode;
 }
