@@ -13,10 +13,12 @@ public:
 	struct Details
 	{
 		void Read(const SecretsReader& secretsConfig);
-		float mLat, mLon;
+		float mLat = 0;
+		float mLon = 0;
 	};
 	const Details& GetDetails() const { return mDetails; }
 
 private:
+	static const char* SecretsSectionName;
 	Details mDetails;
 };

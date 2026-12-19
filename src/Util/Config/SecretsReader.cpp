@@ -11,6 +11,12 @@ SecretsReader::~SecretsReader()
 	delete mConfig;
 }
 
+bool SecretsReader::SectionExists(const char* sectionName) const
+{
+	return mConfig->GetSection(sectionName) != nullptr;
+}
+
+
 const char* SecretsReader::GetValue(const char* sectionName, const char* key) const
 {
 	const ConfigFileSection& section = mConfig->GetMandatorySection(sectionName);

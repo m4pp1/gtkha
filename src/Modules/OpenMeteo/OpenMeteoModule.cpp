@@ -3,19 +3,21 @@
 #include "Modules/OpenMeteo/OpenMeteoModule.h"
 #include "Modules/OpenMeteo/Nodes/OpenMeteo.h"
 #include "Modules/OpenMeteo/Weather.h"
+#include "Util/Config/ConfigFile.h"
 
 REGISTER_MODULE_FACTORY(OpenMeteo, OpenMeteoModule, OpenMeteoModule);
 
+const char* OpenMeteoModule::SecretsSectionName = "Weather";
+
 void OpenMeteoModule::Details::Read(const SecretsReader& secretsConfig)
 {
-	const char* secretsSection = "Weather";
 	const char* latitude = nullptr;
 	const char* longitude = nullptr;
 
-	if (const char* value = secretsConfig.GetValue(secretsSection, "latitude"))
+	if (const char* value = secretsConfig.GetValue(OpenMeteoModule::SecretsSectionName, "latitude"))
 		latitude = value;
 
-	if (const char* value = secretsConfig.GetValue(secretsSection, "longitude"))
+	if (const char* value = secretsConfig.GetValue(OpenMeteoModule::SecretsSectionName, "longitude"))
 		longitude = value;
 
 	if (longitude && latitude)
@@ -40,6 +42,14 @@ OpenMeteoModule::OpenMeteoModule(const InitParams& initParams)
 	: Module(initParams)
 {
 	OpenMeteoIcons::Init();
+
+	if (!initParams.mSecretsConfig.SectionExists(SecretsSectionName))
+	{
+		bool defaultLonLatIfNoSecrets = false;
+		initParams.mModuleConfig.GetBool("defaultLonLatIfNoSecrets", defaultLonLatIfNoSecrets);
+		if (defaultLonLatIfNoSecrets)
+			return;
+	}
 
 	mDetails.Read(initParams.mSecretsConfig);
 }

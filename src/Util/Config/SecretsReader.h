@@ -12,6 +12,7 @@ public:
 	SecretsReader(const char* filename);
 	~SecretsReader();
 
+	bool SectionExists(const char* sectionName) const;
 	const char* GetValue(const char* sectionName, const char* key) const;
 
 private:
