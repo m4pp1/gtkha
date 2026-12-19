@@ -6,6 +6,7 @@
 [modules]
 VoiceInput=
 
+Alsa=
 #Media=MPDPlayer,MPDDatabase
 Media=MPVPlayer,SubsonicDatabase
 
@@ -21,6 +22,9 @@ Timer=
 #
 # per-module config sections
 #
+
+[ScreenSaver]
+seconds=30
 
 [Media]
 root=/mnt/music
