@@ -243,9 +243,11 @@ void TimerUILayoutNode::StopAlarm()
 	mAlarm = nullptr;
 }
 
-// this implementation is a bit weird, as we do the disabling by bangs (as there's no c++ interface),
-// so don't really have any awareness of if there even is a screen saver.
-// consider refactoring the bang hooking to the base class to call public virtual methods.
+// - this implementation is a bit weird, as we do the disabling by bangs (as there's no c++ interface),
+//   so don't really have any awareness of if there even is a screen saver.
+// - consider refactoring the bang hooking to the base class to call public virtual methods.
+//   tbh we could also consider exposing a 'supress(bool)' interface with an internal 'supressed' counter,
+//   this moves all the logic into screen saver
 void TimerUILayoutNode::DisableScreenSaver(bool disable)
 {
 	if (disable)
