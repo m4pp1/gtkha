@@ -246,6 +246,7 @@ stack:
         useDefaultOnFail: true
 
   linear:
+    .ifDef: MediaPlayerModule
     pageName: Play
     pageIcon: media-playback-start
 
@@ -326,6 +327,7 @@ stack:
       #   i can't see anything which clearly states which widgets get windows other than labels dont, buttons do
       #   http://ebook.pldworld.com/-huihoo-/book/gtk%2B-gnome-application-development/sec-gdkwindow.html
       mediahost:
+        .ifDef: MediaPlayerModule
         alias: mediahost
         fillparent: true # we could set mPackingForParent.mFill. yaml solution seems clearer
 
@@ -530,6 +532,7 @@ linear:
   #  orient: horizontal
 
   mpdmain:
+    .ifDef: MediaPlayerModule
     id: mpdmain
     label: MPD
 

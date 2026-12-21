@@ -10,8 +10,6 @@ REGISTER_MODULE_FACTORY(MPVPlayer, MediaPlayerModule, MPVPlayerModule);
 constexpr bool NoisyMPV = false; // possibly change the debug level too
 constexpr bool UseVideo = true;
 
-REGISTER_DEFINE_CONDITIONAL(MPV_VIDEO, UseVideo)
-
 MPVPlayerModule* MPVPlayerModule::gThis = nullptr;
 
 MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
@@ -19,6 +17,8 @@ MPVPlayerModule::MPVPlayerModule(const InitParams& initParams)
 	, mTransientConfig(initParams.mTransientConfig)
 {
 	gThis = this;
+
+	Defines::Register("MPV_VIDEO", UseVideo);
 
 	initParams.mModuleConfig.GetBool("reload_playlist", mReloadPlaylist);
 
