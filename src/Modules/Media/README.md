@@ -8,7 +8,8 @@ apt:
 * mpd: mpd
 * mpv: mpv
 
-Modules: none
+Modules: 
+* (optional): WebServer (see below)
 
 # Config
 ## layout.yaml
@@ -45,6 +46,11 @@ For MPV, you can add key/value pairs to [mpv.pairs] to tweak playback (see offic
 
 ## secrets.ini
 none
+
+# WebServer
+On startup, if the Webserver module exists, we attach to its WebHook interface.
+
+We just add a row which supports pause/unpause (tbh: debug) and so you can paste in a url from a pc (eg. youtube) and we can play it on our MPV instance.
 
 # Setting up
 ## Mounting a remote music share
