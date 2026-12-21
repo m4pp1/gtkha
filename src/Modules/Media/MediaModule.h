@@ -55,6 +55,8 @@ public:
 	{
 	}
 
+	virtual bool NeedsDatabase() = 0;
+
 	virtual bool IsConnected() = 0;
 
 	struct State
@@ -110,6 +112,7 @@ public:
     virtual void PauseToggled() override;
 
 	MediaPlayerModule& GetPlayer() { assert(mPlayer); return *mPlayer; }
+	bool HasDatabase() const { return mDatabase != nullptr; }
 	MediaDatabaseModule& GetDatabase() { assert(mDatabase); return *mDatabase; }
 
 	const std::string& GetRootFolder() const { return mRoot; }

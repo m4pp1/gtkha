@@ -9,9 +9,6 @@
 #include "Util/Config/ConfigFile.h"
 #include "Util/URLDecode.h"
 
-#include <sys/stat.h>
-#include <dirent.h>
-
 REGISTER_MODULE_FACTORY(Media, MediaModule, MediaModule);
 
 MediaModule::MediaModule(const InitParams& initParams)
@@ -33,7 +30,8 @@ MediaModule::MediaModule(const InitParams& initParams)
 	assertm(mPlayer, "MediaModule: no MediaPlayerModule loaded");
 
 	mDatabase = ModuleRegistry::Static_Find<MediaDatabaseModule>();
-	assertm(mDatabase, "MediaModule: no MediaDatabaseModule loaded");
+	if (mPlayer->NeedsDatabase())
+		assertm(mDatabase, "MediaModule: player %s requires a MediaDatabaseModule\n", mPlayer->GetName().c_str());
 
 	if ((mWebServer = ModuleRegistry::Static_Find<WebServerModule>()) != nullptr)
 		mWebServer->RegisterHook(this);
@@ -67,7 +65,8 @@ void MediaModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 
 void MediaModule::AddSources(const SecretsReader& secretsConfig, std::vector<Source*>& sources)
 {
-	mDatabase->LoadSecrets(secretsConfig);
+	if (mDatabase)
+		mDatabase->LoadSecrets(secretsConfig);
 
 	sources.push_back(new MediaVolumeSource (secretsConfig, *this));
 }
@@ -119,14 +118,17 @@ void MediaModule::PauseToggled()
 // taken from commented out code in PlayDirectory()
 void MediaModule::ReadDirectory(const std::string& path, std::vector<MediaDatabaseModule::DirEntry>& outDirEntries)
 {
-	const char* dirname = path.c_str();
-	// skip the root, except the trailing slash
-	dirname += mRoot.length() - 1;
-	// if there is a trailing slash (we're not in the root), skip it
-	if (*dirname == '/')
-		dirname++;
-	
-	mDatabase->ReadDirectory(dirname, outDirEntries);
+	if (mDatabase)
+	{
+		const char* dirname = path.c_str();
+		// skip the root, except the trailing slash
+		dirname += mRoot.length() - 1;
+		// if there is a trailing slash (we're not in the root), skip it
+		if (*dirname == '/')
+			dirname++;
+		
+		mDatabase->ReadDirectory(dirname, outDirEntries);
+	}
 
 	mLastFolder = path;
 }

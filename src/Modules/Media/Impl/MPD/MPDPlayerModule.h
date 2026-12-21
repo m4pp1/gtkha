@@ -6,6 +6,8 @@ class MPDPlayerModule : public MediaPlayerModule
 public:
 	MPDPlayerModule(const InitParams& initParams);
 
+	virtual bool NeedsDatabase() override { return true; }
+
 	virtual bool IsConnected() override;
 
 	virtual void UpdateState() override;
