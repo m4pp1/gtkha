@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/GTK/GTKUIControl.h"
+#include "UI/GTK/GTKUIHelpers.h"
 
 // don't new this, use one of the concrete types below instead
 class GtkUIButtonAbstractBase : public GtkUIControl
@@ -17,7 +18,8 @@ public:
 		case UIButton::EChildType::Text:
 			if (initial)
 				uiState.mLabel.Set(initial);
-			mChild = gtk_label_new(uiState.mLabel.mText);
+			mChild = gtk_label_new(nullptr);
+			GTKUIHelpers::SetLabel(mChild, uiState.mLabel.mText);
 			gtk_label_set_justify(GTK_LABEL(mChild), GTK_JUSTIFY_CENTER); // useful for multi-line text
 			break;
 		case UIButton::EChildType::Icon:
@@ -80,7 +82,7 @@ public:
 			std::string text = button.mLabel.mText;
 			text += button.mLabelSuffix.mText;
 
-			gtk_label_set_text(GTK_LABEL(mChild), text.c_str()); // set_text() doesn't allow markup, but set_label() does?
+			GTKUIHelpers::SetLabel(mChild, text.c_str());
 		}
 		// possibly we could gtk_button_set_icon() here, if we early out if unchanged and ensure we free old image
 	}

@@ -4,6 +4,9 @@
 #include "Util/Exec.h"
 #include <cmath>
 
+#define TEXT_PREFIX "<span font=\"Nimbus Sans Narrow 24\">"
+#define TEXT_SUFFIX "</span>"
+
 TimerUILayoutNode::TimerUILayoutNode()
 	: UILayoutNode()
 	//, mSeconds(5)
@@ -36,26 +39,27 @@ void TimerUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 		UIBoxContainer* hBox;
 		{
 			mSet.mReset = uiFactory->CreateButton();
-			mSet.mReset->mLabel = "RESET";
+			mSet.mReset->mLabel = TEXT_PREFIX "0" TEXT_SUFFIX;
 			mSet.mReset->mSizeX = UIControl::Auto;
 			mSet.mReset->mSizeY = UIControl::Auto;
 
 			mSet.mPlus1 = uiFactory->CreateButton();
-			mSet.mPlus1->mLabel = "+1M";
+			mSet.mPlus1->mLabel = TEXT_PREFIX "+\n1M" TEXT_SUFFIX;
 			mSet.mPlus1->mSizeX = UIControl::Auto;
 			mSet.mPlus1->mSizeY = UIControl::Auto;
 
 			mSet.mPlus5 = uiFactory->CreateButton();
-			mSet.mPlus5->mLabel = "+5M";
+			mSet.mPlus5->mLabel = TEXT_PREFIX "+\n5M" TEXT_SUFFIX;
 			mSet.mPlus5->mSizeX = UIControl::Auto;
 			mSet.mPlus5->mSizeY = UIControl::Auto;
 
 			mSet.mPlus10 = uiFactory->CreateButton();
-			mSet.mPlus10->mLabel = "+10M";
+			mSet.mPlus10->mLabel = TEXT_PREFIX "+\n10M" TEXT_SUFFIX;
 			mSet.mPlus10->mSizeX = UIControl::Auto;
 			mSet.mPlus10->mSizeY = UIControl::Auto;
 
 			UIBoxContainer::Setup hSetup;
+			hSetup.mHomogeneous = true;
 			hSetup.AddChild(mSet.mReset,  true,  true, 5);
 			hSetup.AddChild(mSet.mPlus1,  true,  true, 5);
 			hSetup.AddChild(mSet.mPlus5,  true,  true, 5);
@@ -157,7 +161,7 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 	if (isRun)
 	{
 		mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">REMAINING</span>";
-		mButton->mLabel = "CANCEL";
+		mButton->mLabel = TEXT_PREFIX "CANCEL" TEXT_SUFFIX;
 
 		// starting timer: save off mSeconds
 		mSaveSeconds = mSeconds;
@@ -170,7 +174,7 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 	else
 	{
 		mActionLabel->mLabel = "<span font=\"Nimbus Sans Narrow 20\">SET</span>";
-		mButton->mLabel = "START";
+		mButton->mLabel = TEXT_PREFIX "START" TEXT_SUFFIX;
 
 		// cancelling timer: restore saved seconds
 		mSeconds = mSaveSeconds;
