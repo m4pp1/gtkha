@@ -17,6 +17,7 @@ public:
 
 	virtual void Main_Tick(float dt) override;
 
+	virtual bool NeedsDatabase() override { return false; }
 	virtual bool IsConnected() override;
 	virtual void UpdateState() override;
 	virtual void SetPlaying(bool) override;

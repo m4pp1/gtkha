@@ -50,9 +50,13 @@ stack:
           id: Master-PulseAudio-playback
           label: Master Output
 
+        mpdvolume:
+          .if: 1 # MEDIA:disable this until it can run without a database
+          id: MPD
+          label: MP3
+
   linear:
     .ifDef: MPV_VIDEO
-    .if: 0 # MEDIA:disable this until it can run without a database
     pageName: MPV video
     pageIcon: video-display
 
@@ -87,7 +91,7 @@ stack:
         fillparent: true # we could set mPackingForParent.mFill. yaml solution seems clearer
 
   linear:
-    .if: 0 # MEDIA:disable this until it can run without a database
+    .ifDef: MediaPlayerModule
     pageName: Play
     pageIcon: media-playback-start
 
@@ -148,7 +152,7 @@ linear:
   spacing: 5
 
   mpdmain:
-    .if: 0 # MEDIA:disable this until it can run without a database
+    .ifDef: MediaPlayerModule
     id: mpdmain
     label: MPD
 

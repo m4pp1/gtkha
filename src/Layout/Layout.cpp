@@ -41,13 +41,10 @@ static void PruneLayout(HNode* node)
 		if (const char* define = child->GetValue(".ifDef"))
 			removeChild = (Defines::IfDef(define) == false);
 		
-		if (const char* flag = child->GetValue(".if"))
-		{
-			if (!strcasecmp(flag, "true"))
-				;
-			else
-				removeChild = true;
-		}
+		bool keepNode = true;
+		child->GetBool(".if", keepNode);
+		if (!keepNode)
+			removeChild = true;
 
 		if (removeChild)
 		{

@@ -1,52 +1,4 @@
-//
-// speaker-test -t wav -c 2 -D default
-// on pi5, set your default audio device to pulseaudio
-// 	sudo raspi-config
-//  advanced options -> audio config -> PulseAudio
-// sudo apt-get install
-//   mpd   # the daemon
-//   mpc   # command line player (optional)
-//   ncmpc # ncurses mpc (optional)
-// sudo systemctl enable mpd
-// sudo systemctl start mpd # pay attention to log
-// note: 
-//  pulseaudio runs as a user service, not a system service
-//  consequently it can't see pulseaudio to be able to output to bluetooth
-// accessing user services
-// - systemctl --user status pulseaudio.service
-// allow mpd to use pulseaudio
-// - https://askubuntu.com/questions/555103/mpd-with-pulseaudio
-// - change /etc/mpd.conf exactly as shown
-//	 the post below suggests using "127.0.0.1" instead of "localhost"
-//   i ultimately went with:
-//   - search "pulse"
-//   - uncomment the block, but leave the rest commented out
-//   - add the following inside
-//      # mappy
-//      type "pulse"
-//      name "My PULSE Device"
-//      server "127.0.0.1"
-// - as per https://mpd.readthedocs.io/en/stable/user.html#listeners
-//   - uncomment this in /etc/mpd.conf
-//     bind_to_address "/var/run/mpd/socket"
-// - possibly you have to wait on an library update
-//   - mpc update
-//   - journalctl -u mpd -f
-// - change /etc/pulse/default.pa adding the following to the end
-//     # mappy: https://askubuntu.com/questions/555103/mpd-with-pulseaudio
-//	   load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
-//	 then systemctl --user restart pulseaudio
-// - incidentally ffmpeg has similar issues, ie. this works as local user but not 'su'd as mpd
-//	 ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-// configure a samba share in the music database
-// - in /etc/mpd.conf
-//		music_directory "/home/mappy/Music" # actually directly into /mnt/music is simpler, and avoids having to make your home directory go+rx for 'mpd' user
-// - you can cifs mount it with (obvs create /mnt/music first and ensure /mnt and /mnt/music are go+rx)
-//	 sudo mkdir /mnt/music # make a mount point
-//	 sudo apt-get install cifs-utils # install cifs support
-//	 sudo mount -t cifs //odroid/music /mnt/music # mount remote share into /mnt/music (or: scp homeassistant:/home/mappy/mountmusic.sh ~)
-//	 ln -s /mnt/music /home/mappy/Music/odroid # create a symlink in your home directory to mount point (if you didn't just set music_directory to /mnt/music)
-// - you can test adding with 'mpc add PATH' 'mpc status' 'mpc stop' etc
+// main setup instructions in Modules/Media/README.md
 //
 // https://www.musicpd.org/doc/libmpdclient/structmpd__connection.html
 // - the mpc connection is async by default, commands are issued with 
@@ -55,7 +7,6 @@
 // - alternately you can use the synchronous versions mpd_run_x(conn) which will block
 // examples
 // - https://cpp.hotexamples.com/examples/-/-/mpd_send_stop/cpp-mpd_send_stop-function-examples.html
-// 
 
 #include "Modules/Media/Impl/MPD/MPDPlayerModule.h"
 

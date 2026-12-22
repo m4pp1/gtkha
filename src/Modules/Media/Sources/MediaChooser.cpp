@@ -90,51 +90,61 @@ void MediaChooserUILayoutNode::InternalCreateControls(UIFactory* uiFactory)
 
 void MediaChooserUILayoutNode::Worker_InternalRefresh()
 {
-	std::string status;
-	bool scanBusy = false;
-
-	if (mMedia.GetDatabase().Worker_GetStatus(status))
+	if (mMedia.HasDatabase())
 	{
-		printf("MediaChooserUILayoutNode::Worker_InternalRefresh() - %s\n", status.c_str());
+		std::string status;
+		bool scanBusy = false;
 
-		// we could set some status text here too
-		// but for an incremental scan, it just shows a constant number anyway
-		// and the text is really too big for a button
-		scanBusy = true;
-	}
-	else
-	{
-		//printf("MediaChooserUILayoutNode::Worker_InternalRefresh()\n");
-	}
+		if (mMedia.GetDatabase().Worker_GetStatus(status))
+		{
+			printf("MediaChooserUILayoutNode::Worker_InternalRefresh() - %s\n", status.c_str());
 
-	{
-		std::lock_guard<std::recursive_mutex> lock(mDataMutex);
+			// we could set some status text here too
+			// but for an incremental scan, it just shows a constant number anyway
+			// and the text is really too big for a button
+			scanBusy = true;
+		}
+		else
+		{
+			//printf("MediaChooserUILayoutNode::Worker_InternalRefresh()\n");
+		}
 
-		if (mScanRequestState == EScanRequestState::Busy && !scanBusy)
-			mScanRequestState = EScanRequestState::WaitingToPresent;
+		{
+			std::lock_guard<std::recursive_mutex> lock(mDataMutex);
 
-		mScanBusy = scanBusy;
-		mHadRefresh = true;
+			if (mScanRequestState == EScanRequestState::Busy && !scanBusy)
+				mScanRequestState = EScanRequestState::WaitingToPresent;
+
+			mScanBusy = scanBusy;
+			mHadRefresh = true;
+		}
 	}
 }
 
 void MediaChooserUILayoutNode::ManuallyCopyNonPropertyDataToUIControls()
 {
-	if (mScanBusy)
+	if (mMedia.HasDatabase())
 	{
-		mScanDatabaseButton->mLabel.Set(ScanBusyText);
-		mScanDatabaseButton->mEnabled = false;
+		if (mScanBusy)
+		{
+			mScanDatabaseButton->mLabel.Set(ScanBusyText);
+			mScanDatabaseButton->mEnabled = false;
+		}
+		else
+		{
+			mScanDatabaseButton->mLabel.Set(ScanRequestText);
+			mScanDatabaseButton->mEnabled = mHadRefresh;
+
+			if (mScanRequestState == EScanRequestState::WaitingToPresent)
+			{
+				mScanRequestState = EScanRequestState::Idle;
+				PopulateListbox();
+			}
+		}
 	}
 	else
 	{
-		mScanDatabaseButton->mLabel.Set(ScanRequestText);
-		mScanDatabaseButton->mEnabled = mHadRefresh;
-
-		if (mScanRequestState == EScanRequestState::WaitingToPresent)
-		{
-			mScanRequestState = EScanRequestState::Idle;
-			PopulateListbox();
-		}
+		mScanDatabaseButton->mEnabled = false;
 	}
 
 	if (mDirty)
@@ -267,14 +277,26 @@ void MediaChooserUILayoutNode::PopulateListbox(const char* focus)
 			row.mName = name;
 			row.mIsDir = isDir;
 			row.mInDatabase = false;
-	
-			std::string stlName(name);
-			for(const MediaDatabaseModule::DirEntry& dbEntry : dbEntries)
-				if (dbEntry.mName == stlName)
-				{
-					row = dbEntry;
-				}
-
+			
+			if (mMedia.HasDatabase())
+			{
+				// if we specified a database, then we'll assume we want to use one
+				// and only take scanned data from it
+				std::string stlName(name);
+				for(const MediaDatabaseModule::DirEntry& dbEntry : dbEntries)
+					if (dbEntry.mName == stlName)
+					{
+						row = dbEntry;
+					}
+			}
+			else
+			{
+				// otherwise, we'll take the data we'll just 'fix' the data we see
+				// from the local filesystem to behave as if it's local files
+				row.mInDatabase = true;
+				row.mURI = std::string(dirname) + "/" + row.mName;
+				row.mURIType = MediaDatabaseModule::DirEntry::EURIType::Local;
+			}
 			mRows.push_back(row);
 		}
 		std::sort(mRows.begin(), mRows.end(), Row::comparitor);
