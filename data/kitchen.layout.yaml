@@ -60,6 +60,12 @@ stack:
     col:
       image:
         url: 192.168.86.26:8081 # pi2-ir
+      toggle:
+        label: Wake on motion
+        alias: wake
+        checkCmd: !noop
+        pressedCmd: !noop
+        releasedCmd: !noop
       button:
         label: Last images
         clickCmd: xdg-open http://192.168.86.26/last.php

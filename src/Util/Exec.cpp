@@ -262,7 +262,11 @@ namespace Exec
 
 void Exec::RegisterBang(const char* name, Exec::Bang bang)
 {
-	std::pair<std::string, Bang> pair;
+	// tolerate multiple registrations, at least for now
+	for(const std::pair<std::string, Bang>& pair : m_bangs)
+		if (pair.first == name)
+			return;
+
 	m_bangs.insert(std::make_pair(std::string(name), bang));
 }
 

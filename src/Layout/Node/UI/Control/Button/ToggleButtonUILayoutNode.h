@@ -3,6 +3,7 @@
 
 #pragma once
 #include "Layout/Node/UI/Control/Button/BaseButtonUILayoutNode.h"
+#include "Util/Exec.h"
 
 class ToggleButtonUILayoutNode : public BaseButtonUILayoutNode
 {
@@ -24,6 +25,7 @@ public:
 
 	// UILLayoutNode
 	ToggleButtonUILayoutNode();
+	~ToggleButtonUILayoutNode();
 
 protected:
 	virtual void InternalCreateControls(UIFactory* uiFactory) override;
@@ -32,6 +34,9 @@ protected:
 
 	// BaseButtonUILayoutNode
 	virtual UIButton* CreateButton(UIFactory* uiFactory) override;
+
+	static int Bang_ButtonIsPressed(const char* args, Exec::TStringArray* outStrings);
+	static std::vector<ToggleButtonUILayoutNode*> gToggles;
 
 protected:
 	// properties
