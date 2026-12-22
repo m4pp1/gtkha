@@ -71,6 +71,55 @@ stack:
       fillparent: 0
 
   linear:
+    pageName: Audio
+    pageIcon: audio-headphones
+
+    grid:
+      col: # inputs
+        alsa:
+          id: Capture-PulseAudio-capture
+          label: Master Input
+        alsa:
+          id: Mic-Generic AIRHUG 28 at usb-3f980000.usb-1.4, full speed-capture
+          label: mic
+
+      col: # outputs
+        alsa:
+          id: Master-PulseAudio-playback
+          label: Master Output
+        #alsa:
+        #  id: Speaker-C-Media Electronics Inc. USB PnP Sound Device at usb-3f980000.usb-1.2, full spe-playback
+        #  label: usb-speaker
+        alsa:
+          id: PCM-bcm2835 Headphones-playback
+          label: board-speaker
+
+    linear:
+      .if: 0
+      orient: horizontal
+
+      select:
+        label: output
+        enumCmd: ./scripts/audio_output.py list
+        setCmd: ./scripts/audio_output.py set
+
+    linear:
+      .if: true
+      radiogroup:
+        orient: horizontal
+        homogenous: true
+        getCmd: ./scripts/audio_output.py list
+
+        radio:
+          label: board
+          filter: alsa_output.platform-3f00b840.mailbox.stereo-fallback
+          pressedCmd: ./scripts/audio_output.py set alsa_output.platform-3f00b840.mailbox.stereo-fallback
+        radio:
+          label: speaker
+          filter: alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.analog-stereo-output
+          pressedCmd: ./scripts/audio_output.py set alsa_output.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00.analog-stereo-output
+
+  linear:
     .ifDef: profile
     pageName: Profile
     pageIcon: document-properties
