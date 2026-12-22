@@ -265,7 +265,7 @@ void Exec::RegisterBang(const char* name, Exec::Bang bang)
 	// tolerate multiple registrations, at least for now
 	for(const std::pair<std::string, Bang>& pair : m_bangs)
 		if (pair.first == name)
-			return;
+			assertm(false, "%s: already registered\n", name);
 
 	m_bangs.insert(std::make_pair(std::string(name), bang));
 }

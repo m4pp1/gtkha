@@ -63,9 +63,9 @@ stack:
       toggle:
         label: Wake on motion
         alias: wake
-        checkCmd: !noop
-        pressedCmd: !noop
-        releasedCmd: !noop
+        checkCmd: !vars_flag_is_set wake_on_socket
+        pressedCmd: !vars_flag_set wake_on_socket
+        releasedCmd: !vars_flag_clr wake_on_socket
       button:
         label: Last images
         clickCmd: xdg-open http://192.168.86.26/last.php
