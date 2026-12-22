@@ -17,6 +17,12 @@ stack:
       align: centre
       fillparent: 1
 
+    nest:
+      .ifDef: NestModule
+      id: Kitchen
+      label: Thermostat
+      frequency: 10.0
+
     openMeteo:
       id: weather
       fillparent: 0
