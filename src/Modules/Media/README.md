@@ -3,6 +3,8 @@ Media playback: basic playback controls and file browser
 
 Can also 'embed' video (to some extent) with MPV
 
+When a media library is used, we also show the results of iterating through the file-system. Files not in the library appear italic, using Scan should fix.
+
 # Dependencies
 apt: 
 * mpd: mpd
@@ -45,7 +47,7 @@ Media=MPVPlayer # MPV player with no database (just local playback)
 For MPV, you can add key/value pairs to [mpv.pairs] to tweak playback (see office.modules.ini)
 
 ## secrets.ini
-none
+See Subsonic below
 
 # WebServer
 On startup, if the Webserver module exists, we attach to its WebHook interface.
@@ -71,6 +73,18 @@ We just add a row which supports pause/unpause (tbh: debug) and so you can paste
   * failing that if you search rc.xml in MPVPlayerModule.cpp this sets the mpv window size for windows with a known title, which we set
   * hopefully the situation will improve, see https://mpv.io/manual/stable/#embedding-into-other-programs-libmpv and https://github.com/mpv-player/mpv-examples/tree/master/libmpv. a wayland extension to handle this was being proposed but i've lost track of this
 * i've not got accellerated video working on pi (see https://forums.raspberrypi.com/viewtopic.php?t=358824) and "vo" in MPVPlayerModule.cpp. my workaround is to reduce quality (see modules.ini suggestion above)
+
+## Subsonic
+Media library for subsonic requires config in secrets.ini
+```
+[subsonic]
+server=http://SERVER:PORT
+user=BLAH
+password=BLAH
+```
+Per the note above, current integration with MPV means we don't require a Subsonic database, but having one encourages me to make sure files are visible to it (for its Web UI etc).
+
+We'll also stream the files via Subsonic, rather than playing the local file.
 
 ## MPD
 moved from MPDPlayerModule.cpp
