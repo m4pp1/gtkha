@@ -6,7 +6,7 @@ Can also 'embed' video (to some extent) with MPV
 When a media library is used, we also show the results of iterating through the file-system. Files not in the library appear italic, using Scan should fix.
 
 # Dependencies
-apt: 
+apt (also see sections below):
 * mpd: mpd
 * mpv: mpv
 
@@ -66,6 +66,7 @@ We just add a row which supports pause/unpause (tbh: debug) and so you can paste
   ```
 
 ## MPV
+* needs USE_MPV TRUE in CMakeLists.txt
 * as mentioned above just install mpv from apt (iirc, this comes with yt-dl required to stream from twitch and youtube)
 * for 'mediahost' window embedding (my recollection of this is extremely sketchy)
   * under x11, the mpv window can be embedded into a parent window of your choice by setting the "wid" parameter (which i do)
@@ -87,54 +88,67 @@ Per the note above, current integration with MPV means we don't require a Subson
 We'll also stream the files via Subsonic, rather than playing the local file.
 
 ## MPD
-moved from MPDPlayerModule.cpp
-```
-//
-// speaker-test -t wav -c 2 -D default
-// on pi5, set your default audio device to pulseaudio
-// - when i wrote this originally this required: 
-//     sudo raspi-config
-//     advanced options -> audio config -> PulseAudio
-// - now there's an option in system -> audio, i'm going to assume pulse is the default
-// sudo apt-get install
-//   mpd   # the daemon
-//   mpc   # command line player (optional)
-//   ncmpc # ncurses mpc (optional)
-// sudo systemctl enable mpd
-// sudo systemctl start mpd # pay attention to log (ie. run 'systemctl status mpd' and check is ok)
-// note: 
-//  pulseaudio runs as a user service, not a system service
-//  consequently it can't see pulseaudio to be able to output to bluetooth
-// accessing user services
-// - systemctl --user status pulseaudio.service
-// ensure you have USE_MPD as TRUE in CMakeLists.txt (it's disabled by defualt to reduce deps)
-// allow mpd to use pulseaudio
-// - ref https://askubuntu.com/questions/555103/mpd-with-pulseaudio
-// - change /etc/mpd.conf roughly as shown
-//	 the post below suggested using "127.0.0.1" instead of "localhost"
-//   i ultimately went with:
-//   - search "pulse"
-//   - uncomment the 'audio_output {' and '}' block it sits in
-//   - change the contents to something like
-//      # mappy
-//      type "pulse"
-//      name "My PULSE Device"
-//      server "127.0.0.1"
-//   - (leave the remainder commented out)
-// - as per https://mpd.readthedocs.io/en/stable/user.html#listeners
-//   - uncomment this in /etc/mpd.conf
-//     bind_to_address "/var/run/mpd/socket"
-// - add the following to the end of /etc/pulse/default.pa
-//     # mappy: https://askubuntu.com/questions/555103/mpd-with-pulseaudio
-//	   load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
-//	 then
-//     systemctl --user restart pulseaudio
-//   incidentally ffmpeg has similar issues, ie. this works as local user but not 'su'd as mpd
-//     ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
-// configure a samba share in the music database (see above)
-// then in /etc/mpd.conf - change your music_directory, eg.
-//		music_directory "/mnt/music"
-// then likely force a library update and wait
-//   - mpc update
-//   - journalctl -u mpd -f # we should see lots of "update: added <stuff>"
-// - you can test adding with 'mpc add PATH' 'mpc status' 'mpc stop' etc (or just use ncmpc)
+general
+* needs USE_MPD TRUE in CMakeLists.txt
+* general audio test:
+  ```
+  speaker-test -t wav -c 2 -D default
+  ```
+apt packages
+* sudo apt-get install
+  ```
+  mpd   # the daemon
+  mpc   # command line player (optional)
+  ncmpc # ncurses mpc (optional)
+  ```
+* sudo systemctl enable mpd
+* sudo systemctl start mpd # pay attention to log (ie. run 'systemctl status mpd' and check is ok)
+
+pulseaudio
+* on pi5, set your default audio device to pulseaudio
+  * when i wrote this originally this required: 
+    ```
+    sudo raspi-config
+    advanced options -> audio config -> PulseAudio
+    ```
+  * now there's an option in system -> audio, i'm going to assume pulse is the default
+* pulseaudio runs as a user service, not a system service (consequently it can't see pulseaudio to be able to output to bluetooth)
+* accessing user services: systemctl --user status pulseaudio.service
+* allow mpd to use pulseaudio
+  * ref https://askubuntu.com/questions/555103/mpd-with-pulseaudio
+  * change /etc/mpd.conf roughly as shown (the post below suggested using "127.0.0.1" instead of "localhost")
+  * search 'pulse', we're aiming to uncomment the block it's in, giving us:
+    ```
+    audio_output {
+      # mappy
+      type "pulse"
+      name "My PULSE Device"
+      server "127.0.0.1"
+    }
+    ```
+  * you can leave the remainder of the block commented out
+  * as per https://mpd.readthedocs.io/en/stable/user.html#listeners uncomment this in /etc/mpd.conf
+    ```
+    bind_to_address "/var/run/mpd/socket"
+    ```
+  * add the following to the end of /etc/pulse/default.pa
+    ```
+    # mappy: https://askubuntu.com/questions/555103/mpd-with-pulseaudio
+    load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1
+  * then
+    ```
+    systemctl --user restart pulseaudio
+    ```
+  * incidentally ffmpeg has similar issues, ie. this works as local user but not 'su'd as mpd: ffmpeg -i test.mp3 -f pulse bluez_sink.AC_80_0A_1F_54_85.a2dp_sink
+
+library
+* configure a samba share in the music database (see above), then in /etc/mpd.conf - change your music_directory, eg.
+  ```
+  music_directory "/mnt/music"
+  ```
+* then likely force a library update and wait
+  ```
+  mpc update
+  journalctl -u mpd -f # we should see lots of "update: added <stuff>"
+  ```
+* (if you installed them) you can test adding files to the queue with 'mpc add PATH' 'mpc status' 'mpc stop' etc (or just use ncmpc)
