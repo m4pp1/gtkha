@@ -386,7 +386,7 @@ void SwayIdleScreenSaverModule::Run(int seconds)
 		// note don't single-quote the parameters as you would normally, that's for the benefit of the initial shell
 		// and it confuses the execvp() call within swayidle
 		"timeout", num, blankCmd,
-		      "resume", resumeCmd,
+		"resume", resumeCmd,
 		nullptr
 	};
 
