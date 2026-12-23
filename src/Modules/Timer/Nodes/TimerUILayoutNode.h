@@ -71,4 +71,5 @@ private:
 
 	Mode mMode;
 	bool mDisabledScreenSaver = false;
+	bool mDucked = false;
 };

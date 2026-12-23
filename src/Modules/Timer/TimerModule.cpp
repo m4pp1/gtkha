@@ -1,4 +1,5 @@
 #include "Modules/Timer/TimerModule.h"
+#include "Modules/Media/MediaModule.h"
 #include "Modules/Timer/Nodes/TimerUILayoutNode.h"
 #include "Util/Config/ConfigFile.h"
 
@@ -12,6 +13,11 @@ TimerModule::TimerModule(const InitParams& initParams)
 
 	if (const char* alarm = initParams.mModuleConfig.GetValue("repeatAlarmCmd"))
 		mRepeatAlarmCmd = alarm;
+}
+
+void TimerModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
+{
+	mMediaModule = ModuleRegistry::Static_Find<MediaModule>();
 }
 
 bool TimerModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode, const LayoutNodeInitData& init, const bool bTest, UILayoutNode** outNode)
@@ -28,4 +34,10 @@ bool TimerModule::CreateUINode(const HNode* hNode, LayoutNode* parentLayoutNode,
 	}
 
 	return false;
+}
+
+void TimerModule::DuckPlayer(int delta)
+{
+	if (mMediaModule)
+		mMediaModule->GetPlayer().Duck(delta);
 }

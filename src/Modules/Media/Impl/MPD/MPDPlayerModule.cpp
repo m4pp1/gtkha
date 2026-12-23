@@ -80,7 +80,7 @@ void MPDPlayerModule::UpdateState()
 				mState.mTimeSecsMax = mpd_status_get_total_time(status);
 				mState.mProgress = float(mState.mTimeSecsCur) / float(mState.mTimeSecsMax);
 
-				mState.mVolume = mpd_status_get_volume(status) / MaxVolume;
+				mState.mVolume = mpd_status_get_volume(status) / MaxVolume / mDuckMul;
 	
 				// ...
 				mpd_status_free(status); // seems a bit early to free this? maybe scope reasons?
@@ -217,7 +217,7 @@ void MPDPlayerModule::SetVolume(float value)
 {
 	if (mpd_connection* conn = mpd_connection_new(NULL, 0, 0))
 	{
-		mpd_run_set_volume(conn, (int)(value * MaxVolume)); // TODO: async
+		mpd_run_set_volume(conn, (int)(value * MaxVolume * mDuckMul)); // TODO: async
 
 		mpd_connection_free(conn);
 	}

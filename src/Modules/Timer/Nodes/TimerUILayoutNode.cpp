@@ -180,6 +180,13 @@ void TimerUILayoutNode::SetMode(Mode nextMode)
 		mSeconds = mSaveSeconds;
 
 		DisableScreenSaver(false);
+
+		// unduck audio if we need to
+		if (mModule && mDucked)
+		{
+			mModule->DuckPlayer(-1);
+			mDucked = false;
+		}
 	}
 
 	mRun.mFrame->mVisible = isRun;
@@ -229,6 +236,13 @@ void TimerUILayoutNode::StartAlarm(bool repeating)
 	printf("there's an alarm going on\n");
 	if (mModule)
 	{
+		// duck audio
+		if (mModule && !mDucked)
+		{
+			mDucked = true;
+			mModule->DuckPlayer(1);
+		}
+
 		std::string& alarm = repeating ? mModule->mRepeatAlarmCmd : mModule->mOnceAlarmCmd;
 		if (alarm.length())
 		{

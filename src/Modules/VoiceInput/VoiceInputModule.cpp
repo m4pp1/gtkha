@@ -1,4 +1,5 @@
 #include "Modules/VoiceInput/VoiceInputModule.h"
+#include "Modules/Media/MediaModule.h"
 #include "UI/UIMain.h"
 #include "Util/Config/ConfigFile.h"
 #include "Util/POpenWrapper.h"
@@ -42,6 +43,9 @@ VoiceInputModule::~VoiceInputModule()
 void VoiceInputModule::InitMainWindow(const InitMainWindowState& initMainWindowState)
 {
 	mUIMain = initMainWindowState.mUIMain;
+
+	// due to unpredictable module construction order, it's better to look modules up once they have all been added
+	mMediaModule = ModuleRegistry::Static_Find<MediaModule>();
 }
 
 void VoiceInputModule::DestroyMainWindow()
@@ -61,6 +65,9 @@ void VoiceInputModule::Request(VoiceInputCallback* callback)
 	mCallback = callback;
 
 	assert(mUIMain);
+
+	if (mMediaModule)
+		mMediaModule->GetPlayer().Duck(1);
 
 	UIDialog::Setup setup;
 	setup.mTitle = "Listening...";
@@ -152,4 +159,7 @@ void VoiceInputModule::CallbackAndCleanUp(bool success)
 	assert(mCallback);
 	mCallback->VoiceCallback(success, result.c_str());
 	mCallback = nullptr;
+
+	if (mMediaModule)
+		mMediaModule->GetPlayer().Duck(-1);
 }

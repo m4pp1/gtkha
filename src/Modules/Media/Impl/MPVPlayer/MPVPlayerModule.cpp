@@ -528,7 +528,7 @@ void MPVPlayerModule::UpdateState()
 	if (__int64_t value; Ok(mpv_get_property(mContext, "volume", MPV_FORMAT_INT64, &value)))
 	{
 		//printf("mpv volume: %d\n", (int)value);
-		outState.mVolume = (float)value / 100.0f;
+		outState.mVolume = (float)value / 100.0f / mDuckMul;
 	}
 
 	if (__int64_t value; GetPropertyInt("playlist-pos", value))
@@ -737,7 +737,7 @@ void MPVPlayerModule::PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>
 
 void MPVPlayerModule::SetVolume(float value)
 {
-	__int64_t volume = (__int64_t)(value * 100.0f);
+	__int64_t volume = (__int64_t)(value * mDuckMul * 100.0f);
 	Ok(mpv_set_property(mContext, "volume", MPV_FORMAT_INT64, &volume));
 #if 0 // removing this to avoid us writing during startup
 	WriteINI(); // ideally we'd do this on destructor instead, but something needs to write out the file we change

@@ -6,6 +6,7 @@
 #include "Util/HistoryBuffer.h"
 
 class POpenWrapper;
+class MediaModule;
 
 class VoiceInputCallback
 {
@@ -31,6 +32,7 @@ private:
 	std::string mDevice;
 	std::string mServer;
 
+	MediaModule* mMediaModule = nullptr;
 	UIMain* mUIMain = nullptr;
 
 	VoiceInputCallback* mCallback = nullptr;

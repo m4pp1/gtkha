@@ -210,3 +210,17 @@ bool MediaModule::Respond(const char* url)
 
 	return false;
 }
+
+void MediaPlayerModule::Duck(int delta)
+{
+	constexpr float DuckAmount = 0.25f;
+
+	assert(delta);
+	mDuckCount += delta;
+	if (mDuckCount > 0)
+		mDuckMul = DuckAmount;
+	else if (!mDuckCount)
+		mDuckMul = 1.0f;
+
+	SetVolume(mState.mVolume);
+}

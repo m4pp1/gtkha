@@ -93,8 +93,12 @@ public:
 
 	virtual void PlayFiles(const std::vector<MediaDatabaseModule::DirEntry>& entries) = 0;
 
+	void Duck(int delta);
+
 protected:
 	State mState;
+	float mDuckMul = 1.0f;
+	int mDuckCount = 0;
 };
 
 class MediaModule : public Module, WebHook
